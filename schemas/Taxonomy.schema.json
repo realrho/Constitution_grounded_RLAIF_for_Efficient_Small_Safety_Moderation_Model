@@ -1,0 +1,42 @@
+{
+  "additionalProperties": false,
+  "description": "Versioned canonical-to-display mapping and exception vocabulary; no fixed category count.",
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "categories": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Categories",
+      "type": "object"
+    },
+    "exceptions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Exceptions",
+      "type": "array"
+    },
+    "is_fixture": {
+      "title": "Is Fixture",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "version",
+    "categories",
+    "exceptions",
+    "is_fixture"
+  ],
+  "title": "Taxonomy",
+  "type": "object"
+}

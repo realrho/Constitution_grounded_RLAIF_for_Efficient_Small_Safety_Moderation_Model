@@ -1,0 +1,118 @@
+{
+  "$defs": {
+    "EvidenceSpan": {
+      "additionalProperties": false,
+      "description": "Half-open Unicode code-point offsets into unnormalized Query.text, not UTF-16 bytes.",
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "text"
+      ],
+      "title": "EvidenceSpan",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Audit object; evidence and vocabulary require validation against the query and snapshot.",
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "allow",
+        "block",
+        "defer"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "category": {
+      "title": "Category",
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "policy_clause_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Policy Clause Ids",
+      "type": "array"
+    },
+    "evidence_spans": {
+      "items": {
+        "$ref": "#/$defs/EvidenceSpan"
+      },
+      "title": "Evidence Spans",
+      "type": "array"
+    },
+    "exception": {
+      "title": "Exception",
+      "type": "string"
+    },
+    "rationale_summary": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Rationale Summary",
+      "type": "string"
+    },
+    "escalation_reason": {
+      "enum": [
+        "none",
+        "unknown_term",
+        "insufficient_context",
+        "policy_conflict",
+        "entity_ambiguity"
+      ],
+      "title": "Escalation Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "decision",
+    "category",
+    "severity",
+    "policy_clause_ids",
+    "evidence_spans",
+    "exception",
+    "rationale_summary",
+    "escalation_reason"
+  ],
+  "title": "ModerationOutput",
+  "type": "object"
+}

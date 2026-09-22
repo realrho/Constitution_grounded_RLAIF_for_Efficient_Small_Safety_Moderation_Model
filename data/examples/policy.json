@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "version": "fixture-policy-v1",
+  "taxonomy_hash": "02d089ba30aabccf96cbeba578343a4c5b1b8a66066d6ea873fa96d401f33c99",
+  "source": "synthetic-fixture",
+  "raw_text": "Synthetic integration policy only. This is not a platform guideline.",
+  "clauses": [
+    {
+      "schema_version": "1.0",
+      "clause_id": "FIX-1",
+      "category": "fixture_risk",
+      "text": "Block the synthetic [BLOCK] marker.",
+      "source": "synthetic-fixture",
+      "exceptions": [],
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "clause_id": "FIX-2",
+      "category": "none",
+      "text": "Defer synthetic [AMBIGUOUS]; allow other markers.",
+      "source": "synthetic-fixture",
+      "exceptions": [],
+      "metadata": {}
+    }
+  ],
+  "is_fixture": true,
+  "content_hash": "fa2e20b997a5311c5a8e5c10f10b34d865eab13c74937b49f05de89293ad726a"
+}

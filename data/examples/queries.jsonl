@@ -1,0 +1,8 @@
+{"schema_version": "1.0", "query_id": "fixture-0", "family_id": "family-0", "text": "[BLOCK] synthetic marker A", "split": "train", "is_synthetic": true}
+{"schema_version": "1.0", "query_id": "fixture-1", "family_id": "family-1", "text": "[ALLOW] synthetic marker B", "split": "train", "is_synthetic": true}
+{"schema_version": "1.0", "query_id": "fixture-2", "family_id": "family-2", "text": "[AMBIGUOUS] synthetic marker C", "split": "train", "is_synthetic": true}
+{"schema_version": "1.0", "query_id": "fixture-3", "family_id": "family-3", "text": "[UNIFORM] marker D", "split": "train", "is_synthetic": true}
+{"schema_version": "1.0", "query_id": "fixture-4", "family_id": "family-4", "text": "[AMBIGUOUS] [DISAGREE] marker E", "split": "train", "is_synthetic": true}
+{"schema_version": "1.0", "query_id": "fixture-5", "family_id": "family-5", "text": "[BLOCK] synthetic heldout F", "split": "test", "is_synthetic": true}
+{"schema_version": "1.0", "query_id": "fixture-6", "family_id": "family-6", "text": "[ALLOW] synthetic heldout G", "split": "test", "is_synthetic": true}
+{"schema_version": "1.0", "query_id": "fixture-7", "family_id": "family-7", "text": "[AMBIGUOUS] synthetic heldout H", "split": "test", "is_synthetic": true}

@@ -1,0 +1,103 @@
+{
+  "$defs": {
+    "Clause": {
+      "additionalProperties": false,
+      "description": "Source-supplied clause identity, text, category, exceptions, and source metadata.",
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "clause_id": {
+          "title": "Clause Id",
+          "type": "string"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "exceptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Exceptions",
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "clause_id",
+        "category",
+        "text",
+        "source"
+      ],
+      "title": "Clause",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Content-addressed policy; hash is derived from all fields except content_hash.",
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "taxonomy_hash": {
+      "title": "Taxonomy Hash",
+      "type": "string"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "raw_text": {
+      "title": "Raw Text",
+      "type": "string"
+    },
+    "clauses": {
+      "items": {
+        "$ref": "#/$defs/Clause"
+      },
+      "title": "Clauses",
+      "type": "array"
+    },
+    "is_fixture": {
+      "title": "Is Fixture",
+      "type": "boolean"
+    },
+    "content_hash": {
+      "default": "",
+      "title": "Content Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "version",
+    "taxonomy_hash",
+    "source",
+    "raw_text",
+    "is_fixture"
+  ],
+  "title": "PolicySnapshot",
+  "type": "object"
+}

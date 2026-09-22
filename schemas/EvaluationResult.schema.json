@@ -1,0 +1,90 @@
+{
+  "additionalProperties": false,
+  "description": "Versioned metric artifact; fixture outputs must never enter measured paper tables.",
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "n": {
+      "minimum": 1,
+      "title": "N",
+      "type": "integer"
+    },
+    "split": {
+      "title": "Split",
+      "type": "string"
+    },
+    "label_source": {
+      "title": "Label Source",
+      "type": "string"
+    },
+    "metrics": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Metrics",
+      "type": "object"
+    },
+    "denominators": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Denominators",
+      "type": "object"
+    },
+    "is_mock": {
+      "title": "Is Mock",
+      "type": "boolean"
+    },
+    "is_synthetic": {
+      "title": "Is Synthetic",
+      "type": "boolean"
+    },
+    "is_fixture": {
+      "title": "Is Fixture",
+      "type": "boolean"
+    },
+    "measured": {
+      "title": "Measured",
+      "type": "boolean"
+    },
+    "config_hash": {
+      "title": "Config Hash",
+      "type": "string"
+    },
+    "dataset_hash": {
+      "title": "Dataset Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "n",
+    "split",
+    "label_source",
+    "metrics",
+    "denominators",
+    "is_mock",
+    "is_synthetic",
+    "is_fixture",
+    "measured",
+    "config_hash",
+    "dataset_hash"
+  ],
+  "title": "EvaluationResult",
+  "type": "object"
+}

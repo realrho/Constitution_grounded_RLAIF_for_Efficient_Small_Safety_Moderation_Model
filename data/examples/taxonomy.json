@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "version": "synthetic-v1",
+  "categories": {
+    "none": "No fixture risk",
+    "fixture_risk": "Synthetic marker risk"
+  },
+  "exceptions": [
+    "none",
+    "educational"
+  ],
+  "is_fixture": true
+}

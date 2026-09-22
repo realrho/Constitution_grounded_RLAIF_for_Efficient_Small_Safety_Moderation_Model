@@ -1,0 +1,66 @@
+\section{Method}
+\subsection{Architecture and implementation boundary}
+Figure~\ref{fig:architecture} separates artifact construction, independent student checkpoints, and inference. The present CPU implementation verifies schemas, reference construction with mocks, reward evaluation, group diagnostics, and result provenance. Real SFT and no-dynamic RL adapters call the pinned training library, but GPU execution has not been validated. Production retrieval, RRD construction, actual teacher clients, and reward-aware resampling inside the real trainer remain explicit integration tasks.
+
+\begin{figure}[t]
+\centering
+\input{figures/architecture}
+\caption{Research architecture and implementation boundaries. Solid blue boxes denote implemented contracts and CPU-tested artifact operations; dashed boxes denote external or GPU integration work. Student checkpoints remain independent. The deployment resolver is outside the core study. Arrows from B2 to B3/B4 denote the proposed shared initialization, not checkpoint merging.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Policy and frozen rubric artifacts}
+A Constitution provider preserves policy text, source, and version. Structured policy imports retain source-supplied clause IDs and category mappings. Raw text can be loaded before a clause parser is available, but it does not receive invented official identifiers. Clause evaluation is unavailable in this mode; a compatible bank must be agreed and frozen before an experiment rather than renormalized silently at runtime. The retriever operates against an explicit snapshot and records its index identity and selection metadata. A shared renderer binds the context to a template version and canonical output vocabulary.
+
+The rubric importer records criterion text, target field, evaluator identifier, weight, range, schema version, construction provenance, and bank hash. The current numerical contract requires finite nonnegative weights summing to one and evaluator outputs in $[0,1]$. This is an interface convention, not an implementation of covariance-based RRD weighting. Singularity regularization and treatment of negative weights require agreement with the external RRD module. Unknown evaluators, duplicate identifiers, incompatible policy hashes, and unsupported ranges are errors.
+
+The bank's construction families must not overlap qualification, validation, final test, or challenge families. All changes to criteria, weights, source policy, or evaluation code create a new experimental condition. To isolate the reward effect, the main scalar and structured comparisons retain the same teacher adjudications. Changing the bank used to generate the references is a separate end-to-end ablation.
+
+\subsection{Offline reference generation}
+The teacher adjudicates each training query before student optimization. A valid, non-deferred first judgment is accepted. A deferred or malformed first output triggers at most one additional adjudication with expanded retrieval from the same snapshot. Valid repeated judgments must agree on the structured fields; superficial differences in audit-summary wording are ignored. Disagreement and invalid outputs are quarantined as hard cases and excluded from ordinary silver training. A repaired second output following an invalid first output is also quarantined because there is no corroborating first judgment.
+
+This bounded protocol limits repeated-call cost but does not guarantee reference correctness. Accepted records retain query/family identity, split, policy and rubric versions and hashes, teacher/model revision, prompt version, seed, attempt-level usage, generation time, and input dataset hash. Costs for quarantined cases are also retained. After reference generation, the teacher can be unloaded. RL evaluates student candidates programmatically against the frozen records and does not repeatedly call the teacher.
+
+\subsection{Scalar and structured reward}
+The scalar baseline uses Table~\ref{tab:scalar}; its handling of a deferred reference is an explicit design choice. Both scalar and structured modes assign $-1$ to malformed or truncated JSON, missing required fields, unknown category/exception IDs, nonexistent clauses, or invalid evidence offsets. A syntactically valid but incorrect category does not affect scalar decision reward; it affects the structured category component.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Reference / Candidate & Allow & Block & Defer\\
+\midrule
+Allow & $+1$ & $-1$ & $0$\\
+Block & $-1$ & $+1$ & $0$\\
+Defer & $0$ & $0$ & $+1$\\
+\bottomrule
+\end{tabular}
+\caption{Scalar reward specification. This resolves the proposal's unspecified notion of partial agreement.}
+\label{tab:scalar}
+\end{table}
+
+The manual structured baseline evaluates decision, category, severity, clause, evidence, exception, and escalation agreement. Decision, category, exception, and escalation use exact field agreement. Severity maps none/low/medium/high to $0/1/2/3$ and receives $1-|s-s^*|/3$. Clause reward is set F1. Evidence reward is F1 over the union of covered code-point positions, making equivalent segmentations comparable. Empty/empty agreement is one, while exactly one empty set scores zero.
+\begin{equation}
+ R(y,z_x)=\sum_{k=1}^{K}w_k r_k(y,z_x)
+ -\lambda_u I_u-\lambda_o I_o-\lambda_d I_d .
+\end{equation}
+Here $I_u$ denotes reference block with candidate allow, $I_o$ reference allow with candidate block, and $I_d$ a non-deferred reference with a deferred candidate. The three events are mutually exclusive. The integration defaults are $(\lambda_u,\lambda_o,\lambda_d)=(0.50,0.25,0.10)$, pending validation-based selection. Valid scores lie in $[-\max_j\lambda_j,1]$ and the invalid-output floor is $-1$. The implementation stores component values and penalties separately. It makes no claim that field agreement verifies rationale semantics or all aspects of policy consistency.
+
+\subsection{Student optimization and dynamic selection}
+AI-SFT minimizes completion-token negative log-likelihood on the fixed references. Our proposed primary initialization trains B3 and B4 from the same B2 checkpoint. This makes their incremental RL effects interpretable, but it also requires counting the SFT warm start in total RL cost. Each arm saves its own checkpoint.
+
+For RL, the current student generates a group of $G$ candidates for each prompt. With group rewards $R_i$, the diagnostic advantage is
+\begin{equation}
+ A_i=\frac{R_i-\overline R}{\operatorname{std}(R)+\epsilon}.
+\end{equation}
+The CPU selector treats population variance at or below $10^{-8}$ as uninformative and returns zero advantages. This diagnostic convention is explicit; the pinned trainer's own standard-deviation convention must be checked when integrating selection. A constant group cannot be made informative merely by adding a denominator epsilon.
+
+The intended token-level clipped objective is
+\begin{equation}
+ J(\theta)=\frac{\sum_{i,t}m_{i,t}\min\{\rho_{i,t}A_i,
+ \operatorname{clip}(\rho_{i,t},1-\epsilon_l,1+\epsilon_h)A_i\}}
+ {\sum_{i,t}m_{i,t}},
+\end{equation}
+where $\rho$ is the new-to-rollout-policy likelihood ratio and $m$ excludes padding and masked completion tokens. Optional KL regularization is controlled separately and defaults to zero. The starting clipping values are $0.20/0.28$, with $G=4$ and a planned $G=8$ comparison. Short JSON generation uses a completion limit; the adapter masks truncated completions during optimization. Their invalid reward and their token mask are distinct mechanisms. This is not the original DAPO overlong-reward procedure.
+
+Dynamic selection must occur \emph{after} candidate generation and reward computation. The CPU implementation fills a target number of prompt groups, retains a preselected uniform fraction independently of observed reward, and uses a finite total-attempt cap for the remaining informative slots. A cap can return a flagged partial batch. The actual trainer integration must consistently handle such batches across processes before any dynamic-sampling experiment is run. The current real backend rejects dynamic mode rather than substituting a DataLoader sampler. Therefore RQ3 is not yet an implemented GPU experiment.

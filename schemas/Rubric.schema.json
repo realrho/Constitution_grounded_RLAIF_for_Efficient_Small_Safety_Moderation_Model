@@ -1,0 +1,53 @@
+{
+  "additionalProperties": false,
+  "description": "Executable evaluator binding; natural-language criteria alone do not define a score.",
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "rubric_id": {
+      "title": "Rubric Id",
+      "type": "string"
+    },
+    "criterion": {
+      "title": "Criterion",
+      "type": "string"
+    },
+    "target_field": {
+      "title": "Target Field",
+      "type": "string"
+    },
+    "evaluator_id": {
+      "title": "Evaluator Id",
+      "type": "string"
+    },
+    "weight": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Weight",
+      "type": "number"
+    },
+    "score_min": {
+      "default": 0.0,
+      "title": "Score Min",
+      "type": "number"
+    },
+    "score_max": {
+      "default": 1.0,
+      "title": "Score Max",
+      "type": "number"
+    }
+  },
+  "required": [
+    "rubric_id",
+    "criterion",
+    "target_field",
+    "evaluator_id",
+    "weight"
+  ],
+  "title": "Rubric",
+  "type": "object"
+}

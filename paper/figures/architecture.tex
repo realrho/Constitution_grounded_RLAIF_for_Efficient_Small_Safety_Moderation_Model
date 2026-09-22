@@ -1,0 +1,35 @@
+\begin{tikzpicture}[font=\scriptsize,>=Latex,
+ implemented/.style={draw=blue!60!black,fill=blue!5,rounded corners,align=center,minimum height=8mm,text width=29mm},
+ pending/.style={implemented,dashed,fill=white},
+ future/.style={draw=gray,dotted,align=center,text width=29mm,minimum height=8mm}]
+\node[implemented] (policy) at (0,0) {Policy snapshot\\and taxonomy};
+\node[pending] (rrd) at (4,0) {External RRD\\construction};
+\node[implemented] (bank) at (8,0) {Frozen bank\\evaluator registry};
+\node[pending] (retrieval) at (0,-1.4) {Query + external\\policy retrieval};
+\node[pending] (teacher) at (4,-1.4) {Offline teacher\\(mock client verified)};
+\node[implemented] (silver) at (8,-1.4) {Validated silver\\and hard-case split};
+\node[pending] (b2) at (0,-3.1) {AI-SFT\\B2 checkpoint};
+\node[pending] (b3) at (4,-3.1) {On-policy scalar RL\\B3 checkpoint};
+\node[pending] (b4) at (8,-3.1) {On-policy structured RL\\B4 checkpoint};
+\node[pending,text width=34mm] (eval) at (4,-4.7) {Human evaluation\\metrics + hashes};
+\draw[->] (policy) -- (rrd);
+\draw[->] (rrd) -- (bank);
+\draw[->] (policy) -- (retrieval);
+\draw[->] (retrieval) -- (teacher);
+\draw[->] (bank.south west) -- (teacher.north east);
+\draw[->] (bank.east) -- (10,0) -- node[right]{reward} (10,-3.1) -- (b4.east);
+\draw[->] (teacher) -- (silver);
+\draw[->] (silver.south) -- (b4.north);
+\draw[->] (silver.south west) -- (b3.north east);
+\draw[->] (silver.south west) -- (7.1,-2.1) -- (0,-2.1) -- (b2.north);
+\draw[->,dashed] (b2.east) -- node[above]{init.} (b3.west);
+\draw[->,dashed] (b2.south) -- (0,-3.8) -- (8,-3.8) -- (b4.south);
+\draw[->] (b2.south east) -- (eval.north west);
+\draw[->] (b3.south) -- (eval.north);
+\draw[->] (b4.south west) -- (eval.north east);
+\node[implemented,text width=38mm] (service) at (0,-6.2) {Inference caller supplies\\query + retrieved policy};
+\node[pending,text width=34mm] (chosen) at (4,-6.2) {One selected checkpoint\\allow / block / defer};
+\node[future] (web) at (8,-6.2) {Future web resolver\\defer only};
+\draw[->] (service) -- (chosen);
+\draw[->,dotted] (chosen) -- (web);
+\end{tikzpicture}

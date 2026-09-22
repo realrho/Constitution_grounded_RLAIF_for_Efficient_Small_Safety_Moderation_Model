@@ -1,0 +1,12 @@
+\section{Problem Formulation}
+Let $x$ be an original, unnormalized query, $P_v$ a policy snapshot with version $v$, and $C_x=\mathrm{Retrieve}(x,P_v)$ its rendered policy context. A student policy $\pi_\theta$ produces a structured output
+\begin{equation}
+ y=(d,c,s,p,e,u,r,a), \qquad y\sim\pi_\theta(\cdot\mid x,C_x),
+\end{equation}
+where $d$ is a decision, $c$ a category, $s$ severity, $p$ a set of policy-clause identifiers, $e$ evidence spans, $u$ an exception, $r$ a short audit summary, and $a$ an escalation reason. The decision space is $\{\mathrm{allow},\mathrm{block},\mathrm{defer}\}$. Category identifiers and exception vocabulary come from a separate versioned configuration. Their display names do not determine their canonical identity.
+
+The \texttt{defer} decision denotes abstention and routing, rather than a resolved safety classification. The core system returns its reason to the caller. An online web-context resolver is future work and does not contribute to the training or evaluation results proposed here. At inference time, the calling service supplies policy retrieval and rendering; these operations are not assumed to reside within student weights.
+
+Each evidence span specifies start and end Unicode code-point offsets and the exact corresponding substring of $x$. Intervals are half-open, refer to the original text before normalization, and may be adjacent but not overlapping. This contract prevents a syntactically plausible explanation from citing nonexistent evidence. It does not establish that the cited words semantically justify the decision. Similarly, clause existence and agreement are distinct from clause applicability. The audit summary is deliberately excluded from string-match reward and is not a chain-of-thought target.
+
+A qualified teacher generates a reference $z_x$ from $(x,C_x,G^*)$, where $G^*$ is a frozen rubric bank. AI-SFT and RL share the same accepted reference snapshot. The training target is agreement with a fallible AI reference, whereas the final evaluation target is independent human judgment. This separation is necessary to detect propagation of teacher errors.
