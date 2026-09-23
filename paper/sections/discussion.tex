@@ -1,0 +1,15 @@
+\section{Discussion, Limitations, and Ethics}
+\paragraph{Reference fidelity and reward interpretation.}
+Freezing adjudications prevents teacher scoring from changing during student training, but also freezes systematic errors. Repeated agreement is not independent correctness evidence. A student can optimize schema compliance and reference agreement without learning the intended policy semantics. Evidence validation detects nonexistent spans, not whether a span causally justifies a decision. Hidden canary cases, independently annotated challenge data, and qualitative error review remain necessary.
+
+\paragraph{External modules and method attribution.}
+The current integration fixture is intentionally small and manually constructed. It cannot establish the quality of the future retriever or RRD module. Likewise, a library loss choice does not reproduce every DAPO component. Dynamic trainer integration, QLoRA, model inference, and GPU resource measurements remain outstanding. These limitations restrict the claims supported by this version of the repository rather than being negative empirical findings about the proposed methods.
+
+\paragraph{Selection and taxonomy shift.}
+Filtering constant-reward groups can reweight the query distribution toward particular types of difficult or ambiguous examples. A uniform mixture reduces complete exclusion but does not prove that the resulting objective matches the original deployment distribution. We will evaluate on an unfiltered held-out distribution and disclose group-selection statistics. Taxonomy mismatches also limit comparisons across guard models. Mapped-subset performance must not be presented as full-policy coverage.
+
+\paragraph{Scope and operational uncertainty.}
+The study considers query-only moderation with a fixed policy snapshot. It cannot assess decisions that require content inspection, session history, changing entity context, or multimodal evidence. The planned web resolver introduces separate retrieval, privacy, latency, and source-reliability questions and is excluded from the core experiment. Deferral can reduce unsupported decisions but transfers work to another process whose capacity and cost must eventually be measured.
+
+\paragraph{Data stewardship and human work.}
+Real queries may contain sensitive information. Collection, access control, retention, and publication permissions must be settled before constructing the research corpus. The repository includes only small synthetic fixtures and excludes raw queries, credentials, large checkpoints, and runtime logs from version control. Annotators should receive task-specific guidance, appropriate support, and a mechanism to skip distressing material. No deployment decision should be justified by the mock integration results. Dataset and model licenses, final author names/order, and institutional affiliations remain to be confirmed rather than inferred from the draft.

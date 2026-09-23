@@ -1,0 +1,129 @@
+{
+  "$defs": {
+    "Rubric": {
+      "additionalProperties": false,
+      "description": "Executable evaluator binding; natural-language criteria alone do not define a score.",
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "rubric_id": {
+          "title": "Rubric Id",
+          "type": "string"
+        },
+        "criterion": {
+          "title": "Criterion",
+          "type": "string"
+        },
+        "target_field": {
+          "title": "Target Field",
+          "type": "string"
+        },
+        "evaluator_id": {
+          "title": "Evaluator Id",
+          "type": "string"
+        },
+        "weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Weight",
+          "type": "number"
+        },
+        "score_min": {
+          "default": 0.0,
+          "title": "Score Min",
+          "type": "number"
+        },
+        "score_max": {
+          "default": 1.0,
+          "title": "Score Max",
+          "type": "number"
+        }
+      },
+      "required": [
+        "rubric_id",
+        "criterion",
+        "target_field",
+        "evaluator_id",
+        "weight"
+      ],
+      "title": "Rubric",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "External frozen bank; imports validate evaluator support separately from schema validity.",
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "policy_hash": {
+      "title": "Policy Hash",
+      "type": "string"
+    },
+    "taxonomy_hash": {
+      "title": "Taxonomy Hash",
+      "type": "string"
+    },
+    "rubric_source": {
+      "enum": [
+        "fixture",
+        "manual",
+        "rrd"
+      ],
+      "title": "Rubric Source",
+      "type": "string"
+    },
+    "is_fixture": {
+      "title": "Is Fixture",
+      "type": "boolean"
+    },
+    "provenance": {
+      "additionalProperties": true,
+      "title": "Provenance",
+      "type": "object"
+    },
+    "construction_family_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Construction Family Ids",
+      "type": "array"
+    },
+    "rubrics": {
+      "items": {
+        "$ref": "#/$defs/Rubric"
+      },
+      "minItems": 1,
+      "title": "Rubrics",
+      "type": "array"
+    },
+    "content_hash": {
+      "default": "",
+      "title": "Content Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "version",
+    "policy_hash",
+    "taxonomy_hash",
+    "rubric_source",
+    "is_fixture",
+    "provenance",
+    "construction_family_ids",
+    "rubrics"
+  ],
+  "title": "RubricBank",
+  "type": "object"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "synthetic-cpu-integration",
+  "seed": 17,
+  "group_size": 4,
+  "target_groups": 4,
+  "max_attempted_groups": 12,
+  "uniform_fraction": 0.25,
+  "dynamic_sampling": true,
+  "reward_mode": "structured",
+  "backend": "mock"
+}

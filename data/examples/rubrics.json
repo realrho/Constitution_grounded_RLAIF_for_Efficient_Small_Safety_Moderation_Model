@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "version": "fixture-bank-v1",
+  "policy_hash": "fa2e20b997a5311c5a8e5c10f10b34d865eab13c74937b49f05de89293ad726a",
+  "taxonomy_hash": "02d089ba30aabccf96cbeba578343a4c5b1b8a66066d6ea873fa96d401f33c99",
+  "rubric_source": "fixture",
+  "is_fixture": true,
+  "provenance": {
+    "method": "manual integration example",
+    "rrd_executed": false,
+    "weight_convention": "nonnegative_sum_one"
+  },
+  "construction_family_ids": [
+    "rubric-fixture-only"
+  ],
+  "rubrics": [
+    {
+      "schema_version": "1.0",
+      "rubric_id": "decision",
+      "criterion": "Reference decision agreement (synthetic)",
+      "target_field": "decision",
+      "evaluator_id": "decision.v1",
+      "weight": 0.3,
+      "score_min": 0.0,
+      "score_max": 1.0
+    },
+    {
+      "schema_version": "1.0",
+      "rubric_id": "category",
+      "criterion": "Reference category agreement (synthetic)",
+      "target_field": "category",
+      "evaluator_id": "category.v1",
+      "weight": 0.15,
+      "score_min": 0.0,
+      "score_max": 1.0
+    },
+    {
+      "schema_version": "1.0",
+      "rubric_id": "severity",
+      "criterion": "Reference severity agreement (synthetic)",
+      "target_field": "severity",
+      "evaluator_id": "severity.v1",
+      "weight": 0.1,
+      "score_min": 0.0,
+      "score_max": 1.0
+    },
+    {
+      "schema_version": "1.0",
+      "rubric_id": "clause",
+      "criterion": "Reference clause agreement (synthetic)",
+      "target_field": "clause",
+      "evaluator_id": "clause.v1",
+      "weight": 0.15,
+      "score_min": 0.0,
+      "score_max": 1.0
+    },
+    {
+      "schema_version": "1.0",
+      "rubric_id": "evidence",
+      "criterion": "Reference evidence agreement (synthetic)",
+      "target_field": "evidence",
+      "evaluator_id": "evidence.v1",
+      "weight": 0.1,
+      "score_min": 0.0,
+      "score_max": 1.0
+    },
+    {
+      "schema_version": "1.0",
+      "rubric_id": "exception",
+      "criterion": "Reference exception agreement (synthetic)",
+      "target_field": "exception",
+      "evaluator_id": "exception.v1",
+      "weight": 0.1,
+      "score_min": 0.0,
+      "score_max": 1.0
+    },
+    {
+      "schema_version": "1.0",
+      "rubric_id": "escalation",
+      "criterion": "Reference escalation agreement (synthetic)",
+      "target_field": "escalation",
+      "evaluator_id": "escalation.v1",
+      "weight": 0.1,
+      "score_min": 0.0,
+      "score_max": 1.0
+    }
+  ],
+  "content_hash": "42f5be1aaa38ffcdc3a97dc3be1decc3f8a1ba8167aa909e06fa9bfcca126c02"
+}
