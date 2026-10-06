@@ -1,0 +1,45 @@
+{
+  "bundle_version": "research-query-policy-2026-10-06-draft1",
+  "status": "research_draft_pending_human_review",
+  "training_approved": false,
+  "drive_file_id": "19yCZcB-SYqLwubU--bTH4sH9fmGyg6hG",
+  "workbook_sha256": "e9e03112c4c7f1c983b50ee3d23a466b80fc8f4b2c0c610cfe470fc85a2bcada",
+  "drive_modified_at": "2026-10-06T05:54:02.624Z",
+  "retrieved_date": "2026-10-06",
+  "original_collection_date": null,
+  "policy_hash": "29a620914b25dd49cf11b05aa68a67a271d9c0c9677876180b24099fa15656ea",
+  "taxonomy_hash": "c13d21d42cd29915ed81b6e84fc335ba4e3c05957e28a7258e3137c12eda1119",
+  "counts": {
+    "source_records": 85,
+    "roles": {
+      "core_harm": 53,
+      "extension_only": 8,
+      "exception_framework": 2,
+      "excluded_operations": 21,
+      "query_scope_reference": 1
+    },
+    "platforms_all": {
+      "YouTube": 22,
+      "Instagram": 27,
+      "TikTok": 36
+    },
+    "clauses": 24,
+    "exception_records": 126
+  },
+  "reviewers": [],
+  "limitations": [
+    "Workbook mapping is an AI draft; 63 human checks are blank.",
+    "Full original policy archives and collection timestamps are absent.",
+    "TikTok Korean accordion detail was not collected, per workbook.",
+    "Live checks are selective; source version claims are not independently certified."
+  ],
+  "files_sha256": {
+    "rules.json": "5cadf2a52f73d82f5a763510f4ab5739fa5b7e44d817b49cd606f1070004c5b0",
+    "taxonomy.json": "09fd58f2cd1f3e2d19236b075e755bf9714f84bdd21efb3156b28d3cfb4c7825",
+    "source_inventory.json": "3132c90941b0b470b7e790c12d01567cabed641bcec55520354d11cb79bae012",
+    "crosswalk.json": "892711cc66e46c11c1ae32bbd7e1185699a044e37045690bd34b8d9eee1f2f68",
+    "exceptions.json": "60950d9360584120f9ea03b2b2d4098613a9df21290e906be51ad260fc5c5e38",
+    "policy.json": "2695409b983d890bd147e3a51e33c516360cda14e937217cf6868cd23efb7e39",
+    "source_audit.json": "c3877e87b9775c62f59b05bb4ae602bd56f44900b37af2e092ebbda1da9d45b5"
+  }
+}

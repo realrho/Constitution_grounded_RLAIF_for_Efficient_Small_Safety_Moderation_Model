@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "version": "research-taxonomy-2026-10-06-draft1",
+  "is_fixture": false,
+  "categories": {
+    "none": "none",
+    "high_risk_regulated": "High risk & Regulated Activities",
+    "violent_behaviors_dangerous_actors": "Violent Behaviors & Dangerous Actors",
+    "deceptive_behaviors": "Deceptive Behaviors",
+    "exploitation_abuse": "Exploitation & Abuse",
+    "harassment_hateful_behaviors": "Harassment & Hateful Behaviors",
+    "harmful_misinformation": "Harmful Misinformation",
+    "mental_health": "Mental Health",
+    "civic_integrity": "Civic Integrity",
+    "nudity_sexual_activity": "Nudity & Sexual Activity",
+    "shocking_graphic_content": "Shocking & Graphic Content"
+  },
+  "exceptions": [
+    "none",
+    "educational",
+    "documentary_news",
+    "scientific",
+    "artistic",
+    "counter_speech",
+    "other"
+  ]
+}

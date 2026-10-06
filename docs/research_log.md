@@ -68,3 +68,14 @@ venue-neutral 영어 article 초안을 작성했다. pdfLaTeX + BibTeX + pdfLaTe
 실제 병목은 Teacher generation token, Student의 G배 rollout과 버린 resampling,
 context/KV-cache와 학습 parameter/optimizer memory다. CPU reference loader도 현재 O(N) 메모리이므로
 본 데이터 규모에서는 streaming/chunking이 필요하다.
+# 2026-10-06 정책 통합 및 RRD 공동 작업 자료
+
+- Drive의 `policy_groups.xlsx` 11개 시트 확인. 원본 SHA-256과 수정 시각은 `policies/research_v1/manifest.json`에 기록.
+- 63개 분석 기록 + 22개 운영 기록을 53 core / 2 exception / 1 query-scope / 8 extension / 21 excluded로 정리.
+- 10개 위해 범주, 16개 위해 그룹, 24개 연구 조항, 126개 예외 기록. 공식 ID와 연구 ID를 구분.
+- 원문 전수·사람 검수 완료는 주장하지 않음. source audit와 승인 대기 상태를 보존.
+- 수집·선정·query 변환의 한국어 방법 문서와 영어 논문 Section 4 추가. RRD 구성 handoff를 Method에 추가.
+- 36장 편집 가능한 PPT 및 36개 출처 포함 발표자 노트 작성. 전 슬라이드 렌더 시각 검토 완료.
+- 30개 unittest 통과. 정책 hash·출처 연결·예외 수·초안 학습 승인 거부 검증. GPU/model training은 수행하지 않음.
+- pdfLaTeX/BibTeX 논문 빌드 15쪽, 전 페이지 시각 검토. undefined reference/citation 및 overfull 경고 없음.
+- 기존 `output/pptx/성지원님_프로젝트_학습가이드.pptx`는 변경·추가 staging하지 않음.

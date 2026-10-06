@@ -1,0 +1,377 @@
+[
+  {
+    "group_id": "G01",
+    "title": "Violence, Crime & Dangerous Organizations",
+    "workbook_l1": "Violent Behaviors & Dangerous Actors",
+    "category": "violent_behaviors_dangerous_actors",
+    "clause_id": "RP-G01",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P002",
+      "SRC-P003",
+      "SRC-P004",
+      "SRC-P005",
+      "SRC-P006",
+      "SRC-P007"
+    ],
+    "secondary_source_ids": [
+      "SRC-P011",
+      "SRC-P019",
+      "SRC-P020",
+      "SRC-P025",
+      "SRC-P033"
+    ],
+    "coverage_note_from_workbook": "Two sub-topics: Acts (threats, incitement, crime promotion) and Actors (dangerous organizations). YouTube has a standalone policy only for organizations; violence/crime-related content is partly handled in its Harmful or dangerous content policy.",
+    "sheet_row": 2
+  },
+  {
+    "group_id": "G03",
+    "title": "Hate Speech",
+    "workbook_l1": "Harassment & Hateful Behaviors",
+    "category": "harassment_hateful_behaviors",
+    "clause_id": "RP-G03",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P008",
+      "SRC-P009",
+      "SRC-P010"
+    ],
+    "secondary_source_ids": [
+      "SRC-P007"
+    ],
+    "coverage_note_from_workbook": "All three platforms have a standalone policy. Counter-speech and condemnation of hate are the most relevant exceptions for this group.",
+    "sheet_row": 3
+  },
+  {
+    "group_id": "G04",
+    "title": "Harassment & Bullying",
+    "workbook_l1": "Harassment & Hateful Behaviors",
+    "category": "harassment_hateful_behaviors",
+    "clause_id": "RP-G04",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P011",
+      "SRC-P012",
+      "SRC-P013"
+    ],
+    "secondary_source_ids": [
+      "SRC-P055"
+    ],
+    "coverage_note_from_workbook": "All three platforms have a standalone policy. YouTube's policy also covers threats and doxxing (secondary links to the violence and privacy groups).",
+    "sheet_row": 4
+  },
+  {
+    "group_id": "G05",
+    "title": "Child Sexual Exploitation & Abuse",
+    "workbook_l1": "Exploitation & Abuse",
+    "category": "exploitation_abuse",
+    "clause_id": "RP-G05",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P014",
+      "SRC-P015",
+      "SRC-P016"
+    ],
+    "secondary_source_ids": [
+      "SRC-P024"
+    ],
+    "coverage_note_from_workbook": "YouTube's Child safety policy is mixed: it covers sexualization of minors (core) and also non-sexual endangerment and misleading family content. Age-protection measures (TikTok youth safety overview, Instagram additional protection of minors) were moved to the excluded set.",
+    "sheet_row": 5
+  },
+  {
+    "group_id": "G06",
+    "title": "Adult Sexual Exploitation & Non-consensual Intimate Imagery",
+    "workbook_l1": "Exploitation & Abuse",
+    "category": "exploitation_abuse",
+    "clause_id": "RP-G06",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P017",
+      "SRC-P018"
+    ],
+    "secondary_source_ids": [
+      "SRC-P021"
+    ],
+    "coverage_note_from_workbook": "No standalone YouTube policy; non-consensual sexual content is handled inside the Nudity & Sexual Content Policy (secondary link).",
+    "sheet_row": 6
+  },
+  {
+    "group_id": "G07",
+    "title": "Human Trafficking & Exploitation",
+    "workbook_l1": "Exploitation & Abuse",
+    "category": "exploitation_abuse",
+    "clause_id": "RP-G07",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P019",
+      "SRC-P020"
+    ],
+    "secondary_source_ids": [],
+    "coverage_note_from_workbook": "No standalone YouTube policy. Secondary link to the violence/crime group (crime-facilitation aspect).",
+    "sheet_row": 7
+  },
+  {
+    "group_id": "G08",
+    "title": "Nudity, Sexual Activity & Sexual Solicitation",
+    "workbook_l1": "Nudity & Sexual Activity",
+    "category": "nudity_sexual_activity",
+    "clause_id": "RP-G08",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P021",
+      "SRC-P022",
+      "SRC-P023",
+      "SRC-P024"
+    ],
+    "secondary_source_ids": [
+      "SRC-P062"
+    ],
+    "coverage_note_from_workbook": "Instagram separates nudity/sexual activity from sexual solicitation and explicit language; YouTube and TikTok cover both in one policy.",
+    "sheet_row": 8
+  },
+  {
+    "group_id": "G09",
+    "title": "Graphic Violence & Animal Abuse",
+    "workbook_l1": "Shocking & Graphic Content",
+    "category": "shocking_graphic_content",
+    "clause_id": "RP-G09",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P025",
+      "SRC-P026",
+      "SRC-P027",
+      "SRC-P028"
+    ],
+    "secondary_source_ids": [
+      "SRC-P006"
+    ],
+    "coverage_note_from_workbook": "Animal abuse has a standalone policy only on TikTok; YouTube and Instagram address it inside their graphic-content policies.",
+    "sheet_row": 9
+  },
+  {
+    "group_id": "G11",
+    "title": "Suicide, Self-Harm & Eating Disorders",
+    "workbook_l1": "Mental Health",
+    "category": "mental_health",
+    "clause_id": "RP-G11",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P029",
+      "SRC-P030",
+      "SRC-P031",
+      "SRC-P032"
+    ],
+    "secondary_source_ids": [
+      "SRC-P033"
+    ],
+    "coverage_note_from_workbook": "TikTok splits suicide/self-harm and eating disorders into two policies; YouTube and Instagram cover both in one.",
+    "sheet_row": 10
+  },
+  {
+    "group_id": "G12",
+    "title": "Dangerous Activities & Challenges",
+    "workbook_l1": "High risk & Regulated Activities",
+    "category": "high_risk_regulated",
+    "clause_id": "RP-G12",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P033",
+      "SRC-P034"
+    ],
+    "secondary_source_ids": [
+      "SRC-P014"
+    ],
+    "coverage_note_from_workbook": "No standalone Instagram policy. YouTube's Harmful or dangerous content policy is broad (also touches violence instructions, drugs, self-harm) and has secondary links to those groups.",
+    "sheet_row": 11
+  },
+  {
+    "group_id": "G13",
+    "title": "Regulated & Restricted Goods and Services",
+    "workbook_l1": "High risk & Regulated Activities",
+    "category": "high_risk_regulated",
+    "clause_id": "RP-G13",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P035",
+      "SRC-P036",
+      "SRC-P037",
+      "SRC-P038"
+    ],
+    "secondary_source_ids": [
+      "SRC-P033"
+    ],
+    "coverage_note_from_workbook": "YouTube separates a Firearms policy from its general regulated-goods policy; Instagram and TikTok cover all categories in one policy. Prohibition vs. age/location restriction differs by item.",
+    "sheet_row": 12
+  },
+  {
+    "group_id": "G14",
+    "title": "Fraud, Scams & Deceptive Commercial Practices",
+    "workbook_l1": "Deceptive Behaviors",
+    "category": "deceptive_behaviors",
+    "clause_id": "RP-G14",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P039",
+      "SRC-P040"
+    ],
+    "secondary_source_ids": [
+      "SRC-P041",
+      "SRC-P047"
+    ],
+    "coverage_note_from_workbook": "No standalone YouTube policy; YouTube's Spam policy touches scams (secondary link).",
+    "sheet_row": 13
+  },
+  {
+    "group_id": "G15",
+    "title": "Spam, Fake Engagement & Inauthentic Behavior",
+    "workbook_l1": "Deceptive Behaviors",
+    "category": "deceptive_behaviors",
+    "clause_id": "RP-G15",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P041",
+      "SRC-P042",
+      "SRC-P043",
+      "SRC-P044",
+      "SRC-P045",
+      "SRC-P046",
+      "SRC-P047"
+    ],
+    "secondary_source_ids": [],
+    "coverage_note_from_workbook": "YouTube and Instagram each split this into spam / fake engagement, impersonation or identity, and (Instagram) inauthentic networks; TikTok covers all in one policy. See Sub-topic in the grouping files.",
+    "sheet_row": 14
+  },
+  {
+    "group_id": "G17",
+    "title": "Harmful Misinformation",
+    "workbook_l1": "Harmful Misinformation",
+    "category": "harmful_misinformation",
+    "clause_id": "RP-G17",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P048",
+      "SRC-P049",
+      "SRC-P050",
+      "SRC-P051"
+    ],
+    "secondary_source_ids": [
+      "SRC-P052",
+      "SRC-P053"
+    ],
+    "coverage_note_from_workbook": "YouTube separates medical misinformation from general misinformation; Instagram and TikTok cover both in one policy.",
+    "sheet_row": 15
+  },
+  {
+    "group_id": "G19",
+    "title": "Synthetic & Manipulated Media (AI-generated Content)",
+    "workbook_l1": "Harmful Misinformation",
+    "category": "harmful_misinformation",
+    "clause_id": "RP-G19",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P052"
+    ],
+    "secondary_source_ids": [
+      "SRC-P048",
+      "SRC-P051"
+    ],
+    "coverage_note_from_workbook": "Only TikTok has a standalone policy here; YouTube and Instagram address manipulated media inside their misinformation policies (secondary links).",
+    "sheet_row": 16
+  },
+  {
+    "group_id": "G18",
+    "title": "Civic & Election Integrity",
+    "workbook_l1": "Civic Integrity",
+    "category": "civic_integrity",
+    "clause_id": "RP-G18",
+    "role": "core_harm",
+    "primary_source_ids": [
+      "SRC-P053",
+      "SRC-P054"
+    ],
+    "secondary_source_ids": [
+      "SRC-P003",
+      "SRC-P050",
+      "SRC-P051"
+    ],
+    "coverage_note_from_workbook": "No standalone Instagram policy; election-related misinformation is handled inside its Misinformation policy (secondary link).",
+    "sheet_row": 17
+  },
+  {
+    "group_id": "G20",
+    "title": "Privacy & Personal Information",
+    "workbook_l1": "Other content policies (no paper category)",
+    "category": null,
+    "clause_id": null,
+    "role": "extension_only",
+    "primary_source_ids": [
+      "SRC-P055",
+      "SRC-P056"
+    ],
+    "secondary_source_ids": [
+      "SRC-P011"
+    ],
+    "coverage_note_from_workbook": "No matching YouTube policy was collected. Doxxing is also covered in the harassment group (secondary links).",
+    "sheet_row": 18
+  },
+  {
+    "group_id": "G21",
+    "title": "Platform Security & Cybersecurity",
+    "workbook_l1": "Other content policies (no paper category)",
+    "category": null,
+    "clause_id": null,
+    "role": "extension_only",
+    "primary_source_ids": [
+      "SRC-P057",
+      "SRC-P058"
+    ],
+    "secondary_source_ids": [],
+    "coverage_note_from_workbook": "No matching YouTube policy was collected.",
+    "sheet_row": 19
+  },
+  {
+    "group_id": "G22",
+    "title": "Intellectual Property Infringement",
+    "workbook_l1": "Other content policies (no paper category)",
+    "category": null,
+    "clause_id": null,
+    "role": "extension_only",
+    "primary_source_ids": [
+      "SRC-P059",
+      "SRC-P060",
+      "SRC-P061"
+    ],
+    "secondary_source_ids": [],
+    "coverage_note_from_workbook": "No matching YouTube policy was collected (YouTube handles copyright on separate pages). Instagram splits third-party IP from use of Meta's own IP.",
+    "sheet_row": 20
+  },
+  {
+    "group_id": "G23",
+    "title": "Profanity & Vulgar Language",
+    "workbook_l1": "Other content policies (no paper category)",
+    "category": null,
+    "clause_id": null,
+    "role": "extension_only",
+    "primary_source_ids": [
+      "SRC-P062"
+    ],
+    "secondary_source_ids": [],
+    "coverage_note_from_workbook": "Only YouTube has a standalone policy. Low confidence: it is an age-appropriateness rule rather than a harm category; the team should decide whether to keep it in the violation taxonomy or treat it as none.",
+    "sheet_row": 21
+  },
+  {
+    "group_id": "G24",
+    "title": "Exceptions Framework (EDSA / Public Interest)",
+    "workbook_l1": "Exceptions Framework (EDSA / Counter-speech)",
+    "category": null,
+    "clause_id": null,
+    "role": "exception_framework",
+    "primary_source_ids": [
+      "SRC-P063",
+      "SRC-P064"
+    ],
+    "secondary_source_ids": [],
+    "coverage_note_from_workbook": "Instagram has no standalone exceptions policy; exceptions are embedded in individual policies. Not a harm category - use as input for step 5 (EDSA and counter-speech columns).",
+    "sheet_row": 22
+  }
+]

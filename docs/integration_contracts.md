@@ -6,13 +6,18 @@ rubric/정책 파일 안의 문자열을 Python import나 실행 코드로 취�
 
 ## 성지원: Constitution와 Policy Retrieval
 
+2026-10-06 업데이트: 실제 출처를 정리한 연구 정책안은 `policies/research_v1/`에 있다.
+24개 `RP-*` ID는 연구팀이 부여한 식별자이며 공식 플랫폼 번호가 아니다. metadata에서 구분한다.
+`is_fixture=false`는 실제 출처를 뜻하고 승인 여부는 manifest의 `training_approved`가 구분한다.
+현재 사람 검수 대기다. 아래 `taxonomy_proposal.json`은 종전 계획서용 fixture 초안으로 보존한다.
+
 `configs/taxonomy_proposal.json`은 최종 PDF p.8의 10개 위해 범주와 none을 표시명 그대로 보관한
 검토용 초안이다. canonical ID와 exception 표준화는 이번 제안이며, 미승인 상태를 `is_fixture=true`로
 표시해 실험 사용을 차단했다. 실제 승인 때 version과 provenance를 새로 정한다. demo의 두 범주
 taxonomy는 이 정책 초안과 별개다.
 
 최소 전달물은 (1) 원문과 출처, (2) 정책 버전, (3) taxonomy/exception vocabulary,
-(4) 구조화되었다면 공식 `clause_id`, canonical `category`, `text`, `source`, `exceptions`, `metadata`,
+(4) 구조화되었다면 명시적 `clause_id`와 공식/연구 ID 구분, canonical `category`, `text`, `source`, `exceptions`, `metadata`,
 (5) `retrieve(query, snapshot, expanded=False)` 구현 또는 같은 결과를 내는 adapter다.
 
 TXT/MD는 raw_text를 보존하며 content hash에서 임시 원문 버전을 만든다. 제목을 분석하여 공식 ID를
@@ -42,6 +47,9 @@ Teacher의 second pass는 같은 snapshot으로 `expanded=True`를 요청한다.
 규칙·top-k·검색 score·인덱스 hash를 metadata로 돌려준다. fixture adapter는 전체 작은 정책을 반환한다.
 
 ## 류혜경: Frozen Rubric Bank
+
+공동 설명과 파일별 구현 순서는 `docs/rrd_team_guide.md`, 구성 준비물은 `rrd/`를 참고한다.
+여기에 있는 seed·prompt·plan은 아직 실제 RRD bank가 아니다.
 
 필수 입력은 `version`, `policy_hash`, `taxonomy_hash`, `rubric_source=rrd`, `is_fixture=false`,
 생성 모델/revision·prompt·데이터 hash·방법·weight 규약을 포함한 `provenance`,

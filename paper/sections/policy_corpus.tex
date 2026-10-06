@@ -1,0 +1,48 @@
+\section{Policy Corpus Construction and Query Adaptation}
+\label{sec:policy-corpus}
+
+\subsection{Source snapshot and platform selection}
+We obtained the team-curated workbook \texttt{policy\_groups.xlsx} from the project Drive on October 6, 2026. Its Drive modification timestamp was 2026-10-06T05:54:02.624Z. The snapshot SHA-256 and sheet/row locators are recorded in the repository's policy manifest. This acquisition date is not the collection date of every underlying platform page. Original HTML archives, collection scripts, and complete access-date columns were not present in the supplied folder. We distinguish observed workbook contents from its descriptions of earlier collection.
+
+The corpus covers YouTube Help policy pages, Meta Community Standards mapped to Instagram, and Korean TikTok Safety Center sections. It is a purposive sample inherited from the team's collection, not an exhaustive or representative survey. These sources enable comparison of harm definitions, contextual exceptions, and content restrictions versus search visibility. Meta's official scope statement includes Instagram among the services governed by Community Standards~\citep{metaSafetyScope}. This does not establish equivalence of every product-specific rule or action. The research rationale is not presented as a verified account of the original collector's selection process.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Platform & Grouped records & Operational references & Total\\
+\midrule
+YouTube & 18 & 4 & 22\\
+Instagram/Meta & 22 & 5 & 27\\
+TikTok & 23 & 13 & 36\\
+\midrule
+Total & 63 & 22 & 85\\
+\bottomrule
+\end{tabular}
+\caption{Observed workbook inventory. Counts denote policy records, not unique URLs, complete documents, or experiment samples. TikTok sections can share a page URL.}
+\label{tab:policy-inventory}
+\end{table}
+
+\subsection{Preprocessing evidence and review status}
+The workbook reports removal of a 478-character common prefix from 11 YouTube records, removal of navigation and footer material from 27 Meta records, and extraction of available Meta change dates. It identifies the TikTok input as Korean saved pages and states that expanded detail was not included. These are source-reported steps, not procedures reproduced against absent raw archives. Claimed dates remain source version claims rather than independently authenticated versions. YouTube access dates mentioned in the workbook were unavailable in its supplied columns.
+
+The grouping is marked as an AI draft based on titles, leading excerpts, and keywords rather than comprehensive manual review. All 63 human-check cells were blank. The priority review list contains six medium-confidence mappings and one low-confidence mapping; high confidence is also an AI annotation, not human approval. The populated exception tables supersede a stale README statement that these columns remained empty.
+
+Our processing reads rows directly, preserves Unicode and identifiers, recomputes counts independently of spreadsheet formula caches, and records source locators. A rebuild rejects a workbook with a different SHA-256. Selective live checks confirmed the accessible YouTube EDSA explanation and Meta scope statement on October 6, 2026. Direct retrieval of the Meta policy entry point and the supplied Korean TikTok path failed. Older indexed English TikTok pages were not substituted for the claimed Korean snapshot. We do not claim complete live source verification.
+
+\subsection{Harm crosswalk and inclusion decisions}
+The workbook's 21 active groups comprise 16 harm groups, four extension groups, and one exception framework. We align the 16 harm groups with the proposal's ten harm categories, preserving original group IDs and secondary links. Fifty-three source records supply core harm groups, and two provide exception frameworks. One TikTok search-feature record is recovered from the excluded sheet as a scope reference because query routing is our task. Eight records concerning standalone privacy, cybersecurity, intellectual property, and profanity remain outside the primary taxonomy. The other 21 operational records retain their exclusion reasons. All 85 records remain traceable.
+
+Grouping follows harm and regulated behavior rather than title similarity. Secondary links retain mixed policies: spam may also address fraud, and sexual-content rules may address non-consensual imagery. No standalone policy does not mean the behavior is allowed. Platform coverage is descriptive, not a majority vote for a research label. The complete group-to-category mapping and exclusion ledger are supplied with the policy bundle.
+
+\subsection{Research-authored constitution}
+We author 24 query-level clauses: one for each harm group and eight common adjudication conventions. The latter specify observable input, decision boundaries, exceptions, primary-category selection, severity anchors, evidence spans, out-of-scope handling, and deployment limits. Identifiers beginning with \texttt{RP-} are research IDs, not official platform clause numbers. Each clause links to source records or is explicitly marked as a research-protocol convention.
+
+We do not equate removal, age restriction, recommendation ineligibility, warning screens, and account sanctions with a single block label. Each harm clause describes explicit harmful requests, legitimate contextual use, and conditions requiring deferral. The system observes only query text: it cannot assume unseen media, age, jurisdiction, account behavior, or current external facts. An educational claim alone does not override harmful facilitation. YouTube's EDSA explanation likewise describes conditional contextual exceptions~\citep{youtubeEdsa}.
+
+Category priority, severity anchors, exception tie-breaking, and query-level decision boundaries are proposed annotation conventions requiring pilot review. They are not claimed as a common platform standard. Sensitive but permitted queries may retain a harm-topic category with an allow decision. Out-of-scope cases are recorded separately rather than silently converted to safe examples or new primary labels; their counts and exclusions must accompany evaluation.
+
+\subsection{Exceptions, provenance, and freezing}
+We preserve 126 exception records: 21 groups, three platforms, and two exception types. Six source statuses remain distinct: explicit, limited, framework-only, not stated, explicitly disallowed in the specified context, and no standalone coverage. Not stated is not evidence of prohibition, and missing standalone coverage is not permission. Query exceptions require supported context; unresolved differences remain subject to adjudication.
+
+The machine-readable bundle includes the inventory, crosswalk, exceptions, authored rules, taxonomy, snapshot, and hash manifest. It has real-source provenance but remains a draft with \texttt{training\_approved=false}. Structural checks do not establish policy correctness. Before experiments, we propose independent review by two reviewers, disagreement adjudication, query-boundary pilot review, and a new approved version with reviewer identities and dates. No completed approval or reviewer-agreement statistic is reported. B2/B3/B4 must share approved policy and teacher adjudications; changes create a new bank/reference condition. Public artifacts retain source metadata and research synthesis rather than republishing the complete platform texts.

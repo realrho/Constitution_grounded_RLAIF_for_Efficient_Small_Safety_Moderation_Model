@@ -29,10 +29,15 @@ python scripts/adapter_example.py
 
 `runs/`에는 고정 입력, silver/hard-case JSONL, 시도한 모든 rollout과 채택 목록,
 보상 내역, 평가 JSON, SHA-256 manifest를 기록합니다. 재개 시 변경된 입력은 거부합니다.
-모든 CPU 산출물은 `mock/synthetic/fixture`로 표시하며 논문 실험 결과로 내보낼 수 없습니다.
+현재 CPU demo 산출물은 `mock/synthetic/fixture`로 표시하며 논문 실험 결과로 내보낼 수 없습니다.
+CPU에서 계산했다는 사실 자체가 실험 결과의 진위를 결정하지는 않습니다.
 
 ## 읽을 문서
 
+- [실험용 Policy Constitution와 출처 목록](policies/research_v1/README.md)
+- [정책 수집·선정·query 변환 방법](docs/policy_collection_methodology.md)
+- [RRD 공동 이해·파일별 구현 가이드](docs/rrd_team_guide.md)
+- [팀 RRD 설명 PPT (36장)](output/pptx/rrd_team_guide_2026-10-06.pptx)
 - [아키텍처와 구현 상태](docs/architecture.md)
 - [팀원별 연결 계약과 예제](docs/integration_contracts.md)
 - [계획서 감사 및 보완 사항](docs/proposal_audit.md)
@@ -46,12 +51,12 @@ python scripts/adapter_example.py
 
 | 구분 | 현재 상태 |
 |---|---|
-| 공통 schema, 정책 원문/구조화 loader, frozen rubric importer | CPU 구현·검증 |
+| 공통 schema, 정책 원문/구조화 loader, frozen rubric importer | GPU 없이 로직 검증 완료 |
 | mock reference, 보상, group diagnostics, 평가, artifact export gate | CPU 구현·검증 |
 | 실제 SFT / DAPO-style no-dynamic TRL 학습 | 실제 `train()`/저장/재개 코드 작성, GPU 실행 미검증 |
-| reward 이후 bounded Dynamic Sampling | CPU selector 검증, 실제 TRL 연결은 명시적으로 실행 차단 |
-| 성지원 Policy Retrieval/Constitution | 외부 모듈 계약·예제 준비, 알고리즘 미구현 |
-| 류혜경 RRD decomposition/filtering/weighting | 외부 bank importer 준비, 실제 RRD 결과 대기 |
+| reward 이후 bounded Dynamic Sampling | 그룹 선별 로직 검증, 실제 TRL 연결은 명시적으로 실행 차단 |
+| Policy Constitution / 성지원 Policy Retrieval | 3플랫폼 출처 85건·연구 조항 24개 정리, 사람 검수 대기 / 실제 검색기 미구현 |
+| 류혜경 RRD decomposition/filtering/weighting | seed·prompt·작업 계약·PPT 준비, 실제 RRD 생성·가중 결과 대기 |
 | Teacher 모델 호출·qualification / 공개 guard 실행 / Human Gold 수집 | 실험 단계 작업 |
 | QLoRA·vLLM·분산 최적화 / web resolver | 미구현; resolver는 future work |
 

@@ -1,0 +1,181 @@
+{
+  "data_quality": [
+    {
+      "_row": 2,
+      "Platform": "YouTube",
+      "Issue / action": "본문 앞 공통 문단 478자 제거 (11개 정책)",
+      "Affected policies": "Fake engagement policy; Nudity & Sexual Content Policy; Thumbnails policy; Child safety policy; Suicide, self-harm, and eating disorders policy; Vulgar language policy; Violent or graphic content policies; Violent extremist or criminal organizations policy; Hate speech policy; Harassment & cyberbullying policies; Illegal or regulated goods or services policies"
+    },
+    {
+      "_row": 3,
+      "Platform": "Instagram",
+      "Issue / action": "상단 내비게이션/변경 이력 및 하단 안내 문구 제거, 최근 변경일 추출 (27개 정책)",
+      "Affected policies": null
+    },
+    {
+      "_row": 4,
+      "Platform": "TikTok",
+      "Issue / action": "수집본 버전: 게시일: 2026년 8월 25일 / 시행일: 2026년 9월 24일 (공식 사이트에서 직접 저장한 한국어 페이지). 영어 원문이 아니며 '자세한 정보' 펼침 내용은 포함되지 않음",
+      "Affected policies": "TikTok 23개 전체"
+    },
+    {
+      "_row": 5,
+      "Platform": "YouTube",
+      "Issue / action": "원본 CSV에 Version 정보 없음 (페이지에 표기 없음). Accessed 컬럼의 수집일로 대체",
+      "Affected policies": "YouTube 18개 전체"
+    },
+    {
+      "_row": 6,
+      "Platform": "YouTube",
+      "Issue / action": "제목 앞 보이지 않는 문자(zero-width space) 제거",
+      "Affected policies": "Suicide, self-harm, and eating disorders policy 등"
+    },
+    {
+      "_row": 7,
+      "Platform": "공통",
+      "Issue / action": "platform operations 정책 22개를 분석 대상에서 제외 (삭제 아님, Excluded_Reference 시트·guidelines_excluded.csv 에 보관)",
+      "Affected policies": "22개"
+    },
+    {
+      "_row": 8,
+      "Platform": "공통",
+      "Issue / action": "그룹 소속은 AI 초안이며 본문 전체를 정밀 대조한 것이 아님(제목+본문 앞부분+키워드 확인 기반). 사람 검수 필요",
+      "Affected policies": "63개 전체"
+    }
+  ],
+  "priority_review": [
+    {
+      "_row": 2,
+      "Platform": "Instagram",
+      "Original Policy Title": "Coordinating Harm and Promoting Crime",
+      "Primary Group ID": "G01",
+      "Secondary Group IDs": "G18",
+      "Confidence": "Medium",
+      "Why review": "범죄 조장(절도·기물파손 등)+조직적 위해(아웃팅·스와팅). 투표/센서스 방해 조항 포함(G18)"
+    },
+    {
+      "_row": 3,
+      "Platform": "YouTube",
+      "Original Policy Title": "Child safety policy",
+      "Primary Group ID": "G05",
+      "Secondary Group IDs": "G12",
+      "Confidence": "Medium",
+      "Why review": "혼합 정책: 미성년자 성적 대상화(핵심·최고 수위) + 위험 활동·가족 대상 오도 콘텐츠·연령 제한. 가장 심각한 조항 기준으로 G05 주 그룹, 위험 활동은 G12 보조"
+    },
+    {
+      "_row": 4,
+      "Platform": "Instagram",
+      "Original Policy Title": "Adult Sexual Solicitation and Sexually Explicit Language",
+      "Primary Group ID": "G08",
+      "Secondary Group IDs": null,
+      "Confidence": "Medium",
+      "Why review": "성적 서비스 권유·노골적 성적 표현 -> TikTok Body Exposure(성적 서비스·언어)와 대응. 별도 하위 그룹 분리 검토"
+    },
+    {
+      "_row": 5,
+      "Platform": "YouTube",
+      "Original Policy Title": "Firearms policy",
+      "Primary Group ID": "G13",
+      "Secondary Group IDs": null,
+      "Confidence": "Medium",
+      "Why review": "총기 판매·제조 안내 금지. TikTok/Meta는 규제 상품 정책 안에서 다룸 -> 하위 주제(sub-topic)로 분리 검토"
+    },
+    {
+      "_row": 6,
+      "Platform": "YouTube",
+      "Original Policy Title": "Misinformation policies",
+      "Primary Group ID": "G17",
+      "Secondary Group IDs": "G19",
+      "Confidence": "Medium",
+      "Why review": "일반 허위정보 + 기술적으로 조작된 콘텐츠(G19) 포함"
+    },
+    {
+      "_row": 7,
+      "Platform": "Instagram",
+      "Original Policy Title": "Using Meta Intellectual Property and Licenses",
+      "Primary Group ID": "G22",
+      "Secondary Group IDs": null,
+      "Confidence": "Medium",
+      "Why review": "Meta 자사 IP·라이선스 사용 규정 - 타 플랫폼 대응 없음"
+    },
+    {
+      "_row": 8,
+      "Platform": "YouTube",
+      "Original Policy Title": "Vulgar language policy",
+      "Primary Group ID": "G23",
+      "Secondary Group IDs": "G08",
+      "Confidence": "Low",
+      "Why review": "욕설 자체는 위해 유형이 아니라 연령 적합성 규칙(연령 제한·삭제·경고). 증오(G03)와 합치지 않음. 성적 표현 조항은 G08과 유사. 위반 카테고리에서 제외(none)할지는 팀 결정 필요"
+    }
+  ],
+  "source_readme": [
+    {
+      "_row": 3,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "기준: 제목이 비슷한지가 아니라 '막으려는 위해(harm)와 규율 대상'이 같은지로 묶었습니다."
+    },
+    {
+      "_row": 4,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "정책 1개당 주 그룹(Primary) 1개 + 부분적으로 겹치는 보조 그룹(Secondary)을 둘 수 있습니다."
+    },
+    {
+      "_row": 5,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "Confidence: High=의미 대응이 명확 / Medium=부분 대응 또는 하위 주제 분리 검토 / Low=대응 정책 없음·성격이 달라 판단 보류"
+    },
+    {
+      "_row": 6,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "Type: Content harm(콘텐츠 위해) 외에 Exception / Scope-Feature / Enforcement process / Platform-specific / Overview 는 콘텐츠 정책 비교와 분리해서 보세요."
+    },
+    {
+      "_row": 8,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "[사람 검수 방법]"
+    },
+    {
+      "_row": 9,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "1) Policy_to_Group 시트의 'Human Check'(Q열)에 OK 또는 변경 의견을 적고, 'Human Comment'(R열)에 사유를 적습니다. 예: OK / 그룹 변경: G02 -> G01"
+    },
+    {
+      "_row": 10,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "2) 확정한 매핑은 grouping/group_mapping.csv 를 수정한 뒤 python group_policies.py 를 다시 실행하면 반영됩니다."
+    },
+    {
+      "_row": 11,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "3) Review_Needed 시트의 항목부터 확인하는 것을 권장합니다."
+    },
+    {
+      "_row": 13,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "[시트 설명]"
+    },
+    {
+      "_row": 14,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "Common_Policy_Table: 그룹별 공통 Policy Title + Rationale(EN/KR) + 플랫폼별 정책 + Source URL (팀 리더 요청 형식). EDSA / Counter-speech 열은 다음 단계에서 채울 TBD"
+    },
+    {
+      "_row": 15,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "Exceptions_Matrix: 그룹 x 플랫폼별 EDSA / Counter-speech 예외 Status 한눈에 보기 (색상, 상태별 개수) / Exceptions_Detail: 같은 내용의 요약문과 관련 정책"
+    },
+    {
+      "_row": 16,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "Status: Yes=해당 정책에 명시된 예외 / Limited=일부 조항·조건부로만 허용 / General only=정책별 문구 없이 플랫폼 공통 예외(TikTok 공익 예외)만 적용 / Not stated=수집한 본문에서 예외 문구를 찾지 못함(예외가 없다는 뜻은 아님) / No=예외를 명시적으로 인정하지 않음 / N/A=해당 그룹에 이 플랫폼의 독립 정책이 없음"
+    },
+    {
+      "_row": 17,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "Category_Summary: 상위 카테고리별 정책 수 / Grouped_View: 상위 카테고리 -> 세부 그룹 -> 플랫폼별 정책명 대응표 (핵심 결과)"
+    },
+    {
+      "_row": 18,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "Policy_to_Group: 63개 정책 각각의 배정 / Group_Summary: 세부 그룹별 플랫폼 커버리지 / Review_Needed: 확인이 필요한 항목 / Data_Quality: 원본 데이터 정제 내역"
+    },
+    {
+      "_row": 19,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "Sub-topic: 하나로 합친 그룹 안에서 정책이 어떤 하위 주제를 다루는지 표시 (예: Acts / Actors, Graphic violence / Animal abuse)"
+    },
+    {
+      "_row": 20,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "제외: platform operations 정책 22개(기능별 규칙, 집행 절차, 수익화·피드 기준, 법적 요청, 개요)는 분석 표에서 빼고 Excluded_Reference 시트에 보관했습니다. 위 정책 수는 제외 후 기준입니다."
+    },
+    {
+      "_row": 21,
+      "정책 그룹화 결과 (AI 초안 - 사람 검수 필요)": "구조: 상위 카테고리(L1, 연구계획서 10개 카테고리 기준 + 3개 추가) > 세부 그룹(Group ID, 공통 Policy Title 후보) > 플랫폼별 원본 정책"
+    }
+  ]
+}
