@@ -2,7 +2,7 @@
   "$defs": {
     "Clause": {
       "additionalProperties": false,
-      "description": "Source-supplied clause identity, text, category, exceptions, and source metadata.",
+      "description": "Explicit clause identity and text; metadata distinguishes research and official IDs.",
       "properties": {
         "schema_version": {
           "const": "1.0",

@@ -1,0 +1,45 @@
+{
+  "status": "design_pending_pilot_not_executed",
+  "draft_policy_hash": "29a620914b25dd49cf11b05aa68a67a271d9c0c9677876180b24099fa15656ea",
+  "draft_taxonomy_hash": "c13d21d42cd29915ed81b6e84fc335ba4e3c05957e28a7258e3137c12eda1119",
+  "construction_split": "rubric",
+  "disjoint_from": [
+    "train",
+    "qualification",
+    "validation",
+    "test",
+    "challenge"
+  ],
+  "generator_model": null,
+  "generator_revision": null,
+  "seed": null,
+  "construction_dataset_hash": null,
+  "samples_per_query": null,
+  "decompose_match_threshold": null,
+  "max_depth": null,
+  "max_proposals": null,
+  "max_rejections": null,
+  "token_budget": null,
+  "covariance_ddof": null,
+  "regularization_method": null,
+  "regularization_strength": null,
+  "constant_column_policy": null,
+  "negative_weight_policy": null,
+  "reference_paper_settings": {
+    "samples_per_prompt": 8,
+    "decompose_when_matches_more_than": 2,
+    "stop_when_accumulated_rejections_exceed": 15,
+    "adopted": false
+  },
+  "weight_formula_from_proposal": "a = inverse_sqrt(Cov(S)) @ ones; w = a / sum(a)",
+  "runtime_contract": {
+    "nonnegative": true,
+    "weight_sum": 1,
+    "weight_sum_abs_tolerance": 1e-08,
+    "score_range": [
+      0,
+      1
+    ]
+  },
+  "warning": "Null fields require explicit pilot decisions; no real rubric bank or weights have been produced."
+}

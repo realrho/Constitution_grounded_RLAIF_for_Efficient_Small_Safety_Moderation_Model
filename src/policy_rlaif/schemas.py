@@ -59,7 +59,7 @@ class Query(Contract):
 
 
 class Clause(Contract):
-    """Source-supplied clause identity, text, category, exceptions, and source metadata."""
+    """Explicit clause identity and text; metadata distinguishes research and official IDs."""
     clause_id: str
     category: str
     text: str
