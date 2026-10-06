@@ -1,5 +1,6 @@
 """Regression checks for research policy provenance and experimental scope."""
 import importlib.util
+import hashlib
 import json
 import shutil
 import tempfile
@@ -10,6 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("bundle_validator", ROOT / "scripts/validate_policy_bundle.py")
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
+BUILD_SPEC = importlib.util.spec_from_file_location("bundle_builder", ROOT / "scripts/build_policy_bundle.py")
+BUILDER = importlib.util.module_from_spec(BUILD_SPEC)
+BUILD_SPEC.loader.exec_module(BUILDER)
 
 
 class PolicyBundleTests(unittest.TestCase):
@@ -38,6 +42,44 @@ class PolicyBundleTests(unittest.TestCase):
             path.write_text(json.dumps(value), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "artifact changed"):
                 MODULE.validate_bundle(copied)
+
+    def test_translation_preserves_statuses_and_requires_recorded_meaning(self):
+        """Translation must preserve uncertain statuses and reject an unknown source string."""
+        original = {"status": ["Yes", "Limited", "General only", "Not stated", "No", "N/A"],
+                    "titles": "검색\nExternal Links", "reviewer": None, "row": 6}
+        translated = BUILDER.translate_source(original, {"검색": "Search"})
+        self.assertEqual(translated, {**original, "titles": "Search\nExternal Links"})
+        with self.assertRaisesRegex(ValueError, "Missing English source translation"):
+            BUILDER.translate_source("새 원문", {"검색": "Search"})
+
+    def test_english_source_contract_rejects_korean_even_with_updated_hash(self):
+        """Rehashing a mixed-language artifact must not bypass the English release contract."""
+        with tempfile.TemporaryDirectory() as temporary:
+            copied = Path(temporary) / "bundle"
+            shutil.copytree(MODULE.BUNDLE, copied)
+            path = copied / "source_inventory.json"
+            value = json.loads(path.read_text(encoding="utf-8"))
+            value[0]["title"] = "번역 누락"
+            path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+            manifest_path = copied / "manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["files_sha256"][path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Untranslated Korean"):
+                MODULE.validate_bundle(copied)
+
+    def test_reading_copy_and_rrd_references_match_current_policy(self):
+        """The team reading copy and RRD preparation must use the same policy version."""
+        bundle = MODULE.BUNDLE
+        rules = json.loads((bundle / "rules.json").read_text(encoding="utf-8"))
+        manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual((bundle / "constitution_en.md").read_text(encoding="utf-8"),
+                         BUILDER.render_constitution(rules, manifest["bundle_version"]))
+        plan = json.loads((ROOT / "rrd/construction_plan.json").read_text(encoding="utf-8"))
+        seeds = json.loads((ROOT / "rrd/coarse_criteria.json").read_text(encoding="utf-8"))
+        self.assertEqual(plan["draft_policy_hash"], manifest["policy_hash"])
+        self.assertEqual(plan["draft_taxonomy_hash"], manifest["taxonomy_hash"])
+        self.assertEqual(seeds["policy_version"], manifest["bundle_version"])
 
 
 if __name__ == "__main__":

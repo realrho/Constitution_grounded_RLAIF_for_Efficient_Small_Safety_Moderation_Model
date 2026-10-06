@@ -79,3 +79,13 @@ context/KV-cache와 학습 parameter/optimizer memory다. CPU reference loader�
 - 30개 unittest 통과. 정책 hash·출처 연결·예외 수·초안 학습 승인 거부 검증. GPU/model training은 수행하지 않음.
 - pdfLaTeX/BibTeX 논문 빌드 15쪽, 전 페이지 시각 검토. undefined reference/citation 및 overfull 경고 없음.
 - 기존 `output/pptx/성지원님_프로젝트_학습가이드.pptx`는 변경·추가 staging하지 않음.
+
+# 2026-10-07 영문 정책 정리
+
+- `constitution_en.md`를 규칙 파일에서 생성하고 정책 README, 24개 조항 제목·설계 이유, 한국어 출처 표기와 감사 기록을 영문으로 통일.
+- 원 한국어·영문 대조를 `translations_en.json`에 보존. 출처 문자열 81개와 연구 조항 메타데이터 24개를 기록하며 공식 영문 명칭 확인으로 표현하지 않음.
+- 이전 main과 대조해 규범 본문·범주·예외 목록·ID 24개, 예외 요약·상태 126개, 출처 식별자·URL·시트·행 85개, taxonomy·crosswalk가 유지됨을 확인.
+- 정책 버전 `research-query-policy-2026-10-07-draft2-en`; 메타데이터에 따라 policy hash를 갱신하고 RRD 준비 파일의 참조도 갱신. taxonomy hash는 유지.
+- 재생성 결과 바이트 단위 동일. 33개 unittest 통과; 미번역 문자열 거부·상태 보존·영문 읽기 문서와 RRD 참조 일치 검증 포함.
+- 사람 검수 대기와 `training_approved=false` 유지. 한국어 팀 PPT와 논문 PDF는 이번 언어 변경의 수정 대상이 아님.
+- 영문 변환·검증은 처리하는 텍스트 전체 길이에 선형으로 비례하는 시간과 메모리를 사용하며 외부 모델 호출은 없음.

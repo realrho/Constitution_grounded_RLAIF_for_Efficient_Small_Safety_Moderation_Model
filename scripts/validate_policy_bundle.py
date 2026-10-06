@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -31,10 +32,29 @@ def validate_bundle(directory: Path = BUNDLE, *, require_approved: bool = False)
             raise ValueError("manifest file must be a basename")
         if hashlib.sha256((directory / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"artifact changed without rebuilding: {name}")
+    english_files = ("rules.json", "policy.json", "taxonomy.json", "source_inventory.json",
+                     "crosswalk.json", "exceptions.json", "source_audit.json", "constitution_en.md")
+    if manifest.get("policy_language") != "en" or not {*english_files, "translations_en.json"} <= set(manifest["files_sha256"]):
+        raise ValueError("English policy artifacts must be declared and hashed")
+    # Korean originals belong only in the translation record, never in default policy inputs.
+    for name in english_files:
+        content = json.dumps(read(name), ensure_ascii=False) if name.endswith(".json") else (directory / name).read_text(encoding="utf-8")
+        if re.search(r"[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]", content):
+            raise ValueError(f"Untranslated Korean text in English policy artifact: {name}")
+    translations = read("translations_en.json")
+    if translations["source_workbook_sha256"] != manifest["workbook_sha256"]:
+        raise ValueError("translation provenance does not match the source workbook")
     policy = PolicySnapshot.model_validate(read("policy.json"))
     taxonomy = Taxonomy.model_validate(read("taxonomy.json"))
     if policy.content_hash != manifest["policy_hash"] or digest(taxonomy) != manifest["taxonomy_hash"] or policy.taxonomy_hash != digest(taxonomy):
         raise ValueError("policy/taxonomy/manifest hash mismatch")
+    rules = read("rules.json")
+    snapshot_rules = [{"clause_id": clause.clause_id, "group_id": clause.metadata["group_id"],
+                       "category": clause.category, "text": clause.text, "exceptions": clause.exceptions,
+                       "title_en": clause.metadata["title_en"], "rationale_en": clause.metadata["rationale_en"]}
+                      for clause in policy.clauses]
+    if rules != snapshot_rules or policy.version != manifest["bundle_version"]:
+        raise ValueError("authored rules and generated policy snapshot disagree")
     inventory, crosswalk, exceptions = read("source_inventory.json"), read("crosswalk.json"), read("exceptions.json")
     source_ids = {row["source_id"] for row in inventory}
     if len(source_ids) != len(inventory):

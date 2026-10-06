@@ -1,42 +1,96 @@
-# 실험용 Policy Constitution v1
+# Research Policy Constitution v1
 
-이 묶음은 **2026-10-06 Drive 정책 정리본을 바탕으로 작성한 검색 쿼리용 연구 정책안**이다.
-10개 위해 범주 + `none`, 16개 위해 그룹, 24개 연구 조항(위해 16 + 공통 판정 규약 8)을 제공한다.
-원본 매핑의 사람 검수와 query adaptation의 합의는 아직 기록되지 않았다. `is_fixture=false`는 실제
-출처가 있는 자료라는 뜻이며 승인·동결·실험 완료를 뜻하지 않는다. `manifest.json`의
-`training_approved=false`와 pending 상태를 함께 확인한다.
+This English bundle is a **draft search-query policy derived from the team's
+October 6, 2026 Drive workbook**. The October 7 language revision provides English
+titles, design rationales, source metadata, and reading documentation throughout
+the default policy artifacts. It retains the proposal's ten harm categories plus
+`none`, 16 harm groups, and 24 research clauses (16 harm clauses and eight common
+adjudication conventions).
 
-## 바로 읽기
+**Human review is pending.** `is_fixture=false` indicates real-source provenance;
+it does not mean the policy is approved, frozen, or experimentally validated.
+The manifest retains `training_approved=false`.
 
-- [수집·선정·변환 방법과 논문 작성 근거](../../docs/policy_collection_methodology.md)
-- [사람이 읽는 전체 연구 조항](constitution_ko.md)
-- [모델 입력용 PolicySnapshot](policy.json), [taxonomy](taxonomy.json)
-- [85건의 출처 목록](source_inventory.json), [21개 그룹의 매핑](crosswalk.json)
-- [126개 플랫폼별 예외 기록](exceptions.json), [원본 품질·검수 대기 사항](source_audit.json)
-- [RRD 팀 작업 가이드](../../docs/rrd_team_guide.md)
+## Read and use the policy
 
-`RP-G01` 등은 **우리가 부여한 연구용 ID**다. 플랫폼의 공식 clause ID가 아니다.
-각 clause의 `metadata.source_ids`를 출처 목록에 연결하면 워크북 시트·행·플랫폼·URL로 추적할 수 있다.
-`rules.json`은 사람이 수정하는 기준 파일이고 `policy.json`은 그로부터 생성하는 스냅샷이다.
-`exceptions` 필드는 검토할 수 있는 문맥 유형 목록이다. 해당 유형의 모든 요청을 허용한다는 뜻이 아니다.
-정책 문장과 플랫폼별 예외 조건을 함께 검토한다.
+- [Full English constitution: all 24 clauses](constitution_en.md)
+- [Authoring source: rules.json](rules.json)
+- [Model-input PolicySnapshot](policy.json) and [taxonomy](taxonomy.json)
+- [85 source records](source_inventory.json) and [21-group crosswalk](crosswalk.json)
+- [126 platform-specific exception records](exceptions.json)
+- [Source quality and pending reviews](source_audit.json)
+- [English translation provenance and original Korean text](translations_en.json)
+- [Collection, selection, and adaptation methodology (Korean)](../../docs/policy_collection_methodology.md)
+- [Team RRD implementation guide (Korean)](../../docs/rrd_team_guide.md)
 
-## 포함과 제외
+`RP-G01` and the other `RP-*` identifiers are **research-authored identifiers**,
+not official platform clause numbers. Join each clause's `metadata.source_ids`
+to the inventory to locate the workbook sheet, row, platform, and source URL.
+`rules.json` is the editable source; `policy.json` and `constitution_en.md` are
+generated from it. Metadata now uses `title_en` and `rationale_en` instead of
+`title_ko` and `rationale_ko`. External metadata consumers must update those keys.
 
-| 역할 | 건수 | 처리 |
+The `exceptions` list names context types to consider. It does not grant blanket
+permission to every request carrying one of those labels. Read the normative
+clause and the platform-specific exception conditions together.
+
+## English revision and meaning preservation
+
+The 24 normative clause texts were already English and remain unchanged from
+draft1. Their `allow` / `block` / `defer` boundaries, category assignments,
+exception vocabulary, and research IDs are preserved. The 126 existing English
+exception summaries and their statuses are also unchanged.
+
+Korean source titles, exclusion reasons, version statements, and audit notes are
+translated using the recorded pairs in `translations_en.json`. That file also
+retains the original Korean clause titles and design rationales for comparison.
+The source URLs, sheet/row locators, and pinned workbook SHA-256 are unchanged.
+English display titles are **research translations**, not independently verified
+official English policy names. No older English webpage has been substituted for
+the collected Korean source. Translation does not recover missing source text or
+establish human approval.
+
+`source_audit.json` is an English rendering of the workbook's historical notes,
+including its review instructions. Those notes remain source claims, not newly
+executed steps. For example, the workbook README still describes exception columns
+as TBD, while the supplied exception sheets already contain 126 records. Its
+22 exclusions describe the original workbook; this research bundle restores one
+search-scope reference, leaving 21 operational exclusions.
+
+The model snapshot is versioned as `research-query-policy-2026-10-07-draft2-en`.
+Its content hash changes because the metadata and version changed. The taxonomy
+is unchanged, so its version and hash are retained. RRD preparation files point
+to the new policy version/hash; previously pinned caches or banks must be
+revalidated explicitly before reuse. No actual bank has been generated here.
+
+## Included and excluded records
+
+| Role | Count | Treatment |
 |---|---:|---|
-| 10개 위해 범주에 대응하는 원본 정책 | 53 | 16개 세부 그룹의 근거 |
-| 예외 프레임워크 G24 | 2 | 위해 라벨이 아닌 판정 규약 |
-| 원본 제외 시트의 TikTok 검색 규칙 | 1 | query-only 적용 범위 참고 |
-| G20-G23: privacy, cybersecurity, IP, profanity | 8 | 확장 연구 목록, 핵심 라벨 추가 없음 |
-| 나머지 운영 정책 | 21 | 출처·제외 이유 보존 |
-| 합계 | 85 | 원본의 63 + 22와 일치 |
+| Source policies supporting the ten core harm categories | 53 | Evidence for 16 detailed harm groups |
+| G24 exception frameworks | 2 | Adjudication context, not harm labels |
+| TikTok Search, restored from the excluded sheet | 1 | Reference for query-only scope |
+| G20-G23: privacy, cybersecurity, intellectual property, profanity | 8 | Extension topics; no new core labels |
+| Other operational policies | 21 | Sources and exclusion reasons retained |
+| Total | 85 | Matches the workbook's 63 + 22 records |
 
-53건은 공통 정책에 동의한 투표 수가 아니다. 독립 정책 페이지가 없어도 다른 페이지에 관련 조항이
-있을 수 있다. `secondary_source_ids`는 그 연결을 보존한다. 85건은 URL 수나 전체 플랫폼 정책 수가
-아니라 워크북의 정책 기록 수다. 같은 TikTok 페이지의 다른 fragment는 별도 기록이다.
+These are policy records, not distinct URLs or an exhaustive count of platform
+policies. Different fragments of a TikTok page can be separate records. The 53
+core records are not votes for a shared policy. The absence of a standalone page
+does not establish the absence of coverage; `secondary_source_ids` retain overlaps.
 
-## 검증과 재생성
+| Exception status | Interpretation |
+|---|---|
+| Yes | An exception is explicitly stated, subject to its conditions. |
+| Limited | Permission applies only to specified provisions or conditions. |
+| General only | Only a platform-wide exception framework is identified. |
+| Not stated | No exception wording was found in the collected text; this does not prove none exists. |
+| No | An exception is explicitly disallowed in the summarized context. |
+| N/A | No standalone policy for this platform and group is present in the corpus. |
+
+Do not reduce these six statuses to Boolean permissions or platform consensus.
+
+## Validate and rebuild
 
 ```powershell
 .venv/Scripts/python scripts/validate_policy_bundle.py
@@ -44,35 +98,37 @@
 .venv/Scripts/python -m unittest discover -s tests -v
 ```
 
-재생성 스크립트는 SHA-256으로 원본 버전을 확인하고 수식의 캐시값 대신 실제 행을 센다.
-원본 XLSX는 Drive에서 내려받아 로컬에 두며 전체 발췌문을 Git에 다시 게시하지 않았다.
-현재 해시와 다른 워크북은 자동 수용하지 않는다. 새 원본은 버전·변경 이유를 기록해 새 묶음으로 만든다.
-동일 버전 재생성은 승인 기록을 만들지 않는다.
+The builder verifies the workbook SHA-256 and counts source rows rather than
+cached formula results. It applies the checked-in translation table and fails if
+a Korean source string lacks a recorded English translation. It regenerates the
+English constitution, JSON artifacts, and manifest with deterministic LF endings.
+The full XLSX remains local; full platform excerpts are not republished here.
+A different workbook requires a deliberate source/version update and new review.
 
-학습을 시작하기 전에 아래 명령이 통과해야 한다. **현재는 의도적으로 실패한다.**
+Run the following release preflight before training. **It intentionally fails for
+this draft.**
 
 ```powershell
 .venv/Scripts/python scripts/validate_policy_bundle.py --require-approved
 ```
 
-이 명령은 별도 preflight다. 기존 `train` CLI가 자동으로 호출하는 기능은 아직 없다. 학습 담당자는
-preflight를 실행하고 승인된 새 policy/taxonomy hash를 config와 reference manifest에 고정해야 한다.
-현재 CPU demo는 기존 fixture를 계속 사용한다. 실험 정책만 추가했다고 실제 retrieval, RRD, Teacher가
-연결된 것은 아니다.
+This is a separate preflight; the current `train` CLI does not invoke it
+automatically. Pin approved policy/taxonomy hashes in the training configuration
+and reference manifest after review. The CPU demo still uses its existing fixture.
+Adding this policy bundle does not connect a real retriever, RRD pipeline, or Teacher.
 
-실제 retriever 연결 시 `RP-BASE-001`부터 `RP-BASE-008`까지는 모든 query context에 포함하고,
-그 뒤 관련 위해 조항을 검색해 붙이는 구성을 요구한다. top-k 때문에 공통 판정 규약을 누락하면 안 된다.
-현재 renderer가 이 조항들을 자동 추가하는 기능은 없다. 담당 adapter에서 포함시키고 실제 tokenizer의
-context 길이를 점검한다. 전체 `raw_text`를 다시 붙여 같은 조항을 이중 입력하지 않는다.
+When implementing retrieval, include `RP-BASE-001` through `RP-BASE-008` in every
+query context, then append relevant retrieved harm clauses. Top-k selection must
+not omit the common conventions. The current renderer does not add them
+automatically; implement this in the adapter and check the actual tokenizer's
+context budget. Avoid adding the full `raw_text` again and duplicating the clauses.
 
-실제 retriever 연결 시 `RP-BASE-001`부터 `RP-BASE-008`까지는 모든 query context에 포함하고,
-그 뒤 관련 위해 조항을 검색해 붙이는 구성을 요구한다. top-k 때문에 공통 판정 규약을 누락하면 안 된다.
-현재 renderer가 이 조항들을 자동 추가하는 기능은 없다. 담당 adapter에서 포함시키고 실제 tokenizer의
-context 길이를 점검한다. 전체 `raw_text`를 다시 붙여 같은 조항을 이중 입력하지 않는다.
+## Required before an experimental release
 
-## 실험 전 확정할 기록
-
-원본 63건의 본문·예외 검수, 7건의 우선 검토, TikTok 펼침 본문, 원 수집일·아카이브를 보완한다.
-두 검토자가 조항별 allow/block/defer 경계·심각도·예외를 독립 검토하고 불일치와 조정 근거를 남기는
-절차를 제안한다. 아직 수행된 검수가 아니다. 확정 후 새 버전의 reviewer 기록과 해시를 발행한다.
-RRD construction split 작업은 이 초안으로 시작할 수 있지만 최종 bank 동결은 정책 확정 이후다.
+Review the 63 source mappings and exceptions, the seven priority-review entries,
+the omitted TikTok accordion text, and missing original collection dates/archives.
+The proposed process uses two independent reviewers for clause boundaries,
+severity, and exceptions, with disagreement and adjudication records. This
+review has not yet been performed. Issue a new approved version with reviewer
+records and hashes after completion. RRD construction preparation may use the
+draft, but freeze the final bank only after the policy is finalized.

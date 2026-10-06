@@ -34,7 +34,8 @@ CPU에서 계산했다는 사실 자체가 실험 결과의 진위를 결정하�
 
 ## 읽을 문서
 
-- [실험용 Policy Constitution와 출처 목록](policies/research_v1/README.md)
+- [영문 실험용 Policy Constitution: 24개 조항](policies/research_v1/constitution_en.md)
+- [영문 정책 사용 안내·출처 목록·번역 대조 기록](policies/research_v1/README.md)
 - [정책 수집·선정·query 변환 방법](docs/policy_collection_methodology.md)
 - [RRD 공동 이해·파일별 구현 가이드](docs/rrd_team_guide.md)
 - [팀 RRD 설명 PPT (36장)](output/pptx/rrd_team_guide_2026-10-06.pptx)
