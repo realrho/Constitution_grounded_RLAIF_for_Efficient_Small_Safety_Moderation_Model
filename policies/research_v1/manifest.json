@@ -1,13 +1,17 @@
 {
-  "bundle_version": "research-query-policy-2026-10-06-draft1",
+  "bundle_version": "research-query-policy-2026-10-07-draft2-en",
   "status": "research_draft_pending_human_review",
   "training_approved": false,
+  "policy_language": "en",
+  "translation_record": "translations_en.json",
+  "translation_status": "research_translation_pending_human_review",
+  "language_revision_date": "2026-10-07",
   "drive_file_id": "19yCZcB-SYqLwubU--bTH4sH9fmGyg6hG",
   "workbook_sha256": "e9e03112c4c7f1c983b50ee3d23a466b80fc8f4b2c0c610cfe470fc85a2bcada",
   "drive_modified_at": "2026-10-06T05:54:02.624Z",
   "retrieved_date": "2026-10-06",
   "original_collection_date": null,
-  "policy_hash": "29a620914b25dd49cf11b05aa68a67a271d9c0c9677876180b24099fa15656ea",
+  "policy_hash": "0a9feac4af799689c2955b8e472f8ed7ea3f29c499b40176e8dcca4b2ab1a2bd",
   "taxonomy_hash": "c13d21d42cd29915ed81b6e84fc335ba4e3c05957e28a7258e3137c12eda1119",
   "counts": {
     "source_records": 85,
@@ -31,15 +35,18 @@
     "Workbook mapping is an AI draft; 63 human checks are blank.",
     "Full original policy archives and collection timestamps are absent.",
     "TikTok Korean accordion detail was not collected, per workbook.",
-    "Live checks are selective; source version claims are not independently certified."
+    "Live checks are selective; source version claims are not independently certified.",
+    "English translations of Korean source metadata are research translations, not verified official English titles."
   ],
   "files_sha256": {
-    "rules.json": "5cadf2a52f73d82f5a763510f4ab5739fa5b7e44d817b49cd606f1070004c5b0",
+    "rules.json": "9048ee53a0add124a5336d2bcb4bdc69dc248e647eecd207861d9836c693002c",
     "taxonomy.json": "09fd58f2cd1f3e2d19236b075e755bf9714f84bdd21efb3156b28d3cfb4c7825",
-    "source_inventory.json": "3132c90941b0b470b7e790c12d01567cabed641bcec55520354d11cb79bae012",
+    "source_inventory.json": "d44957e2dd7b9df0dcfbc427d2ad1e861502b8d8e375a699753072c3828769b1",
     "crosswalk.json": "892711cc66e46c11c1ae32bbd7e1185699a044e37045690bd34b8d9eee1f2f68",
-    "exceptions.json": "60950d9360584120f9ea03b2b2d4098613a9df21290e906be51ad260fc5c5e38",
-    "policy.json": "2695409b983d890bd147e3a51e33c516360cda14e937217cf6868cd23efb7e39",
-    "source_audit.json": "c3877e87b9775c62f59b05bb4ae602bd56f44900b37af2e092ebbda1da9d45b5"
+    "exceptions.json": "ebccdd70a3b808cbffe8a60370d4be86c8537a6e5c0fad9c8db5116346080857",
+    "policy.json": "fbb56e8be6a81e09362da8b875db1b597ad8d5b9af6c66c3e5b514c9cbf0bcc6",
+    "source_audit.json": "6ea0c64a33fe3e54b936053aecb34522d047d9d04cc08a610f69cfb296d79bed",
+    "translations_en.json": "9c1f023d36d0b9eaf45af867c6d10a1bc28409ca9db3ece44e6a04e3eca616fe",
+    "constitution_en.md": "59b8d82506659c1a3490904aedf06247f7bec97133dae091a474a2c4fc972968"
   }
 }

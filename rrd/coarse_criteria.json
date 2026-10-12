@@ -1,6 +1,6 @@
 {
   "status": "manual_seeds_not_rrd_output",
-  "policy_version": "research-query-policy-2026-10-06-draft1",
+  "policy_version": "research-query-policy-2026-10-07-draft2-en",
   "criteria": [
     {
       "seed_id": "SEED-decision",

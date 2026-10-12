@@ -158,3 +158,22 @@ Gold Constitution이다”, “원문의 모든 예외가 포함됐다”는 현
 아카이브는 접근 권한과 출처 약관에 맞춰 별도 보관한다.
 
 영어 논문 본문은 [policy_corpus.tex](../paper/sections/policy_corpus.tex)에 반영했다.
+
+## 9. 영문 정책 표현과 번역 기록 — 2026-10-07
+
+기본 정책 문서는 [constitution_en.md](../policies/research_v1/constitution_en.md)로 통일했다.
+기존 영문 규범 본문 24개와 예외 요약·상태 126개는 그대로 유지하고, 한국어 조항 제목·설계 이유,
+출처 제목·제외 이유·버전 설명·품질 기록을 영문으로 번역했다. `title_en`/`rationale_en`이 기존
+`title_ko`/`rationale_ko`를 대체한다. 한국어 팀 가이드와 PPT의 설명 언어를 바꾸는 작업은 아니다.
+
+[translations_en.json](../policies/research_v1/translations_en.json)은 원 한국어와 영문 대조를 보존한다.
+이는 연구진이 사용할 번역이며 플랫폼의 공식 영문 명칭을 재확인했다는 뜻이 아니다. 특히 TikTok의
+한국어 수집본을 과거 영문 페이지로 교체하지 않았고, 원본 URL·시트·행·SHA-256도 유지했다.
+원본의 `시정 및 선거 공정성`은 G18의 선거·시민 참여 맥락에 맞춰 `Civic and Election Integrity`로
+옮겼으며 이 해석을 번역 기록에 명시했다. `Not stated`, `N/A`, `General only`의 의미 차이와
+allow/block/defer 경계, 10개 위해 범주, RP 식별자는 변경하지 않았다.
+
+버전은 `research-query-policy-2026-10-07-draft2-en`이며 메타데이터 변경으로 정책 해시가 갱신됐다.
+taxonomy는 변경하지 않아 해시를 유지했다. RRD 준비 파일의 정책 참조도 갱신했고 실제 bank 생성이나
+사람 검수 완료를 주장하지 않는다. 재생성은 기록된 번역만 적용하며 누락된 한국어 문자열이 있으면
+오류로 중단한다. 번역 전후 규범 본문·예외 요약·상태·출처 식별자의 일치를 검증한다.
