@@ -8,7 +8,7 @@ import numpy as np
 
 from policy_rlaif.io import read_json
 from policy_rlaif.models.service import ServiceConfig
-from policy_rlaif.policy import FileConstitutionProvider
+from policy_rlaif.constitution import FileConstitutionProvider
 from policy_rlaif.rrd.construction import (ConstructionConfig, ConstructionDataset,
                                          ConstructionSample, construct_bank)
 from policy_rlaif.rrd.weighting import WeightingConfig, compute_weights

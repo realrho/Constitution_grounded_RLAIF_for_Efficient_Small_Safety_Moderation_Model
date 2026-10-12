@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 
 from policy_rlaif.io import read_json, read_jsonl, write_json
-from policy_rlaif.policy import FileConstitutionProvider, TextContextRenderer
+from policy_rlaif.constitution import FileConstitutionProvider, TextContextRenderer
 from policy_rlaif.rewards import FrozenRubricProvider, ReferenceReward
 from policy_rlaif.schemas import AIReference, ExperimentConfig, Query, Taxonomy, digest, utc_now, validate_output
 from policy_rlaif.models.teacher import PROMPT_VERSION, teacher_prompt
@@ -29,7 +29,7 @@ def run_example(directory: Path = EXAMPLE, *, out: Path | None = None) -> dict:
         ValueError for provenance, schema, identity, or expected-score mismatches;
         filesystem and JSON decoding errors propagate. No Teacher or trainer is called.
     """
-    policy_dir = ROOT / "policies/research_v1"
+    policy_dir = ROOT / "constitution/community_guidelines/research_v1"
     taxonomy = Taxonomy.model_validate(read_json(policy_dir / "taxonomy.json"))
     policy = FileConstitutionProvider().load(policy_dir / "policy.json", taxonomy)
     bank = FrozenRubricProvider().load(directory / "rubric_bank.json", policy, taxonomy)

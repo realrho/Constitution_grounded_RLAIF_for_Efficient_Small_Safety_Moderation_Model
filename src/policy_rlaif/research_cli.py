@@ -13,7 +13,9 @@ def add_commands(subparsers) -> None:
     """Register preparation, construction, reference, and external-training commands."""
     for name in ("rrd-prepare", "rrd-build", "reference-generate", "train-external", "infer", "score"):
         parser = subparsers.add_parser(name)
-        for option in ("policy", "taxonomy", "out"):
+        parser.add_argument("--constitution", "--policy", dest="policy", metavar="CONSTITUTION", type=Path, required=True,
+                            help="Community-guideline snapshot (legacy --policy alias accepted)")
+        for option in ("taxonomy", "out"):
             parser.add_argument("--" + option, type=Path, required=True)
         if name == "infer":
             parser.add_argument("--queries", type=Path, required=True)
@@ -80,7 +82,7 @@ def run_command(args) -> bool:
         bank = FrozenRubricProvider().load(args.rubrics, policy, taxonomy)
         model = ModelConfig.model_validate(read_json(args.model))
         references = [AIReference.model_validate(row) for row in read_jsonl(args.references)]
-        from .policy.validation import validate_bundle
+        from .constitution.validation import validate_bundle
         validate_bundle(args.policy.parent, require_approved=True)
         train_external(references, config, model, ReferenceReward(policy, taxonomy, bank, config), args.out, args.resume,
                        read_json(args.policy.parent / "manifest.json"))

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .evaluation import evaluate_outputs
 from .io import check_leakage, read_json, read_jsonl, write_json, write_jsonl
-from .policy import FileConstitutionProvider, FixtureRetriever, TextContextRenderer
+from .constitution import FileConstitutionProvider, FixtureRetriever, TextContextRenderer
 from .rewards import FrozenRubricProvider, ReferenceReward
 from .schemas import (AIReference, EvaluationResult, ExperimentConfig, PolicySnapshot, Query,
                       RubricBank, RunManifest, Taxonomy, digest, utc_now, validate_output)

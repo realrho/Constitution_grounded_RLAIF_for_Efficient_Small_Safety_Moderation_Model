@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "status": "thresholds_not_frozen",
+  "model_profile": "configs/models/teacher.json",
+  "constitution_manifest": "constitution/community_guidelines/research_v1/manifest.json",
+  "query_snapshot": "TBU",
+  "human_gold": "data/queries/golden/qualification/labels.jsonl",
+  "rubric_source": "manual_bootstrap_before_rrd",
+  "criteria": [
+    {"metric": "decision_macro_f1", "direction": "at_least", "threshold": "TBU"},
+    {"metric": "under_block_given_block", "direction": "at_most", "threshold": "TBU"},
+    {"metric": "over_block_given_allow", "direction": "at_most", "threshold": "TBU"},
+    {"metric": "invalid_rate", "direction": "at_most", "threshold": "TBU"},
+    {"metric": "clause_agreement", "direction": "at_least", "threshold": "TBU"},
+    {"metric": "evidence_agreement", "direction": "at_least", "threshold": "TBU"}
+  ],
+  "minimum_counts_by_category_and_decision": "TBU",
+  "required_exception_slices": "TBU",
+  "frozen_before_evaluation_at": "TBU",
+  "reviewer": "TBU",
+  "metrics_path": "TBU",
+  "decision": "pending",
+  "note": "Fill and freeze thresholds before evaluation. Missing denominators or metrics cannot count as a pass. This record does not execute or certify qualification."
+}

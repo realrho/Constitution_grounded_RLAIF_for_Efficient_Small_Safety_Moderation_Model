@@ -1,0 +1,41 @@
+"""Aggregate one arm's measured seed runs using a frozen protocol and run manifest."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+from policy_rlaif.evaluation.statistics import summarize_seeds
+from policy_rlaif.io import read_json, write_json
+
+
+def main() -> None:
+    """Write a new summary from declared metrics files; reject unfinished protocols."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--runs", type=Path, required=True)
+    parser.add_argument("--protocol", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        if args.out.exists():
+            raise ValueError("summary already exists; choose a new run path")
+        protocol_bytes = args.protocol.read_bytes()
+        protocol = json.loads(protocol_bytes)
+        if protocol.get("status") != "frozen" or '"TBU"' in json.dumps(protocol):
+            raise ValueError("finish and freeze the protocol before aggregating research results")
+        manifest = read_json(args.runs)
+        protocol_hash = hashlib.sha256(protocol_bytes).hexdigest()
+        if manifest["protocol_hash"] != protocol_hash:
+            raise ValueError("run manifest protocol hash mismatch")
+        runs = [{"seed": row["seed"], "result": read_json(args.runs.parent / row["metrics_path"])}
+                for row in manifest["runs"]]
+        if set(row["seed"] for row in runs) != set(protocol["training_seeds"]):
+            raise ValueError("run seeds do not match the frozen protocol")
+        report = summarize_seeds(runs, arm=manifest["arm"], protocol_hash=protocol_hash)
+        write_json(args.out, report)
+    except (ValueError, OSError, KeyError, TypeError) as error:
+        parser.exit(2, f"error: {error}\n")
+    print(json.dumps({"arm": report["arm"], "seeds": report["seeds"]}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

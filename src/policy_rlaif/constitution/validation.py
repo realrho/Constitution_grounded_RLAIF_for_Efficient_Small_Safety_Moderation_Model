@@ -10,7 +10,7 @@ from pathlib import Path
 
 from policy_rlaif.schemas import PolicySnapshot, Taxonomy, digest
 
-BUNDLE = Path(__file__).resolve().parents[3] / "policies/research_v1"
+BUNDLE = Path(__file__).resolve().parents[3] / "constitution/community_guidelines/research_v1"
 
 
 def validate_bundle(directory: Path = BUNDLE, *, require_approved: bool = False) -> dict:
@@ -89,5 +89,20 @@ def validate_bundle(directory: Path = BUNDLE, *, require_approved: bool = False)
         raise ValueError("missing explicit search-scope reference")
     if require_approved and (not manifest["training_approved"] or not manifest["reviewers"] or manifest["status"] != "approved_frozen"):
         raise ValueError("Research draft: source and query-adaptation human review is pending")
+    if require_approved:
+        if "review.json" not in manifest["files_sha256"]:
+            raise ValueError("approved constitution requires a hashed human review record")
+        review = read("review.json")
+        scope = ("source_full_text", "english_translation", "taxonomy_mapping", "exceptions", "query_adaptation")
+        records = review["clauses"]
+        if (review.get("policy_hash") != policy.content_hash or review.get("status") != "approved"
+                or review.get("training_approved") is not True or len(records) != len(clause_ids)
+                or {record["clause_id"] for record in records} != clause_ids):
+            raise ValueError("human review does not cover this constitution")
+        for record in records:
+            if (record.get("status") != "approved" or record.get("reviewer") not in manifest["reviewers"]
+                    or not record.get("reviewed_at") or not record.get("evidence")
+                    or any(record.get(field) is not True for field in scope)):
+                raise ValueError("human review is incomplete for a constitution clause")
     return {"status": manifest["status"], "training_approved": manifest["training_approved"],
             "policy_hash": policy.content_hash, **manifest["counts"]}

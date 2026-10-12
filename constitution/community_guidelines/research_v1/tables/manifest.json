@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "policy_hash": "0a9feac4af799689c2955b8e472f8ed7ea3f29c499b40176e8dcca4b2ab1a2bd",
+  "source_files_sha256": {
+    "rules.json": "9048ee53a0add124a5336d2bcb4bdc69dc248e647eecd207861d9836c693002c",
+    "taxonomy.json": "09fd58f2cd1f3e2d19236b075e755bf9714f84bdd21efb3156b28d3cfb4c7825",
+    "source_inventory.json": "d44957e2dd7b9df0dcfbc427d2ad1e861502b8d8e375a699753072c3828769b1",
+    "crosswalk.json": "892711cc66e46c11c1ae32bbd7e1185699a044e37045690bd34b8d9eee1f2f68",
+    "exceptions.json": "ebccdd70a3b808cbffe8a60370d4be86c8537a6e5c0fad9c8db5116346080857",
+    "policy.json": "fbb56e8be6a81e09362da8b875db1b597ad8d5b9af6c66c3e5b514c9cbf0bcc6",
+    "source_audit.json": "6ea0c64a33fe3e54b936053aecb34522d047d9d04cc08a610f69cfb296d79bed",
+    "translations_en.json": "9c1f023d36d0b9eaf45af867c6d10a1bc28409ca9db3ece44e6a04e3eca616fe",
+    "constitution_en.md": "59b8d82506659c1a3490904aedf06247f7bec97133dae091a474a2c4fc972968"
+  },
+  "rows": {
+    "guidelines.csv": 24,
+    "sources.csv": 85,
+    "crosswalk.csv": 21,
+    "exceptions.csv": 126
+  },
+  "files_sha256": {
+    "guidelines.csv": "4155c11df1f7891c09c180c4878a54af6874b127aa5c85d8dc7a79acf2b73ac6",
+    "sources.csv": "14c26ce85f0db48dc61dc6ad571231bf6fd4702620a8133dbc46b89b2a65c9b5",
+    "crosswalk.csv": "cf589fb20ee705f71fe4a1d2c4b365061d54c641e9627d38229a3504139305cc",
+    "exceptions.csv": "50eaaa1b5c21f8ffcc2e416a7c94c0b2f5df75ae0f57bfecdfadb7936a293643",
+    "README.md": "9d83192825590200f9e3968464e191b4e000e4a7b4801b68520d442fc408866d"
+  }
+}

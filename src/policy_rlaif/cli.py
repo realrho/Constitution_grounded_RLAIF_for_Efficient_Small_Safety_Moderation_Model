@@ -25,7 +25,8 @@ def main() -> None:
     paper.add_argument("--manifest", type=Path, required=True)
     paper.add_argument("--out", type=Path, required=True)
     train = sub.add_parser("train")
-    for option in ("config", "references", "policy", "taxonomy", "rubrics", "out"):
+    train.add_argument("--constitution", "--policy", dest="policy", type=Path, required=True)
+    for option in ("config", "references", "taxonomy", "rubrics", "out"):
         train.add_argument("--" + option, type=Path, required=True)
     train.add_argument("--resume")
     from .research_cli import add_commands, run_command
@@ -52,7 +53,7 @@ def main() -> None:
             from .paper_artifacts import export_results
             export_results(args.result, args.manifest, args.out)
         if args.command == "train":
-            from .policy import FileConstitutionProvider
+            from .constitution import FileConstitutionProvider
             from .rewards import FrozenRubricProvider, ReferenceReward
             from .training.trl_backend import TRLBackend
             config = schemas.ExperimentConfig.model_validate(read_json(args.config))

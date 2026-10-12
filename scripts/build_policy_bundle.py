@@ -17,7 +17,7 @@ from zipfile import ZipFile
 from policy_rlaif.schemas import PolicySnapshot, Taxonomy, digest
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE = ROOT / "policies/research_v1"
+BUNDLE = ROOT / "constitution/community_guidelines/research_v1"
 SOURCE_SHA256 = "e9e03112c4c7f1c983b50ee3d23a466b80fc8f4b2c0c610cfe470fc85a2bcada"
 POLICY_VERSION = "research-query-policy-2026-10-07-draft2-en"
 HANGUL = re.compile(r"[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]")
