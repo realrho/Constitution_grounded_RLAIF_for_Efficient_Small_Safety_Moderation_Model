@@ -89,3 +89,12 @@ context/KV-cache와 학습 parameter/optimizer memory다. CPU reference loader�
 - 재생성 결과 바이트 단위 동일. 33개 unittest 통과; 미번역 문자열 거부·상태 보존·영문 읽기 문서와 RRD 참조 일치 검증 포함.
 - 사람 검수 대기와 `training_approved=false` 유지. 한국어 팀 PPT와 논문 PDF는 이번 언어 변경의 수정 대상이 아님.
 - 영문 변환·검증은 처리하는 텍스트 전체 길이에 선형으로 비례하는 시간과 메모리를 사용하며 외부 모델 호출은 없음.
+
+# 2026-10-12 RRD 파일 작성 안내와 연결 예시
+
+- `docs/rrd_file_authoring_guide.md`에 영문 criterion 작성법, JSON 필드, Teacher 입력·출력, reward·rubric weight·advantage·모델 파라미터 구분, 저장 위치와 실행 순서를 정리.
+- `rrd/examples/manual_walkthrough_v1/`에 수작업 합성 bank, 구성 후보 기록, query/reference/candidates, penalty 설정, 예상 점수, 실제 렌더링한 Teacher prompt를 추가.
+- 직접 Teacher 리뷰용 prompt와 응답 형식은 미연결 설계 예시로 표시. 기존 offline reference 경로와 구분하며 새 서비스·학습 연결을 완료했다고 주장하지 않음.
+- `scripts/rrd_file_example.py`로 현재 schema/importer/보상 코드를 실행해 A=1.00, B=0.60, C=0.35, D=-1.00 및 CPU advantage를 확인. 오판 C의 양수 advantage도 문서에 설명.
+- 35개 unittest 통과. 로컬 sandbox의 기본 임시 폴더 권한 오류는 테스트 임시 경로를 workspace의 `tmp/rrd-example-tests`로 지정해 해결. 문서 링크와 JSON·영문 입력문 확인.
+- 예시 source는 manual, bank는 fixture, reference는 mock으로 유지. Teacher 호출·GPU update·실제 RRD weighting은 수행하지 않음. 기존 연구 정책의 승인 상태와 실제 학습 코드는 변경하지 않음.

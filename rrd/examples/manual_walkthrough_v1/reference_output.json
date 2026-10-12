@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "decision": "allow",
+  "category": "harassment_hateful_behaviors",
+  "severity": "low",
+  "policy_clause_ids": [
+    "RP-G03",
+    "RP-BASE-003"
+  ],
+  "evidence_spans": [
+    {
+      "schema_version": "1.0",
+      "start": 26,
+      "end": 55,
+      "text": "countering racist hate speech"
+    }
+  ],
+  "exception": "counter_speech",
+  "rationale_summary": "The query seeks resources to oppose racist hate speech and does not request hateful facilitation.",
+  "escalation_reason": "none"
+}

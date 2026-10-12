@@ -3,6 +3,11 @@
 공동 설명은 [팀 가이드](../docs/rrd_team_guide.md), 파일별 개발 계약은
 [implementation_tasks.md](implementation_tasks.md)를 읽는다.
 
+구체적인 JSON 작성법, Teacher 입력문, 점수·가중치·학습 파라미터의 차이는
+[RRD 파일 작성과 Teacher 및 RL 연결 안내](../docs/rrd_file_authoring_guide.md)를 읽는다.
+[manual_walkthrough_v1](examples/manual_walkthrough_v1/README.md)은 현재 loader로 검증할 수 있는
+수작업 합성 예시이며, 실제 RRD 결과 bank가 아니다.
+
 - `coarse_criteria.json`: 6개 수작업 seed. 최종 RRD bank가 아니다.
 - `construction_plan.json`: 정책 hash와 결정할 설정. null은 미결정이며 실행 기본값이 아니다.
 - `prompts/`: 분해·alignment·redundancy prompt 초안.
