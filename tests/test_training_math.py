@@ -77,6 +77,10 @@ class ModelIntegrationTest(unittest.TestCase):
         model.train()
         values = _completion_log_probs(model, torch.tensor([[1, 3, 4, 5, 2]]), 3)
         self.assertEqual(tuple(values.shape), (2,))
+        with torch.no_grad():
+            full = model(input_ids=torch.tensor([[1, 3, 4, 5, 2]]), use_cache=False).logits
+            expected = full[:, 2:-1].float().log_softmax(-1).gather(-1, torch.tensor([[[5], [2]]])).flatten()
+        torch.testing.assert_close(values.detach(), expected)
         (-values.mean()).backward()
         self.assertTrue(any(p.grad is not None and bool(torch.any(p.grad != 0))
                             for p in model.parameters() if p.requires_grad))

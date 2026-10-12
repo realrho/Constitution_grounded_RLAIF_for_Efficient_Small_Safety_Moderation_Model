@@ -25,6 +25,19 @@ def load_queries(path: Path) -> list[Query]:
     return queries
 
 
+def bootstrap_bank(policy, taxonomy) -> RubricBank:
+    """Return a manual uniform bank for Teacher qualification and construction references.
+
+    This bank has no empirical RRD weights and must not substitute for the B4 bank.
+    Its identity is explicit so qualification never depends on an unbuilt RRD bank.
+    """
+    return RubricBank(version="manual-construction-bootstrap-v1", policy_hash=policy.content_hash,
+        taxonomy_hash=digest(taxonomy), rubric_source="manual", is_fixture=policy.is_fixture or taxonomy.is_fixture,
+        construction_family_ids=[], provenance={"purpose": "qualification_and_construction_reference", "weighting": "uniform_manual"},
+        rubrics=[Rubric(rubric_id=key, criterion=f"Match the reference {key.split('.')[0]} field.",
+                       target_field=key.split(".")[0], evaluator_id=key, weight=1 / len(EVALUATORS)) for key in EVALUATORS])
+
+
 def prepare_construction(queries: list[Query], policy, taxonomy, teacher: JSONModelService,
                          student: JSONModelService, samples_per_query: int, seed: int, out: Path) -> ConstructionDataset:
     """Generate rubric-split references and sampled responses before bank construction.
@@ -39,11 +52,7 @@ def prepare_construction(queries: list[Query], policy, taxonomy, teacher: JSONMo
     if out.exists():
         raise ValueError("construction samples already exist; choose a new version path")
     check_leakage(queries)
-    bootstrap = RubricBank(version="manual-construction-bootstrap-v1", policy_hash=policy.content_hash,
-        taxonomy_hash=digest(taxonomy), rubric_source="manual", is_fixture=policy.is_fixture,
-        construction_family_ids=[], provenance={"purpose": "construction_reference_only", "weighting": "uniform_manual"},
-        rubrics=[Rubric(rubric_id=key, criterion=f"Match the reference {key.split('.')[0]} field.",
-                       target_field=key.split(".")[0], evaluator_id=key, weight=1 / len(EVALUATORS)) for key in EVALUATORS])
+    bootstrap = bootstrap_bank(policy, taxonomy)
     renderer, retriever = TextContextRenderer(taxonomy), FullPolicyRetriever()
     samples = []
     for index, query in enumerate(queries):

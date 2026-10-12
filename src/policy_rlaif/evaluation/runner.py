@@ -35,7 +35,8 @@ def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str
     if kind not in {"student", "teacher", "qwen_guard", "llama_guard"}:
         raise ValueError("unknown inference kind")
     if kind == "teacher" and bank is None:
-        raise ValueError("Teacher evaluation requires --rubrics with the frozen bank")
+        from ..experiment import bootstrap_bank
+        bank = bootstrap_bank(policy, taxonomy)
     check_leakage(queries)
     if any(q.split not in {"qualification", "validation", "test", "challenge"} for q in queries):
         raise ValueError("inference evaluation accepts evaluation splits only")
@@ -94,6 +95,8 @@ def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str
             error = str(failure)
         rows.append({"query_id": query.query_id, "query_hash": digest(query), "policy_hash": policy.content_hash,
                      "model": config.model, "revision": config.revision, "profile_hash": digest(config),
+                     "rubric_hash": bank.content_hash if kind == "teacher" else None,
+                     "rubric_source": bank.rubric_source if kind == "teacher" else None,
                      "kind": kind, "raw": raw, "parsed": parsed, "error": error, "is_mock": False,
                      "input_tokens": int(inputs["input_ids"].shape[1]), "output_tokens": len(completion),
                      "latency_seconds": elapsed})
@@ -115,7 +118,7 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
         raise ValueError("prediction query IDs do not match gold")
     if len({record.query.split for record in gold}) != 1 or any(record.query.split not in {"qualification", "validation", "test", "challenge"} for record in gold):
         raise ValueError("evaluate one evaluation split at a time")
-    identities = {(row["model"], row["revision"], row["profile_hash"], row["kind"]) for row in predictions}
+    identities = {(row["model"], row["revision"], row["profile_hash"], row["kind"], row.get("rubric_hash")) for row in predictions}
     if len(identities) != 1:
         raise ValueError("mixed prediction identities")
     ordered = [indexed[record.query.query_id] for record in gold]
@@ -144,6 +147,7 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
                 and not policy.is_fixture and not taxonomy.is_fixture and all(not row["is_mock"] for row in ordered))
     result = {"metrics": metrics, "denominators": denominators, "measured": measured,
               "model": ordered[0]["model"], "revision": ordered[0]["revision"], "kind": ordered[0]["kind"],
+              "profile_hash": ordered[0]["profile_hash"], "rubric_hash": ordered[0].get("rubric_hash"),
               "policy_hash": policy.content_hash, "gold_hash": digest([r.model_dump() for r in gold]),
               "predictions_hash": digest(predictions), "split": gold[0].query.split}
     write_json(out, result)

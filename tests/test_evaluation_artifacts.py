@@ -53,3 +53,13 @@ class EvaluationArtifactTest(unittest.TestCase):
             result = score_predictions(self.gold, self.predictions, self.policy, self.taxonomy, Path(folder)/"metrics.json")
         self.assertEqual(result["metrics"]["invalid_rate"], 0.5)
         self.assertEqual(result["metrics"]["decision_accuracy"], 0.5)
+
+
+    def test_teacher_qualification_has_no_rrd_dependency(self):
+        """Before construction, qualification uses an explicitly manual, stable bank."""
+        from policy_rlaif.experiment import bootstrap_bank
+        bank = bootstrap_bank(self.policy, self.taxonomy)
+        self.assertEqual(bank.rubric_source, "manual")
+        self.assertEqual(len(bank.rubrics), 7)
+        self.assertAlmostEqual(sum(r.weight for r in bank.rubrics), 1)
+        self.assertEqual(bank.content_hash, bootstrap_bank(self.policy, self.taxonomy).content_hash)

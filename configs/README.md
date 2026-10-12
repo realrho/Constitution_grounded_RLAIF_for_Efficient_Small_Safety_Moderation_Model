@@ -15,6 +15,10 @@
 
 `python scripts/preflight.py --require-ready`로 누락 설정을 확인한다. SFT 전에는 `--stage sft`, B3/B4 전에는 `--stage rl`을 추가한다. 환경 파일은 실행 전 점검 목록이며 SSH 접속을 자동 수행하지 않는다. 정책의 `training_approved=false`는 사람 검토가 남았다는 뜻이다. 실제 검토 기록과 승인 버전을 발행한 뒤 학습한다.
 
+## Teacher qualification
+
+RRD 생성 전에는 `infer --kind teacher --model configs/models/teacher.json`에 qualification query와 정책을 전달한다. `--rubrics`를 생략하면 명시적인 수동 균등 기준집으로 사전 검증한다. Human Gold와 `score`로 비교한 뒤 Teacher를 확정한다. 최종 B5 평가는 `--rubrics artifacts/rrd/v1/rubric_bank.json`으로 동일 RRD 조건을 사용하며, 두 평가의 기준집 hash는 결과에 구분해서 기록한다. 전체 명령 형식은 아래 추론·평가 예시와 같다.
+
 ## 실행 순서
 
 외부 서버의 저장소 루트에서 실행한다. 아래 데이터 경로는 실제 파일로 채워야 한다. `rrd-prepare`에서는 Teacher와 구성용 Student profile이 각각 지정 모델에 연결되어야 한다. 학습 reference 생성까지 마치면 Teacher 서버를 종료하고 Student 학습에 GPU 메모리를 배정할 수 있다.

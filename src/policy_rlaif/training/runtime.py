@@ -28,8 +28,10 @@ def _prompt_tokens(tokenizer, reference: AIReference, device, limit: int):
 def _completion_log_probs(model, sequence, prompt_length: int):
     """Return next-token log probabilities aligned to every completion token including EOS."""
     import torch
-    logits = model(input_ids=sequence, attention_mask=torch.ones_like(sequence), use_cache=False).logits
-    logits = logits[:, prompt_length - 1:-1].float()
+    # Avoid allocating prompt_length x vocabulary logits for the long policy context.
+    completion_length = sequence.shape[1] - prompt_length
+    logits = model(input_ids=sequence, attention_mask=torch.ones_like(sequence), use_cache=False,
+                   logits_to_keep=completion_length + 1).logits[:, :-1].float()
     labels = sequence[:, prompt_length:]
     return logits.log_softmax(-1).gather(-1, labels.unsqueeze(-1)).squeeze(0).squeeze(-1)
 
