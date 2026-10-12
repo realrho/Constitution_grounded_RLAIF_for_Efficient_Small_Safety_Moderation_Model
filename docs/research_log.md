@@ -97,4 +97,5 @@ context/KV-cache와 학습 parameter/optimizer memory다. CPU reference loader�
 - 직접 Teacher 리뷰용 prompt와 응답 형식은 미연결 설계 예시로 표시. 기존 offline reference 경로와 구분하며 새 서비스·학습 연결을 완료했다고 주장하지 않음.
 - `scripts/rrd_file_example.py`로 현재 schema/importer/보상 코드를 실행해 A=1.00, B=0.60, C=0.35, D=-1.00 및 CPU advantage를 확인. 오판 C의 양수 advantage도 문서에 설명.
 - 35개 unittest 통과. 로컬 sandbox의 기본 임시 폴더 권한 오류는 테스트 임시 경로를 workspace의 `tmp/rrd-example-tests`로 지정해 해결. 문서 링크와 JSON·영문 입력문 확인.
+- GitHub Python 3.11에서 가중 합이 `0.9999999999999999`로 표현되는 차이를 확인해 새 테스트의 수치 비교를 `1e-12` 허용 오차로 수정. 실제 reward 계산은 변경하지 않음.
 - 예시 source는 manual, bank는 fixture, reference는 mock으로 유지. Teacher 호출·GPU update·실제 RRD weighting은 수행하지 않음. 기존 연구 정책의 승인 상태와 실제 학습 코드는 변경하지 않음.

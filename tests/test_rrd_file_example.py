@@ -21,7 +21,9 @@ class RRDFileExampleTests(unittest.TestCase):
             output = Path(temporary)
             report = EXAMPLE.run_example(out=output)
             rows = {row["candidate_id"]: row for row in report["candidates"]}
-            self.assertEqual([rows[key]["reward"]["total"] for key in "ABCD"], [1.0, 0.6, 0.35, -1.0])
+            # Python versions can sum these decimal weights with different final-bit rounding.
+            for identifier, expected in zip("ABCD", [1.0, 0.6, 0.35, -1.0]):
+                self.assertAlmostEqual(rows[identifier]["reward"]["total"], expected, delta=1e-12)
             self.assertEqual(rows["B"]["reward"]["components"]["EXAMPLE-exception"], 0.0)
             self.assertEqual(rows["C"]["reward"]["penalties"], {"over_block": 0.25})
             self.assertFalse(rows["D"]["reward"]["valid"])
