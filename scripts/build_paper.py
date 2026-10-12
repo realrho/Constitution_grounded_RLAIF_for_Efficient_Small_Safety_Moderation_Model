@@ -1,36 +1,31 @@
-"""Compile the English article with pdfLaTeX/BibTeX and fail on unresolved references."""
+"""Build both manuscript languages with XeLaTeX/BibTeX and validate diagnostics."""
 import argparse
-import os
 from pathlib import Path
 import shutil
 import subprocess
 
 
 def main() -> None:
-    """Build paper/main.tex into output/pdf; missing compilers and LaTeX errors fail explicitly."""
+    """Compile ko/en manuscripts; raise on missing compilers, glyphs or unresolved citations."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tex-bin", type=Path, help="Optional TeX binary directory")
+    parser.add_argument("--language", choices=["ko", "en", "all"], default="all")
     args = parser.parse_args()
-    environment = os.environ.copy()
-    if args.tex_bin:
-        environment["PATH"] = str(args.tex_bin) + os.pathsep + environment.get("PATH", "")
-    binaries = {name: shutil.which(name, path=environment["PATH"]) for name in ("pdflatex", "bibtex")}
+    binaries = {name: shutil.which(name) for name in ("xelatex", "bibtex")}
     if not all(binaries.values()):
-        parser.exit(2, "Missing pdfLaTeX or BibTeX; install TeX Live/MiKTeX, or use --tex-bin.\n")
+        parser.exit(2, "Install XeLaTeX, BibTeX, kotex and Korean fonts.\n")
     root = Path(__file__).resolve().parents[1]
-    paper = root / "paper"
-    for command in ([binaries["pdflatex"], "-interaction=nonstopmode", "-halt-on-error", "main.tex"],
-                    [binaries["bibtex"], "main"],
-                    [binaries["pdflatex"], "-interaction=nonstopmode", "-halt-on-error", "main.tex"],
-                    [binaries["pdflatex"], "-interaction=nonstopmode", "-halt-on-error", "main.tex"]):
-        subprocess.run(command, cwd=paper, env=environment, check=True, timeout=180)
-    log = (paper / "main.log").read_text(encoding="utf-8", errors="replace")
-    if "There were undefined references" in log or "LaTeX Warning: Citation" in log:
-        raise RuntimeError("unresolved citations/references; inspect paper/main.log")
-    output = root / "output/pdf"
-    output.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(paper / "main.pdf", output / "policy_grounded_rlaif_draft.pdf")
-    print(output / "policy_grounded_rlaif_draft.pdf")
+    for language in (["ko", "en"] if args.language == "all" else [args.language]):
+        paper = root / "paper" / language
+        latex = [binaries["xelatex"], "-interaction=nonstopmode", "-halt-on-error", "main.tex"]
+        for command in (latex, [binaries["bibtex"], "main"], latex, latex):
+            result = subprocess.run(command, cwd=paper, capture_output=True, timeout=180)
+            if result.returncode:
+                raise RuntimeError(result.stdout.decode("utf-8", errors="replace")[-6000:])
+        log = (paper / "main.log").read_text(encoding="utf-8", errors="replace")
+        if "There were undefined references" in log or "LaTeX Warning: Citation" in log or "Missing character:" in log:
+            raise RuntimeError(f"unresolved citation or missing glyph in {language}/main.log")
+        shutil.copyfile(paper / "main.pdf", paper / "manuscript.pdf")
+        print(paper / "manuscript.pdf")
 
 
 if __name__ == "__main__":

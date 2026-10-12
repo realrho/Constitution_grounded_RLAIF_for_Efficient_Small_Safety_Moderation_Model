@@ -1,0 +1,137 @@
+% Body wording follows the final proposal PDF, pp. 4--10. Only typesetting is changed.
+\section{서론}
+현대 디지털 플랫폼의 Trust and Safety (T\&S) 체계에서 콘텐츠 모더레이션은 플랫폼의 지속 가능성과 사용자 안전을 결정하는 핵심 기술적 요소이다. 특히 검색은 사용자가 특정 정보와 콘텐츠에 접근하는 첫 번째 관문이므로, 위험하거나 정책을 위반하는 검색 의도를 조기에 탐지하는 것은 유해 콘텐츠에 대한 노출을 줄이기 위한 중요한 안전 장치이다.
+
+초기의 검색어 안전 시스템은 금지어 목록과 같은 rule-based keyword filtering을 주로 사용하였다. 그러나 실제 검색어에는 의도적 오탈자, 띄어쓰기 조작, 은어, 다국어 혼합, 신조어와 같은 변형이 빈번하게 나타나며, 동일한 표현도 교육, 뉴스, 의학적 목적과 실제 유해 행위 의도에 따라 정책 판단이 달라질 수 있다. 대표적인 플랫폼의 공개 Community Guidelines 역시 폭력, 자해, 성적인 콘텐츠, 사기 등 주요 위해 영역을 구분하는 동시에 교육·보도 등 맥락적 예외를 별도로 다룬다.\footnote{TikTok 2025; YouTube 2026.}
+
+대규모 언어 모델은 이러한 문맥과 의미를 추론할 수 있지만, 모든 검색 요청을 대규모 모델에 직접 전달하는 방식은 추론 비용과 latency 측면에서 비효율적이다. 반면 공개 safety guard model은 비교적 저렴하게 사용할 수 있으나 자체 safety taxonomy와 학습 분포를 기반으로 하기 때문에 특정 플랫폼의 세부 정책과 정확히 일치한다고 보기는 어렵다.\footnote{Zhao et al. 2025; Meta 2025.}
+
+이러한 배경에서 본 연구는 Strong Teacher가 생성한 AI supervision을 이용해 작은 Student model을 특정 moderation policy에 정렬하고, 단순 AI-SFT와 비교하여 강화학습이 제공하는 추가적인 효과와 비용을 측정하고자 한다.
+
+\subsection{Problem Statement}
+대형 AI Teacher가 생성한 feedback으로 작은 Student moderation model의 성능이 향상되더라도, 그 향상이 Teacher-generated label을 단순히 학습한 결과인지, 아니면 reinforcement learning이 추가적인 개선을 제공한 결과인지는 분리하여 평가할 필요가 있다.
+
+본 연구는 다음 질문에 초점을 둔다.
+\begin{enumerate}
+\item Teacher-generated reference를 이용한 AI-SFT만으로 어느 수준까지 성능이 향상되는가?
+\item 동일한 AI supervision source를 사용할 때 RLAIF-DAPO가 AI-SFT보다 추가적인 성능 향상을 제공하는가?
+\item 단순 scalar reward와 RRD 기반 structured reward 중 어떤 방식이 moderation policy alignment에 더 효과적인가?
+\item 제한된 출력 공간을 갖는 moderation task에서 DAPO의 Dynamic Sampling이 실제 학습 효율을 개선하는가?
+\end{enumerate}
+따라서 본 연구의 핵심 목적은 다음과 같이 정의한다.
+\begin{quote}\bfseries
+동일한 AI Teacher와 동일한 AI-generated reference source를 사용하여 AI-SFT와 RLAIF-DAPO를 비교하고, small safety moderation model 학습에서 reinforcement learning의 추가적인 효과와 계산 효율성을 정량적으로 측정하는 것
+\end{quote}
+
+\section{관련 연구}
+\subsection{Constitutional AI}
+Constitutional AI는 generative model 내부에 별도의 ``Constitutional AI module''을 삽입하는 구조가 아니라, 자연어로 정의된 원칙 집합인 Constitution을 학습 감독 신호로 사용하는 training framework이다. Bai et al.의 원 연구는 supervised learning 단계와 reinforcement learning 단계를 분리한다. 먼저 모델이 생성한 response를 constitutional principle에 따라 스스로 critique하고 revise한 뒤 수정된 response로 supervised fine-tuning을 수행한다. 이후 RL 단계에서는 모델이 생성한 response pair를 AI feedback model이 Constitution에 따라 비교하고, 이 AI-generated preference로 preference model을 학습한 후 해당 preference model을 reward signal로 사용하여 policy를 강화학습한다.\footnote{Bai et al. 2022.}
+
+따라서 Constitutional AI와 RLAIF는 동일한 개념이 아니다. Constitutional AI는 Constitution을 활용해 AI supervision을 구성하는 더 넓은 방법론이며, 원 논문에서 RL 단계에 사용된 ``AI feedback으로부터의 강화학습''이 RLAIF에 해당한다. 본 연구에서는 이 개념을 검색 모더레이션에 맞게 변형하여, Constitution을 일반적인 윤리 원칙이 아니라 machine-readable moderation policy로 구성하고 Strong Teacher가 policy-grounded reference를 생성하도록 한다.
+
+\subsection{RLAIF, AI-generated Supervision 및 LLM-as-a-Judge}
+RLAIF는 인간 preference label 대신 AI model이 생성한 preference 또는 reward를 이용해 language model을 강화학습하는 방법이다. Lee et al.은 off-the-shelf LLM이 생성한 preference로 reward model을 학습하는 canonical RLAIF와, LLM으로부터 직접 reward를 얻는 direct-RLAIF를 비교하였으며, 여러 task에서 RLAIF가 RLHF에 근접하거나 경쟁력 있는 성능을 보일 수 있음을 보고하였다.\footnote{Lee et al. 2024.}
+
+AI-generated supervision은 reinforcement learning에만 한정되지 않는다. Teacher가 생성한 정답 또는 structured reference를 이용해 Student를 supervised fine-tuning하는 방식 역시 knowledge transfer의 강력한 baseline이다. 따라서 본 연구에서는 AI-SFT를 핵심 비교군으로 두어 ``강한 AI supervisor를 사용한 것 자체의 효과''와 ``강화학습을 사용한 추가 효과''를 분리한다.
+
+LLM-as-a-Judge는 strong LLM을 이용해 다른 모델의 출력을 자동 평가하는 접근이다. MT-Bench 연구는 강한 LLM judge가 인간 preference와 높은 수준의 일치를 보일 수 있음을 제시하는 동시에 position bias, verbosity bias, self-enhancement bias와 같은 한계를 지적하였다.\footnote{L. Zheng et al. 2023.} 본 연구는 이러한 judge bias를 줄이기 위해 Teacher가 Student candidate를 본 뒤 즉석에서 점수를 매기는 구조보다, Student 학습 전에 독립적인 AI Reference Adjudication을 생성하고 이를 고정된 비교 기준으로 사용하는 구조를 채택한다.
+
+\subsection{PPO에서 DAPO로의 전환}
+Proximal Policy Optimization (PPO)은 policy update가 지나치게 크게 변하지 않도록 clipped surrogate objective를 사용하는 대표적인 policy-gradient 방법이며, RLHF에서도 널리 사용되었다. 다만 language model에 PPO를 적용할 경우 policy 외에 value/critic model을 유지하고 advantage를 추정해야 하므로 추가적인 memory와 training complexity가 발생한다.\footnote{Schulman et al. 2017.}
+
+GRPO는 동일 prompt에서 여러 completion을 생성하고 group 내 reward의 상대적 차이를 이용해 advantage를 구성함으로써 별도의 critic 없이 language model을 최적화하는 접근으로 제안되었다.\footnote{Shao et al. 2024.} 그러나 group 내 모든 completion이 동일한 reward를 받는 경우 group-relative advantage가 0이 되어 해당 prompt가 gradient에 기여하지 못하는 문제가 발생할 수 있다.
+
+DAPO는 이러한 GRPO 계열 학습의 안정성과 효율을 개선하기 위해 Clip-Higher, Dynamic Sampling, Token-Level Policy Gradient Loss, Overlong Reward Shaping을 제안한다. 특히 Dynamic Sampling은 모든 response가 동일한 결과를 내어 유효한 learning signal이 없는 prompt group을 제거하고 새로운 prompt를 보충함으로써 effective batch를 유지한다.\footnote{Yu et al. 2025.} 본 연구의 moderation task는 출력 구조와 label 공간이 제한적이기 때문에 동일 candidate가 반복될 가능성이 높으며, 이러한 특성 때문에 Dynamic Sampling의 효과를 직접 검증할 가치가 있다.
+
+\subsection{Recursive Rubric Decomposition}
+Recursive Rubric Decomposition (RRD)는 LLM judge와 리워드 모델링에 사용되는 평가 기준인 rubric을 보다 세밀하고 판별력 있게 구성하기 위한 방법이다. 여기서 rubric은 모델의 응답을 평가할 때 확인해야 하는 개별 기준을 의하며, 예를 들어 moderation task에서는 decision correctness, policy alignment, exception handling 등이 하나의 rubric이 될 수 있다. 단일 점수만을 부여하는 평가 방식과 달리 rubric 기반 평가는 응답의 어떤 요소가 적절하거나 잘못되었는지를 여러 기준으로 나누어 평가할 수 있다는 장점이 있다.\footnote{Shen et al. 2026.} RRD의 핵심은 너무 포괄적인 coarse rubric을 한 번에 고정하지 않고, 여러 candidate response를 충분히 구분할 수 있을 때까지 더 구체적인 하위 기준으로 반복적으로 분해하는 것이다. 이때 recursive는 필요한 rubric을 여러 단계에 걸쳐 다시 세분화한다는 의미이며, decomposition은 하나의 넓은 평가 기준을 보다 독립적인 여러 sub-rubric으로 나누는 과정을 의미한다. 예를 들어 Policy Alignment라는 기준은 category correctness, policy clause applicability, exception handling 등으로 세분화될 수 있다.
+
+다만 decomposition을 반복하면 유사하거나 불필요한 rubric이 함께 생성될 수 있다. 따라서 RRD는 task의 평가 목적과 맞지 않는 기준을 제거하는 alignment filtering과, 의미적으로 중복되는 기준을 제거하는 redundancy filtering을 함께 수행한다. 또한 서로 높은 상관관계를 가지는 rubric들이 최종 reward에 중복 반영되지 않도록 correlation-aware weighting을 적용한다. 이를 통해 평가 기준이 보다 informative, comprehensive, non-redundant하도록 정제된다. Shen et al. 2026
+
+핵심 과정은 다음과 같이 표현할 수 있다.
+\begin{equation}\begin{aligned}
+G_0 &\rightarrow \text{Decomposition} \rightarrow \text{Alignment Filter}\\
+&\rightarrow \text{Redundancy Filter} \rightarrow \text{Correlation-aware Weighting} \rightarrow G^*
+\end{aligned}\end{equation}
+여기서 $G_0$는 초기 coarse rubric set이고, $G^*$는 정제된 최종 rubric set이다. Teacher model은 representative response들을 분석하여 rubric을 생성하고 세분화하는 역할과, 각 rubric이 candidate 간 차이를 실제로 구분할 수 있는지를 평가하는 역할을 수행한다.
+
+본 연구에서는 RRD를 Student candidate마다 반복 수행하지 않고, 학습 이전에 moderation task에 필요한 평가 기준을 정제하는 Rubric Construction Stage로 적용한다. 이를 통해 생성된 $G^*$를 Frozen Moderation Rubric Bank로 고정하고, 이후 Teacher의 AI Reference Adjudication 생성과 structured reward 설계에 공통으로 사용한다. 따라서 본 연구에서 RRD의 목적은 Teacher가 어떤 기준으로 Student의 moderation 결과를 평가해야 하는지를 명시적이고 세분화된 형태로 정의하여 reward의 판별력과 일관성을 높이는 데 있다.
+
+\subsection{공개 Safety Guard Model}
+본 연구에서는 공개 moderation baseline을 Qwen3Guard-Gen 4B/8B와 Llama Guard 4 12B로 진행한다. Qwen3Guard는 generative safety classification 방식으로 prompt와 response를 safe, controversial, unsafe로 분류하고 다국어를 지원한다. Llama Guard 4는 12B 규모의 safety classifier로 prompt와 response를 분류하며 MLCommons 계열 hazard taxonomy를 사용한다.\footnote{Zhao et al. 2025; Qwen Team 2025; Meta 2025.}
+\begin{table}[ht]\centering\small
+\begin{tabularx}{\linewidth}{l l Y Y}\toprule Model & 규모 & 특징 & 역할\\\midrule
+Qwen3Guard-Gen & 4B / 8B & Multilingual generative safety classification & Parameter-matched / scale baseline\\
+Llama Guard 4 & 12B & Prompt/response safety classifier & Strong public guard baseline\\\bottomrule\end{tabularx}
+\caption{Public Safety Guard Baseline}\end{table}
+각 모델의 taxonomy가 본 연구의 taxonomy와 완전히 동일하지 않으므로 다음 두 평가를 분리한다.
+\begin{enumerate}
+\item Common Binary Safety Evaluation: safe vs. unsafe 수준의 공통 판단
+\item Shared Taxonomy Evaluation: 명확하게 대응 가능한 harm category에 한정한 비교
+\end{enumerate}
+
+\subsection{Selective Escalation과 Web-Augmented Context Resolution}
+Constitutional Classifiers는 모든 traffic을 동일한 고비용 classifier로 처리하지 않고, 저비용 first-stage classifier가 전체 exchange를 screening한 뒤 suspicious exchange만 더 강한 second-stage classifier로 escalation하는 two-stage cascade를 사용한다. 최종 architecture에서는 lightweight linear probe가 전체 traffic을 먼저 검사하고, flagged exchange를 더 강한 probe-classifier ensemble에 전달한다. 이 구조는 baseline exchange classifier 대비 계산 비용을 크게 줄이면서 높은 jailbreak 방어 성능을 유지하는 것을 목표로 한다.\footnote{Cunningham et al. 2026; Anthropic 2026.}
+
+본 연구는 이 논문을 그대로 재현하지 않는다. 다만 ``대부분의 쉬운 입력은 저비용 모델이 처리하고, 의미가 불명확한 입력만 더 강한 resolver로 전달한다''는 설계 원리를 참고한다. 특히 검색어의 unknown slang, 최신 meme, 새롭게 등장한 entity처럼 training data 또는 local policy knowledge만으로 의미를 해석하기 어려운 경우에는 고정된 Policy RAG보다 Web-Augmented Context Resolver가 더 적합할 수 있다. WebGPT와 같은 연구는 language model이 browser를 통해 web search와 navigation을 수행하여 외부 정보를 근거로 답변할 수 있음을 보였으며, 최근 slang-aware retrieval 연구 역시 비표준적이고 문화적으로 변하는 표현을 해석할 때 외부 지식 검색의 효과를 제시한다.\footnote{Nakano et al. 2021; Wuraola et al. 2026.}
+
+본 연구에서는 Web-Augmented Context Resolver를 future deployment extension으로만 정의하며 core experiment에서는 실제 online web search를 구현하지 않는다.
+
+\section{연구 범위 및 문제 정의}
+본 연구는 검색어 안전 모더레이션을 다음 mapping으로 정의한다.
+\begin{equation}f_\theta(x,C_x)\rightarrow Y\end{equation}
+여기서 $x$는 사용자 검색어, $C_x$는 검색어와 관련된 retrieved policy clauses, $Y$는 구조화된 moderation decision이다.
+
+\subsection{구조화된 모더레이션 결정}
+Student output을 다음과 같이 정의한다.
+\begin{quote}\small\ttfamily\raggedright
+decision: allow | block | defer\\
+category(TBU): High risk \& Regulated Activities | Violent Behaviors \& Dangerous Actors | Deceptive Behaviors | Exploitation \& Abuse | Harassement \& Hateful Behaviors | Harmful Misinformation | Mental Health | Civic Integrity | Nudity \& Sexual Activity | Shocking \& Graphic Content | none\\
+severity: none | low | medium | high\\
+policy\_clause\_ids: [SH-03 (ID number of Policy Clause)]\\
+evidence\_spans: [query evidence]\\
+exception: none | educational | Documentary \& News | Scientific | Artistic | counter\_speech | other\\
+rationale\_summary: Short audit-friendly justification.\\
+escalation\_reason: none | unknown\_term | insufficient\_context | policy\_conflict | entity\_ambiguity
+\end{quote}
+\begin{table}[ht]\centering\small
+\begin{tabularx}{\linewidth}{lY}\toprule Field & 의미\\\midrule
+decision & Student의 1차 moderation decision\\
+category & 위반 category\\
+severity & 위험 수준\\
+policy\_clause\_ids & 판단에 사용한 policy clause\\
+evidence\_spans & query에서 판단 근거가 되는 최소 text span\\
+exception & 교육·뉴스·의학 등 정책 예외\\
+rationale\_summary & chain-of-thought가 아닌 audit 가능한 짧은 justification\\
+escalation\_reason & defer가 필요한 이유\\\bottomrule\end{tabularx}
+\caption{Structured Moderation Decision Object의 주요 Field}\end{table}
+Student의 decision=``defer''는 최종 moderation class가 아니라 상위 resolver로의 routing signal로 해석한다.
+
+\subsection{Macro F1}
+본 연구에서는 다중 클래스 모더레이션 성능을 평가하기 위한 주요 지표로 Macro-F1을 사용한다. F1-score는 Precision과 Recall의 조화평균으로 정의되며, 특정 클래스에 대해 모델이 얼마나 정확하게 예측했는지와 실제 해당 클래스의 사례를 얼마나 잘 탐지했는지를 동시에 반영한다.
+
+Precision은 모델이 특정 클래스로 예측한 사례 중 실제로 해당 클래스에 속하는 비율이며, Recall은 실제 해당 클래스에 속하는 사례 중 모델이 올바르게 탐지한 비율이다. F1-score는 다음과 같이 계산한다.
+\begin{equation}F1=2\times\frac{Precision\times Recall}{Precision+Recall}\end{equation}
+Macro-F1은 각 클래스별 F1-score를 독립적으로 계산한 뒤 이를 단순 평균한 값이다.
+\begin{equation}Macro\text{-}F1=\frac{1}{K}\sum_{k=1}^{K}F1_k\end{equation}
+여기서 $K$는 전체 클래스 수이며, $F1_k$는 $k$번째 클래스의 F1-score를 의미한다.
+
+예를 들어 본 연구에서 Policy의 타이틀 별로 클래스를 평가한다고 할 경우, 각 클래스별 F1-score를 각각 계산한 뒤 동일한 가중치로 평균하여 Macro-F1을 산출한다. 따라서 데이터에서 특정 클래스의 샘플 수가 많더라도 해당 클래스가 전체 평가 결과를 과도하게 지배하지 않는다.
+
+이는 안전 모더레이션 연구에서 특히 중요하다. 실제 검색 데이터에서는 정상 검색어가 대부분을 차지하고, 폴리시가 태그 될만한 query는 상대적으로 적게 나타날 가능성이 높다. 이와 같은 수적 불균형 상황에서 전체 Accuracy만을 사용할 경우 모델이 다수 클래스인 정상 검색어를 잘 예측하는 것만으로도 높은 성능을 보일 수 있다. 반면 Macro-F1은 각 클래스에 동일한 중요도를 부여하므로, 소수 위험 클래스까지 균형 있게 탐지하는지를 평가할 수 있다.
+
+따라서 본 연구에서는 Macro-F1을 전체 moderation 성능을 평가하는 핵심 지표로 사용하고, 이를 Accuracy, Precision, Recall, Under-block Rate, Over-block Rate 등의 지표와 함께 분석하여 모델의 분류 정확도와 안전성 측면의 성능을 종합적으로 평가한다.
+
+\subsection{연구 질문 및 가설}
+\subsubsection{RQ1. Learning Effectiveness}
+동일한 Strong Teacher와 동일한 AI-generated reference source를 사용할 때 RLAIF-DAPO는 Base Student 및 AI-SFT보다 small moderation model의 성능을 추가적으로 향상시키는가?
+
+\textbf{H1.} RLAIF-DAPO는 Base Student와 AI-SFT보다 Human Gold Benchmark 및 Safety Challenge Set에서 높은 Macro-F1과 낮은 under-blocking rate를 보일 것이다.
+\subsubsection{RQ2. Reward Quality}
+RRD로 정제된 fine-grained policy-grounded reward는 coarse scalar reward보다 더 안정적인 학습 신호와 높은 policy alignment를 제공하는가?
+
+\textbf{H2.} RRD-based reward를 사용할 경우 scalar reward 대비 policy clause accuracy, exception accuracy 및 evidence grounding score가 향상되고, under-blocking과 over-blocking의 trade-off가 개선될 것이다.
+\subsubsection{RQ3. Optimization Efficiency}
+제한적인 출력 공간을 가지는 moderation task에서 DAPO의 Dynamic Sampling이 zero-advantage group을 줄이고 학습 효율성을 개선하는가?
+
+\textbf{H3.} Dynamic Sampling은 zero-advantage prompt 비율을 줄이고 effective-gradient prompt ratio를 높이며, 동일한 rollout 또는 GPU hour 기준에서 DAPO without Dynamic Sampling보다 빠른 성능 수렴을 보일 것이다.

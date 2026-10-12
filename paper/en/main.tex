@@ -1,0 +1,17 @@
+\documentclass[11pt,a4paper]{article}
+\input{../shared/preamble}
+\title{Policy-grounded RLAIF for Efficient Small-Model Safety Moderation}
+\author{김상호 \and 노재상 \and 류혜경 \and 성지원 \and 조창완}
+\date{2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This study investigates a policy-grounded RLAIF framework that aligns a small language model for social-media search-query safety moderation using feedback from a large AI teacher. Applying large language models directly to every search request is costly, while public guard models may not adequately reflect platform-specific policies or the short, ambiguous context of search queries. We therefore train a 4B-class student with AI-SFT and RLAIF-DAPO using policy-grounded AI references generated in advance by a strong teacher in the 14B--32B range, and compare scalar rewards with RRD-based structured rewards. We jointly measure accuracy, Macro-F1, under/over-blocking, policy grounding, and training compute cost to determine whether reinforcement learning from AI feedback is efficient for search safety moderation.
+\end{abstract}
+\input{opening}
+\input{methods}
+\input{results}
+\nocite{bai2022,lee2024,shao2024,yu2025,shen2026,qwen_guard,meta_guard,ppo2017,zheng2023,qwen_guard_report,classifiers2026,anthropic2026,webgpt2021,slang2026,tiktok2025,youtube2026}
+\bibliographystyle{plainnat}
+\bibliography{../shared/references}
+\end{document}

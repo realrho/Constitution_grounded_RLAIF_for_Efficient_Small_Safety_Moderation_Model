@@ -75,11 +75,14 @@ class PolicyBundleTests(unittest.TestCase):
         manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual((bundle / "constitution_en.md").read_text(encoding="utf-8"),
                          BUILDER.render_constitution(rules, manifest["bundle_version"]))
-        plan = json.loads((ROOT / "rrd/construction_plan.json").read_text(encoding="utf-8"))
-        seeds = json.loads((ROOT / "rrd/coarse_criteria.json").read_text(encoding="utf-8"))
-        self.assertEqual(plan["draft_policy_hash"], manifest["policy_hash"])
-        self.assertEqual(plan["draft_taxonomy_hash"], manifest["taxonomy_hash"])
-        self.assertEqual(seeds["policy_version"], manifest["bundle_version"])
+        from policy_rlaif.rrd.catalog import evaluator_catalog
+        from policy_rlaif.rrd.construction import ConstructionConfig
+        from policy_rlaif.schemas import PolicySnapshot, Taxonomy
+        policy = PolicySnapshot.model_validate(json.loads((bundle / "policy.json").read_text(encoding="utf-8")))
+        taxonomy = Taxonomy.model_validate(json.loads((bundle / "taxonomy.json").read_text(encoding="utf-8")))
+        config = ConstructionConfig.model_validate(json.loads((ROOT / "configs/rrd/default.json").read_text()))
+        catalog = evaluator_catalog(policy, taxonomy)
+        self.assertTrue(set(config.required_targets) <= {item.target for item in catalog.values()})
 
 
 if __name__ == "__main__":

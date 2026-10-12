@@ -1,0 +1,9 @@
+{
+  "model": "Qwen/Qwen3Guard-Gen-4B",
+  "revision": "6ec42827da0c1ff11e7a49dc269d2e810d27e108",
+  "architecture": "causal_lm",
+  "dtype": "bfloat16",
+  "quantization": "none",
+  "use_lora": false,
+  "device": "cuda:0"
+}

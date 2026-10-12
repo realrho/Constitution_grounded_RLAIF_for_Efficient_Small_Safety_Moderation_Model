@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "status": "design_proposal_not_completed_experiments",
+  "shared_supervision": [
+    "silver_snapshot",
+    "policy_hash",
+    "rubric_hash",
+    "teacher_revision",
+    "prompt_version"
+  ],
+  "arms": [
+    {
+      "id": "B0",
+      "method": "base",
+      "initialization": "pinned_base",
+      "priority": 1
+    },
+    {
+      "id": "B1",
+      "method": "public_guard",
+      "candidates": [
+        "Qwen/Qwen3Guard-Gen-4B",
+        "Qwen/Qwen3Guard-Gen-8B",
+        "meta-llama/Llama-Guard-4-12B"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "B2",
+      "method": "sft",
+      "initialization": "pinned_base",
+      "priority": 1
+    },
+    {
+      "id": "B3",
+      "method": "rl",
+      "reward": "scalar",
+      "initialization": "same_B2_checkpoint",
+      "priority": 1
+    },
+    {
+      "id": "B4",
+      "method": "rl",
+      "reward": "structured",
+      "rubric_source_required": "rrd",
+      "initialization": "same_B2_checkpoint",
+      "priority": 2
+    },
+    {
+      "id": "B5",
+      "method": "qualified_teacher_benchmark",
+      "priority": 1
+    },
+    {
+      "id": "C1",
+      "method": "continued_sft",
+      "initialization": "same_B2_checkpoint",
+      "budget": "match_B3_incremental_compute",
+      "priority": 1
+    },
+    {
+      "id": "C2",
+      "method": "rl",
+      "reward": "structured",
+      "rubric_source_required": "manual",
+      "priority": 2
+    },
+    {
+      "id": "C3",
+      "method": "rl",
+      "reward": "structured",
+      "weighting": "uniform_on_same_rrd_criteria",
+      "priority": 3
+    }
+  ],
+  "ablations": {
+    "dynamic_sampling": [
+      false,
+      true
+    ],
+    "group_size": [
+      4,
+      8
+    ],
+    "initialization": [
+      "B2",
+      "base"
+    ]
+  },
+  "note": "Arm registry; use per-arm ExperimentConfig files with train-external. External GPU execution and compute matching remain TBU."
+}

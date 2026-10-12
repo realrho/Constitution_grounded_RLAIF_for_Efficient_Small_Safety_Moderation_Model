@@ -13,7 +13,7 @@ from policy_rlaif.policy import FileConstitutionProvider, FixtureRetriever, Text
 from policy_rlaif.rewards import FrozenRubricProvider, ReferenceReward, SCALAR, set_f1
 from policy_rlaif.schemas import (AIReference, ExperimentConfig, ModerationOutput, PolicySnapshot, Query,
                                   RubricBank, Taxonomy, digest, validate_output)
-from policy_rlaif.teacher import MockTeacher, build_references, student_prompt
+from policy_rlaif.models.teacher import MockTeacher, build_references, student_prompt
 from policy_rlaif.training.groups import advantages, select_groups
 from policy_rlaif.training.trl_backend import validate_training_request
 

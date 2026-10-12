@@ -224,8 +224,10 @@ class ExperimentConfig(Contract):
     variance_threshold: float = Field(default=1e-8, ge=0)
     reward_mode: Literal["scalar", "structured"] = "structured"
     rubric_source_required: Literal["manual", "rrd"] | None = None
+    rubric_weighting: Literal["bank", "uniform"] = "bank"
+    reference_rubric_hash: str | None = None
     dynamic_sampling: bool = False
-    backend: Literal["mock", "trl"] = "mock"
+    backend: Literal["mock", "trl", "torch"] = "mock"
     method: Literal["sft", "rl"] = "rl"
     model: str | None = None
     model_revision: str | None = None
@@ -246,7 +248,7 @@ class ExperimentConfig(Contract):
         """Reject impossible sampling budgets and underspecified real model identity."""
         if self.max_attempted_groups < self.target_groups:
             raise ValueError("generation cap must cover target_groups")
-        if self.backend == "trl" and (not self.model or not self.model_revision):
+        if self.backend in {"trl", "torch"} and (not self.model or not self.model_revision):
             raise ValueError("real backend requires explicit model and immutable revision")
         return self
 

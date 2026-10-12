@@ -1,27 +1,79 @@
-"""Report real environment facts without downloading or allocating model weights."""
+"""Inspect external settings without downloading weights or contacting servers."""
+from __future__ import annotations
+
+import argparse
 import importlib.metadata
 import json
 import platform
-import shutil
-import subprocess
+from pathlib import Path
+
+from policy_rlaif.models.service import ServiceConfig
+from policy_rlaif.models.student.qwen import ModelConfig
+from policy_rlaif.policy.validation import validate_bundle
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def inspect_settings(root: Path, stage: str) -> dict:
+    """Return missing settings and local facts for construction, sft, or rl.
+
+    Args: root: repository directory; stage: desired execution stage.
+    Returns: JSON-compatible report. IO/config errors become actionable issues.
+    """
+    issues = []
+    environment = json.loads((root / "configs/environment.json").read_text(encoding="utf-8"))
+    for key, value in environment.items():
+        if value is None or str(value).strip() in {"", "TBU"}:
+            issues.append(f"configs/environment.json:{key} = TBU")
+    profiles = (["teacher_service", "student_service"] if stage == "construction"
+                else ["student" if stage == "sft" else "student_b2"])
+    for name in profiles:
+        path = root / "configs/models" / f"{name}.json"
+        try:
+            schema = ServiceConfig if name.endswith("_service") else ModelConfig
+            profile = schema.model_validate_json(path.read_text(encoding="utf-8"))
+            profile.validate_ready()
+        except (ValueError, OSError) as error:
+            issues.append(f"{path.relative_to(root)}: {error}")
+    try:
+        validate_bundle(root / "policies/research_v1")
+        release = json.loads((root / "policies/research_v1/manifest.json").read_text(encoding="utf-8"))
+        if not release.get("training_approved"):
+            issues.append("policies/research_v1/manifest.json: human policy review is TBU")
+    except (ValueError, OSError) as error:
+        issues.append(f"policy bundle: {error}")
+    packages = {}
+    for name in ("pydantic", "numpy", "torch", "transformers", "peft", "accelerate", "bitsandbytes"):
+        try:
+            packages[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            packages[name] = None
+            if stage != "construction" and name in {"torch", "transformers", "peft", "accelerate", "bitsandbytes"}:
+                issues.append(f"missing training dependency: {name}")
+    cuda = None
+    if stage != "construction":
+        try:
+            import torch
+            cuda = torch.cuda.is_available()
+        except ImportError:
+            cuda = False
+        if not cuda:
+            issues.append("CUDA unavailable here; run this stage on the external GPU host")
+    return {"stage": stage, "python": platform.python_version(), "packages": packages,
+            "cuda_available": cuda, "issues": issues, "configuration_ready": not issues,
+            "server_contacted": False, "training_validated": False}
 
 
 def main() -> None:
-    """Print Python/library/CUDA facts; unavailable fields remain explicit and never imply GPU readiness."""
-    result = {"python": platform.python_version(), "platform": platform.platform(), "packages": {}}
-    for name in ("pydantic", "torch", "transformers", "trl", "datasets", "peft", "accelerate"):
-        try:
-            result["packages"][name] = importlib.metadata.version(name)
-        except importlib.metadata.PackageNotFoundError:
-            result["packages"][name] = None
-    if shutil.which("nvidia-smi"):
-        process = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv"],
-                                 capture_output=True, text=True, timeout=20)
-        result["nvidia_smi"] = process.stdout.strip() or process.stderr.strip()
-    else:
-        result["nvidia_smi"] = "unavailable"
-    result["training_validated"] = False
-    print(json.dumps(result, indent=2))
+    """Print a report; --require-ready exits nonzero for unresolved settings."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", choices=("construction", "sft", "rl"), default="construction")
+    parser.add_argument("--require-ready", action="store_true")
+    args = parser.parse_args()
+    report = inspect_settings(ROOT, args.stage)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    if args.require_ready and report["issues"]:
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

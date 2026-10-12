@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "version": "rrd-v1",
+  "seed": 17,
+  "max_depth": 3,
+  "max_proposals": 64,
+  "max_rejections": 16,
+  "max_calls": 200,
+  "max_children": 4,
+  "initial_candidates": 16,
+  "prompt_examples": 8,
+  "match_threshold": 1.0,
+  "decompose_when_matches_exceed": 2,
+  "min_variance": 1e-08,
+  "require_all_categories": true,
+  "required_targets": [
+    "decision",
+    "category",
+    "severity",
+    "clause",
+    "evidence",
+    "exception",
+    "escalation"
+  ],
+  "weighting": {
+    "schema_version": "1.0",
+    "ridge": 1e-06,
+    "ddof": 1,
+    "tolerance": 1e-10
+  }
+}

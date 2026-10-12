@@ -1,0 +1,15 @@
+{
+  "ssh_host": "TBU",
+  "ssh_user": "TBU",
+  "remote_repository": "TBU",
+  "python_executable": "TBU",
+  "gpu_type": "TBU",
+  "gpu_count": "TBU",
+  "qualification_gold": "TBU",
+  "rubric_queries": "TBU",
+  "other_split_queries": "TBU",
+  "train_queries": "TBU",
+  "evaluation_gold": "TBU",
+  "teacher_qualification": "TBU",
+  "policy_review": "TBU"
+}

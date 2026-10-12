@@ -10,8 +10,8 @@ from .policy import FileConstitutionProvider, FixtureRetriever, TextContextRende
 from .rewards import FrozenRubricProvider, ReferenceReward
 from .schemas import (AIReference, EvaluationResult, ExperimentConfig, PolicySnapshot, Query,
                       RubricBank, RunManifest, Taxonomy, digest, utc_now, validate_output)
-from .student import MockStudent
-from .teacher import PROMPT_VERSION, MockTeacher, build_references
+from .models.student import MockStudent
+from .models.teacher import PROMPT_VERSION, MockTeacher, build_references
 from .training.groups import select_groups
 
 

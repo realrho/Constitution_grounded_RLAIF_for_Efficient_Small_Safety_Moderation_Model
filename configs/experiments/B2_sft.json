@@ -1,0 +1,18 @@
+{
+  "name": "B2_sft",
+  "backend": "torch",
+  "method": "sft",
+  "model": "Qwen/Qwen3.5-4B",
+  "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "initialization": "base",
+  "reward_mode": "scalar",
+  "rubric_source_required": null,
+  "dynamic_sampling": false,
+  "group_size": 4,
+  "target_groups": 4,
+  "max_attempted_groups": 16,
+  "max_steps": 10,
+  "max_prompt_length": 8192,
+  "max_completion_length": 512,
+  "learning_rate": 1e-05
+}

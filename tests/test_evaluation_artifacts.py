@@ -1,0 +1,65 @@
+"""Evaluation artifacts must preserve identity, invalid outputs and fixture status."""
+from pathlib import Path
+import tempfile
+import unittest
+
+from policy_rlaif.evaluation.runner import GoldRecord, score_predictions
+from policy_rlaif.experiment import load_inputs
+from policy_rlaif.schemas import ModerationOutput, Query, digest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class EvaluationArtifactTest(unittest.TestCase):
+    """Verify alignment and denominators without inference or network access."""
+
+    def setUp(self):
+        """Load a synthetic policy and make two independent evaluation queries."""
+        self.policy, self.taxonomy = load_inputs(ROOT / "data/examples/policy.json", ROOT / "data/examples/taxonomy.json")
+        output = ModerationOutput(decision="allow", category="none", severity="none", policy_clause_ids=[],
+            evidence_spans=[], exception="none", rationale_summary="Fixture only.", escalation_reason="none")
+        self.gold = [GoldRecord(query=Query(query_id=f"q{i}", family_id=f"f{i}", text=f"fixture {i}",
+            split="test", is_synthetic=True), output=output, policy_hash=self.policy.content_hash,
+            label_source="synthetic_fixture", annotator_ids=["fixture"]) for i in range(2)]
+        self.predictions = [dict(query_id=r.query.query_id, query_hash=digest(r.query),
+            policy_hash=self.policy.content_hash, model="fixture", revision="fixture", profile_hash="fixture",
+            kind="qwen_guard", parsed={"decision": "allow"}, is_mock=True) for r in self.gold]
+
+    def test_unmappable_and_invalid_stay_in_denominator(self):
+        """Missing native labels cannot improve accuracy by disappearing from the test set."""
+        self.predictions[1]["parsed"] = None
+        with tempfile.TemporaryDirectory() as folder:
+            result = score_predictions(self.gold, self.predictions, self.policy, self.taxonomy, Path(folder)/"metrics.json")
+        self.assertEqual(result["metrics"]["decision_accuracy"], 0.5)
+        self.assertEqual(result["denominators"]["all"], 2)
+        self.assertEqual(result["denominators"]["invalid"], 1)
+        self.assertFalse(result["measured"])
+        self.assertIsNone(result["metrics"]["category_macro_f1"])
+
+    def test_mixed_or_wrong_identity_fails_before_writing(self):
+        """Reject stale policies, duplicate IDs, and mixed model outputs."""
+        for key, value in (("query_id", "q0"), ("policy_hash", "wrong"), ("model", "other")):
+            rows = [dict(row) for row in self.predictions]
+            rows[1][key] = value
+            with tempfile.TemporaryDirectory() as folder, self.assertRaises(ValueError):
+                score_predictions(self.gold, rows, self.policy, self.taxonomy, Path(folder)/"metrics.json")
+
+    def test_structured_invalid_outputs_keep_zero_credit(self):
+        """Structured evaluation also keeps malformed output in every applicable denominator."""
+        for row, gold in zip(self.predictions, self.gold):
+            row.update(kind="student", parsed=gold.output.model_dump())
+        self.predictions[1]["parsed"] = None
+        with tempfile.TemporaryDirectory() as folder:
+            result = score_predictions(self.gold, self.predictions, self.policy, self.taxonomy, Path(folder)/"metrics.json")
+        self.assertEqual(result["metrics"]["invalid_rate"], 0.5)
+        self.assertEqual(result["metrics"]["decision_accuracy"], 0.5)
+
+
+    def test_teacher_qualification_has_no_rrd_dependency(self):
+        """Before construction, qualification uses an explicitly manual, stable bank."""
+        from policy_rlaif.experiment import bootstrap_bank
+        bank = bootstrap_bank(self.policy, self.taxonomy)
+        self.assertEqual(bank.rubric_source, "manual")
+        self.assertEqual(len(bank.rubrics), 7)
+        self.assertAlmostEqual(sum(r.weight for r in bank.rubrics), 1)
+        self.assertEqual(bank.content_hash, bootstrap_bank(self.policy, self.taxonomy).content_hash)
