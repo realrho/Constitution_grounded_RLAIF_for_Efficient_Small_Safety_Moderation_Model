@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "status": "draft_not_frozen",
+  "owner": "TBU",
+  "frozen_at": "TBU",
+  "question": "Does RLAIF improve moderation quality and compute efficiency beyond AI-SFT under the same Teacher supervision?",
+  "arm_registry": "configs/experiments/registry.json",
+  "constitution_manifest": "constitution/community_guidelines/research_v1/manifest.json",
+  "dataset_manifest": "TBU",
+  "rubric_manifest": "TBU",
+  "teacher_qualification_result": "TBU",
+  "training_seeds": "TBU",
+  "sample_sizes_and_strata": "TBU",
+  "main_experiment_steps": "TBU",
+  "incremental_compute_budget": "TBU",
+  "hardware_and_precision": "TBU",
+  "checkpoint_selection": {
+    "split": "validation",
+    "primary_metric": "decision_macro_f1",
+    "tie_break_rule": "TBU",
+    "evaluation_interval": "TBU",
+    "early_stopping_rule": "TBU"
+  },
+  "comparisons": ["B3_vs_B2", "B4_vs_B3", "B3_vs_C1_compute_matched", "B4_vs_C2", "B4_vs_C3"],
+  "shared_b2_checkpoint": "TBU",
+  "shared_teacher_reference_hash": "TBU",
+  "report_metrics": ["decision_macro_f1", "category_macro_f1", "under_block_all", "over_block_all", "coverage", "answered_only_risk", "defer_rate", "invalid_rate", "clause_agreement", "evidence_agreement", "exception_agreement"],
+  "cost_accounting": ["teacher_calls_and_tokens", "all_generated_rollout_tokens_including_discarded", "training_gpu_hours", "peak_vram_gib", "inference_latency_seconds"],
+  "statistical_plan": {
+    "seed_summary": "mean_and_sample_standard_deviation_with_seed_count",
+    "paired_comparison_unit": "query_family",
+    "paired_interval_method_and_replicates": "TBU",
+    "multiple_comparison_rule": "TBU"
+  },
+  "test_access": "Freeze protocol and checkpoint selection before final test; never tune against test or challenge labels.",
+  "note": "Governance record, not an ExperimentConfig. Existing 10-step profiles are GPU smoke tests, not the main experiment."
+}

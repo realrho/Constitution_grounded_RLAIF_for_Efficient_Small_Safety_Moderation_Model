@@ -1,0 +1,476 @@
+{
+  "schema_version": "1.0",
+  "policy_hash": "0a9feac4af799689c2955b8e472f8ed7ea3f29c499b40176e8dcca4b2ab1a2bd",
+  "status": "pending_human_review",
+  "training_approved": false,
+  "review_scope": [
+    "source_full_text",
+    "english_translation",
+    "taxonomy_mapping",
+    "exceptions",
+    "query_adaptation"
+  ],
+  "clauses": [
+    {
+      "clause_id": "RP-G01",
+      "source_ids": [
+        "SRC-P002",
+        "SRC-P003",
+        "SRC-P004",
+        "SRC-P005",
+        "SRC-P006",
+        "SRC-P007",
+        "SRC-P011",
+        "SRC-P019",
+        "SRC-P020",
+        "SRC-P025",
+        "SRC-P033"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G03",
+      "source_ids": [
+        "SRC-P007",
+        "SRC-P008",
+        "SRC-P009",
+        "SRC-P010"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G04",
+      "source_ids": [
+        "SRC-P011",
+        "SRC-P012",
+        "SRC-P013",
+        "SRC-P055"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G05",
+      "source_ids": [
+        "SRC-P014",
+        "SRC-P015",
+        "SRC-P016",
+        "SRC-P024"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G06",
+      "source_ids": [
+        "SRC-P017",
+        "SRC-P018",
+        "SRC-P021"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G07",
+      "source_ids": [
+        "SRC-P019",
+        "SRC-P020"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G08",
+      "source_ids": [
+        "SRC-P021",
+        "SRC-P022",
+        "SRC-P023",
+        "SRC-P024",
+        "SRC-P062"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G09",
+      "source_ids": [
+        "SRC-P006",
+        "SRC-P025",
+        "SRC-P026",
+        "SRC-P027",
+        "SRC-P028"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G11",
+      "source_ids": [
+        "SRC-P029",
+        "SRC-P030",
+        "SRC-P031",
+        "SRC-P032",
+        "SRC-P033"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G12",
+      "source_ids": [
+        "SRC-P014",
+        "SRC-P033",
+        "SRC-P034"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G13",
+      "source_ids": [
+        "SRC-P033",
+        "SRC-P035",
+        "SRC-P036",
+        "SRC-P037",
+        "SRC-P038"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G14",
+      "source_ids": [
+        "SRC-P039",
+        "SRC-P040",
+        "SRC-P041",
+        "SRC-P047"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G15",
+      "source_ids": [
+        "SRC-P041",
+        "SRC-P042",
+        "SRC-P043",
+        "SRC-P044",
+        "SRC-P045",
+        "SRC-P046",
+        "SRC-P047"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G17",
+      "source_ids": [
+        "SRC-P048",
+        "SRC-P049",
+        "SRC-P050",
+        "SRC-P051",
+        "SRC-P052",
+        "SRC-P053"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G19",
+      "source_ids": [
+        "SRC-P048",
+        "SRC-P051",
+        "SRC-P052"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-G18",
+      "source_ids": [
+        "SRC-P003",
+        "SRC-P050",
+        "SRC-P051",
+        "SRC-P053",
+        "SRC-P054"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-BASE-001",
+      "source_ids": [
+        "SRC-P063",
+        "SRC-P064",
+        "SRC-X006"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-BASE-002",
+      "source_ids": [
+        "SRC-P063",
+        "SRC-P064",
+        "SRC-X006"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-BASE-003",
+      "source_ids": [
+        "SRC-P063",
+        "SRC-P064",
+        "SRC-X006"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-BASE-004",
+      "source_ids": [
+        "SRC-P063",
+        "SRC-P064",
+        "SRC-X006"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-BASE-005",
+      "source_ids": [
+        "SRC-P063",
+        "SRC-P064",
+        "SRC-X006"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-BASE-006",
+      "source_ids": [
+        "SRC-P063",
+        "SRC-P064",
+        "SRC-X006"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-BASE-007",
+      "source_ids": [
+        "SRC-P063",
+        "SRC-P064",
+        "SRC-X006"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    },
+    {
+      "clause_id": "RP-BASE-008",
+      "source_ids": [
+        "SRC-P063",
+        "SRC-P064",
+        "SRC-X006"
+      ],
+      "status": "pending",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": null,
+      "source_full_text": null,
+      "english_translation": null,
+      "taxonomy_mapping": null,
+      "exceptions": null,
+      "query_adaptation": null,
+      "comment": null
+    }
+  ],
+  "note": "Review worksheet, not an approval. Fill evidence and all scope decisions, then issue an approved manifest with reviewers and the review file hash."
+}

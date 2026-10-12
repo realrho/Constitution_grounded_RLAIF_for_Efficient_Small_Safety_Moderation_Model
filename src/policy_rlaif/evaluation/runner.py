@@ -10,7 +10,7 @@ from pydantic import Field
 from ..io import check_leakage, read_jsonl, write_json, write_jsonl
 from ..models.student.qwen import ModelConfig, load_student
 from ..models.teacher import student_prompt
-from ..policy import FullPolicyRetriever, TextContextRenderer
+from ..constitution import FullPolicyRetriever, TextContextRenderer
 from ..schemas import Contract, ModerationOutput, Query, digest, validate_output
 from . import evaluate_outputs, macro_f1
 

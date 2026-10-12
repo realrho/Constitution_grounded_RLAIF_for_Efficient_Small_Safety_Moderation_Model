@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "arm": "B4",
+  "protocol_hash": "TBU",
+  "runs": [
+    {"seed": 17, "metrics_path": "TBU"},
+    {"seed": 29, "metrics_path": "TBU"},
+    {"seed": 43, "metrics_path": "TBU"}
+  ],
+  "note": "Format example only. Choose and freeze actual training seeds in protocol before running. metrics_path is relative to the run manifest."
+}

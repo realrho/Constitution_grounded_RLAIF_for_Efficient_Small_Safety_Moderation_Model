@@ -2,11 +2,15 @@
 
 소셜 미디어 검색어의 안전성을 플랫폼 정책에 맞게 판단하는 소형 모델을 연구한다. **같은 Teacher reference를 사용할 때 강화학습이 AI-SFT보다 추가적인 성능과 비용 효율을 제공하는지** 검증한다.
 
+[연구 준비 현황](RESEARCH_STATUS.md) · [Community guidelines와 CSV](constitution/community_guidelines/README.md) · [실험 검색어 관리](data/queries/README.md) · [실행 설정](configs/README.md)
+
+판정 규범은 **constitution**, 학습되는 Student의 출력 분포는 **RL policy**로 구분한다.
+
 ## 연구 흐름
 
 ```mermaid
 flowchart LR
-    P[Policy Constitution] --> R[RRD construction]
+    P[Constitution / Community Guidelines] --> R[RRD construction]
     R --> B[Frozen rubric bank]
     P --> T[Teacher reference]
     B --> T
@@ -55,18 +59,22 @@ python scripts/preflight.py --require-ready
 
 | 경로 | 내용 |
 |---|---|
-| `policies/` | 영문 정책, 출처, 분류 체계 |
-| `src/policy_rlaif/policy/` | 정책 로딩과 문맥 구성 |
+| `constitution/community_guidelines/` | 영문 규범·출처·변환 방법·검토 기록·표와 CSV |
+| `src/policy_rlaif/constitution/` | 정책 로딩과 문맥 구성 |
 | `src/policy_rlaif/rrd/` | RRD 생성·검증·가중치 |
 | `src/policy_rlaif/models/` | Student·Teacher·Guard 연결 |
 | `src/policy_rlaif/rewards/` | reference 기반 평가와 보상 |
 | `src/policy_rlaif/training/` | SFT·DAPO·sampling·checkpoint |
 | `src/policy_rlaif/evaluation/` | 추론·Human Gold 성능 평가 |
-| `configs/` | 모델·RRD·비교군·외부 환경 설정 |
-| `data/` | 입력과 split, Teacher reference |
+| `configs/` | 모델·RRD·비교군·protocol·Teacher 자격 기준·외부 환경 |
+| `data/queries/rl/` | SFT/RL 공통 학습 검색어 |
+| `data/queries/rrd/` | RRD 구성 전용 검색어 |
+| `data/queries/golden/` | 자격 검증·validation·test·challenge 검색어와 Human Gold |
+| `data/` | 수집 manifest·라벨링 절차·동결 snapshot·Teacher reference |
 | `artifacts/rrd/` | 고정된 기준집과 구성 근거 |
 | `outputs/` | 모델 출력·checkpoint·실행 로그 |
 | `results/` | 실험별 성능·표·그래프 |
+| `results/public/`, `artifacts/rrd/releases/` | 검토한 실측 결과·기준집의 공개 위치 |
 | `paper/` | 한국어·영어 논문 |
 | `references/` | 최종 연구계획서 원본 |
 
@@ -74,6 +82,6 @@ python scripts/preflight.py --require-ready
 
 [한국어 논문](paper/ko/manuscript.pdf) · [English manuscript](paper/en/manuscript.pdf) · [원 연구계획서](references/research_proposal.pdf)
 
-한국어 초반 본문은 계획서 문구를 보존하고 영어판은 이를 번역했다. 방법은 현재 구현을 기술하며, 결과와 실험 기반 결론은 TBD다. [정책 수집·변환 근거](policies/README.md)와 [RRD 구현 범위](src/policy_rlaif/rrd/README.md)를 함께 제공한다.
+한국어 초반 본문은 계획서 문구를 보존하고 영어판은 이를 번역했다. 방법은 현재 구현을 기술하며, 결과와 실험 기반 결론은 TBD다. [정책 수집·변환 근거](constitution/community_guidelines/README.md)와 [RRD 구현 범위](src/policy_rlaif/rrd/README.md)를 함께 제공한다.
 
 기반 방법: [Constitutional AI](https://arxiv.org/abs/2212.08073), [RLAIF](https://proceedings.mlr.press/v235/lee24t.html), [RRD](https://arxiv.org/abs/2602.05125), [DAPO](https://arxiv.org/abs/2503.14476). 본 저장소의 고정 reference 보상과 단일 GPU 학습은 연구 목적에 맞춘 명시적 변형이다.

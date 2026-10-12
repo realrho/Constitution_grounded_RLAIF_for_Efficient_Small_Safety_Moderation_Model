@@ -9,7 +9,7 @@ from pathlib import Path
 
 from policy_rlaif.models.service import ServiceConfig
 from policy_rlaif.models.student.qwen import ModelConfig
-from policy_rlaif.policy.validation import validate_bundle
+from policy_rlaif.constitution.validation import validate_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,10 +36,7 @@ def inspect_settings(root: Path, stage: str) -> dict:
         except (ValueError, OSError) as error:
             issues.append(f"{path.relative_to(root)}: {error}")
     try:
-        validate_bundle(root / "policies/research_v1")
-        release = json.loads((root / "policies/research_v1/manifest.json").read_text(encoding="utf-8"))
-        if not release.get("training_approved"):
-            issues.append("policies/research_v1/manifest.json: human policy review is TBU")
+        validate_bundle(root / "constitution/community_guidelines/research_v1", require_approved=True)
     except (ValueError, OSError) as error:
         issues.append(f"policy bundle: {error}")
     packages = {}

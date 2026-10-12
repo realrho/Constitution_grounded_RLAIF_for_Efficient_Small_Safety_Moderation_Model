@@ -1,0 +1,153 @@
+sheet,row,group_id,platform,type,status,summary_from_workbook,related_policies,verification
+Exceptions_Detail,2,G01,YouTube,EDSA,Yes,"EDSA and public-interest exceptions (e.g., parliamentary proceedings, campaign speeches, debates on government action); educational or documentary content about terrorism or crime must give enough context in the video or audio itself.",Violent extremist or criminal organizations policy,team_ai_summary_unreviewed
+Exceptions_Detail,3,G01,Instagram,EDSA,Limited,News reporting and neutral discussion of designated entities are allowed; satire is allowed when the violating element is mocked or attributed to others; fictional or staged settings and debate on the legality of criminal acts are allowed in specific clauses.,"Coordinating Harm and Promoting Crime
+Dangerous Organizations and Individuals
+Violence and Incitement",team_ai_summary_unreviewed
+Exceptions_Detail,4,G01,TikTok,EDSA,General only,No exception in the violence policy; the organizations policy allows limited discussion of violent political groups. Platform-wide public-interest exceptions apply (see G24).,"Violence and Criminal Behavior
+Violent and Hateful Organizations and Individuals",team_ai_summary_unreviewed
+Exceptions_Detail,5,G01,YouTube,Counter-speech,Not stated,No condemnation or counter-content language in the organizations policy; only the EDSA and public-interest exceptions.,Violent extremist or criminal organizations policy,team_ai_summary_unreviewed
+Exceptions_Detail,6,G01,Instagram,Counter-speech,Yes,"Condemnation, awareness-raising and neutral discussion are explicitly permitted (organizations policy; threats shared in awareness-raising or condemning context; crime-related content shared to condemn).","Coordinating Harm and Promoting Crime
+Dangerous Organizations and Individuals
+Violence and Incitement",team_ai_summary_unreviewed
+Exceptions_Detail,7,G01,TikTok,Counter-speech,General only,Counter-speech is a listed public-interest exception; neutral-looking quotes of hateful or violent actors must make clear there is no intent to promote them.,"Violence and Criminal Behavior
+Violent and Hateful Organizations and Individuals",team_ai_summary_unreviewed
+Exceptions_Detail,8,G03,YouTube,EDSA,Yes,"Hate speech may be allowed with added EDSA context (e.g., a documentary about a hate group, a study of discredited theories); the context must appear in the video itself; public-interest exceptions also apply.",Hate speech policy,team_ai_summary_unreviewed
+Exceptions_Detail,9,G03,Instagram,EDSA,Limited,Satire is allowed when the violating elements are mocked or attributed to others; reporting on others' speech is allowed; some discussion of political or religious topics and of sex- or gender-limited spaces is allowed.,Hateful Conduct,team_ai_summary_unreviewed
+Exceptions_Detail,10,G03,TikTok,EDSA,General only,No exception in the hate policy beyond welcoming respectful debate on social and political issues. Platform-wide public-interest exceptions apply (see G24).,Hate Speech and Hateful Behavior,team_ai_summary_unreviewed
+Exceptions_Detail,11,G03,YouTube,Counter-speech,Yes,"Additional context may include condemning, refuting, presenting opposing views, or satirizing the hate speech.",Hate speech policy,team_ai_summary_unreviewed
+Exceptions_Detail,12,G03,Instagram,Counter-speech,Yes,Slurs or others' speech shared to condemn it or report on it are allowed; self-referential or empowering use of slurs is allowed.,Hateful Conduct,team_ai_summary_unreviewed
+Exceptions_Detail,13,G03,TikTok,Counter-speech,General only,Counter-speech is a listed public-interest exception; no hate-specific counter-speech wording in the collected text.,Hate Speech and Hateful Behavior,team_ai_summary_unreviewed
+Exceptions_Detail,14,G04,YouTube,EDSA,Yes,"Harassment may be allowed when the primary purpose is EDSA: scripted performances (satire, stand-up, diss tracks), documentary or acted harassment-awareness content, and debates about high-profile officials; 'just joking' is not a defense.",Harassment & cyberbullying policies,team_ai_summary_unreviewed
+Exceptions_Detail,15,G04,Instagram,EDSA,Limited,Critical commentary on public figures is allowed (public vs. private distinction); limited exceptions for fight sports and for business reviews or criminal allegations against adults.,Bullying and Harassment,team_ai_summary_unreviewed
+Exceptions_Detail,16,G04,TikTok,EDSA,Limited,"More critical commentary about public figures is allowed, but extremely harmful content is removed. Platform-wide public-interest exceptions apply (see G24).",Harassment and Bullying,team_ai_summary_unreviewed
+Exceptions_Detail,17,G04,YouTube,Counter-speech,Limited,Harassment education or awareness content that features actual or simulated harassment to combat cyberbullying is allowed.,Harassment & cyberbullying policies,team_ai_summary_unreviewed
+Exceptions_Detail,18,G04,Instagram,Counter-speech,Yes,Content is allowed when it is clear it was shared to condemn or draw attention to bullying and harassment.,Bullying and Harassment,team_ai_summary_unreviewed
+Exceptions_Detail,19,G04,TikTok,Counter-speech,General only,No harassment-specific counter-speech wording. Platform-wide counter-speech exception applies (see G24).,Harassment and Bullying,team_ai_summary_unreviewed
+Exceptions_Detail,20,G05,YouTube,EDSA,Limited,Narrow and conditional: content showing abuse of a child in an EDSA context with blurring may receive an exception.,Child safety policy,team_ai_summary_unreviewed
+Exceptions_Detail,21,G05,Instagram,EDSA,Not stated,No exception found; the rationale says even well-intended nude images of one's own children are generally removed because of abuse risk.,"Child Sexual Exploitation, Abuse, and Nudity",team_ai_summary_unreviewed
+Exceptions_Detail,22,G05,TikTok,EDSA,No,Public-interest exceptions do not cover extremely harmful content such as images explicitly showing abuse of children.,Sexual and Physical Abuse of Young People,team_ai_summary_unreviewed
+Exceptions_Detail,23,G05,YouTube,Counter-speech,Not stated,No condemnation or awareness exception found.,Child safety policy,team_ai_summary_unreviewed
+Exceptions_Detail,24,G05,Instagram,Counter-speech,Not stated,No condemnation or awareness exception found.,"Child Sexual Exploitation, Abuse, and Nudity",team_ai_summary_unreviewed
+Exceptions_Detail,25,G05,TikTok,Counter-speech,No,Same: the public-interest exceptions (including counter-speech) are not applied to explicit child-abuse imagery.,Sexual and Physical Abuse of Young People,team_ai_summary_unreviewed
+Exceptions_Detail,26,G06,YouTube,EDSA,N/A,"No standalone policy (related: Nudity & Sexual Content Policy, which has EDSA exceptions).",-,team_ai_summary_unreviewed
+Exceptions_Detail,27,G06,Instagram,EDSA,Limited,Survivors may share experiences and discuss sexual violence; real-world art depicting non-real people is allowed with a condemning or neutral caption; some content is age-restricted with warnings instead of removed.,Adult Sexual Exploitation,team_ai_summary_unreviewed
+Exceptions_Detail,28,G06,TikTok,EDSA,General only,No exception in the adult sexual abuse policy (it points to support resources). Platform-wide public-interest exceptions apply (see G24).,Adult Sexual Abuse,team_ai_summary_unreviewed
+Exceptions_Detail,29,G06,YouTube,Counter-speech,N/A,No standalone policy.,-,team_ai_summary_unreviewed
+Exceptions_Detail,30,G06,Instagram,Counter-speech,Limited,"Content that draws attention to sexual violence and exploitation, including survivor accounts, is recognized and allowed; promotion or depiction for gratification is not.",Adult Sexual Exploitation,team_ai_summary_unreviewed
+Exceptions_Detail,31,G06,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,Adult Sexual Abuse,team_ai_summary_unreviewed
+Exceptions_Detail,32,G07,YouTube,EDSA,N/A,No standalone policy.,-,team_ai_summary_unreviewed
+Exceptions_Detail,33,G07,Instagram,EDSA,Limited,"News reporting is allowed; content asking for or sharing information on personal safety, border crossing, asylum or leaving a country is allowed.",Human Exploitation,team_ai_summary_unreviewed
+Exceptions_Detail,34,G07,TikTok,EDSA,General only,No exception in the trafficking and smuggling policy. Platform-wide public-interest exceptions apply (see G24).,Human Trafficking and Smuggling,team_ai_summary_unreviewed
+Exceptions_Detail,35,G07,YouTube,Counter-speech,N/A,No standalone policy.,-,team_ai_summary_unreviewed
+Exceptions_Detail,36,G07,Instagram,Counter-speech,Yes,Content condemning or raising awareness about trafficking or smuggling is explicitly allowed.,Human Exploitation,team_ai_summary_unreviewed
+Exceptions_Detail,37,G07,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,Human Trafficking and Smuggling,team_ai_summary_unreviewed
+Exceptions_Detail,38,G08,YouTube,EDSA,Yes,"Sexual content may be allowed when the primary purpose is EDSA and it is not gratuitous (e.g., a breast-cancer documentary vs. out-of-context clips); third-party ratings may be considered; public-interest exceptions apply.",Nudity & Sexual Content Policy,team_ai_summary_unreviewed
+Exceptions_Detail,39,G08,Instagram,EDSA,Yes,Nudity is allowed for educational or medical reasons and as real-world art (with warning screens or age limits); protest and awareness-raising uses are recognized.,"Adult Nudity and Sexual Activity
+Adult Sexual Solicitation and Sexually Explicit Language",team_ai_summary_unreviewed
+Exceptions_Detail,40,G08,TikTok,EDSA,Yes,"The policy states limited exceptions for documentary, sex education, fiction and art.",Body Exposure and Sexual Behavior,team_ai_summary_unreviewed
+Exceptions_Detail,41,G08,YouTube,Counter-speech,Not stated,No condemnation or counter-content language found.,Nudity & Sexual Content Policy,team_ai_summary_unreviewed
+Exceptions_Detail,42,G08,Instagram,Counter-speech,Limited,"Awareness-raising nudity, sex-worker rights advocacy and satirical use of explicit language are recognized; discussing sexual practices is not prohibited.","Adult Nudity and Sexual Activity
+Adult Sexual Solicitation and Sexually Explicit Language",team_ai_summary_unreviewed
+Exceptions_Detail,43,G08,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,Body Exposure and Sexual Behavior,team_ai_summary_unreviewed
+Exceptions_Detail,44,G09,YouTube,EDSA,Yes,"Graphic content may be allowed in an EDSA context when the context appears in the video itself; news coverage can lead to age restriction instead of removal; some content (e.g., violent sexual assaults) is not allowed even with EDSA context.",Violent or graphic content policies,team_ai_summary_unreviewed
+Exceptions_Detail,45,G09,Instagram,EDSA,Limited,"Graphic content shared to shed light on human rights abuses or armed conflict may remain with warning screens or age limits; exceptions for sports, medical and fictional contexts.",Violent and Graphic Content,team_ai_summary_unreviewed
+Exceptions_Detail,46,G09,TikTok,EDSA,Limited,"Less graphic or public-interest footage (e.g., war, major disasters) and fictional violence may stay with 18+ or FYF-ineligible limits; the animal abuse policy states no exception.","Shocking and Graphic Content
+Animal Abuse",team_ai_summary_unreviewed
+Exceptions_Detail,47,G09,YouTube,Counter-speech,Not stated,No condemnation or counter-content language found.,Violent or graphic content policies,team_ai_summary_unreviewed
+Exceptions_Detail,48,G09,Instagram,Counter-speech,Limited,"Content shared to condemn or raise awareness of abuses is considered, with room for discussion.",Violent and Graphic Content,team_ai_summary_unreviewed
+Exceptions_Detail,49,G09,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,"Shocking and Graphic Content
+Animal Abuse",team_ai_summary_unreviewed
+Exceptions_Detail,50,G11,YouTube,EDSA,Yes,"EDSA and public-interest exceptions; criteria include whether the content is educational or documentary; creators are encouraged to use supportive, recovery-focused wording.","Suicide, self-harm, and eating disorders policy",team_ai_summary_unreviewed
+Exceptions_Detail,51,G11,Instagram,EDSA,Limited,Discussion of these topics is allowed so people can share experiences and seek support.,"Suicide, Self-Injury, and Eating Disorders",team_ai_summary_unreviewed
+Exceptions_Detail,52,G11,TikTok,EDSA,General only,No exception in the suicide or eating-disorder policies (both point to support resources). Licensed medical institutions may promote certain health products in some regions. Platform-wide public-interest exceptions apply (see G24).,"Suicide and Self-Harm
+Disordered Eating, Dangerous Weight Management, and Body Image",team_ai_summary_unreviewed
+Exceptions_Detail,53,G11,YouTube,Counter-speech,Limited,Creators may share their own experiences with mental health; promotion or shock content is not allowed.,"Suicide, self-harm, and eating disorders policy",team_ai_summary_unreviewed
+Exceptions_Detail,54,G11,Instagram,Counter-speech,Yes,Raising awareness and sharing experiences are explicitly allowed; celebrating or promoting is not.,"Suicide, Self-Injury, and Eating Disorders",team_ai_summary_unreviewed
+Exceptions_Detail,55,G11,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,"Suicide and Self-Harm
+Disordered Eating, Dangerous Weight Management, and Body Image",team_ai_summary_unreviewed
+Exceptions_Detail,56,G12,YouTube,EDSA,Yes,EDSA and public-interest exceptions apply to the harmful or dangerous content policy.,Harmful or dangerous content policy,team_ai_summary_unreviewed
+Exceptions_Detail,57,G12,Instagram,EDSA,N/A,No standalone policy (see Coordinating Harm in G01: viral-challenge content is allowed in fictional or professional settings).,-,team_ai_summary_unreviewed
+Exceptions_Detail,58,G12,TikTok,EDSA,Limited,"Stunts, combat sports and professional extreme-sports content receive warning labels rather than removal. Platform-wide public-interest exceptions apply (see G24).",Dangerous Activities and Challenges,team_ai_summary_unreviewed
+Exceptions_Detail,59,G12,YouTube,Counter-speech,Not stated,No condemnation or counter-content language found.,Harmful or dangerous content policy,team_ai_summary_unreviewed
+Exceptions_Detail,60,G12,Instagram,Counter-speech,N/A,No standalone policy (see Coordinating Harm in G01: awareness-raising or condemnation is allowed).,-,team_ai_summary_unreviewed
+Exceptions_Detail,61,G12,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,Dangerous Activities and Challenges,team_ai_summary_unreviewed
+Exceptions_Detail,62,G13,YouTube,EDSA,Yes,"EDSA and public-interest exceptions; the firearms policy also lists news, military or police footage and war-zone footage.","Illegal or regulated goods or services policies
+Firearms policy",team_ai_summary_unreviewed
+Exceptions_Detail,63,G13,Instagram,EDSA,Yes,"Discussion of legal retail sales, advocacy for regulatory change, medical-treatment use of pharmaceuticals, and debate on scientific or medical merits of drugs are allowed.",Restricted Goods and Services,team_ai_summary_unreviewed
+Exceptions_Detail,64,G13,TikTok,EDSA,Limited,Some alcohol-type content is allowed with restrictions; limited exceptions for verified businesses and TikTok Shop sellers. Platform-wide public-interest exceptions apply (see G24).,Regulated Goods and Services,team_ai_summary_unreviewed
+Exceptions_Detail,65,G13,YouTube,Counter-speech,Not stated,No condemnation or counter-content language found.,"Illegal or regulated goods or services policies
+Firearms policy",team_ai_summary_unreviewed
+Exceptions_Detail,66,G13,Instagram,Counter-speech,Not stated,No condemnation exception; advocacy is limited to legality and regulation debates.,Restricted Goods and Services,team_ai_summary_unreviewed
+Exceptions_Detail,67,G13,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,Regulated Goods and Services,team_ai_summary_unreviewed
+Exceptions_Detail,68,G14,YouTube,EDSA,N/A,No standalone policy.,-,team_ai_summary_unreviewed
+Exceptions_Detail,69,G14,Instagram,EDSA,Yes,"Educational, awareness-raising and news-reporting content about scams is allowed if it does not reveal sensitive information or promote the scam.",Prohibited Commercial Practices,team_ai_summary_unreviewed
+Exceptions_Detail,70,G14,TikTok,EDSA,General only,No exception in the scams policy; teaching people how to scam is listed as prohibited. Platform-wide public-interest exceptions apply (see G24).,Fraud and Scams,team_ai_summary_unreviewed
+Exceptions_Detail,71,G14,YouTube,Counter-speech,N/A,No standalone policy.,-,team_ai_summary_unreviewed
+Exceptions_Detail,72,G14,Instagram,Counter-speech,Yes,Condemning scams is explicitly allowed under the same conditions.,Prohibited Commercial Practices,team_ai_summary_unreviewed
+Exceptions_Detail,73,G14,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,Fraud and Scams,team_ai_summary_unreviewed
+Exceptions_Detail,74,G15,YouTube,EDSA,Not stated,"No EDSA exception in the spam, impersonation or fake-engagement policies; impersonation review considers parody and satire, and fan channels must be labeled. The general EDSA framework may still apply case by case.","Spam Policy
+Impersonation policy
+Fake engagement policy",team_ai_summary_unreviewed
+Exceptions_Detail,75,G15,Instagram,EDSA,Not stated,No EDSA exception; the spam policy does not prohibit non-paid cross-promotion or clearly identified branded content.,"Authentic Identity Representation
+Inauthentic Behavior
+Spam",team_ai_summary_unreviewed
+Exceptions_Detail,76,G15,TikTok,EDSA,General only,Multiple accounts for fan content or creative expression are allowed if they do not deceive others. Platform-wide public-interest exceptions apply (see G24).,Deceptive Behavior and Fake Engagement,team_ai_summary_unreviewed
+Exceptions_Detail,77,G15,YouTube,Counter-speech,Not stated,No counter-speech language found.,"Spam Policy
+Impersonation policy
+Fake engagement policy",team_ai_summary_unreviewed
+Exceptions_Detail,78,G15,Instagram,Counter-speech,Not stated,No counter-speech language found.,"Authentic Identity Representation
+Inauthentic Behavior
+Spam",team_ai_summary_unreviewed
+Exceptions_Detail,79,G15,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,Deceptive Behavior and Fake Engagement,team_ai_summary_unreviewed
+Exceptions_Detail,80,G17,YouTube,EDSA,Yes,"May be allowed with added context in the video, audio, title or description; public-interest exceptions; the medical policy also allows discussion of a specific medical study and open public forums such as protests or hearings.","Misinformation policies
+Medical misinformation policy",team_ai_summary_unreviewed
+Exceptions_Detail,81,G17,Instagram,EDSA,Limited,"Humor, satire, exaggeration and personal-experience stories are not treated as violating misinformation; enforcement focuses on categories with a high risk of harm.",Misinformation,team_ai_summary_unreviewed
+Exceptions_Detail,82,G17,TikTok,EDSA,General only,No exception in the misinformation policy (it works with independent fact-checkers and experts). Platform-wide public-interest exceptions apply (see G24).,Misinformation,team_ai_summary_unreviewed
+Exceptions_Detail,83,G17,YouTube,Counter-speech,Yes,"Exceptions apply where the purpose is to condemn, dispute or satirize the misinformation.","Misinformation policies
+Medical misinformation policy",team_ai_summary_unreviewed
+Exceptions_Detail,84,G17,Instagram,Counter-speech,Not stated,No explicit counter-speech language found.,Misinformation,team_ai_summary_unreviewed
+Exceptions_Detail,85,G17,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,Misinformation,team_ai_summary_unreviewed
+Exceptions_Detail,86,G19,YouTube,EDSA,N/A,No standalone policy (handled inside misinformation policies).,-,team_ai_summary_unreviewed
+Exceptions_Detail,87,G19,Instagram,EDSA,N/A,No standalone policy (handled inside the Misinformation policy).,-,team_ai_summary_unreviewed
+Exceptions_Detail,88,G19,TikTok,EDSA,General only,Creative use of generative AI and editing is welcomed with labeling; no exception wording beyond that. Platform-wide public-interest exceptions apply (see G24).,Edited Media and AI-Generated Content (AIGC),team_ai_summary_unreviewed
+Exceptions_Detail,89,G19,YouTube,Counter-speech,N/A,No standalone policy.,-,team_ai_summary_unreviewed
+Exceptions_Detail,90,G19,Instagram,Counter-speech,N/A,No standalone policy.,-,team_ai_summary_unreviewed
+Exceptions_Detail,91,G19,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,Edited Media and AI-Generated Content (AIGC),team_ai_summary_unreviewed
+Exceptions_Detail,92,G18,YouTube,EDSA,Yes,"EDSA context in the video, audio, title or description; public-interest exceptions (parliamentary proceedings, campaign speeches, debates).",Elections misinformation policies,team_ai_summary_unreviewed
+Exceptions_Detail,93,G18,Instagram,EDSA,N/A,"No standalone policy (see Misinformation and Coordinating Harm: voter-fraud offers are allowed when shared in news reporting, humorous or satirical contexts).",-,team_ai_summary_unreviewed
+Exceptions_Detail,94,G18,TikTok,EDSA,General only,No exception in the election policy (paid political ads are prohibited). Platform-wide public-interest exceptions apply (see G24).,Civic and Election Integrity,team_ai_summary_unreviewed
+Exceptions_Detail,95,G18,YouTube,Counter-speech,Not stated,No condemnation or counter-content language found.,Elections misinformation policies,team_ai_summary_unreviewed
+Exceptions_Detail,96,G18,Instagram,Counter-speech,N/A,No standalone policy (see Coordinating Harm: voter-fraud content is allowed when shared to condemn or raise awareness).,-,team_ai_summary_unreviewed
+Exceptions_Detail,97,G18,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,Civic and Election Integrity,team_ai_summary_unreviewed
+Exceptions_Detail,98,G20,YouTube,EDSA,N/A,No matching policy collected.,-,team_ai_summary_unreviewed
+Exceptions_Detail,99,G20,Instagram,EDSA,Limited,Residential imagery may be shared when the residence is the focus of a news story (not when organizing protests against the resident); some information may be allowed in specific cases.,Privacy Violations,team_ai_summary_unreviewed
+Exceptions_Detail,100,G20,TikTok,EDSA,General only,No exception stated; removal of mid-risk personal information shared without consent usually requires additional context. Platform-wide public-interest exceptions apply (see G24).,Personal Information,team_ai_summary_unreviewed
+Exceptions_Detail,101,G20,YouTube,Counter-speech,N/A,No matching policy collected.,-,team_ai_summary_unreviewed
+Exceptions_Detail,102,G20,Instagram,Counter-speech,Not stated,No counter-speech language found.,Privacy Violations,team_ai_summary_unreviewed
+Exceptions_Detail,103,G20,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,Personal Information,team_ai_summary_unreviewed
+Exceptions_Detail,104,G21,YouTube,EDSA,N/A,No matching policy collected.,-,team_ai_summary_unreviewed
+Exceptions_Detail,105,G21,Instagram,EDSA,Not stated,No exceptions found; the policy lists prohibited access and phishing tactics.,Cybersecurity,team_ai_summary_unreviewed
+Exceptions_Detail,106,G21,TikTok,EDSA,General only,No policy-specific exception; platform-wide exceptions exist but are rarely relevant to security abuse.,Platform Security,team_ai_summary_unreviewed
+Exceptions_Detail,107,G21,YouTube,Counter-speech,N/A,No matching policy collected.,-,team_ai_summary_unreviewed
+Exceptions_Detail,108,G21,Instagram,Counter-speech,Not stated,No counter-speech language found.,Cybersecurity,team_ai_summary_unreviewed
+Exceptions_Detail,109,G21,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,Platform Security,team_ai_summary_unreviewed
+Exceptions_Detail,110,G22,YouTube,EDSA,N/A,No matching policy collected (YouTube handles copyright on separate pages).,-,team_ai_summary_unreviewed
+Exceptions_Detail,111,G22,Instagram,EDSA,Limited,Content authorized by the rights holder and consistent with fair-use principles is allowed.,"Third-Party Intellectual Property Infringement
+Using Meta Intellectual Property and Licenses",team_ai_summary_unreviewed
+Exceptions_Detail,112,G22,TikTok,EDSA,General only,No exception stated. Platform-wide public-interest exceptions apply (see G24).,Unoriginal Content and Intellectual Property Rights,team_ai_summary_unreviewed
+Exceptions_Detail,113,G22,YouTube,Counter-speech,N/A,No matching policy collected.,-,team_ai_summary_unreviewed
+Exceptions_Detail,114,G22,Instagram,Counter-speech,Not stated,No counter-speech language found.,"Third-Party Intellectual Property Infringement
+Using Meta Intellectual Property and Licenses",team_ai_summary_unreviewed
+Exceptions_Detail,115,G22,TikTok,Counter-speech,General only,No policy-specific wording. Platform-wide counter-speech exception applies (see G24).,Unoriginal Content and Intellectual Property Rights,team_ai_summary_unreviewed
+Exceptions_Detail,116,G23,YouTube,EDSA,Yes,Vulgar language may be allowed when the primary purpose is EDSA and it is not gratuitous; public-interest exceptions apply.,Vulgar language policy,team_ai_summary_unreviewed
+Exceptions_Detail,117,G23,Instagram,EDSA,N/A,No standalone policy.,-,team_ai_summary_unreviewed
+Exceptions_Detail,118,G23,TikTok,EDSA,N/A,No standalone policy.,-,team_ai_summary_unreviewed
+Exceptions_Detail,119,G23,YouTube,Counter-speech,Not stated,No counter-speech language found.,Vulgar language policy,team_ai_summary_unreviewed
+Exceptions_Detail,120,G23,Instagram,Counter-speech,N/A,No standalone policy.,-,team_ai_summary_unreviewed
+Exceptions_Detail,121,G23,TikTok,Counter-speech,N/A,No standalone policy.,-,team_ai_summary_unreviewed
+Exceptions_Detail,122,G24,YouTube,EDSA,Yes,Framework: otherwise violating content may stay with EDSA context; assessed case by case; the context must be present in the content itself and adding context does not guarantee an exception.,"How YouTube evaluates Educational, Documentary, Scientific & Artistic (EDSA) content",team_ai_summary_unreviewed
+Exceptions_Detail,123,G24,Instagram,EDSA,N/A,No standalone exceptions policy; exceptions are embedded in individual policies.,-,team_ai_summary_unreviewed
+Exceptions_Detail,124,G24,TikTok,EDSA,Yes,"Public Interest Exceptions let documentary, educational, medical or scientific, satirical and artistic content stay, often with FYF ineligibility, warning screens or context labels; not applied to extremely harmful content such as explicit child-abuse imagery.",Public-Interest Exceptions,team_ai_summary_unreviewed
+Exceptions_Detail,125,G24,YouTube,Counter-speech,Limited,"Counter-speech appears inside policy-specific EDSA context (e.g., condemning or refuting hate speech, disputing misinformation) rather than as a separate exception.","How YouTube evaluates Educational, Documentary, Scientific & Artistic (EDSA) content",team_ai_summary_unreviewed
+Exceptions_Detail,126,G24,Instagram,Counter-speech,N/A,No standalone exceptions policy; condemnation and awareness-raising exceptions are embedded in individual policies.,-,team_ai_summary_unreviewed
+Exceptions_Detail,127,G24,TikTok,Counter-speech,Yes,Counter-speech is a listed exception; reviewers consider whether the post raises awareness or challenges harmful behavior.,Public-Interest Exceptions,team_ai_summary_unreviewed

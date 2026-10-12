@@ -9,7 +9,7 @@ from policy_rlaif.evaluation import evaluate_outputs, map_public_label, risk_cov
 from policy_rlaif.io import check_leakage, read_json, read_jsonl, write_json
 from policy_rlaif.paper_artifacts import export_results
 from policy_rlaif.pipeline import evaluation_stage, prepare, references_stage, rollout_stage, verify_run
-from policy_rlaif.policy import FileConstitutionProvider, FixtureRetriever, TextContextRenderer
+from policy_rlaif.constitution import FileConstitutionProvider, FixtureRetriever, TextContextRenderer
 from policy_rlaif.rewards import FrozenRubricProvider, ReferenceReward, SCALAR, set_f1
 from policy_rlaif.schemas import (AIReference, ExperimentConfig, ModerationOutput, PolicySnapshot, Query,
                                   RubricBank, Taxonomy, digest, validate_output)

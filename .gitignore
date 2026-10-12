@@ -35,11 +35,20 @@ outputs/**
 !outputs/README.md
 results/**
 !results/README.md
+!results/public/
+!results/public/**
 artifacts/rrd/**
 !artifacts/rrd/README.md
+!artifacts/rrd/releases/
+!artifacts/rrd/releases/**
 data/splits/
 data/construction/
 data/references/
+data/frozen/
+data/queries/**/queries.jsonl
+data/queries/**/labels.jsonl
+data/queries/**/annotations/
+data/queries/**/adjudication.jsonl
 *.pem
 *.key
 연구 계획서/main.pdf

@@ -3,7 +3,7 @@ from pathlib import Path
 
 from .io import check_leakage, read_json, read_jsonl, write_json, write_jsonl
 from .models.service import JSONModelService, ServiceConfig, ServiceTeacher
-from .policy import FileConstitutionProvider, FullPolicyRetriever, TextContextRenderer
+from .constitution import FileConstitutionProvider, FullPolicyRetriever, TextContextRenderer
 from .rewards import EVALUATORS, FrozenRubricProvider
 from .rrd.construction import ConstructionDataset, ConstructionSample
 from .schemas import Query, Rubric, RubricBank, Taxonomy, digest, validate_output
