@@ -1,0 +1,9 @@
+{
+  "model": "Qwen/Qwen3.8-27B",
+  "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+  "architecture": "image_text_to_text",
+  "dtype": "bfloat16",
+  "quantization": "none",
+  "use_lora": false,
+  "device": "cuda:0"
+}

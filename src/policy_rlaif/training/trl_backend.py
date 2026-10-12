@@ -6,7 +6,7 @@ import re
 from ..io import check_leakage, read_json, write_json
 from ..rewards import ReferenceReward
 from ..schemas import AIReference, ExperimentConfig, digest
-from ..teacher import student_prompt
+from ..models.teacher import student_prompt
 from ..pipeline import file_hash
 
 PINS = {"trl": "0.25.1", "transformers": "4.57.3", "torch": "2.9.1",

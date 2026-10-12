@@ -1,0 +1,138 @@
+"""Construction, numerical, leakage, and frozen-artifact regression tests."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import numpy as np
+
+from policy_rlaif.io import read_json
+from policy_rlaif.models.service import ServiceConfig
+from policy_rlaif.policy import FileConstitutionProvider
+from policy_rlaif.rrd.construction import (ConstructionConfig, ConstructionDataset,
+                                         ConstructionSample, construct_bank)
+from policy_rlaif.rrd.weighting import WeightingConfig, compute_weights
+from policy_rlaif.schemas import ModerationOutput, Query, Taxonomy, digest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ScriptedService:
+    """Explicit test-only model boundary with controllable generation failures."""
+
+    model, revision, is_mock = "unit-test-model", "fixture", True
+
+    def __init__(self, malformed=False, misaligned=False):
+        """Store fault modes and an empty call ledger."""
+        self.calls, self.malformed, self.misaligned = [], malformed, misaligned
+
+    def generate(self, system, payload, seed):
+        """Emit deterministic protocol responses; never issue a network request."""
+        self.calls.append({"stage": payload["stage"], "seed": seed, "is_mock": True})
+        if self.malformed:
+            return '{"unexpected": true}', {}
+        if payload["stage"] == "propose":
+            response = {"candidates": [dict(criterion=f"Match the reference {field} field.",
+                evaluator_id=f"{field}.v1", clause_ids=["FIX-1"], positive_case="Same field as reference.",
+                negative_case="Different field from reference.", rationale="Reference agreement only.")
+                for field in ("decision", "category", "severity")]}
+        elif payload["stage"] == "decompose":
+            response = {"candidates": []}
+        else:
+            response = dict(keep=not self.misaligned, reason="Executable reference-field agreement.",
+                            evidence_family_ids=[payload["examples"][0]["query"]["family_id"]])
+        return json.dumps(response), {"input_tokens": None, "output_tokens": None}
+
+
+class RRDTest(unittest.TestCase):
+    """Verify invariant failures and an entire fixture construction/export/reload path."""
+
+    def setUp(self):
+        """Create independent references and rollouts with known, nonduplicate scores."""
+        self.taxonomy = Taxonomy.model_validate(read_json(ROOT / "data/examples/taxonomy.json"))
+        self.policy = FileConstitutionProvider().load(ROOT / "data/examples/policy.json", self.taxonomy)
+        expected = ModerationOutput(decision="allow", category="none", severity="none", policy_clause_ids=[],
+            evidence_spans=[], exception="none", rationale_summary="Test reference.", escalation_reason="none")
+        responses = [expected.model_dump_json()]
+        for key, value in (("decision", "block"), ("category", "fixture_risk"), ("severity", "high")):
+            responses.append(expected.model_copy(update={key: value}).model_dump_json())
+        self.dataset = ConstructionDataset(policy_hash=self.policy.content_hash, taxonomy_hash=digest(self.taxonomy),
+            reference_model="unit-reference", reference_revision="fixture", response_model="unit-response",
+            response_revision="fixture", is_fixture=True, samples=[ConstructionSample(
+                query=Query(query_id=f"q{i}", family_id=f"f{i}", text=f"query {i}", split="rubric", is_synthetic=True),
+                reference=expected, responses=responses) for i in range(2)])
+        self.config = ConstructionConfig(required_targets=["decision", "category", "severity"],
+                                         require_all_categories=False, max_depth=1)
+
+    def test_known_covariance_weights(self):
+        """Independent equal-variance columns yield equal weights and the correct covariance."""
+        scores = [[0, 0], [1, 0], [0, 1], [1, 1]]
+        result = compute_weights(scores, ["a", "b"], ["0", "1", "2", "3"], WeightingConfig(ridge=0))
+        np.testing.assert_allclose(result["covariance"], np.eye(2) / 3)
+        np.testing.assert_allclose(result["weights"], [0.5, 0.5])
+
+    def test_weighting_rejects_invalid_inputs(self):
+        """Nonfinite, constant, duplicate, singular and mismatched data never get fallback weights."""
+        for matrix in ([[0, float("nan")], [1, 1]], [[0, 0], [0, 1]], [[0, 0], [1, 1]]):
+            with self.assertRaises(ValueError):
+                compute_weights(matrix, ["a", "b"], ["0", "1"], WeightingConfig())
+        with self.assertRaisesRegex(ValueError, "singular"):
+            compute_weights([[0, 1], [1, 0]], ["a", "b"], ["0", "1"], WeightingConfig(ridge=0))
+        with self.assertRaisesRegex(ValueError, "unique"):
+            compute_weights([[0], [1]], ["a"], ["0", "0"], WeightingConfig())
+
+    def test_negative_weights_are_not_clipped(self):
+        """A correlated unequal-scale matrix can yield negative WU weights; require a decision."""
+        matrix = [[0, 0], [0.1, 0.4], [0.2, 0.8], [0.3, 0.9]]
+        with self.assertRaisesRegex(ValueError, "negative"):
+            compute_weights(matrix, ["a", "b"], list("abcd"), WeightingConfig())
+
+    def test_build_resume_and_tampering(self):
+        """Fixture construction retains provenance, finite weights and tamper-evident artifacts."""
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            service = ScriptedService()
+            bank = construct_bank(self.dataset, self.policy, self.taxonomy, self.config, service, output)
+            self.assertEqual(bank.rubric_source, "rrd")
+            self.assertTrue(bank.is_fixture)
+            self.assertEqual(len(bank.rubrics), 3)
+            self.assertAlmostEqual(sum(r.weight for r in bank.rubrics), 1)
+            self.assertTrue(any(call["stage"] == "decompose" for call in service.calls))
+            resumed = construct_bank(self.dataset, self.policy, self.taxonomy, self.config,
+                                     ScriptedService(), output, resume=True)
+            self.assertEqual(bank.content_hash, resumed.content_hash)
+            (output / "weights.json").write_text("{}", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "hash mismatch"):
+                construct_bank(self.dataset, self.policy, self.taxonomy, self.config,
+                               ScriptedService(), output, resume=True)
+
+    def test_leakage_and_failed_calls(self):
+        """Construction family leakage and malformed service output cannot create a bank."""
+        excluded = [self.dataset.samples[0].query.model_copy(update={"query_id": "other", "split": "train"})]
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "leakage"):
+                construct_bank(self.dataset, self.policy, self.taxonomy, self.config,
+                               ScriptedService(), Path(directory), excluded)
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(ValueError):
+                construct_bank(self.dataset, self.policy, self.taxonomy, self.config,
+                               ScriptedService(malformed=True), Path(directory))
+            self.assertFalse((Path(directory) / "rubric_bank.json").exists())
+            self.assertEqual(read_json(Path(directory) / "progress.json")["status"], "failed")
+
+    def test_call_budget_and_coverage(self):
+        """Hard budgets and absent policy coverage fail visibly rather than fabricating criteria."""
+        for config in (self.config.model_copy(update={"max_calls": 1}),
+                       self.config.model_copy(update={"require_all_categories": True})):
+            with tempfile.TemporaryDirectory() as directory:
+                with self.assertRaises((RuntimeError, ValueError)):
+                    construct_bank(self.dataset, self.policy, self.taxonomy, config,
+                                   ScriptedService(), Path(directory))
+                self.assertFalse((Path(directory) / "rubric_bank.json").exists())
+
+    def test_server_preflight(self):
+        """Unfilled and insecure service settings are rejected without allocating a model."""
+        with self.assertRaisesRegex(ValueError, "Fill before"):
+            ServiceConfig(model="model", revision="TBU").validate_ready()
+        with self.assertRaisesRegex(ValueError, "HTTPS"):
+            ServiceConfig(model="model", revision="a" * 40, base_url="http://remote.example/v1").validate_ready()

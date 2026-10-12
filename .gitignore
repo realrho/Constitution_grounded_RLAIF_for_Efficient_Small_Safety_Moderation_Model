@@ -27,6 +27,20 @@ data/challenge/
 *.out
 *.toc
 *.synctex.gz
-paper/main.pdf
+paper/**/main.pdf
+output/
+.model-cache/
+**/.model-cache/
+outputs/**
+!outputs/README.md
+results/**
+!results/README.md
+artifacts/rrd/**
+!artifacts/rrd/README.md
+data/splits/
+data/construction/
+data/references/
+*.pem
+*.key
 연구 계획서/main.pdf
 연구 계획서/*.zip

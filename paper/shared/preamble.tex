@@ -1,0 +1,13 @@
+\usepackage{fontspec,kotex}
+\setmainfont{Latin Modern Roman}
+\IfFontExistsTF{Noto Serif CJK KR}{\setmainhangulfont{Noto Serif CJK KR}}{\setmainhangulfont{Malgun Gothic}}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,enumitem,graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.35em}
+\setlist{nosep,leftmargin=*}
+\newcommand{\TBD}{\texttt{TBD}}
+\newcommand{\TBU}{\texttt{TBU}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}

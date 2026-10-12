@@ -28,8 +28,12 @@ def main() -> None:
     for option in ("config", "references", "policy", "taxonomy", "rubrics", "out"):
         train.add_argument("--" + option, type=Path, required=True)
     train.add_argument("--resume")
+    from .research_cli import add_commands, run_command
+    add_commands(sub)
     args = parser.parse_args()
     try:
+        if run_command(args):
+            return
         if args.command in {"demo", "prepare"}:
             prepare(args.examples, args.config, args.out)
         if args.command in {"demo", "references"}:
