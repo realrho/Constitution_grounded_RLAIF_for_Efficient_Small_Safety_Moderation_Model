@@ -18,7 +18,9 @@ jobs:
       - run: policy-rlaif schemas --out tmp/schemas
       - run: python scripts/validate_policy_bundle.py
       - run: python scripts/export_guidelines.py --check
-      - run: python scripts/validate_query_corpus.py
+      - run: python scripts/validate_query_corpus.py --verify-families
+      - run: python scripts/validate_gold.py --split validation
+      - run: python scripts/validate_gold.py --split test
       - run: python scripts/check_repository.py
   paper:
     runs-on: ubuntu-latest

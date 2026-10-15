@@ -48,7 +48,12 @@ data/frozen/
 data/queries/**/queries.jsonl
 !data/queries/rl/queries.jsonl
 !data/queries/rrd/queries.jsonl
-!data/queries/golden/test/queries.jsonl
+!data/queries/test/queries.jsonl
+!data/queries/validation/queries.jsonl
+data/golden/**/labels.jsonl
+data/golden/**/queries.jsonl
+data/golden/**/annotations/
+data/golden/**/adjudication.jsonl
 data/queries/**/labels.jsonl
 data/queries/**/annotations/
 data/queries/**/adjudication.jsonl

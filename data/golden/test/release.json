@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "status": "pending_human_annotation",
+  "split": "test",
+  "query_count": 5000,
+  "label_count": 0,
+  "source_queries": "data/queries/test/queries.jsonl",
+  "source_queries_sha256": "c4c5a168dfb8ebe8ff5e8db7e767bd43ed210232041e47b371f22b9b5ce897ad",
+  "reviewers": [],
+  "reviewed_at": null,
+  "policy_hash": null,
+  "files_sha256": {}
+}

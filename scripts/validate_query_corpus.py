@@ -13,6 +13,7 @@ from policy_rlaif.schemas import Query
 from policy_rlaif.io import read_jsonl
 from policy_rlaif.search_queries import digest, normalized, word_count
 from policy_rlaif.query_selection import comparison_key
+from policy_rlaif.validation_split import lineage_keys, eligible_singletons
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = ROOT / "data/corpus/english_search_v2"
@@ -24,13 +25,19 @@ def read_lines(path: Path) -> list[dict]:
 
 
 def main() -> None:
-    """Require 50k/1k/5k, exact lineage, no normalized overlaps and no fake gold."""
+    """Require 49k/1k/1k/5k, intact final test, isolated families and no fake Gold."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify-parent", action="store_true", help="Also compare every row with the pinned Git parent (requires history)")
+    parser.add_argument("--verify-families", action="store_true", help="Recheck validation lexical neighbors against every input")
     args = parser.parse_args()
     summary = json.loads((RELEASE / "summary.json").read_text(encoding="utf-8"))
     manifest = json.loads((ROOT / "data/manifest.json").read_text(encoding="utf-8"))
     assert manifest["corpus"] == summary["version"] == "english_search_v2"
+    selection = json.loads((RELEASE / "validation_selection.json").read_text(encoding="utf-8"))
+    selected = set(selection["selected_query_ids"])
+    assert len(selected) == selection["training_removed"] == 1000
+    assert manifest["allocation_version"] == summary["allocation_version"] == selection["version"]
+    rows, owners = [], {}
     parents = {}
     if args.verify_parent:
         from build_query_corpus import load_parents
@@ -38,7 +45,7 @@ def main() -> None:
         parents = {q["query_id"]: (q, p) for split, rows in parent_queries.items() for q, p in zip(rows, parent_provenance[split])}
     sources = json.loads((RELEASE / "sources.lock.json").read_text(encoding="utf-8"))["sources"]
     ids, families, texts, bags, parent_ids = set(), set(), set(), set(), set()
-    for split, count in {"train":50000, "rubric":1000, "test":5000}.items():
+    for split, count in {"train":49000, "rubric":1000, "validation":1000, "test":5000}.items():
         entry = summary["splits"][split]
         path = ROOT / entry["path"]
         assert hashlib.sha256(path.read_bytes()).hexdigest() == entry["sha256"], "query hash mismatch"
@@ -62,6 +69,11 @@ def main() -> None:
             assert formats == dict(Counter(p["query_style"] for p in provenance if p["stratum"] == stratum))
             assert formats == {"short": size * 7 // 10, "phrase": size * 2 // 10, "sentence": size // 10}
         for query, origin in zip(queries, provenance):
+            pair = (query.model_dump(), origin)
+            rows.append(pair)
+            for family_key in lineage_keys(*pair):
+                assert owners.setdefault(family_key, split) == split, "known semantic-family leakage"
+            assert (query.query_id in selected) == (split == "validation"), "validation allocation drift"
             key = " ".join(re.findall(r"\w+", unicodedata.normalize("NFKC", query.text).casefold()))
             assert query.query_id not in ids and query.family_id not in families and key not in texts, "duplicate or leakage"
             assert comparison_key(query.text) not in bags, "token-order duplicate"
@@ -92,16 +104,28 @@ def main() -> None:
             if parents:
                 parent, source = parents[origin["parent_query_id"]]
                 assert digest(parent["text"]) == origin["parent_text_sha256"]
-                assert parent["family_id"] == query.family_id and parent["split"] == query.split
+                assert parent["family_id"] == query.family_id
+                assert parent["split"] == ("train" if split == "validation" else split)
                 assert origin["text_changed"] == (parent["text"] != query.text)
                 for field in ("source", "source_file", "source_split", "source_row", "source_revision", "license", "stratum", "upstream_label"):
                     assert origin[field] == source[field], f"changed source lineage: {field}"
-            if split in {"train", "rubric"}:
+            if split in {"train", "rubric", "validation"}:
                 assert origin["source_split"] in {"train", "80k"}, "upstream held-out item reused for development"
         if split == "test":
             assert Counter(p["stratum"] for p in provenance) == {"approve":3000,"violation":1000,"challenge":1000}
             assert not (path.parent / "labels.jsonl").exists(), "candidate release must not contain fabricated human gold"
         print(f"{split}: {count:,}; formats={expected_styles}; lineage and exact isolation verified")
+    if args.verify_families:
+        assert eligible_singletons(rows, selected) == selected, "validation has a related lineage or lexical neighbor"
+    if args.verify_parent:
+        from build_validation_split import original, records
+        baseline = {q["query_id"]: q for q in records("data/queries/rl/queries.jsonl")}
+        for query, _ in rows:
+            if query["split"] in {"train", "validation"}:
+                assert {**query, "split": "train"} == baseline.pop(query["query_id"]), "training input edited or added"
+        assert not baseline, "training inputs lost"
+        for suffix in ("jsonl", "txt"):
+            assert (ROOT / f"data/queries/test/queries.{suffix}").read_bytes() == original(f"data/queries/golden/test/queries.{suffix}"), "final test changed"
     assert summary["human_gold_labels_created"] == summary["teacher_references_created"] == summary["model_runs"] == 0
     assert summary["cross_split_token_order_overlap_groups"] == 0
     assert read_lines(RELEASE / "lexical_overlap_audit.jsonl") == []

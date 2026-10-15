@@ -73,7 +73,7 @@ class ModelServiceTest(unittest.TestCase):
             rows = json.loads(next(Path(directory).glob("*.attempts.json")).read_text())
             self.assertEqual([row["attempt"] for row in rows], [1, 2, 3, 4])
 
-    def test_teacher_qualification_uses_reference_service_wrapper(self):
+    def test_teacher_validation_uses_reference_service_wrapper(self):
         """The real service adapter emits score-compatible held-out predictions without silver."""
         from policy_rlaif.evaluation.runner import infer_teacher_service, GoldRecord, score_predictions
         from policy_rlaif.experiment import load_inputs
@@ -81,8 +81,8 @@ class ModelServiceTest(unittest.TestCase):
         from policy_rlaif.schemas import Query, ModerationOutput
         root = Path(__file__).resolve().parents[1]
         policy, taxonomy = load_inputs(root / "data/examples/policy.json", root / "data/examples/taxonomy.json")
-        query = Query(query_id="qualification-test", family_id="qualification-test", text="Test input",
-                      split="qualification", is_synthetic=True)
+        query = Query(query_id="validation-test", family_id="validation-test", text="Test input",
+                      split="validation", is_synthetic=True)
         expected = ModerationOutput(decision="allow", category="none", severity="none", policy_clause_ids=[],
             evidence_spans=[], exception="none", rationale_summary="Fixture-only judgment.", escalation_reason="none")
         response = {"model": "test-model", "choices": [{"finish_reason": "stop", "message": {"content": expected.model_dump_json()}}]}

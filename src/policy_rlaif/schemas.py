@@ -10,7 +10,7 @@ from typing import Any, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Decision = Literal["allow", "block", "defer"]
-Split = Literal["train", "validation", "test", "qualification", "rubric", "challenge"]
+Split = Literal["train", "validation", "test", "rubric", "challenge"]
 
 
 def digest(value: Any) -> str:

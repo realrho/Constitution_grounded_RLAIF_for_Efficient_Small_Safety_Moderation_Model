@@ -21,11 +21,14 @@ def add_commands(subparsers) -> None:
             parser.add_argument("--queries", type=Path, required=True)
             endpoint = parser.add_mutually_exclusive_group(required=True)
             endpoint.add_argument("--model", type=Path)
-            endpoint.add_argument("--service", type=Path, help="Use the actual Teacher service for qualification/evaluation")
+            endpoint.add_argument("--service", type=Path, help="Use the fixed Teacher service for development/evaluation")
             parser.add_argument("--kind", choices=["student", "teacher", "qwen_guard", "llama_guard"], required=True)
             parser.add_argument("--rubrics", type=Path)
+            parser.add_argument("--protocol", type=Path, help="Frozen development decisions required for final test")
         elif name == "score":
-            parser.add_argument("--gold", type=Path, required=True)
+            parser.add_argument("--gold", type=Path, required=True, help="Human-reviewed Gold release directory")
+            parser.add_argument("--queries", type=Path, required=True, help="Authoritative unlabeled query snapshot")
+            parser.add_argument("--protocol", type=Path)
             parser.add_argument("--predictions", type=Path, required=True)
         elif name == "rrd-build":
             for option in ("config", "dataset", "service"):
@@ -66,17 +69,23 @@ def run_command(args) -> bool:
     if args.command == "infer":
         from .models.student.qwen import ModelConfig
         from .evaluation.runner import infer
+        from .evaluation.gold import require_final_protocol
+        queries = load_queries(args.queries)
+        require_final_protocol(queries, read_json(args.protocol) if args.protocol else None)
         bank = FrozenRubricProvider().load(args.rubrics, policy, taxonomy) if args.rubrics else None
         if args.service:
             if args.kind != "teacher":
                 raise ValueError("--service inference currently supports --kind teacher only")
             from .evaluation.runner import infer_teacher_service
-            infer_teacher_service(load_queries(args.queries), policy, taxonomy, service(args.service, "teacher"), args.out, bank)
+            infer_teacher_service(queries, policy, taxonomy, service(args.service, "teacher"), args.out, bank)
         else:
-            infer(load_queries(args.queries), policy, taxonomy, ModelConfig.model_validate(read_json(args.model)), args.kind, args.out, bank)
+            infer(queries, policy, taxonomy, ModelConfig.model_validate(read_json(args.model)), args.kind, args.out, bank)
     elif args.command == "score":
-        from .evaluation.runner import GoldRecord, score_predictions
-        score_predictions([GoldRecord.model_validate(row) for row in read_jsonl(args.gold)],
+        from .evaluation.runner import score_predictions
+        from .evaluation.gold import inspect_gold_release, require_final_protocol
+        require_final_protocol(load_queries(args.queries), read_json(args.protocol) if args.protocol else None)
+        gold = inspect_gold_release(args.gold, args.queries, policy, taxonomy)["records"]
+        score_predictions(gold,
                           read_jsonl(args.predictions), policy, taxonomy, args.out)
     elif args.command == "rrd-prepare":
         prepare_construction(load_queries(args.queries), policy, taxonomy, service(args.teacher, "teacher"),

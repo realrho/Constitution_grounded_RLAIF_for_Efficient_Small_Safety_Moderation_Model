@@ -26,14 +26,14 @@ def load_queries(path: Path) -> list[Query]:
 
 
 def bootstrap_bank(policy, taxonomy) -> RubricBank:
-    """Return a manual uniform bank for Teacher qualification and construction references.
+    """Return a manual uniform bank for Teacher development and construction references.
 
     This bank has no empirical RRD weights and must not substitute for the B4 bank.
-    Its identity is explicit so qualification never depends on an unbuilt RRD bank.
+    Its identity is explicit so development checks need no unbuilt RRD bank or approval.
     """
     return RubricBank(version="manual-construction-bootstrap-v1", policy_hash=policy.content_hash,
         taxonomy_hash=digest(taxonomy), rubric_source="manual", is_fixture=policy.is_fixture or taxonomy.is_fixture,
-        construction_family_ids=[], provenance={"purpose": "qualification_and_construction_reference", "weighting": "uniform_manual"},
+        construction_family_ids=[], provenance={"purpose": "development_and_construction_reference", "weighting": "uniform_manual"},
         rubrics=[Rubric(rubric_id=key, criterion=f"Match the reference {key.split('.')[0]} field.",
                        target_field=key.split(".")[0], evaluator_id=key, weight=1 / len(EVALUATORS)) for key in EVALUATORS])
 

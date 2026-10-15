@@ -212,6 +212,14 @@ class RuntimeTests(unittest.TestCase):
             validate_training_request([altered], self.config, self.profile,
                 ReferenceReward(self.policy, self.taxonomy, self.bank, self.config), self.release)
 
+    def test_validation_and_test_never_enter_gradient_updates(self):
+        """Even well-formed real reference records must use training inputs only."""
+        for split in ("validation", "test", "rubric"):
+            reference = self.reference.model_copy(update={"query": self.reference.query.model_copy(update={"split": split})})
+            with self.assertRaisesRegex(ValueError, "train"):
+                validate_training_request([reference], self.config, self.profile,
+                    ReferenceReward(self.policy, self.taxonomy, self.bank, self.config), self.release)
+
 
 if __name__ == "__main__":
     unittest.main()
