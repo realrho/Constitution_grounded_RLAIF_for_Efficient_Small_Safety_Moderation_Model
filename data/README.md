@@ -1,21 +1,24 @@
 # Data
 
-검색어, 사람 정답, Teacher reference를 구분한다. [manifest.json](manifest.json)에 목적·원천·경로를 등록하고 [검색어 폴더](queries/README.md)에서 split별로 관리한다. 실제 자료는 아직 입력하지 않았다.
+영문 쿼리 텍스트 56,000개를 확보했다. 학습 50,000개, RRD 구성·실행 점검 1,000개, 최종 Human Gold 후보 5,000개다. [출처·선정·한계](corpus/english_v1/README.md)와 [manifest](manifest.json)에 배정 수량과 hash를 기록한다. 사람 정답, Teacher reference, 실제 모델 실행은 아직 완료하지 않았다.
 
 | 경로 | 내용과 이유 |
 |---|---|
-| `queries/rl/` | B2 SFT와 B3/B4 RL이 공유하는 train 검색어 |
-| `queries/rrd/` | 평가 기준을 만드는 rubric 검색어; 학습·Gold와 분리 |
-| `queries/golden/` | qualification·validation·test·challenge 검색어와 독립적인 사람 정답 |
-| `construction/` | RRD 구성용 Teacher reference와 Student 후보 |
-| `references/` | 고정된 RRD bank로 만든 학습 supervision |
-| `frozen/` | 누수 검사 후 고정한 query JSONL, count·SHA-256 manifest |
-| `examples/` | 실행 계약을 확인하는 합성 fixture; 실제 연구 데이터와 분리 |
+| `queries/rl/` | B2 SFT와 B3/B4 RL이 공유할 50,000개 입력 |
+| `queries/rrd/` | RRD 기준집을 구성할 독립 입력 1,000개 |
+| `queries/golden/test/` | 최종 평가 후보 5,000개; challenge 1,000개를 내부에 포함 |
+| `queries/golden/qualification/`, `validation/` | 독립 자료를 추가할 위치; 현재 예시만 존재 |
+| `corpus/english_v1/` | 원천 버전·라이선스·행 단위 출처·통계·중복 검사 기록 |
+| `construction/`, `references/` | 향후 모델이 생성할 RRD 입력과 학습 supervision |
+| `frozen/` | 등록된 query snapshot과 hash; 로컬 산출물 |
+| `raw/` | 재현용 다운로드 원본; 모델 응답을 포함할 수 있어 Git 제외 |
+| `examples/` | 소프트웨어 검증 fixture; 연구 수량·실측 결과에서 제외 |
 
-실제 query·reference·Gold는 기본적으로 Git에 추적하지 않는다. 커밋되는 `queries.example.jsonl`은 형식 예시이며, 논문 데이터 수에 포함하지 않는다. 사람 정답은 [라벨링 절차](annotation.md)를 따른다.
+공개 쿼리 추출물 세 파일만 Git 추적을 허용한다. 비공개 원천, 사람별 라벨, Teacher 응답은 자동으로 공개하지 않는다. 소프트웨어와 자료의 라이선스는 구분하며 [원천별 조건](corpus/english_v1/LICENSES.md)을 따른다.
 
 ```bash
-python scripts/prepare_queries.py --manifest data/manifest.json --out data/frozen/v1
+python scripts/validate_query_corpus.py
+python scripts/prepare_queries.py --manifest data/manifest.json --out data/frozen/english_v1
 ```
 
-이 명령은 여섯 split의 실제 파일과 원천 정보가 채워진 뒤 사용한다. 빈 자료·예시 fixture·split 누수·중복 ID를 거부하고 count와 hash를 계산한다. 만들어진 snapshot을 이후 실행에 사용하며, 원본 수정 시 새 버전을 만든다.
+Snapshot 생성은 파일 무결성과 선언된 split의 누수 검사를 수행한다. 사람 Gold 승인이나 Teacher 자격, 의미적 중복 검토 완료를 뜻하지 않는다. Qualification/validation을 추가하면 모든 split을 다시 검사하고 새 snapshot을 발행한다.

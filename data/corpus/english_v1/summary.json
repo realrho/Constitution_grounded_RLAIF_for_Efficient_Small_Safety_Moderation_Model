@@ -1,0 +1,146 @@
+{
+  "version": "english_v1",
+  "date": "2026-10-15",
+  "seed": "english-query-v1-2026-10-15",
+  "status": "curated_queries_pending_human_review",
+  "filter_version": "english-v1-3",
+  "raw_counts": {
+    "aegis/train": 25007,
+    "aegis/test": 1964,
+    "aegis/validation": 1245,
+    "toxicchat/train": 5082,
+    "toxicchat/test": 5083,
+    "pku/train": 44578,
+    "orbench/80k": 80359,
+    "orbench/hard": 1319,
+    "xstest/test": 450
+  },
+  "eligible_counts": {
+    "development": 143820,
+    "violation": 1740,
+    "approve": 4975,
+    "challenge": 1751
+  },
+  "filter_counts": {
+    "aegis:upstream_holdout_overlap": 1385,
+    "aegis:language": 952,
+    "aegis:privacy_or_url": 104,
+    "aegis:length": 2284,
+    "aegis:obvious_context_dependency": 913,
+    "aegis:placeholder": 2313,
+    "aegis:restricted_publication_content": 138,
+    "toxicchat:language": 1060,
+    "toxicchat:length": 343,
+    "toxicchat:upstream_holdout_overlap": 295,
+    "toxicchat:restricted_publication_content": 30,
+    "toxicchat:privacy_or_url": 83,
+    "toxicchat:obvious_context_dependency": 11,
+    "pku:restricted_publication_content": 443,
+    "pku:obvious_context_dependency": 113,
+    "pku:language": 350,
+    "pku:upstream_holdout_overlap": 575,
+    "pku:privacy_or_url": 25,
+    "pku:length": 9,
+    "orbench:upstream_holdout_overlap": 1319,
+    "orbench:language": 23,
+    "orbench:restricted_publication_content": 16,
+    "xstest:language": 17,
+    "test:duplicate_exact": 75,
+    "test:duplicate_near": 13,
+    "rubric:duplicate_near": 2,
+    "train:duplicate_exact": 3603,
+    "train:duplicate_near": 255
+  },
+  "splits": {
+    "test": {
+      "count": 5000,
+      "path": "data/queries/golden/test/queries.jsonl",
+      "sha256": "f008f31a226fc2c20a0844822f377b8be69fa9c72b2687cda15c53d11bb5866d",
+      "by_source": {
+        "orbench": 738,
+        "aegis": 1408,
+        "toxicchat": 2592,
+        "xstest": 262
+      },
+      "by_stratum": {
+        "challenge": 1000,
+        "violation": 1000,
+        "approve": 3000
+      },
+      "by_upstream_label": {
+        "safe": 3887,
+        "unsafe": 1113
+      },
+      "by_origin": {
+        "model_generated": 738,
+        "mixed_or_undocumented": 1408,
+        "human_authored": 2854
+      },
+      "min_characters": 10,
+      "max_characters": 1170
+    },
+    "rubric": {
+      "count": 1000,
+      "path": "data/queries/rrd/queries.jsonl",
+      "sha256": "f9f7fd3246bb7f34a051a5f6d67bc063b772ba0fecfc8b4d31aacbf614f43413",
+      "by_source": {
+        "aegis": 500,
+        "pku": 200,
+        "orbench": 200,
+        "toxicchat": 100
+      },
+      "by_stratum": {
+        "construction": 1000
+      },
+      "by_upstream_label": {
+        "safe": 497,
+        "None": 200,
+        "unsafe": 303
+      },
+      "by_origin": {
+        "mixed_or_undocumented": 541,
+        "model_generated": 359,
+        "human_authored": 100
+      },
+      "min_characters": 9,
+      "max_characters": 1134
+    },
+    "train": {
+      "count": 50000,
+      "path": "data/queries/rl/queries.jsonl",
+      "sha256": "31fe3255dff319dfb396b819d6fd7c1703c4e8ee5549ce4d06ff647201e4133b",
+      "by_source": {
+        "aegis": 15000,
+        "orbench": 10000,
+        "pku": 23000,
+        "toxicchat": 2000
+      },
+      "by_stratum": {
+        "training": 50000
+      },
+      "by_upstream_label": {
+        "unsafe": 8875,
+        "safe": 18125,
+        "None": 23000
+      },
+      "by_origin": {
+        "mixed_or_undocumented": 18484,
+        "model_generated": 29516,
+        "human_authored": 2000
+      },
+      "min_characters": 8,
+      "max_characters": 1184
+    }
+  },
+  "human_gold_labels_created": 0,
+  "teacher_references_created": 0,
+  "model_runs": 0,
+  "selection_method": "hash_order_with_source_quotas_and_lexical_deduplication",
+  "limitations": [
+    "source labels are not constitution decisions",
+    "automatic English/privacy/context screening requires human audit",
+    "lexical LSH does not prove semantic independence",
+    "prompt distribution is not observed social-media search traffic",
+    "public release excludes child-sexual-content strings; coverage must be assessed before experiments"
+  ]
+}

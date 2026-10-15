@@ -143,7 +143,7 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
                    "category_macro_f1": None}
         denominators = {"all": len(gold), "unmappable": decisions.count("unmappable"),
                         "invalid": sum(row["parsed"] is None for row in ordered)}
-    measured = (all(record.label_source == "human_gold" and not record.query.is_synthetic for record in gold)
+    measured = (all(record.label_source == "human_gold" and not record.query.is_fixture_query for record in gold)
                 and not policy.is_fixture and not taxonomy.is_fixture and all(not row["is_mock"] for row in ordered))
     result = {"metrics": metrics, "denominators": denominators, "measured": measured,
               "model": ordered[0]["model"], "revision": ordered[0]["revision"], "kind": ordered[0]["kind"],

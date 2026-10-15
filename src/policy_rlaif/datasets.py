@@ -12,7 +12,7 @@ SPLITS = {"train", "rubric", "qualification", "validation", "test", "challenge"}
 
 
 def freeze_queries(root: Path, manifest_path: Path, output: Path) -> dict:
-    """Validate all six splits, then write a new query snapshot.
+    """Validate declared splits, then write a new query snapshot.
 
     Args:
         root: Repository root that bounds every source query path.
@@ -27,8 +27,9 @@ def freeze_queries(root: Path, manifest_path: Path, output: Path) -> dict:
     root = root.resolve()
     manifest = read_json(manifest_path)
     entries = manifest["splits"]
-    if len(entries) != len(SPLITS) or {entry["split"] for entry in entries} != SPLITS:
-        raise ValueError("manifest must contain each of the six splits exactly once")
+    declared = {entry["split"] for entry in entries}
+    if len(entries) != len(declared) or not {"train", "rubric", "test"} <= declared or not declared <= SPLITS:
+        raise ValueError("manifest requires unique train/rubric/test splits; other supported splits are optional")
     if output.exists():
         raise ValueError("snapshot already exists; choose a new version")
     all_queries, prepared, normalized_splits = [], [], {}
@@ -44,7 +45,7 @@ def freeze_queries(root: Path, manifest_path: Path, output: Path) -> dict:
             raise ValueError(f"{entry['split']}: empty query list")
         seen_text = set()
         for query in queries:
-            if query.split != entry["split"] or query.is_synthetic:
+            if query.split != entry["split"] or query.is_fixture_query:
                 raise ValueError("split mismatch or synthetic fixture in research snapshot")
             if any(not value.strip() or value.strip() == "TBU" for value in
                    (query.query_id, query.family_id, query.text)):
@@ -57,7 +58,12 @@ def freeze_queries(root: Path, manifest_path: Path, output: Path) -> dict:
             if key in normalized_splits and normalized_splits[key] != query.split:
                 raise ValueError("normalized query text crosses splits")
             normalized_splits[key] = query.split
-        prepared.append((entry, queries, hashlib.sha256(source.read_bytes()).hexdigest()))
+        source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+        if entry.get("record_count") is not None and entry["record_count"] != len(queries):
+            raise ValueError("registered query count does not match the file")
+        if entry.get("sha256") is not None and entry["sha256"] != source_hash:
+            raise ValueError("registered query hash does not match the file")
+        prepared.append((entry, queries, source_hash))
         all_queries.extend(queries)
     check_leakage(all_queries)
     # Validate everything before writing; manifest.json is the completion marker.

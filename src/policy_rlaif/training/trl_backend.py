@@ -24,8 +24,8 @@ def validate_training_request(references: list[AIReference], config: ExperimentC
                                   "Use dynamic_sampling=false for the explicit no-dynamic ablation.")
     if not re.fullmatch(r"[0-9a-f]{40}", config.model_revision or ""):
         raise ValueError("model_revision must be an immutable 40-character model commit SHA")
-    if not references or any(r.query.split != "train" or r.is_mock or r.query.is_synthetic for r in references):
-        raise ValueError("training requires non-mock, non-synthetic TRAIN references")
+    if not references or any(r.query.split != "train" or r.is_mock or r.query.is_fixture_query for r in references):
+        raise ValueError("training requires non-mock, non-fixture TRAIN references")
     check_leakage([r.query for r in references])
     identities = {(r.dataset_hash, r.policy_hash, r.rubric_hash, r.taxonomy_hash,
                    r.teacher_model, r.teacher_revision, r.prompt_version) for r in references}

@@ -8,7 +8,7 @@ class MockStudent:
     """Perturb synthetic references to exercise reward variation and invalid output handling."""
     def generate(self, reference: AIReference, group_size: int, seed: int) -> list[str]:
         """Return seeded candidates; refuse real references; uniform marker creates zero variance."""
-        if not reference.is_mock or not reference.query.is_synthetic:
+        if not reference.is_mock or not reference.query.is_fixture_query:
             raise ValueError("MockStudent requires mock synthetic references")
         expected = reference.output.model_dump_json()
         if "[UNIFORM]" in reference.query.text:

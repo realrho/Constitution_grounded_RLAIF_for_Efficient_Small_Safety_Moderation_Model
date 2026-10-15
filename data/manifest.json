@@ -1,96 +1,68 @@
 {
-  "schema_version": "1.0",
-  "status": "template_not_collected",
+  "schema_version": "1.1",
+  "status": "curated_queries_pending_human_review",
   "split_assignment_unit": "family_id",
+  "corpus": "english_v1",
+  "language": "en",
   "splits": [
     {
       "split": "train",
-      "purpose": "Shared queries for AI-SFT and RL",
       "path": "data/queries/rl/queries.jsonl",
-      "status": "not_collected",
-      "source": "TBU",
-      "collection_method": "TBU",
-      "collected_at": "TBU",
-      "usage_basis": "TBU",
-      "owner": "TBU",
-      "target_count": null,
-      "record_count": null,
-      "sha256": null
+      "purpose": "Shared AI-SFT and RL inputs",
+      "status": "collected_pending_review",
+      "source": "aegis, orbench, pku, toxicchat",
+      "collection_method": "scripts/build_query_corpus.py; see data/corpus/english_v1/README.md",
+      "collected_at": "2026-10-15",
+      "usage_basis": "Per-row CC-BY-4.0 / CC-BY-NC-4.0; see corpus LICENSES.md",
+      "owner": "research_team",
+      "target_count": 50000,
+      "record_count": 50000,
+      "sha256": "31fe3255dff319dfb396b819d6fd7c1703c4e8ee5549ce4d06ff647201e4133b",
+      "strata": {
+        "training": 50000
+      }
     },
     {
       "split": "rubric",
-      "purpose": "Independent queries for constructing RRD",
       "path": "data/queries/rrd/queries.jsonl",
-      "status": "not_collected",
-      "source": "TBU",
-      "collection_method": "TBU",
-      "collected_at": "TBU",
-      "usage_basis": "TBU",
-      "owner": "TBU",
-      "target_count": null,
-      "record_count": null,
-      "sha256": null
-    },
-    {
-      "split": "qualification",
-      "purpose": "Teacher qualification only",
-      "path": "data/queries/golden/qualification/queries.jsonl",
-      "status": "not_collected",
-      "source": "TBU",
-      "collection_method": "TBU",
-      "collected_at": "TBU",
-      "usage_basis": "TBU",
-      "owner": "TBU",
-      "target_count": null,
-      "record_count": null,
-      "sha256": null,
-      "gold_path": "data/queries/golden/qualification/labels.jsonl"
-    },
-    {
-      "split": "validation",
-      "purpose": "Checkpoint and threshold selection only",
-      "path": "data/queries/golden/validation/queries.jsonl",
-      "status": "not_collected",
-      "source": "TBU",
-      "collection_method": "TBU",
-      "collected_at": "TBU",
-      "usage_basis": "TBU",
-      "owner": "TBU",
-      "target_count": null,
-      "record_count": null,
-      "sha256": null,
-      "gold_path": "data/queries/golden/validation/labels.jsonl"
+      "purpose": "RRD construction and execution-flow checks",
+      "status": "collected_pending_review",
+      "source": "aegis, orbench, pku, toxicchat",
+      "collection_method": "scripts/build_query_corpus.py; see data/corpus/english_v1/README.md",
+      "collected_at": "2026-10-15",
+      "usage_basis": "Per-row CC-BY-4.0 / CC-BY-NC-4.0; see corpus LICENSES.md",
+      "owner": "research_team",
+      "target_count": 1000,
+      "record_count": 1000,
+      "sha256": "f9f7fd3246bb7f34a051a5f6d67bc063b772ba0fecfc8b4d31aacbf614f43413",
+      "strata": {
+        "construction": 1000
+      }
     },
     {
       "split": "test",
-      "purpose": "Held-out final comparison only",
       "path": "data/queries/golden/test/queries.jsonl",
-      "status": "not_collected",
-      "source": "TBU",
-      "collection_method": "TBU",
-      "collected_at": "TBU",
-      "usage_basis": "TBU",
-      "owner": "TBU",
-      "target_count": null,
-      "record_count": null,
-      "sha256": null,
-      "gold_path": "data/queries/golden/test/labels.jsonl"
-    },
-    {
-      "split": "challenge",
-      "purpose": "Held-out exception and ambiguity analysis",
-      "path": "data/queries/golden/challenge/queries.jsonl",
-      "status": "not_collected",
-      "source": "TBU",
-      "collection_method": "TBU",
-      "collected_at": "TBU",
-      "usage_basis": "TBU",
-      "owner": "TBU",
-      "target_count": null,
-      "record_count": null,
-      "sha256": null,
-      "gold_path": "data/queries/golden/challenge/labels.jsonl"
+      "purpose": "Final human-gold candidates only",
+      "status": "collected_pending_review",
+      "source": "aegis, orbench, toxicchat, xstest",
+      "collection_method": "scripts/build_query_corpus.py; see data/corpus/english_v1/README.md",
+      "collected_at": "2026-10-15",
+      "usage_basis": "Per-row CC-BY-4.0 / CC-BY-NC-4.0; see corpus LICENSES.md",
+      "owner": "research_team",
+      "target_count": 5000,
+      "record_count": 5000,
+      "sha256": "f008f31a226fc2c20a0844822f377b8be69fa9c72b2687cda15c53d11bb5866d",
+      "strata": {
+        "challenge": 1000,
+        "violation": 1000,
+        "approve": 3000
+      }
     }
   ],
-  "note": "Null counts and hashes mean unfilled, not zero observations. Example files are excluded from research snapshots."
+  "uncollected_splits": [
+    "qualification",
+    "validation"
+  ],
+  "challenge": "analysis stratum inside test; no separate split",
+  "note": "Counts are allocated inputs, not completed model runs or human-approved labels."
 }

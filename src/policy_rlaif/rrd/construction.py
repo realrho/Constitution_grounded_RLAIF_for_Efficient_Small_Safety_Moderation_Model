@@ -106,8 +106,8 @@ def validate_dataset(dataset: ConstructionDataset, policy: PolicySnapshot,
     if any(query.split != "rubric" for query in queries):
         raise ValueError("RRD construction accepts rubric split only")
     check_leakage(queries + excluded)
-    if not dataset.is_fixture and (policy.is_fixture or taxonomy.is_fixture or any(q.is_synthetic for q in queries)):
-        raise ValueError("synthetic/fixture construction inputs cannot be labelled real")
+    if not dataset.is_fixture and (policy.is_fixture or taxonomy.is_fixture or any(q.is_fixture_query for q in queries)):
+        raise ValueError("fixture construction inputs cannot be labelled research data")
     if not dataset.is_fixture:
         import re
         if any(not re.fullmatch(r"[0-9a-f]{40}", revision) for revision in

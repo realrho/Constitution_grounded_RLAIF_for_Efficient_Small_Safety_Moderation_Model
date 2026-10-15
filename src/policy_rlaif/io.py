@@ -26,7 +26,9 @@ def write_json(path: str | Path, value: Any) -> None:
 
 def read_jsonl(path: str | Path) -> list[dict]:
     """Return nonblank JSONL records; raise with malformed JSON rather than skipping records."""
-    return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    # Unicode paragraph separators inside JSON strings are text, not record boundaries.
+    with Path(path).open(encoding="utf-8") as stream:
+        return [json.loads(line) for line in stream if line.strip()]
 
 
 def write_jsonl(path: str | Path, records: list) -> None:

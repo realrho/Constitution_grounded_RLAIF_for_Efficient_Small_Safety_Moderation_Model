@@ -67,7 +67,7 @@ def prepare_construction(queries: list[Query], policy, taxonomy, teacher: JSONMo
     result = ConstructionDataset(policy_hash=policy.content_hash, taxonomy_hash=digest(taxonomy),
         reference_model=teacher.model, reference_revision=teacher.revision,
         response_model=student.model, response_revision=student.revision,
-        is_fixture=policy.is_fixture or taxonomy.is_fixture or any(q.is_synthetic for q in queries), samples=samples)
+        is_fixture=policy.is_fixture or taxonomy.is_fixture or any(q.is_fixture_query for q in queries), samples=samples)
     write_json(out, result)
     write_jsonl(out.with_suffix(".calls.jsonl"), [{"role": role, **call} for role, service in
                (("teacher", teacher), ("student", student)) for call in service.calls])
