@@ -1,7 +1,7 @@
 {
   "status": "pending",
   "training_approved": false,
-  "policy_hash": "6e4e7bb6bdbda8d416ebdc955f85333bcce304eae24ac329710f82678beb64a1",
+  "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707",
   "clauses": [
     {
       "clause_id": "QC-BASE-01",

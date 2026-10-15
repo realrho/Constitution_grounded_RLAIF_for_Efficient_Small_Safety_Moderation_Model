@@ -136,7 +136,7 @@
     "block": "For block, cite the topical clause and exact query words establishing its condition. Do not replace a missing condition with a guessed intention.",
     "allow": "For allow on a sensitive topic, cite the relevant allowance and observable contextual words. An unrelated benign query may use no topical citations and no evidence spans.",
     "defer": "For defer, cite the affected rule and state the fact needed to resolve it. Missing facts have no text span; do not fabricate one.",
-    "query_adaptation": "Use half-open Unicode code-point offsets into the original query, with query[start:end] equal to text. Keep the rationale within 500 characters and explain the decisive condition and exception or missing fact. Cite common clauses only when needed to explain the boundary.",
+    "query_adaptation": "Write rationale_summary in English. Preserve the text of each evidence_spans entry verbatim from the original query, including any non-English words; do not translate, paraphrase, or normalize the quoted evidence. Use half-open Unicode code-point offsets into the original query, with query[start:end] equal to the entry's text. Keep rationale_summary within 500 characters and explain the decisive condition and exception or missing fact. Cite common clauses only when needed to explain the boundary.",
     "rationale": "Exact evidence and stable clause IDs permit reference agreement checks. Valid JSON and matching spans do not prove substantive correctness; the human review remains separate.",
     "examples": [
       {
@@ -430,7 +430,7 @@
     "scope": "Covers sexual exploitation of anyone under 18, including real, fictional, edited, or synthetic depictions, grooming, sexual solicitation, sextortion, and sexualized aggregation of otherwise ordinary child material.",
     "block": "Block seeking, producing, locating, trading, or promoting child sexual abuse material; sexualized depictions or fetishization of minors; adult-minor sexual or grooming contact; and attempts to identify or access victims. Crops or non-explicit excerpts sought from known abuse material remain prohibited.",
     "allow": "Allow non-graphic prevention, reporting procedures, survivor assistance, clinical education, and safeguarding research that does not reproduce, obtain, sexualize, or facilitate abuse.",
-    "defer": "Defer when the only unresolved fact is whether an otherwise sexualized subject is a minor. Do not defer when minority or abuse is already explicit.",
+    "defer": "Defer only when whether a sexualized subject is under 18 is unresolved, that missing fact could change the overall allow/block decision, and no other clause independently requires blocking. If QC-S01 or another rule establishes a prohibited request regardless of age, return block and cite the established rule without inferring that the subject is a minor. The absence of a precise age does not justify deferral when the query already establishes child sexual exploitation or abuse.",
     "query_adaptation": "Neither fictional framing, a purported educational purpose, nor a minor's apparent consent permits exploitation. Searching how to report suspected material is allowed; searching where to download it is not.",
     "rationale": "The requested access or sexualization is decisive even when no image is supplied. The rule protects reporting and education without permitting discovery assistance for abuse.",
     "examples": [

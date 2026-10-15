@@ -8,7 +8,7 @@ from pathlib import Path
 
 from ..schemas import PolicySnapshot, Taxonomy, digest
 
-VERSION = "research-query-constitution-2026-10-15-v2-draft1-en"
+VERSION = "research-query-constitution-2026-10-15-v2-draft2-en"
 FIELDS = ("scope", "block", "allow", "defer", "query_adaptation", "rationale")
 LABELS = ("Scope", "Block", "Allow", "Defer", "Query adaptation", "Design rationale")
 EXCEPTIONS = ["educational", "documentary_news", "scientific", "artistic", "counter_speech", "other"]
