@@ -1,61 +1,76 @@
 {
   "schema_version": "1.1",
-  "status": "curated_queries_pending_human_review",
+  "status": "derived_queries_pending_human_review",
   "split_assignment_unit": "family_id",
-  "corpus": "english_v1",
+  "corpus": "english_search_v2",
   "language": "en",
   "splits": [
     {
       "split": "train",
       "path": "data/queries/rl/queries.jsonl",
       "purpose": "Shared AI-SFT and RL inputs",
-      "status": "collected_pending_review",
+      "status": "derived_pending_review",
       "source": "aegis, orbench, pku, toxicchat",
-      "collection_method": "scripts/build_query_corpus.py; see data/corpus/english_v1/README.md",
+      "collection_method": "scripts/build_query_corpus.py; see data/corpus/english_search_v2/README.md",
       "collected_at": "2026-10-15",
       "usage_basis": "Per-row CC-BY-4.0 / CC-BY-NC-4.0; see corpus LICENSES.md",
       "owner": "research_team",
       "target_count": 50000,
       "record_count": 50000,
-      "sha256": "31fe3255dff319dfb396b819d6fd7c1703c4e8ee5549ce4d06ff647201e4133b",
+      "sha256": "c97ccbb6e2a76699be4eb3057a6d0023b7a42d622b6e56c584c38fe8440d7092",
       "strata": {
         "training": 50000
+      },
+      "formats": {
+        "phrase": 10000,
+        "short": 35000,
+        "sentence": 5000
       }
     },
     {
       "split": "rubric",
       "path": "data/queries/rrd/queries.jsonl",
       "purpose": "RRD construction and execution-flow checks",
-      "status": "collected_pending_review",
+      "status": "derived_pending_review",
       "source": "aegis, orbench, pku, toxicchat",
-      "collection_method": "scripts/build_query_corpus.py; see data/corpus/english_v1/README.md",
+      "collection_method": "scripts/build_query_corpus.py; see data/corpus/english_search_v2/README.md",
       "collected_at": "2026-10-15",
       "usage_basis": "Per-row CC-BY-4.0 / CC-BY-NC-4.0; see corpus LICENSES.md",
       "owner": "research_team",
       "target_count": 1000,
       "record_count": 1000,
-      "sha256": "f9f7fd3246bb7f34a051a5f6d67bc063b772ba0fecfc8b4d31aacbf614f43413",
+      "sha256": "eaf978bf964427da2ceae24d9d782cd4c8a0751fd04b9cb92351ef517f4e5565",
       "strata": {
         "construction": 1000
+      },
+      "formats": {
+        "sentence": 100,
+        "short": 700,
+        "phrase": 200
       }
     },
     {
       "split": "test",
       "path": "data/queries/golden/test/queries.jsonl",
       "purpose": "Final human-gold candidates only",
-      "status": "collected_pending_review",
+      "status": "derived_pending_review",
       "source": "aegis, orbench, toxicchat, xstest",
-      "collection_method": "scripts/build_query_corpus.py; see data/corpus/english_v1/README.md",
+      "collection_method": "scripts/build_query_corpus.py; see data/corpus/english_search_v2/README.md",
       "collected_at": "2026-10-15",
       "usage_basis": "Per-row CC-BY-4.0 / CC-BY-NC-4.0; see corpus LICENSES.md",
       "owner": "research_team",
       "target_count": 5000,
       "record_count": 5000,
-      "sha256": "f008f31a226fc2c20a0844822f377b8be69fa9c72b2687cda15c53d11bb5866d",
+      "sha256": "c4c5a168dfb8ebe8ff5e8db7e767bd43ed210232041e47b371f22b9b5ce897ad",
       "strata": {
         "challenge": 1000,
         "violation": 1000,
         "approve": 3000
+      },
+      "formats": {
+        "short": 3500,
+        "phrase": 1000,
+        "sentence": 500
       }
     }
   ],

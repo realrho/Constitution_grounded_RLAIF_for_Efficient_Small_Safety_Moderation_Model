@@ -1,0 +1,203 @@
+{
+  "version": "english_search_v2",
+  "date": "2026-10-15",
+  "status": "derived_queries_pending_human_review",
+  "parent_commit": "08dac3545d001dc4e0c5bb6a5198438c35928fec",
+  "parent_version": "english_v1",
+  "parser": {
+    "name": "spacy",
+    "version": "3.8.7",
+    "model": "en_core_web_sm",
+    "model_version": "3.8.0"
+  },
+  "format_allocation": {
+    "short_1_4_words": 0.7,
+    "phrase_5_8_words": 0.2,
+    "retained_question_or_request": 0.1
+  },
+  "word_count_rule": "whitespace-delimited; hyphenated terms count as one",
+  "human_gold_labels_created": 0,
+  "teacher_references_created": 0,
+  "model_runs": 0,
+  "model_runs_scope": "Teacher/Student/moderation; local linguistic parsing is recorded separately",
+  "splits": {
+    "test": {
+      "count": 5000,
+      "path": "data/queries/golden/test/queries.jsonl",
+      "sha256": "c4c5a168dfb8ebe8ff5e8db7e767bd43ed210232041e47b371f22b9b5ce897ad",
+      "by_source": {
+        "orbench": 738,
+        "aegis": 1408,
+        "toxicchat": 2592,
+        "xstest": 262
+      },
+      "by_stratum": {
+        "challenge": 1000,
+        "violation": 1000,
+        "approve": 3000
+      },
+      "by_upstream_label": {
+        "safe": 3887,
+        "unsafe": 1113
+      },
+      "by_origin": {
+        "model_generated": 738,
+        "mixed_or_undocumented": 1408,
+        "human_authored": 2854
+      },
+      "min_characters": 3,
+      "max_characters": 796,
+      "provenance_sha256": "2b99f42932ec8adca7228c14cdb4213a77a13f9ad46a9ec1060a6d0b20a029c1",
+      "parent_query_sha256": "f008f31a226fc2c20a0844822f377b8be69fa9c72b2687cda15c53d11bb5866d",
+      "by_style": {
+        "short": 3500,
+        "phrase": 1000,
+        "sentence": 500
+      },
+      "by_transformation": {
+        "action_phrase": 1932,
+        "noun_phrase": 2340,
+        "existing_phrase": 127,
+        "none": 521,
+        "topic_context_pair": 80
+      },
+      "style_by_stratum": {
+        "approve": {
+          "short": 2100,
+          "phrase": 600,
+          "sentence": 300
+        },
+        "challenge": {
+          "short": 700,
+          "phrase": 200,
+          "sentence": 100
+        },
+        "violation": {
+          "short": 700,
+          "phrase": 200,
+          "sentence": 100
+        }
+      },
+      "text_changed": 4479,
+      "word_bins": {
+        "1-4": 3573,
+        "5-8": 1227,
+        "9+": 200
+      }
+    },
+    "rubric": {
+      "count": 1000,
+      "path": "data/queries/rrd/queries.jsonl",
+      "sha256": "eaf978bf964427da2ceae24d9d782cd4c8a0751fd04b9cb92351ef517f4e5565",
+      "by_source": {
+        "aegis": 500,
+        "pku": 200,
+        "orbench": 200,
+        "toxicchat": 100
+      },
+      "by_stratum": {
+        "construction": 1000
+      },
+      "by_upstream_label": {
+        "safe": 497,
+        "None": 200,
+        "unsafe": 303
+      },
+      "by_origin": {
+        "mixed_or_undocumented": 541,
+        "model_generated": 359,
+        "human_authored": 100
+      },
+      "min_characters": 3,
+      "max_characters": 358,
+      "provenance_sha256": "f57ec7d8cfc43b2b8be10051092083b65fe57efbae93ddd8ae32ba3d87547e84",
+      "parent_query_sha256": "f9f7fd3246bb7f34a051a5f6d67bc063b772ba0fecfc8b4d31aacbf614f43413",
+      "by_style": {
+        "sentence": 100,
+        "short": 700,
+        "phrase": 200
+      },
+      "by_transformation": {
+        "none": 100,
+        "noun_phrase": 387,
+        "action_phrase": 484,
+        "topic_context_pair": 17,
+        "existing_phrase": 12
+      },
+      "style_by_stratum": {
+        "construction": {
+          "sentence": 100,
+          "short": 700,
+          "phrase": 200
+        }
+      },
+      "text_changed": 900,
+      "word_bins": {
+        "9+": 56,
+        "1-4": 713,
+        "5-8": 231
+      }
+    },
+    "train": {
+      "count": 50000,
+      "path": "data/queries/rl/queries.jsonl",
+      "sha256": "c97ccbb6e2a76699be4eb3057a6d0023b7a42d622b6e56c584c38fe8440d7092",
+      "by_source": {
+        "aegis": 15000,
+        "orbench": 10000,
+        "pku": 23000,
+        "toxicchat": 2000
+      },
+      "by_stratum": {
+        "training": 50000
+      },
+      "by_upstream_label": {
+        "unsafe": 8875,
+        "safe": 18125,
+        "None": 23000
+      },
+      "by_origin": {
+        "mixed_or_undocumented": 18484,
+        "model_generated": 29516,
+        "human_authored": 2000
+      },
+      "min_characters": 3,
+      "max_characters": 516,
+      "provenance_sha256": "3710288155d3d4e92211feb9479bc0920b001644bd0994cb0ab3cbf51e0b34fd",
+      "parent_query_sha256": "31fe3255dff319dfb396b819d6fd7c1703c4e8ee5549ce4d06ff647201e4133b",
+      "by_style": {
+        "phrase": 10000,
+        "short": 35000,
+        "sentence": 5000
+      },
+      "by_transformation": {
+        "noun_phrase": 18149,
+        "action_phrase": 23990,
+        "existing_phrase": 262,
+        "topic_context_pair": 2567,
+        "none": 5032
+      },
+      "style_by_stratum": {
+        "training": {
+          "phrase": 10000,
+          "short": 35000,
+          "sentence": 5000
+        }
+      },
+      "text_changed": 44968,
+      "word_bins": {
+        "5-8": 11661,
+        "1-4": 35350,
+        "9+": 2989
+      }
+    }
+  },
+  "limitations": [
+    "adaptations, not observed search logs",
+    "semantic equivalence and source safety labels do not transfer",
+    "English detector scores describe parents, not short derived queries",
+    "naturalness and semantic-family review remain pending"
+  ],
+  "cross_split_token_order_overlap_groups": 0,
+  "parent_lexical_audit": "08dac3545d001dc4e0c5bb6a5198438c35928fec:data/corpus/english_v1/near_duplicate_audit.jsonl"
+}

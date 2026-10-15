@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "data/raw/query_corpus_v1"
-PUBLISHED_LOCK = ROOT / "data/corpus/english_v1/sources.lock.json"
+PUBLISHED_LOCK = ROOT / "data/corpus/english_search_v2/sources.lock.json"
 SOURCES = {
     "aegis": ("nvidia/Aegis-AI-Content-Safety-Dataset-2.0", "d86bb8bedff51d25ac834ab7838f1cc61acb7a2c", "CC-BY-4.0", ["README.md", "train.json", "test.json", "validation.json"]),
     "toxicchat": ("lmsys/toxic-chat", "29df8e4dba60e1f4af4b4075c0705c5b313548a8", "CC-BY-NC-4.0", ["README.md", "data/0124/toxic-chat_annotation_train.csv", "data/0124/toxic-chat_annotation_test.csv"]),

@@ -2,7 +2,9 @@
 
 목표는 Teacher와 독립적인 평가 정답을 만드는 것이다. 고정한 constitution·taxonomy·검색어 원문을 모든 작업자에게 제공한다. 권장 절차는 독립적인 2인 라벨링과 제3자 불일치 조정이며, 인원과 표본 수는 본 실험 전에 protocol에서 확정한다.
 
-English v1의 최종 5,000개는 approve 후보 3,000·violation 후보 1,000·challenge 1,000개다. 후보 층과 upstream label은 사람 정답이 아니며 작업자에게 먼저 보여주지 않는다. Challenge도 allow/block/defer로 판정한다. 실제 정답 비율이 후보 할당과 다르면 사람 판단을 보존한다. 할당을 재조정하려면 모델 평가 전에 사전 규칙과 교체 근거를 기록하고 새 버전을 동결한다. RRD 구성·흐름 점검 1,000개는 Human Gold로 재사용하지 않는다.
+English Search v2의 최종 5,000개는 approve 후보 3,000·violation 후보 1,000·challenge 1,000개다. 후보 층과 upstream label은 사람 정답이 아니며 작업자에게 먼저 보여주지 않는다. Challenge도 allow/block/defer로 판정한다. 실제 정답 비율이 후보 할당과 다르면 사람 판단을 보존한다. 할당을 재조정하려면 모델 평가 전에 사전 규칙과 교체 근거를 기록하고 새 버전을 동결한다. RRD 구성·흐름 점검 1,000개는 Human Gold로 재사용하지 않는다.
+
+짧게 변환한 쿼리는 원문과 의도가 같다고 가정하지 않는다. 작업자에게는 **현재 쿼리만** 제공하며, 원래 긴 질문이나 upstream label로 빠진 의도를 보충하지 않는다. 이전 ID의 라벨·rationale·evidence offset은 새 ID로 복사하지 않는다.
 
 1. `queries/golden/<split>/queries.jsonl`을 동결하고 query/family ID를 검토한다. test 정답은 학습·RRD 담당자의 설정 조정에 사용하지 않는다.
 2. 모델 출력을 보여주기 전에 각 작업자가 decision, category, severity, clause IDs, evidence spans, exception, rationale summary, escalation reason을 작성한다. 근거가 없는 영상·연령·계정 정보를 추정하지 않는다.
