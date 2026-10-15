@@ -25,6 +25,6 @@ English v1의 최종 5,000개는 approve 후보 3,000·violation 후보 1,000·c
 }
 ```
 
-위는 채워야 할 틀이며 유효한 실제 정답이 아니다. 필드의 허용값은 `constitution/community_guidelines/research_v1/taxonomy.json`과 `ModerationOutput` 스키마를 따른다. `policy_hash`는 RL policy가 아닌 constitution snapshot의 hash다.
+위는 채워야 할 틀이며 유효한 실제 정답이 아니다. 필드의 허용값은 `constitution/community_guidelines/taxonomy.json`과 `ModerationOutput` 스키마를 따른다. `policy_hash`는 RL policy가 아닌 constitution snapshot의 hash다.
 
 Gold의 범주·결정·예외·언어별 수, 원천과 라벨링 규칙, 제외 사유, 작업자 수와 불일치 조정 비율을 결과와 함께 보고한다. 결측·판단 유보(defer)를 임의의 allow/block으로 바꾸지 않는다.

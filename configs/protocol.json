@@ -5,7 +5,7 @@
   "frozen_at": "TBU",
   "question": "Does RLAIF improve moderation quality and compute efficiency beyond AI-SFT under the same Teacher supervision?",
   "arm_registry": "configs/experiments/registry.json",
-  "constitution_manifest": "constitution/community_guidelines/research_v1/manifest.json",
+  "constitution_manifest": "constitution/community_guidelines/manifest.json",
   "dataset_manifest": "data/manifest.json",
   "rubric_manifest": "TBU",
   "teacher_qualification_result": "TBU",

@@ -4,7 +4,7 @@
 
 | 항목 | 현재 상태 | 다음 작업 | 완료 증거 | 담당 |
 |---|---|---|---|---|
-| Constitution | 영문 24개 조항·출처 연결 구현, 사람 승인 대기 | 원문·번역·매핑·예외·query 적용 검토 | [review.json](constitution/community_guidelines/research_v1/review.json), 승인 manifest | TBU |
+| Constitution | v2 영문 41개 조항·13개 위해 범주·출처/목차 대응, 사람 승인 대기 | 확장 범주·검색어 경계·출처·예외 검토, 새 hash로 RRD/정답 구성 | [review.json](constitution/community_guidelines/review.json), 승인 manifest | TBU |
 | 검색어 분리 | 영문 56,000개: 학습 50,000·RRD 1,000·최종 후보 5,000; 출처·hash·lexical 중복 검사 | 의미 family·개인정보·문맥 검토, 별도 qualification/validation 확보 | [수집 보고서](data/corpus/english_v1/README.md), [manifest](data/manifest.json) | TBU |
 | Human Gold | 절차 준비, 실제 정답 없음 | 독립 라벨링·불일치 조정 | [annotation.md](data/annotation.md), labels·adjudication 기록 | TBU |
 | Teacher qualification | 추론·채점 구현, 자격 미확정 | qualification Gold로 사전 기준 충족 확인 | [teacher_qualification.json](configs/teacher_qualification.json), 실제 평가 결과 | TBU |

@@ -6,6 +6,8 @@
 
 판정 규범은 **constitution**, 학습되는 Student의 출력 분포는 **RL policy**로 구분한다.
 
+현재 [Constitution](constitution/community_guidelines/constitution_en.md)은 공통 규약 10개와 주제별 규칙 31개로 구성한다. TikTok 전체 핵심 본문과 YouTube 공식 정책을 대조했고, Meta/Instagram 팀 자료는 배경 출처로 구분했다. 기존 10개 위해 범주에 개인정보·사이버 보안 악용·지식재산권을 추가했다. [작성 방법과 Design rationale의 역할](constitution/community_guidelines/README.md), [주제별 대응표](constitution/community_guidelines/tables/coverage.csv)를 제공한다. 저장소에는 현재 규범 하나만 두며, 사람 승인과 새 기준 RRD·정답 구성은 남아 있다.
+
 ## 연구 흐름
 
 ```mermaid
@@ -82,7 +84,7 @@ python scripts/preflight.py --require-ready
 | `results/` | 실험별 성능·표·그래프 |
 | `results/public/`, `artifacts/rrd/releases/` | 검토한 실측 결과·기준집의 공개 위치 |
 | `paper/` | 한국어·영어 논문 |
-| `references/` | 최종 연구계획서 원본 |
+| `references/` | 최종 연구계획서 원본·가이드라인 수집 기록 |
 
 ## 논문과 근거
 

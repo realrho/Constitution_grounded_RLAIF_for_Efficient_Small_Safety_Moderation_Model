@@ -1,0 +1,36 @@
+{
+  "bundle_format": "query_constitution_v2",
+  "bundle_version": "research-query-constitution-2026-10-15-v2-draft1-en",
+  "status": "research_draft_pending_human_review",
+  "training_approved": false,
+  "reviewers": [],
+  "policy_language": "en",
+  "policy_hash": "6e4e7bb6bdbda8d416ebdc955f85333bcce304eae24ac329710f82678beb64a1",
+  "taxonomy_hash": "94cbc0495441795e00ca6f471ab505b19cf86132623a91674f2f9915e035eed5",
+  "source_review_date": "2026-10-15",
+  "source_capture": {
+    "index_path": "references/guideline_capture.json",
+    "index_sha256": "0f93b6d91ce7bd4b0ca95b2748cd5cf2ab2df24e4fbcf4dfb87ed15667912c49"
+  },
+  "counts": {
+    "clauses": 41,
+    "common_clauses": 10,
+    "harm_categories": 13,
+    "source_records": 49,
+    "coverage_items": 37,
+    "illustrative_queries": 87
+  },
+  "runtime_text_characters": 49094,
+  "runtime_model_token_count": null,
+  "context_budget_note": "Measure with pinned model tokenizers plus query, schema and rubric on the GPU host; do not truncate silently.",
+  "files_sha256": {
+    "rules.json": "2adcf71fae76e13aaf3dd93bece5c1f5f3860dc198ab4c6357d53ca2527f972d",
+    "taxonomy.json": "9253a71f4f83edc78c331b5063b240fbeab2a3d1c4f2708c3c4a38397f39d930",
+    "source_inventory.json": "bc904e327ec35896e308d15988920cf975ea6633ef1e6d329cedc7f40178682c",
+    "coverage.json": "ed1acab670230d60328a173c31890ba0021748b9969c08c16ce3c7068b0e04c2",
+    "policy.json": "65fce929d1961fc447fc195abd1faf1e165941344c2fad79288a0a2f99eea979",
+    "review.json": "cacc9c5fe0f3d80bec95148c0268776eeffede81ba7688d854a40d2214dbf0fa",
+    "constitution_en.md": "d05bb85641939a003083f05c7a4da52f040dad5d67e248920e0ca9db7d599ebe",
+    "README.md": "50daf7ca67f677bd654fa65f6589d73cfac616e38661ef3aaf01fd213a30b7ac"
+  }
+}

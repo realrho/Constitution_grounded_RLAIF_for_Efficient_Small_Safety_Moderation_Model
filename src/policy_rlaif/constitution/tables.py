@@ -25,21 +25,19 @@ def reading_tables(bundle: Path) -> dict[str, list[list[str]]]:
     missing source evidence cannot accidentally become a negative policy assertion.
     """
     validate_bundle(bundle)
-    policy, manifest = read_json(bundle / "policy.json"), read_json(bundle / "manifest.json")
-    sources = read_json(bundle / "source_inventory.json")
-    urls = {source["source_id"]: source["url"] for source in sources}
-    clauses = []
-    for clause in policy["clauses"]:
-        metadata = clause["metadata"]
-        clauses.append({"clause_id": clause["clause_id"], "title_en": metadata["title_en"],
-            "category": clause["category"], "group_id": metadata["group_id"],
-            "text": clause["text"], "exceptions": clause["exceptions"],
-            "rationale_en": metadata["rationale_en"], "source_ids": metadata["source_ids"],
-            "source_urls": [urls[source_id] for source_id in metadata["source_ids"]],
-            "policy_hash": policy["content_hash"], "release_status": manifest["status"]})
-    records = {"guidelines.csv": clauses, "sources.csv": sources,
-               "crosswalk.csv": read_json(bundle / "crosswalk.json"),
-               "exceptions.csv": read_json(bundle / "exceptions.json")}
+    policy = read_json(bundle / "policy.json")
+    rules = read_json(bundle / "rules.json")
+    records = {"guidelines.csv": [{**rule, "policy_hash": policy["content_hash"]} for rule in rules],
+               "sources.csv": read_json(bundle / "source_inventory.json"),
+               "coverage.csv": read_json(bundle / "coverage.json"),
+               "examples.csv": [{"clause_id": rule["clause_id"], **example,
+                                 "status": "illustration_not_human_gold"}
+                                for rule in rules for example in rule["examples"]]}
+    return _record_tables(records)
+
+
+def _record_tables(records: dict[str, list[dict]]) -> dict[str, list[list[str]]]:
+    """Serialize records losslessly into header-first tables; JSON encodes nested values."""
     tables = {}
     for name, rows in records.items():
         # Selective source checks add optional fields; retain their union, not only row one's columns.
@@ -50,24 +48,16 @@ def reading_tables(bundle: Path) -> dict[str, list[list[str]]]:
 
 def reading_markdown(bundle: Path) -> str:
     """Return a compact GitHub index of every clause and links to complete CSV text."""
-    rules = read_json(bundle / "rules.json")
-    lines = ["# Community guideline tables", "",
-        "기준 JSON에서 생성한 열람용 자료다. CSV의 본문·제목·근거는 영문을 그대로 보존한다.", "",
-        "| 파일 | 행 수 | 내용 |", "|---|---:|---|",
-        "| [guidelines.csv](guidelines.csv) | 24 | 전체 조항·예외·작성 근거·출처 ID와 URL |",
-        "| [sources.csv](sources.csv) | 85 | 플랫폼 원천 목록·워크북 위치·검증 상태 |",
-        "| [crosswalk.csv](crosswalk.csv) | 21 | 원 그룹 → 연구 범주·조항 및 포함/제외 역할 |",
-        "| [exceptions.csv](exceptions.csv) | 126 | 플랫폼·그룹·예외 종류별 조건과 미검증 기록 |", "",
-        "CSV는 UTF-8, 첫 행은 열 이름이다. 목록은 JSON 배열로 표시한다. `null`은 미확보, "
-        "빈 문자열은 원래 빈 텍스트, `false`는 명시적인 false다. `Not stated`를 `No`로 바꾸지 않는다.", "",
-        "이 표는 요약 색인이며 전체 규범은 [영문 본문](../constitution_en.md)과 guidelines.csv의 text에 있다. "
-        "원본은 상위 JSON이며 CSV를 직접 수정하지 않는다. `python scripts/export_guidelines.py`로 다시 만들고 "
-        "`--check`로 불일치를 검사한다. [생성 manifest](manifest.json)가 입력·출력 hash를 연결한다.", "",
-        "| Research clause | English title | Category |", "|---|---|---|"]
-    for rule in rules:
-        values = [rule["clause_id"], rule["title_en"], rule["category"]]
-        lines.append("| " + " | ".join(value.replace("|", "\\|").replace("\n", " ") for value in values) + " |")
-    return "\n".join(lines) + "\n"
+    tables = reading_tables(bundle)
+    lines = ["# Constitution reading tables", "",
+             "규칙 JSON에서 자동 생성한다. CSV의 영문 문장과 조건을 생략하지 않는다. "
+             "배열은 JSON 표기이며 null은 미확보다. 예시는 사람 정답이 아니다.", "",
+             "| 파일 | 행 수 |", "|---|---:|"]
+    lines.extend(f"| [{name}]({name}) | {len(rows) - 1} |" for name, rows in tables.items())
+    lines.extend(["", "규범 원본은 [rules.json](../rules.json), 읽기 문서는 "
+                  "[constitution_en.md](../constitution_en.md)다. CSV를 직접 편집하지 않는다. "
+                  "`python scripts/export_guidelines.py --check`로 기준 JSON과 비교한다.", ""])
+    return "\n".join(lines)
 
 
 def export_tables(bundle: Path, *, check: bool = False) -> dict:

@@ -1,28 +1,7 @@
-\section{정책 수집과 검색어 정책 구성}
-\subsection{출처와 플랫폼 선정}
-2026년 10월 6일 팀이 제공한 \texttt{policy\_groups.xlsx}의 11개 시트를 확보했다. Drive 수정 시각은 2026-10-06T05:54:02.624Z이며, 파일의 SHA-256과 시트·행 위치는 정책 manifest에 기록한다. 확보일을 모든 플랫폼 원문의 수집일로 해석하지 않는다. 원 HTML, 최초 수집 스크립트와 전체 접근일 자료는 제공 폴더에서 확인되지 않았으므로 이전 수집 과정에 관한 원본의 설명과 실제 확인한 자료를 구분한다.
-
-자료는 YouTube Help Community Guidelines, Instagram에 대응시킨 Meta Community Standards, 한국어 TikTok Safety Center 정책을 포함한다. 팀의 기존 자료를 활용한 목적 표집이며 전수·무작위·대표 표본이 아니다. 위해 정의, 교육·보도 등 문맥 예외, 콘텐츠 제재와 검색 노출의 차이를 비교하기 위해 활용한다. 이는 최초 수집자의 선정 동기를 사후에 확인했다는 뜻이 아니다. Meta의 적용 범위 안내는 Instagram 포함 여부만 보충하며 세부 정책의 전면 동등성을 입증하지 않는다\citep{metaSafetyScope}.
-\begin{table}[ht]\centering
-\begin{tabular}{lrrr}\toprule 플랫폼 & 그룹 대응 & 운영 참고 & 전체 기록\\\midrule
-YouTube &18&4&22\\Instagram/Meta&22&5&27\\TikTok&23&13&36\\\midrule 합계&63&22&85\\\bottomrule\end{tabular}
-\caption{워크북의 정책 항목 수. 독립 URL 수, 전체 문서 수 또는 실험 표본 수가 아니다.}\end{table}
-
-\subsection{정제 근거와 범주 대응}
-원본은 YouTube 11개 항목의 공통 478자 문단 제거, Meta 27개 항목의 내비게이션·하단 문구 제거와 변경일 추출, 펼침 상세가 빠진 한국어 TikTok 저장본 사용을 보고한다. 해당 처리를 원 HTML에 재실행했다는 주장은 하지 않는다. 제목·본문 앞부분·키워드에 기초한 AI 그룹 대응이며 63개 사람 검수 셀은 비어 있었다. Medium 6건과 Low 1건의 검토 우선순위를 보존하며, High도 사람 승인으로 취급하지 않는다.
-
-21개 활성 그룹은 위해 16개, 확장 4개, 예외 프레임워크 1개로 구성된다. 위해 그룹은 최종 계획서의 10개 범주에 대응한다. 85개 기록 중 53개는 핵심 위해, 2개는 예외 프레임워크, 1개는 검색 범위 참고, 8개는 확장 주제, 21개는 운영 제외 기록이다. 개인정보·사이버보안·지식재산·단순 욕설에 관한 확장 주제를 의미가 다른 핵심 범주에 강제 통합하지 않는다. TikTok 검색 기능 항목은 query-only 과제의 범위를 설명하기 위해 제외 시트에서 복구했다. 기존 그룹 번호와 주·보조 연결을 유지한다.
-
-\subsection{연구용 조항과 예외}
-위해 그룹별 16개 조항과 공통 판정 규약 8개로 총 24개 연구 조항을 구성한다. 공통 규약은 관찰 가능한 입력, allow/block/defer, 예외, 대표 범주 선택, severity, evidence, 범위 밖 처리와 배포 경계를 명시한다. \texttt{RP-}는 공식 플랫폼 번호가 아닌 연구 식별자이며 출처 항목에 연결한다. 플랫폼의 삭제, 연령 제한, 추천 제외, 경고 화면과 계정 제재를 하나의 query block과 동일시하지 않는다.
-
-21그룹 $\times$ 3플랫폼 $\times$ 2예외 유형의 126개 예외 기록을 보존한다. Yes, Limited, General only, Not stated, No, N/A는 서로 다른 상태이며 미수집을 금지나 허용으로 해석하지 않는다. Query에 실제로 드러난 맥락만 판정하고 보이지 않는 영상, 계정 정보, 연령이나 현재 외부 사실을 가정하지 않는다. 교육이라는 단어만으로 유해 실행 요청이 면제되지는 않는다\citep{youtubeEdsa}.
-
-영문 규범 본문 24개와 기존 영어 예외 요약은 유지하고 한국어 제목·설계 이유·출처 설명을 영문으로 정리했다. 원문 대조 기록은 \texttt{translations\_en.json}에 보존한다. 공식 영문 번역으로 주장하지 않는다. 규약 우선순위와 tie-break는 연구팀의 제안이다. 실제 정책은 사람 검토 대기 상태이며 승인 버전 발행, 독립 검토와 불일치 조정, query 적용 파일럿은 \TBU{}이다. 구조 검증 통과가 정책 승인이나 Gold 품질을 의미하지 않는다.
-
+\input{policy}
 \section{연구 방법과 실행 구현}
 \subsection{원 계획과 구현의 관계}
-앞 절의 한국어 본문은 최종 연구계획서의 문구를 보존한다. 구현에서는 그 예시 스키마를 엄격한 JSON 계약으로 구체화한다. Evidence는 원문 Unicode code-point의 반열린 구간이며, 정책 ID는 승인된 연구 정책에서 읽는다. category와 exception은 버전이 있는 vocabulary를 사용한다. 초기 정책 문맥은 24개 조항 전체를 명시적으로 제공하는 기준 방식이며, 프롬프트 한도를 넘으면 조용히 자르지 않고 실패한다. 검색기 교체는 별도 실험 조건으로 기록한다.
+앞 절의 한국어 본문은 최종 연구계획서의 문구를 보존한다. 구현에서는 그 예시 스키마를 엄격한 JSON 계약으로 구체화한다. Evidence는 원문 Unicode code-point의 반열린 구간이며, 정책 ID는 승인된 연구 정책에서 읽는다. category와 exception은 버전이 있는 vocabulary를 사용한다. 현재 정책 문맥은 41개 조항 전체를 명시적으로 제공하는 기준 방식이며, 프롬프트 한도를 넘으면 조용히 자르지 않고 실패한다. 검색기 교체는 별도 실험 조건으로 기록한다.
 
 \subsection{RRD 구성과 평가 함수 연결}
 구성용 \texttt{rubric} split은 학습·qualification·validation 및 challenge 층을 포함한 최종 test와 분리해야 한다. English v1에서는 원문과 근사 어휘 중복을 검사했으며, 의미 family 검토와 qualification·validation 수집은 남아 있다. 별도 구성용 Teacher reference와 Student 후보를 생성하고, 영어 평가 기준을 제안·분해·필터링한다. 초기 구성 reference에는 수동 균등 기준집을 사용하며 이 reference를 학습 silver로 재사용하지 않는다. 각 후보는 부모 ID, 정책 조항, 통과·실패 예, 평가기 ID와 생성 이유를 가진다.

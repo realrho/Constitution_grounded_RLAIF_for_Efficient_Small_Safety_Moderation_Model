@@ -36,7 +36,11 @@ def inspect_settings(root: Path, stage: str) -> dict:
         except (ValueError, OSError) as error:
             issues.append(f"{path.relative_to(root)}: {error}")
     try:
-        validate_bundle(root / "constitution/community_guidelines/research_v1", require_approved=True)
+        protocol = json.loads((root / "configs/protocol.json").read_text(encoding="utf-8"))
+        constitution_manifest = (root / protocol["constitution_manifest"]).resolve()
+        if not constitution_manifest.is_relative_to(root.resolve()):
+            raise ValueError("constitution manifest must stay inside the repository")
+        validate_bundle(constitution_manifest.parent, require_approved=True)
     except (ValueError, OSError) as error:
         issues.append(f"policy bundle: {error}")
     packages = {}
