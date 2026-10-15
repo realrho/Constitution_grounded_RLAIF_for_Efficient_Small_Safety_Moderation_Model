@@ -286,45 +286,46 @@ def generic_text(raw_html: str, final_url: str) -> tuple[str, str, str, Any]:
 def write_report(output: Path, pages: list[dict[str, Any]], blocks: list[dict[str, Any]], links: list[dict[str, Any]]) -> None:
     """Write an auditable coverage report without overstating linked-page completeness."""
     statuses = Counter(link["extraction_status"] for link in links)
-    report = ["# 수집 및 검증 보고서", "",
-              "가이드라인 본문은 전부 확보했다. 별도 연결 문서는 아래 상태에 따라 확보 수준이 다르다.", "",
-              "## 가이드라인 본문", "",
-              "| 공식 페이지 | 세부 주제 | 펼침 영역 | 본문 블록 | 개별 페이지 대조 |", "|---|---:|---:|---:|---|"]
+    report = ["# Collection and verification report", "",
+              "Core-page checks and linked-source extraction have separate completion criteria below.", "",
+              "## Core guidelines", "",
+              "| Official page | Subtopics | Expandable panels | Content blocks | Independent-page comparison |", "|---|---:|---:|---:|---|"]
     for index, page in enumerate(pages, 1):
         subset = [block for block in blocks if block["page_slug"] == page["slug"]]
         report.append(f"| [{page['title']}](pages/{index:02d}_{page['slug']}.md) | "
                       f"{sum(b['node_type'] == 'cg_subpost' for b in subset)} | "
                       f"{sum(b['is_expandable_panel'] for b in subset)} | "
                       f"{sum(bool(b['source_html']) for b in subset)} | "
-                      f"{'일치' if page['independent_page_content_matches'] else '재확인 필요'} |")
-    report.extend(["", "178개 구조 기록에는 제목·컨테이너와 12개 피드백 컨테이너도 포함된다. "
-                   "정책 조항 178개라는 의미가 아니다. 본문이 있는 블록은 127개이며 문구의 임의 요약은 없다.", "",
-                   "## 연결 자료", "", "| 상태 | 주소 수 | 의미 |", "|---|---:|---|"])
+                      f"{'match' if page['independent_page_content_matches'] else 'review required'} |")
+    report.extend(["", f"The {len(blocks)} structural records include headings and containers; "
+                   f"they are not a count of normative clauses. {sum(bool(b['source_html']) for b in blocks)} "
+                   "blocks contain source HTML. Source wording is not summarized.", "",
+                   "## Linked sources", "", "| Status | URLs | Meaning |", "|---|---:|---|"])
     definitions = {
-        "included_in_core": "이미 확보한 가이드라인 본문으로 이동",
-        "public_article_payload": "공개 HTML의 기사 콘텐츠 트리에서 텍스트 확보",
-        "public_streamed_article": "공개 HTML에 함께 전달된 기사 JSON에서 텍스트 확보",
-        "html_text_needs_review": "HTML에서 텍스트 확보; 원래 의도한 글/주 본문인지 별도 검토 필요",
-        "browser_required": "동적 화면 또는 짧은 허브/양식; 전체 본문 미확보",
-        "fetch_failed": "HTTP 요청 실패", "non_html": "HTML 이외 자료",
+        "included_in_core": "Resolves to an already captured core guideline",
+        "public_article_payload": "Text extracted from an article content tree in public HTML",
+        "public_streamed_article": "Text extracted from article JSON delivered with public HTML",
+        "html_text_needs_review": "HTML text obtained; verify that it is the intended article/main body",
+        "browser_required": "Dynamic page or short hub/form; full text unavailable",
+        "fetch_failed": "HTTP request failed", "non_html": "Non-HTML resource",
     }
     for status, count in sorted(statuses.items()):
         report.append(f"| `{status}` | {count} | {definitions[status]} |")
-    report.extend(["", "원래 링크 91개 중 앵커만 다른 두 주소를 합쳐 89개로 관리했다. "
-                   "전체 본문이 없는 30개 주소를 누락 목록으로 유지한다. HTTP 200만으로 수집 완료를 판단하지 않았다.", "",
-                   "### 리다이렉트와 원본 링크의 문제", "",
-                   "- `inhope.org/EN/articles/what-is-self-generated-csam`은 이번 접근에서 일반 홈페이지로 이동했다. 원래 글이 확보된 것이 아니다.",
-                   "- 광고 정책의 `aid=9550`과 `aid=9552`는 같은 광고 정책 허브로 이동했다. 각 세부 광고 정책 전체가 확보된 것이 아니다.",
-                   "- 어린이 개인정보 처리방침 링크에 원본의 `lang=en].` 오기가 있다. 원래 문자열을 남겼고, 서버가 이동시킨 주소도 기록했다.",
-                   "- 일부 Help Center 주소는 새 `faq_detail?id=...` 형식으로 이동한다. 처음에는 빈 화면이나 오류가 나오고 나중에 현지 언어로 표시되기도 했다.",
-                   "- 가이드라인 내부의 구형 숫자 앵커와 현재 `#subpost-N` 앵커가 다르다. 구조화 기록의 본문 출처는 현재 브라우저에서 확인한 앵커를 사용한다.", "",
-                   "### 전체 연결 자료 목록", "", "| # | 링크 문구 / 원래 주소 | 최종 주소 | 확보 상태 | 파일 |", "|---:|---|---|---|---|"])
+    report.extend(["", "URLs differing only by fragment are consolidated. Sources without full text "
+                   "remain listed as incomplete; HTTP 200 alone does not establish successful collection.", "",
+                   "### Historical redirect observations (2026-10-15)", "",
+                   "- `inhope.org/EN/articles/what-is-self-generated-csam` redirected to a general homepage; the original article was not captured.",
+                   "- Advertising-policy `aid=9550` and `aid=9552` redirected to the same hub, without establishing full capture of each policy.",
+                   "- The children's privacy-policy URL contained the original typo `lang=en].`; both original and redirected URLs were preserved.",
+                   "- Some Help Center links redirected to `faq_detail?id=...`; blank/error responses sometimes preceded localized pages.",
+                   "- Older numeric anchors differ from `#subpost-N`; the ledger uses the anchors observed for the captured source.", "",
+                   "### Complete linked-source inventory", "", "| # | Link text / original URL | Final URL | Extraction status | File |", "|---:|---|---|---|---|"])
     for index, link in enumerate(links, 1):
-        label = next((item["text"] for item in link["occurrences"] if item["text"]), "링크")
+        label = next((item["text"] for item in link["occurrences"] if item["text"]), "Link")
         label = label.replace("|", "\\|").replace("\n", " ")
         destination = link.get("final_url", link["requested_url"])
-        artifact = f"[본문]({link['text_path']})" if link.get("text_path") else "—"
-        report.append(f"| {index} | [{label}]({link['requested_url']}) | [이동 주소]({destination}) | "
+        artifact = f"[Source text]({link['text_path']})" if link.get("text_path") else "—"
+        report.append(f"| {index} | [{label}]({link['requested_url']}) | [Destination]({destination}) | "
                       f"`{link['extraction_status']}` | {artifact} |")
     (output / "collection_report.md").write_text("\n".join(report) + "\n", encoding="utf-8")
 

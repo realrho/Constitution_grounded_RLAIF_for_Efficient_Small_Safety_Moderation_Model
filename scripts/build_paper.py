@@ -1,4 +1,4 @@
-"""Build both manuscript languages with XeLaTeX/BibTeX and validate diagnostics."""
+"""Build the maintained English manuscript with XeLaTeX/BibTeX and check diagnostics."""
 import argparse
 from pathlib import Path
 import shutil
@@ -6,15 +6,15 @@ import subprocess
 
 
 def main() -> None:
-    """Compile ko/en manuscripts; raise on missing compilers, glyphs or unresolved citations."""
+    """Compile the English manuscript; raise on missing compilers, glyphs or citations."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--language", choices=["ko", "en", "all"], default="all")
+    parser.add_argument("--language", choices=["en"], default="en")
     args = parser.parse_args()
     binaries = {name: shutil.which(name) for name in ("xelatex", "bibtex")}
     if not all(binaries.values()):
         parser.exit(2, "Install XeLaTeX, BibTeX, kotex and Korean fonts.\n")
     root = Path(__file__).resolve().parents[1]
-    for language in (["ko", "en"] if args.language == "all" else [args.language]):
+    for language in [args.language]:
         paper = root / "paper" / language
         latex = [binaries["xelatex"], "-interaction=nonstopmode", "-halt-on-error", "main.tex"]
         for command in (latex, [binaries["bibtex"], "main"], latex, latex):
