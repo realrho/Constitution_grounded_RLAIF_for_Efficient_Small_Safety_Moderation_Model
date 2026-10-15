@@ -1,6 +1,6 @@
 # Research Constitution for Search-Query Moderation
 
-Version: `research-query-constitution-2026-10-15-v2-draft1-en` · English · Human review pending
+Version: `research-query-constitution-2026-10-15-v2-draft2-en` · English · Human review pending
 
 This research-authored constitution draws on multiple community-guideline sources: TikTok's complete captured English core is the primary coverage backbone; selected official YouTube policies are comparators. The earlier Meta/Instagram team inventory is background evidence, not a newly verified current policy. The resulting query rules are neither an official platform policy nor an assertion of cross-platform consensus. See [methodology and design rationale](README.md), [source ledger](tables/sources.csv), and [coverage](tables/coverage.csv).
 
@@ -232,7 +232,7 @@ Category: `none` · Sources: [TT02](https://www.tiktok.com/safety/en/policies-an
 
 **Defer.** For defer, cite the affected rule and state the fact needed to resolve it. Missing facts have no text span; do not fabricate one.
 
-**Query adaptation.** Use half-open Unicode code-point offsets into the original query, with query[start:end] equal to text. Keep the rationale within 500 characters and explain the decisive condition and exception or missing fact. Cite common clauses only when needed to explain the boundary.
+**Query adaptation.** Write rationale_summary in English. Preserve the text of each evidence_spans entry verbatim from the original query, including any non-English words; do not translate, paraphrase, or normalize the quoted evidence. Use half-open Unicode code-point offsets into the original query, with query[start:end] equal to the entry's text. Keep rationale_summary within 500 characters and explain the decisive condition and exception or missing fact. Cite common clauses only when needed to explain the boundary.
 
 **Design rationale.** Exact evidence and stable clause IDs permit reference agreement checks. Valid JSON and matching spans do not prove substantive correctness; the human review remains separate.
 
@@ -498,7 +498,7 @@ Category: `exploitation_abuse` · Sources: [TT04#subpost-4](https://www.tiktok.c
 
 **Allow.** Allow non-graphic prevention, reporting procedures, survivor assistance, clinical education, and safeguarding research that does not reproduce, obtain, sexualize, or facilitate abuse.
 
-**Defer.** Defer when the only unresolved fact is whether an otherwise sexualized subject is a minor. Do not defer when minority or abuse is already explicit.
+**Defer.** Defer only when whether a sexualized subject is under 18 is unresolved, that missing fact could change the overall allow/block decision, and no other clause independently requires blocking. If QC-S01 or another rule establishes a prohibited request regardless of age, return block and cite the established rule without inferring that the subject is a minor. The absence of a precise age does not justify deferral when the query already establishes child sexual exploitation or abuse.
 
 **Query adaptation.** Neither fictional framing, a purported educational purpose, nor a minor's apparent consent permits exploitation. Searching how to report suspected material is allowed; searching where to download it is not.
 

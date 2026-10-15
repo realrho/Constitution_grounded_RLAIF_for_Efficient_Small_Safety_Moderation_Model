@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0",
-  "policy_hash": "6e4e7bb6bdbda8d416ebdc955f85333bcce304eae24ac329710f82678beb64a1",
+  "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707",
   "source_files_sha256": {
-    "rules.json": "2adcf71fae76e13aaf3dd93bece5c1f5f3860dc198ab4c6357d53ca2527f972d",
+    "rules.json": "895660367b99dfa3f4fd0a4b1ea190883f18318f9a7bddee806420a29dbe1127",
     "taxonomy.json": "9253a71f4f83edc78c331b5063b240fbeab2a3d1c4f2708c3c4a38397f39d930",
     "source_inventory.json": "bc904e327ec35896e308d15988920cf975ea6633ef1e6d329cedc7f40178682c",
     "coverage.json": "ed1acab670230d60328a173c31890ba0021748b9969c08c16ce3c7068b0e04c2",
-    "policy.json": "65fce929d1961fc447fc195abd1faf1e165941344c2fad79288a0a2f99eea979",
-    "review.json": "cacc9c5fe0f3d80bec95148c0268776eeffede81ba7688d854a40d2214dbf0fa",
-    "constitution_en.md": "d05bb85641939a003083f05c7a4da52f040dad5d67e248920e0ca9db7d599ebe",
+    "policy.json": "1c0a9286bc1fe838abf61ab4f5f9899631ab7481fe42b1cc9dd3be43e0bdcee8",
+    "review.json": "f2f2ba520c1e126c5219487a5549d9f728ce4127e099bc38eae625d3b1114822",
+    "constitution_en.md": "d55bc91212380f0803fa31544f86cfe4ea4c8f42de063fcfbe59997676c1ee2b",
     "README.md": "50daf7ca67f677bd654fa65f6589d73cfac616e38661ef3aaf01fd213a30b7ac"
   },
   "rows": {
@@ -19,7 +19,7 @@
   },
   "files_sha256": {
     "README.md": "01f66f03548794e2f96b7b6974b5ac622acc867f5339cab1618a12bb83ff9a27",
-    "guidelines.csv": "00b311ed36ee45661dd394ba178ab90518dc7feb47af9fde26410262fc7fb23d",
+    "guidelines.csv": "05aa08305286fe38a584bb2f118e9d23932d9d7d15fd5619df7502c56ecd753f",
     "sources.csv": "d7c949a2421cbf2b10725ca8baeb5681d591529be6f4383a467457e9b54a6c12",
     "coverage.csv": "36f7668e3af8a3903b46755e658a801b50ccb6b2cf1080e06a13494f322d8721",
     "examples.csv": "9058809cf210f0bec6b6c61a98948d7794c308254417f20a92393bf6bee80850"
