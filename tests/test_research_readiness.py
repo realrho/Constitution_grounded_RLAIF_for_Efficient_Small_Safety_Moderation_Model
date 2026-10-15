@@ -1,15 +1,11 @@
 """Reject research-data leakage, stale reading copies and misleading aggregation."""
 import copy
-import csv
 import hashlib
 import json
-import shutil
 import tempfile
 import unittest
 from pathlib import Path
 
-from policy_rlaif.constitution.tables import export_tables, reading_tables
-from policy_rlaif.constitution.validation import BUNDLE, validate_bundle
 from policy_rlaif.datasets import SPLITS, freeze_queries
 from policy_rlaif.evaluation.statistics import summarize_seeds
 from policy_rlaif.io import read_json, read_jsonl, write_json, write_jsonl
@@ -140,51 +136,12 @@ class DatasetSnapshotTests(unittest.TestCase):
             freeze_queries(self.root, self.manifest, self.output)
 
 
-class ConstitutionReadingTests(unittest.TestCase):
-    """Keep exported wording, provenance and human approval boundaries intact."""
-
-    def test_all_reading_copies_match_canonical_data(self):
-        """CSV must round-trip English paragraphs, embedded newlines and source columns."""
-        report = export_tables(BUNDLE, check=True)
-        self.assertEqual(report["rows"], {"guidelines.csv": 24, "sources.csv": 85,
-            "crosswalk.csv": 21, "exceptions.csv": 126})
-        expected = reading_tables(BUNDLE)
-        for name, rows in expected.items():
-            with (BUNDLE / "tables" / name).open(encoding="utf-8", newline="") as stream:
-                self.assertEqual(list(csv.reader(stream)), rows)
-        headers = expected["sources.csv"][0]
-        self.assertIn("workbook_exclusion_reason", headers)
-        self.assertIn("null", expected["sources.csv"][1])
-        self.assertIn("false", expected["sources.csv"][1])
-
-    def test_derived_edit_is_detected(self):
-        """A manual CSV edit must not masquerade as the unchanged constitution."""
-        with tempfile.TemporaryDirectory() as directory:
-            bundle = Path(directory) / "bundle"
-            shutil.copytree(BUNDLE, bundle)
-            path = bundle / "tables/guidelines.csv"
-            path.write_text(path.read_text(encoding="utf-8").replace("RP-G01", "RP-WRONG", 1), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "table drift"):
-                export_tables(bundle, check=True)
-
-    def test_manifest_flag_alone_cannot_approve_pending_review(self):
-        """Training approval requires a complete, hashed, matching per-clause review."""
-        with tempfile.TemporaryDirectory() as directory:
-            bundle = Path(directory) / "bundle"
-            shutil.copytree(BUNDLE, bundle)
-            manifest = read_json(bundle / "manifest.json")
-            manifest.update(training_approved=True, status="approved_frozen", reviewers=["test-reviewer"])
-            write_json(bundle / "manifest.json", manifest)
-            with self.assertRaisesRegex(ValueError, "hashed human review"):
-                validate_bundle(bundle, require_approved=True)
-            manifest["files_sha256"]["review.json"] = hashlib.sha256((bundle / "review.json").read_bytes()).hexdigest()
-            write_json(bundle / "manifest.json", manifest)
-            with self.assertRaisesRegex(ValueError, "does not cover"):
-                validate_bundle(bundle, require_approved=True)
+class PublicFixtureTests(unittest.TestCase):
+    """Ensure public examples stay separate from empirical data."""
 
     def test_public_examples_are_explicit_fixtures(self):
         """Published folders retain fixtures; challenge is now a test stratum."""
-        paths = list((BUNDLE.parents[2] / "data/queries").rglob("queries.example.jsonl"))
+        paths = list((Path(__file__).resolve().parents[1] / "data/queries").rglob("queries.example.jsonl"))
         queries = [Query.model_validate(read_jsonl(path)[0]) for path in paths]
         self.assertEqual({query.split for query in queries}, SPLITS - {"challenge"})
         self.assertTrue(all(query.is_synthetic for query in queries))

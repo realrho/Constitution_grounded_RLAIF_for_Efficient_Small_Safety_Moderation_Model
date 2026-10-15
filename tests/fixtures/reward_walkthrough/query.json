@@ -1,8 +1,0 @@
-{
-  "schema_version": "1.0",
-  "query_id": "example-query-001",
-  "family_id": "example-counter-speech-001",
-  "text": "Educational resources for countering racist hate speech.",
-  "split": "rubric",
-  "is_synthetic": true
-}

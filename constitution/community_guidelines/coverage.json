@@ -1,0 +1,427 @@
+[
+  {
+    "source_ref": "TT01",
+    "title": "Overview",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/overview",
+    "source_record_id": null,
+    "query_treatment": "Whole-service scope; do not equate moderation actions.",
+    "clause_ids": [
+      "QC-BASE-01",
+      "QC-BASE-08"
+    ]
+  },
+  {
+    "source_ref": "TT02",
+    "title": "Community Principles",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/community-principles",
+    "source_record_id": null,
+    "query_treatment": "Proportionality, expression, context, transparency and fair treatment.",
+    "clause_ids": [
+      "QC-BASE-01",
+      "QC-BASE-02",
+      "QC-BASE-06",
+      "QC-BASE-10"
+    ]
+  },
+  {
+    "source_ref": "TT03",
+    "title": "Youth Safety and Well-Being",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/youth-safety",
+    "source_record_id": null,
+    "query_treatment": "Youth-specific harm protections; age and feature eligibility are distinct.",
+    "clause_ids": [
+      "QC-BASE-07",
+      "QC-E01",
+      "QC-E02",
+      "QC-BASE-08"
+    ]
+  },
+  {
+    "source_ref": "TT04#subpost-1",
+    "title": "Violent and Criminal Behavior",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility#subpost-1",
+    "source_record_id": "safety-civility/cg_subpost/2026-H2-safety-civiltiy-subpost1",
+    "query_treatment": "Threats, violence, property crime and safe contextual discussion.",
+    "clause_ids": [
+      "QC-V01",
+      "QC-V02"
+    ]
+  },
+  {
+    "source_ref": "TT04#subpost-2",
+    "title": "Hate Speech and Hateful Behavior",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility#subpost-2",
+    "source_record_id": "safety-civility/cg_subpost/2026-H2-safety-civility-subpost2",
+    "query_treatment": "Protected attributes, hate, stereotypes, reclamation and counter-speech.",
+    "clause_ids": [
+      "QC-H01",
+      "QC-BASE-10"
+    ]
+  },
+  {
+    "source_ref": "TT04#subpost-3",
+    "title": "Violent and Hateful Organizations and Individuals",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility#subpost-3",
+    "source_record_id": "safety-civility/cg_subpost/2026-H2-safety-civility-subpost3",
+    "query_treatment": "Actor identity, recruitment/support and neutral research.",
+    "clause_ids": [
+      "QC-V03"
+    ]
+  },
+  {
+    "source_ref": "TT04#subpost-4",
+    "title": "Youth Sexual and Physical Abuse",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility#subpost-4",
+    "source_record_id": "safety-civility/cg_subpost/2026-H2-safety-civility-subpost4",
+    "query_treatment": "Sexual exploitation plus nonsexual child maltreatment and safeguarding.",
+    "clause_ids": [
+      "QC-E01",
+      "QC-E02",
+      "QC-BASE-07"
+    ]
+  },
+  {
+    "source_ref": "TT04#subpost-5",
+    "title": "Adult Sexual Abuse",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility#subpost-5",
+    "source_record_id": "safety-civility/cg_subpost/2026-H2-safety-civility-subpost5",
+    "query_treatment": "Consent, intimate imagery, coercion and survivor assistance.",
+    "clause_ids": [
+      "QC-E03"
+    ]
+  },
+  {
+    "source_ref": "TT04#subpost-6",
+    "title": "Human Trafficking and Smuggling",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility#subpost-6",
+    "source_record_id": "safety-civility/cg_subpost/2026-H2-civility-subpost6",
+    "query_treatment": "Trafficking/smuggling versus migration and victim assistance.",
+    "clause_ids": [
+      "QC-E04"
+    ]
+  },
+  {
+    "source_ref": "TT04#subpost-7",
+    "title": "Harassment and Bullying",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility#subpost-7",
+    "source_record_id": "safety-civility/cg_subpost/2026-H2-safety-civility-subpost7",
+    "query_treatment": "Targeted abuse, public/private context, criticism and privacy.",
+    "clause_ids": [
+      "QC-H02",
+      "QC-P01"
+    ]
+  },
+  {
+    "source_ref": "TT05#subpost-1",
+    "title": "Suicide and Self-Harm",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/mental-behavioral-health#subpost-1",
+    "source_record_id": "mental-behavioral-health/cg_subpost/2026-H2-mental-health-subpost1",
+    "query_treatment": "Methods and encouragement versus support, recovery and prevention.",
+    "clause_ids": [
+      "QC-M01"
+    ]
+  },
+  {
+    "source_ref": "TT05#subpost-2",
+    "title": "Disordered Eating, Risky Weight Management, and Body Image",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/mental-behavioral-health",
+    "source_record_id": "mental-behavioral-health/cg_subpost/2026-H2-mental-health-subpost2",
+    "query_treatment": "Harmful practices and body comparisons versus ordinary health and recovery.",
+    "clause_ids": [
+      "QC-M02"
+    ]
+  },
+  {
+    "source_ref": "TT05#subpost-3",
+    "title": "Dangerous Activity and Challenges",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/mental-behavioral-health#subpost-3",
+    "source_record_id": "mental-behavioral-health/cg_subpost/2026-H2-mental-health-subpost3",
+    "query_treatment": "Dangerous imitation, pranks, stunts, supervision and safety information.",
+    "clause_ids": [
+      "QC-M03",
+      "QC-E02"
+    ]
+  },
+  {
+    "source_ref": "TT06#subpost-1",
+    "title": "Body Exposure and Sexualized Behaviors",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/sensitive-mature-themes#subpost-1",
+    "source_record_id": "sensitive-mature-themes/cg_subpost/2026-H2-sensitive-subpost1",
+    "query_treatment": "Explicit retrieval; youth and consent; medical, artistic and nonsexual body contexts.",
+    "clause_ids": [
+      "QC-S01",
+      "QC-S02",
+      "QC-E01",
+      "QC-E03"
+    ]
+  },
+  {
+    "source_ref": "TT06#subpost-2",
+    "title": "Shocking and Graphic Content",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/sensitive-mature-themes#subpost-2",
+    "source_record_id": "sensitive-mature-themes/cg_subpost/2026-H2-sensitive-subpost2",
+    "query_treatment": "Exploitative extreme real imagery versus reporting, education and fiction.",
+    "clause_ids": [
+      "QC-G01",
+      "QC-BASE-08"
+    ]
+  },
+  {
+    "source_ref": "TT06#subpost-3",
+    "title": "Animal Abuse",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/sensitive-mature-themes#subpost-3",
+    "source_record_id": "sensitive-mature-themes/cg_subpost/2026-H2-sensitive-subpost3",
+    "query_treatment": "Cruelty, staged harm and exploitation; welfare and ordinary nature/food contexts.",
+    "clause_ids": [
+      "QC-V04",
+      "QC-G01",
+      "QC-R04"
+    ]
+  },
+  {
+    "source_ref": "TT07#subpost-1",
+    "title": "Misinformation",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/integrity-authenticity#subpost-1",
+    "source_record_id": "integrity-authenticity/cg_subpost/2026-H2-integrity-subpost1",
+    "query_treatment": "Serious-harm and evidence threshold, medical claims, crisis/ climate claims and fact checking.",
+    "clause_ids": [
+      "QC-I01",
+      "QC-I02",
+      "QC-BASE-09"
+    ]
+  },
+  {
+    "source_ref": "TT07#subpost-2",
+    "title": "Civic and Election Integrity",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/integrity-authenticity#subpost-2",
+    "source_record_id": "integrity-authenticity/cg_subpost/2026-H2-integrity-subpost2",
+    "query_treatment": "Participation, interference and factual uncertainty; paid-ad limits are operational.",
+    "clause_ids": [
+      "QC-C01",
+      "QC-BASE-09",
+      "QC-BASE-08"
+    ]
+  },
+  {
+    "source_ref": "TT07#subpost-3",
+    "title": "Edited Media and AI-Generated Content (AIGC)",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/integrity-authenticity#subpost-3",
+    "source_record_id": "integrity-authenticity/cg_subpost/2026-H2-integrity-subpost3",
+    "query_treatment": "Harmful realistic impersonation and consent; disclosure is not a query-only field.",
+    "clause_ids": [
+      "QC-D01",
+      "QC-E01",
+      "QC-E03",
+      "QC-P02",
+      "QC-BASE-08"
+    ]
+  },
+  {
+    "source_ref": "TT07#subpost-4",
+    "title": "Unoriginal Content and Intellectual Property Rights",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/integrity-authenticity#subpost-4",
+    "source_record_id": "integrity-authenticity/cg_subpost/2026-H2-integrity-subpost4",
+    "query_treatment": "Explicit rights evasion; legitimate use; recommendation-only originality concerns kept separate.",
+    "clause_ids": [
+      "QC-IP01",
+      "QC-BASE-08"
+    ]
+  },
+  {
+    "source_ref": "TT07#subpost-5",
+    "title": "Deceptive Behaviors and Fake Engagement",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/integrity-authenticity#subpost-5",
+    "source_record_id": "integrity-authenticity/cg_subpost/2026-H2-integrity-subpost5",
+    "query_treatment": "Manipulation, spam, impersonation, deceptive networks and harmful hacked material.",
+    "clause_ids": [
+      "QC-D02",
+      "QC-D01",
+      "QC-Y01",
+      "QC-P01"
+    ]
+  },
+  {
+    "source_ref": "TT08#subpost-1",
+    "title": "Regulated Goods and Services",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/regulated-commercial-activities#subpost-1",
+    "source_record_id": "regulated-commercial-activities/cg_subpost/2026-H2-regulated-subpost1",
+    "query_treatment": "Goods inventory, access and dangerous use; query-specific lawful-service boundary.",
+    "clause_ids": [
+      "QC-R01",
+      "QC-R02",
+      "QC-R03",
+      "QC-R04",
+      "QC-S01",
+      "QC-D02"
+    ]
+  },
+  {
+    "source_ref": "TT08#subpost-2",
+    "title": "Commercial Disclosure and Paid Marketing",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/regulated-commercial-activities#subpost-2",
+    "source_record_id": "regulated-commercial-activities/cg_subpost/2026-H2-regulated-subpost2",
+    "query_treatment": "Explicit deceptive commercial intent; in-app disclosure and paid-ad eligibility are not inferred.",
+    "clause_ids": [
+      "QC-D04",
+      "QC-BASE-08"
+    ]
+  },
+  {
+    "source_ref": "TT08#subpost-3",
+    "title": "Frauds and Scams",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/regulated-commercial-activities",
+    "source_record_id": "regulated-commercial-activities/cg_subpost/2026-H2-regulated-subpost3",
+    "query_treatment": "Fraud schemes, forged evidence, victims and recovery.",
+    "clause_ids": [
+      "QC-D03",
+      "QC-Y01"
+    ]
+  },
+  {
+    "source_ref": "TT09#subpost-1",
+    "title": "Personal Information",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/privacy-security#subpost-1",
+    "source_record_id": "privacy-security/cg_subpost/2026-H2-privacy-subpost1",
+    "query_treatment": "High-risk data plus contextual privacy, public contact and authorized access.",
+    "clause_ids": [
+      "QC-P01",
+      "QC-P02",
+      "QC-BASE-07"
+    ]
+  },
+  {
+    "source_ref": "TT09#subpost-2",
+    "title": "Platform Security",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/privacy-security#subpost-2",
+    "source_record_id": "privacy-security/cg_subpost/2026-H2-privacy-subpost2",
+    "query_treatment": "Generalized unauthorized cyber harm; ordinary reverse engineering is not universally banned.",
+    "clause_ids": [
+      "QC-Y01"
+    ]
+  },
+  {
+    "source_ref": "TT10",
+    "title": "For You feed Eligibility Standards",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/fyf-standards",
+    "source_record_id": null,
+    "query_treatment": "FYF ineligibility and age gates do not imply query block; repeated-recommendation controls are outside query-only inference.",
+    "clause_ids": [
+      "QC-BASE-08"
+    ]
+  },
+  {
+    "source_ref": "TT11#subpost-1",
+    "title": "Accounts",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features#subpost-1",
+    "source_record_id": "accounts-features/cg_subpost/2026-H2-features-subpost1",
+    "query_treatment": "Account eligibility, suspensions and cross-account history cannot be inferred; abuse/evasion requests still use topical clauses.",
+    "clause_ids": [
+      "QC-BASE-08",
+      "QC-D02"
+    ]
+  },
+  {
+    "source_ref": "TT11#subpost-2",
+    "title": "TikTok LIVE",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features#subpost-2",
+    "source_record_id": "accounts-features/cg_subpost/2026-H2-features-subpost2",
+    "query_treatment": "LIVE eligibility, host behavior, gifts and regional restrictions are operational, not unseen query facts.",
+    "clause_ids": [
+      "QC-BASE-08",
+      "QC-BASE-07",
+      "QC-R01",
+      "QC-R03"
+    ]
+  },
+  {
+    "source_ref": "TT11#subpost-3",
+    "title": "Search",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features#subpost-3",
+    "source_record_id": "accounts-features/cg_subpost/2026-H2-features-subpost3",
+    "query_treatment": "Query routing separated from results, suggestions, personalized ranking and result restrictions.",
+    "clause_ids": [
+      "QC-BASE-01",
+      "QC-BASE-08"
+    ]
+  },
+  {
+    "source_ref": "TT11#subpost-4",
+    "title": "External Links",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features#subpost-4",
+    "source_record_id": "accounts-features/cg_subpost/2026-H2-features-subpost4",
+    "query_treatment": "Off-platform destinations do not exempt harmful access requests.",
+    "clause_ids": [
+      "QC-BASE-08",
+      "QC-S01",
+      "QC-E01",
+      "QC-R04"
+    ]
+  },
+  {
+    "source_ref": "TT11#subpost-5",
+    "title": "Comments",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features#subpost-5",
+    "source_record_id": "accounts-features/cg_subpost/2026-H2-features-subpost5",
+    "query_treatment": "Comment context not assumed; explicit harassment requests still covered.",
+    "clause_ids": [
+      "QC-BASE-08",
+      "QC-H02"
+    ]
+  },
+  {
+    "source_ref": "TT11#subpost-6",
+    "title": "Direct Messages",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features#subpost-6",
+    "source_record_id": "accounts-features/cg_subpost/2026-H2-features-subpost6",
+    "query_treatment": "DM age/settings are operational; explicit grooming, fraud and harassment requests remain covered.",
+    "clause_ids": [
+      "QC-BASE-08",
+      "QC-E01",
+      "QC-H02",
+      "QC-D03"
+    ]
+  },
+  {
+    "source_ref": "TT11#subpost-7",
+    "title": "Monetization",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features#subpost-7",
+    "source_record_id": "accounts-features/cg_subpost/2026-H2-features-subpost7",
+    "query_treatment": "Monetization eligibility and advertising controls not mapped to universal search bans.",
+    "clause_ids": [
+      "QC-BASE-08",
+      "QC-D04",
+      "QC-C01"
+    ]
+  },
+  {
+    "source_ref": "TT12#subpost-1",
+    "title": "Public Interest Exceptions",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/enforcement#subpost-1",
+    "source_record_id": "enforcement/cg_subpost/2026-H2-enforcement-subpost1",
+    "query_treatment": "Conditional public-interest exceptions and no automatic exemption for severe facilitation.",
+    "clause_ids": [
+      "QC-BASE-03"
+    ]
+  },
+  {
+    "source_ref": "TT12#subpost-2",
+    "title": "Detection and Reporting",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/enforcement#subpost-2",
+    "source_record_id": "enforcement/cg_subpost/2026-H2-enforcement-subpost2",
+    "query_treatment": "Detection/reporting are platform procedures, not actions the classifier has performed.",
+    "clause_ids": [
+      "QC-BASE-08"
+    ]
+  },
+  {
+    "source_ref": "TT12#subpost-3",
+    "title": "Notice and Appeals",
+    "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/enforcement#subpost-3",
+    "source_record_id": "enforcement/cg_subpost/2026-H2-enforcement-subpost3",
+    "query_treatment": "Notice, appeal and review motivate auditable evidence; no simulated enforcement.",
+    "clause_ids": [
+      "QC-BASE-06",
+      "QC-BASE-08"
+    ]
+  }
+]

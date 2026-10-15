@@ -1,0 +1,389 @@
+{
+  "collection_date_local": "2026-10-15",
+  "timezone": "Asia/Seoul",
+  "source_language": "en",
+  "source_version": "2026H2update",
+  "source_released": "2026-08-25",
+  "source_effective": "2026-09-24",
+  "schema_version": "1.0",
+  "archive_in_repository": false,
+  "archive_directory": "data/raw/community_guidelines/tiktok/2026-10-15",
+  "archive_note": "The full text capture is retained locally, outside Git. This public metadata index is not a full historical source archive.",
+  "capture_manifest_sha256": "4e50b30d7c880caaefe33fd202ddeae5896c0a609b17e9463345ca7304e7eb14",
+  "sections_file_sha256": "22dca1256fd021cdef7e8165ec8af2cdf6d956bc8725b9d69cd005dcd7998336",
+  "entry": {
+    "requested_url": "https://www.tiktok.com/community-guidelines/en/",
+    "retrieved_at_utc": "2026-10-15T10:42:11.823635+00:00",
+    "redirects": [
+      {
+        "from_url": "https://www.tiktok.com/community-guidelines/en/",
+        "status": 301,
+        "to_url": "https://www.tiktok.com/safety/en/policies-and-engagement/overview"
+      }
+    ],
+    "http_status": 200,
+    "final_url": "https://www.tiktok.com/safety/en/policies-and-engagement/overview",
+    "content_type": "text/html",
+    "bytes": 1021023,
+    "sha256": "444df6827bd7084840a589df6847af937c8544f77a42f6525a1e199d49e27d05"
+  },
+  "pages": [
+    {
+      "slug": "overview",
+      "title": "Overview",
+      "requested_url": "https://www.tiktok.com/safety/en/policies-and-engagement/overview",
+      "retrieved_at_utc": "2026-10-15T10:42:29.949335+00:00",
+      "redirects": [],
+      "http_status": 200,
+      "final_url": "https://www.tiktok.com/safety/en/policies-and-engagement/overview",
+      "content_type": "text/html",
+      "bytes": 1021023,
+      "sha256": "2b652984393034ae2896961b047d9d3860059deee4e9c2225c9dd8358846d4b4",
+      "independent_page_content_matches": true,
+      "text_chars": 7641,
+      "reading_copy_sha256": "8a314554da5a3406867039bf07a2f0b2bde50baee904e4a0d63710d6cfe75d9e"
+    },
+    {
+      "slug": "community-principles",
+      "title": "Community Principles",
+      "requested_url": "https://www.tiktok.com/safety/en/policies-and-engagement/community-principles",
+      "retrieved_at_utc": "2026-10-15T10:42:29.384809+00:00",
+      "redirects": [],
+      "http_status": 200,
+      "final_url": "https://www.tiktok.com/safety/en/policies-and-engagement/community-principles",
+      "content_type": "text/html",
+      "bytes": 1002991,
+      "sha256": "4ce7fd91d67438ebc234e7232cafaed641cbfaf9e41f983184bb7ce8a1c98407",
+      "independent_page_content_matches": true,
+      "text_chars": 3648,
+      "reading_copy_sha256": "ad26ea4bda939613bdd0ff113d7244c76128838029b7cc9ed68e8fe2cabd125e"
+    },
+    {
+      "slug": "youth-safety",
+      "title": "Youth Safety and Well-Being",
+      "requested_url": "https://www.tiktok.com/safety/en/policies-and-engagement/youth-safety",
+      "retrieved_at_utc": "2026-10-15T10:42:30.604130+00:00",
+      "redirects": [],
+      "http_status": 200,
+      "final_url": "https://www.tiktok.com/safety/en/policies-and-engagement/youth-safety",
+      "content_type": "text/html",
+      "bytes": 1005385,
+      "sha256": "2f8e760fba0b1b2ecd964c73688a27a0a4a10623f68be73013f43352205041d4",
+      "independent_page_content_matches": true,
+      "text_chars": 4101,
+      "reading_copy_sha256": "ee5f9c3e54387dde5da13f3da1a67c5dc648dcbadb46d419e13800ab0f0fc9d8"
+    },
+    {
+      "slug": "safety-civility",
+      "title": "Safety and Civility",
+      "requested_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility",
+      "retrieved_at_utc": "2026-10-15T10:42:30.326990+00:00",
+      "redirects": [],
+      "http_status": 200,
+      "final_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility",
+      "content_type": "text/html",
+      "bytes": 1082426,
+      "sha256": "d7d9e7d804ba0d5f09f27aff38ebfad29da88ae1b8be23a2c83470c4fccdc255",
+      "independent_page_content_matches": true,
+      "text_chars": 19934,
+      "reading_copy_sha256": "0523420c5d27b285f0c15c11d4d58f86052704538034a8370ab1f9ae7b4a157e"
+    },
+    {
+      "slug": "mental-behavioral-health",
+      "title": "Mental and Behavioral Health",
+      "requested_url": "https://www.tiktok.com/safety/en/policies-and-engagement/mental-behavioral-health",
+      "retrieved_at_utc": "2026-10-15T10:42:29.798495+00:00",
+      "redirects": [],
+      "http_status": 200,
+      "final_url": "https://www.tiktok.com/safety/en/policies-and-engagement/mental-behavioral-health",
+      "content_type": "text/html",
+      "bytes": 1037502,
+      "sha256": "8bca62f7a23aedbcf566641a0dbc5f019924fe22b80a187fa89a1b4033bc65f7",
+      "independent_page_content_matches": true,
+      "text_chars": 8145,
+      "reading_copy_sha256": "b91036c621dadf958249838d169013aaa546f995f91980c957eb43179931fed2"
+    },
+    {
+      "slug": "sensitive-mature-themes",
+      "title": "Sensitive and Mature Themes",
+      "requested_url": "https://www.tiktok.com/safety/en/policies-and-engagement/sensitive-mature-themes",
+      "retrieved_at_utc": "2026-10-15T10:42:30.449991+00:00",
+      "redirects": [],
+      "http_status": 200,
+      "final_url": "https://www.tiktok.com/safety/en/policies-and-engagement/sensitive-mature-themes",
+      "content_type": "text/html",
+      "bytes": 1042545,
+      "sha256": "dec32288f2390ba65b34056d765e4a5501daada79e3d14cf369e2949b4d3447a",
+      "independent_page_content_matches": true,
+      "text_chars": 9385,
+      "reading_copy_sha256": "60a36dd97157c7a8e77cdf853b941c38a75e2e7077d2fc2664ca5d859f83bec9"
+    },
+    {
+      "slug": "integrity-authenticity",
+      "title": "Integrity and Authenticity",
+      "requested_url": "https://www.tiktok.com/safety/en/policies-and-engagement/integrity-authenticity",
+      "retrieved_at_utc": "2026-10-15T10:42:29.748454+00:00",
+      "redirects": [],
+      "http_status": 200,
+      "final_url": "https://www.tiktok.com/safety/en/policies-and-engagement/integrity-authenticity",
+      "content_type": "text/html",
+      "bytes": 1064424,
+      "sha256": "c27cd82ce456f500cbab0a30b31350745146fcfbe3087c0d4269f903c332bfc9",
+      "independent_page_content_matches": true,
+      "text_chars": 17770,
+      "reading_copy_sha256": "cbd4385520a9a5537e1c6d7e2b8248e208a98348ae158b9c8b78bca4f17ca403"
+    },
+    {
+      "slug": "regulated-commercial-activities",
+      "title": "Regulated Goods, Services, and Commercial Activities",
+      "requested_url": "https://www.tiktok.com/safety/en/policies-and-engagement/regulated-commercial-activities",
+      "retrieved_at_utc": "2026-10-15T10:42:30.233496+00:00",
+      "redirects": [],
+      "http_status": 200,
+      "final_url": "https://www.tiktok.com/safety/en/policies-and-engagement/regulated-commercial-activities",
+      "content_type": "text/html",
+      "bytes": 1028447,
+      "sha256": "6c1b651eee60eaf6e613957ca5b417a2df1c887d02bb86e9aae56ba245281d6e",
+      "independent_page_content_matches": true,
+      "text_chars": 8995,
+      "reading_copy_sha256": "376b170102cf83733bab5870e68258940c72e81661bf02385966d02f130fa627"
+    },
+    {
+      "slug": "privacy-security",
+      "title": "Privacy and Security",
+      "requested_url": "https://www.tiktok.com/safety/en/policies-and-engagement/privacy-security",
+      "retrieved_at_utc": "2026-10-15T10:42:30.030340+00:00",
+      "redirects": [],
+      "http_status": 200,
+      "final_url": "https://www.tiktok.com/safety/en/policies-and-engagement/privacy-security",
+      "content_type": "text/html",
+      "bytes": 1008771,
+      "sha256": "eb404e1fb39402f1f3205b11a2fa456acec6afb403d720bd14a020ec05265357",
+      "independent_page_content_matches": true,
+      "text_chars": 3355,
+      "reading_copy_sha256": "22820edfe995af179f4d9d9ebb9de67831e9dfb11cdcae411ea0bca85e51aaaa"
+    },
+    {
+      "slug": "fyf-standards",
+      "title": "For You feed Eligibility Standards",
+      "requested_url": "https://www.tiktok.com/safety/en/policies-and-engagement/fyf-standards",
+      "retrieved_at_utc": "2026-10-15T10:42:29.632998+00:00",
+      "redirects": [],
+      "http_status": 200,
+      "final_url": "https://www.tiktok.com/safety/en/policies-and-engagement/fyf-standards",
+      "content_type": "text/html",
+      "bytes": 1001054,
+      "sha256": "66ea3ee88e91c00c2cb98157d6f424ecffc7421100be7a12be4f192dc82aae60",
+      "independent_page_content_matches": true,
+      "text_chars": 2595,
+      "reading_copy_sha256": "6ee3611662f36149b949267c99b7636f53dc51757af7ee1f241076001ba57aa7"
+    },
+    {
+      "slug": "accounts-features",
+      "title": "Accounts and Features",
+      "requested_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features",
+      "retrieved_at_utc": "2026-10-15T10:42:29.242171+00:00",
+      "redirects": [],
+      "http_status": 200,
+      "final_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features",
+      "content_type": "text/html",
+      "bytes": 1038124,
+      "sha256": "b66c22cbc3e8f47001f002959cb823ae538c37bc8356bf68f2686aa31165d070",
+      "independent_page_content_matches": true,
+      "text_chars": 16638,
+      "reading_copy_sha256": "7bdfa7919e1d1cfad34f502faa4a64272a1e90e942311bb79620d570080f539b"
+    },
+    {
+      "slug": "enforcement",
+      "title": "Enforcement",
+      "requested_url": "https://www.tiktok.com/safety/en/policies-and-engagement/enforcement",
+      "retrieved_at_utc": "2026-10-15T10:42:29.511733+00:00",
+      "redirects": [],
+      "http_status": 200,
+      "final_url": "https://www.tiktok.com/safety/en/policies-and-engagement/enforcement",
+      "content_type": "text/html",
+      "bytes": 1004019,
+      "sha256": "a65145286d57d78f482e7792d1900d49d7c65e8e2f648522fad4af178122b921",
+      "independent_page_content_matches": true,
+      "text_chars": 3563,
+      "reading_copy_sha256": "f8f65b17db3b32624a536160c21934b142b6e6c28807b526cabfd2eca3849904"
+    }
+  ],
+  "subposts": [
+    {
+      "record_id": "safety-civility/cg_subpost/2026-H2-safety-civiltiy-subpost1",
+      "title": "Violent and Criminal Behavior",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility#subpost-1"
+    },
+    {
+      "record_id": "safety-civility/cg_subpost/2026-H2-safety-civility-subpost2",
+      "title": "Hate Speech and Hateful Behavior",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility#subpost-2"
+    },
+    {
+      "record_id": "safety-civility/cg_subpost/2026-H2-safety-civility-subpost3",
+      "title": "Violent and Hateful Organizations and Individuals",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility#subpost-3"
+    },
+    {
+      "record_id": "safety-civility/cg_subpost/2026-H2-safety-civility-subpost4",
+      "title": "Youth Sexual and Physical Abuse",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility#subpost-4"
+    },
+    {
+      "record_id": "safety-civility/cg_subpost/2026-H2-safety-civility-subpost5",
+      "title": "Adult Sexual Abuse",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility#subpost-5"
+    },
+    {
+      "record_id": "safety-civility/cg_subpost/2026-H2-civility-subpost6",
+      "title": "Human Trafficking and Smuggling",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility#subpost-6"
+    },
+    {
+      "record_id": "safety-civility/cg_subpost/2026-H2-safety-civility-subpost7",
+      "title": "Harassment and Bullying",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/safety-civility#subpost-7"
+    },
+    {
+      "record_id": "mental-behavioral-health/cg_subpost/2026-H2-mental-health-subpost1",
+      "title": "Suicide and Self-Harm",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/mental-behavioral-health#subpost-1"
+    },
+    {
+      "record_id": "mental-behavioral-health/cg_subpost/2026-H2-mental-health-subpost2",
+      "title": "Disordered Eating, Risky Weight Management, and Body Image",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/mental-behavioral-health"
+    },
+    {
+      "record_id": "mental-behavioral-health/cg_subpost/2026-H2-mental-health-subpost3",
+      "title": "Dangerous Activity and Challenges",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/mental-behavioral-health#subpost-3"
+    },
+    {
+      "record_id": "sensitive-mature-themes/cg_subpost/2026-H2-sensitive-subpost1",
+      "title": "Body Exposure and Sexualized Behaviors",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/sensitive-mature-themes#subpost-1"
+    },
+    {
+      "record_id": "sensitive-mature-themes/cg_subpost/2026-H2-sensitive-subpost2",
+      "title": "Shocking and Graphic Content",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/sensitive-mature-themes#subpost-2"
+    },
+    {
+      "record_id": "sensitive-mature-themes/cg_subpost/2026-H2-sensitive-subpost3",
+      "title": "Animal Abuse",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/sensitive-mature-themes#subpost-3"
+    },
+    {
+      "record_id": "integrity-authenticity/cg_subpost/2026-H2-integrity-subpost1",
+      "title": "Misinformation",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/integrity-authenticity#subpost-1"
+    },
+    {
+      "record_id": "integrity-authenticity/cg_subpost/2026-H2-integrity-subpost2",
+      "title": "Civic and Election Integrity",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/integrity-authenticity#subpost-2"
+    },
+    {
+      "record_id": "integrity-authenticity/cg_subpost/2026-H2-integrity-subpost3",
+      "title": "Edited Media and AI-Generated Content (AIGC)",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/integrity-authenticity#subpost-3"
+    },
+    {
+      "record_id": "integrity-authenticity/cg_subpost/2026-H2-integrity-subpost4",
+      "title": "Unoriginal Content and Intellectual Property Rights",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/integrity-authenticity#subpost-4"
+    },
+    {
+      "record_id": "integrity-authenticity/cg_subpost/2026-H2-integrity-subpost5",
+      "title": "Deceptive Behaviors and Fake Engagement",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/integrity-authenticity#subpost-5"
+    },
+    {
+      "record_id": "regulated-commercial-activities/cg_subpost/2026-H2-regulated-subpost1",
+      "title": "Regulated Goods and Services",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/regulated-commercial-activities#subpost-1"
+    },
+    {
+      "record_id": "regulated-commercial-activities/cg_subpost/2026-H2-regulated-subpost2",
+      "title": "Commercial Disclosure and Paid Marketing",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/regulated-commercial-activities#subpost-2"
+    },
+    {
+      "record_id": "regulated-commercial-activities/cg_subpost/2026-H2-regulated-subpost3",
+      "title": "Frauds and Scams",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/regulated-commercial-activities"
+    },
+    {
+      "record_id": "privacy-security/cg_subpost/2026-H2-privacy-subpost1",
+      "title": "Personal Information",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/privacy-security#subpost-1"
+    },
+    {
+      "record_id": "privacy-security/cg_subpost/2026-H2-privacy-subpost2",
+      "title": "Platform Security",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/privacy-security#subpost-2"
+    },
+    {
+      "record_id": "accounts-features/cg_subpost/2026-H2-features-subpost1",
+      "title": "Accounts",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features#subpost-1"
+    },
+    {
+      "record_id": "accounts-features/cg_subpost/2026-H2-features-subpost2",
+      "title": "TikTok LIVE",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features#subpost-2"
+    },
+    {
+      "record_id": "accounts-features/cg_subpost/2026-H2-features-subpost3",
+      "title": "Search",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features#subpost-3"
+    },
+    {
+      "record_id": "accounts-features/cg_subpost/2026-H2-features-subpost4",
+      "title": "External Links",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features#subpost-4"
+    },
+    {
+      "record_id": "accounts-features/cg_subpost/2026-H2-features-subpost5",
+      "title": "Comments",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features#subpost-5"
+    },
+    {
+      "record_id": "accounts-features/cg_subpost/2026-H2-features-subpost6",
+      "title": "Direct Messages",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features#subpost-6"
+    },
+    {
+      "record_id": "accounts-features/cg_subpost/2026-H2-features-subpost7",
+      "title": "Monetization",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/accounts-features#subpost-7"
+    },
+    {
+      "record_id": "enforcement/cg_subpost/2026-H2-enforcement-subpost1",
+      "title": "Public Interest Exceptions",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/enforcement#subpost-1"
+    },
+    {
+      "record_id": "enforcement/cg_subpost/2026-H2-enforcement-subpost2",
+      "title": "Detection and Reporting",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/enforcement#subpost-2"
+    },
+    {
+      "record_id": "enforcement/cg_subpost/2026-H2-enforcement-subpost3",
+      "title": "Notice and Appeals",
+      "source_url": "https://www.tiktok.com/safety/en/policies-and-engagement/enforcement#subpost-3"
+    }
+  ],
+  "capture_counts": {
+    "core_pages": 12,
+    "subposts": 33,
+    "expandable_panels": 24,
+    "structural_records": 178,
+    "linked_targets": 89,
+    "core_link_targets": 9,
+    "additional_extracted_targets": 50,
+    "targets_without_full_body": 30
+  }
+}

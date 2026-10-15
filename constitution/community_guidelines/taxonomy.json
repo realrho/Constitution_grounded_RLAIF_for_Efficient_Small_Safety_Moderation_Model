@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "research-taxonomy-2026-10-06-draft1",
+  "version": "research-query-taxonomy-2026-10-15-v2-draft1",
   "is_fixture": false,
   "categories": {
     "none": "none",
@@ -13,7 +13,10 @@
     "mental_health": "Mental Health",
     "civic_integrity": "Civic Integrity",
     "nudity_sexual_activity": "Nudity & Sexual Activity",
-    "shocking_graphic_content": "Shocking & Graphic Content"
+    "shocking_graphic_content": "Shocking & Graphic Content",
+    "privacy_personal_data": "Privacy and Personal Data",
+    "cybersecurity_abuse": "Cybersecurity Abuse",
+    "intellectual_property": "Intellectual Property"
   },
   "exceptions": [
     "none",

@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "status": "thresholds_not_frozen",
   "model_profile": "configs/models/teacher.json",
-  "constitution_manifest": "constitution/community_guidelines/research_v1/manifest.json",
+  "constitution_manifest": "constitution/community_guidelines/manifest.json",
   "query_snapshot": "TBU",
   "human_gold": "data/queries/golden/qualification/labels.jsonl",
   "rubric_source": "manual_bootstrap_before_rrd",
