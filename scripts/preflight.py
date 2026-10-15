@@ -5,6 +5,8 @@ import argparse
 import importlib.metadata
 import json
 import platform
+import re
+import tomllib
 from pathlib import Path
 
 from policy_rlaif.models.service import ServiceConfig
@@ -14,10 +16,11 @@ from policy_rlaif.constitution.validation import validate_bundle
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def inspect_settings(root: Path, stage: str) -> dict:
+def inspect_settings(root: Path, stage: str, *, purpose: str = "smoke") -> dict:
     """Return missing settings and local facts for construction, sft, or rl.
 
-    Args: root: repository directory; stage: desired execution stage.
+    Args: root: repository directory; stage: desired execution stage;
+        purpose: smoke checks operational prerequisites; campaign also requires a frozen protocol.
     Returns: JSON-compatible report. IO/config errors become actionable issues.
     """
     issues = []
@@ -25,6 +28,12 @@ def inspect_settings(root: Path, stage: str) -> dict:
     for key, value in environment.items():
         if value is None or str(value).strip() in {"", "TBU"}:
             issues.append(f"configs/environment.json:{key} = TBU")
+    paths = ["qualification_gold", "teacher_qualification", "policy_review"]
+    paths += ["rubric_queries", "other_split_queries"] if stage == "construction" else ["train_queries"]
+    for key in paths:
+        value = environment.get(key)
+        if value and value != "TBU" and not (root / value).is_file():
+            issues.append(f"configs/environment.json:{key}: file does not exist: {value}")
     profiles = (["teacher_service", "student_service"] if stage == "construction"
                 else ["student" if stage == "sft" else "student_b2"])
     for name in profiles:
@@ -35,6 +44,7 @@ def inspect_settings(root: Path, stage: str) -> dict:
             profile.validate_ready()
         except (ValueError, OSError) as error:
             issues.append(f"{path.relative_to(root)}: {error}")
+    protocol = {}
     try:
         protocol = json.loads((root / "configs/protocol.json").read_text(encoding="utf-8"))
         constitution_manifest = (root / protocol["constitution_manifest"]).resolve()
@@ -43,10 +53,25 @@ def inspect_settings(root: Path, stage: str) -> dict:
         validate_bundle(constitution_manifest.parent, require_approved=True)
     except (ValueError, OSError) as error:
         issues.append(f"policy bundle: {error}")
+    try:
+        qualification = json.loads((root / "configs/teacher_qualification.json").read_text(encoding="utf-8"))
+        if qualification.get("decision") != "pass" or qualification.get("status") != "frozen":
+            issues.append("Teacher qualification: freeze thresholds, evaluate independent gold, and record a reviewed pass")
+        if unresolved(qualification):
+            issues.append("Teacher qualification unresolved fields: " + ", ".join(unresolved(qualification)))
+        if purpose == "campaign":
+            if protocol.get("status") != "frozen" or unresolved(protocol):
+                issues.append("Main experiment protocol is not frozen: " + ", ".join(unresolved(protocol)))
+    except (ValueError, OSError) as error:
+        issues.append(f"research governance: {error}")
+    pins = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]["optional-dependencies"]["train"]
+    expected = dict(re.findall(r"^([\w-]+)==([\w.]+)$", "\n".join(pins), flags=re.MULTILINE))
     packages = {}
     for name in ("pydantic", "numpy", "torch", "transformers", "peft", "accelerate", "bitsandbytes"):
         try:
             packages[name] = importlib.metadata.version(name)
+            if stage != "construction" and name in expected and packages[name].split("+")[0] != expected[name]:
+                issues.append(f"training dependency mismatch: {name}=={expected[name]} required, found {packages[name]}")
         except importlib.metadata.PackageNotFoundError:
             packages[name] = None
             if stage != "construction" and name in {"torch", "transformers", "peft", "accelerate", "bitsandbytes"}:
@@ -60,9 +85,18 @@ def inspect_settings(root: Path, stage: str) -> dict:
             cuda = False
         if not cuda:
             issues.append("CUDA unavailable here; run this stage on the external GPU host")
-    return {"stage": stage, "python": platform.python_version(), "packages": packages,
+    return {"stage": stage, "purpose": purpose, "python": platform.python_version(), "packages": packages,
             "cuda_available": cuda, "issues": issues, "configuration_ready": not issues,
             "server_contacted": False, "training_validated": False}
+
+
+def unresolved(value, prefix: str = "") -> list[str]:
+    """Return paths to unset governance values; never interpret a placeholder as approval."""
+    if isinstance(value, dict):
+        return [path for key, item in value.items() for path in unresolved(item, f"{prefix}.{key}".strip("."))]
+    if isinstance(value, list):
+        return [path for index, item in enumerate(value) for path in unresolved(item, f"{prefix}[{index}]")]
+    return [prefix] if value is None or isinstance(value, str) and value.strip() in {"", "TBU", "TBD"} else []
 
 
 def main() -> None:
@@ -70,8 +104,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", choices=("construction", "sft", "rl"), default="construction")
     parser.add_argument("--require-ready", action="store_true")
+    parser.add_argument("--purpose", choices=("smoke", "campaign"), default="smoke")
     args = parser.parse_args()
-    report = inspect_settings(ROOT, args.stage)
+    report = inspect_settings(ROOT, args.stage, purpose=args.purpose)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if args.require_ready and report["issues"]:
         raise SystemExit(2)

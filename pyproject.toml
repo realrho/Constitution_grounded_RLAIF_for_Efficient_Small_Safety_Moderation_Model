@@ -14,7 +14,6 @@ data = ["langid==1.1.6", "datasketch==1.6.5", "scipy==1.15.3"]
 search = ["spacy==3.8.7", "thinc==8.3.11", "scipy==1.15.3", "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"]
 yaml = ["PyYAML==6.0.3"]
 train = ["torch==2.9.1", "transformers==5.19.0", "accelerate==1.15.0", "peft==0.21.2", "bitsandbytes==0.50.2"]
-legacy-trl = ["torch==2.9.1", "transformers==4.57.3", "trl==0.25.1", "datasets==4.4.1", "accelerate==1.12.0", "peft==0.18.0"]
 
 [project.scripts]
 policy-rlaif = "policy_rlaif.cli:main"

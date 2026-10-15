@@ -1,5 +1,9 @@
-# Tests
+# Verification
 
-정책 계약, RRD 구성·가중치·누수·재개, reference 보상, native Guard 파싱, 평가 분모와 모델 서비스 오류를 검증한다. 합성 fixture를 실제 실험 데이터로 오인하지 않도록 provenance도 검사한다.
+Install `.[search]` for the corpus extraction/assignment tests, then run `python -m unittest discover -s tests -v`. CI also installs CPU torch and the pinned Transformers/PEFT stack to run the actual DAPO tensor loss, a tiny random-weight Qwen model's LoRA backward pass, and production SFT/RL orchestration with test-only CPU models.
 
-기본 실행: `python -m unittest discover -s tests -v`. CI는 CPU PyTorch와 고정된 Transformers/PEFT를 추가 설치해 DAPO gradient 및 작은 random-weight Qwen3.5 모델의 LoRA backward까지 실행한다. GPU 커널, 실제 4B/27B 가중치와 성능 검증은 포함하지 않는다.
+Tests cover contracts, approval/fixture gates, RRD weights/filtering/leakage/resume, service retries/cache identity, reward semantics, sampling caps, checkpoint tampering, optimizer/RNG restoration, native Guard parsing, evaluation denominators, dataset lineage and snapshots. Temporary unit-test records never establish research approval or measured results.
+
+On restricted Windows hosts, point `TMP` and `TEMP` to a writable workspace directory. Set `OMP_NUM_THREADS=1` and `MKL_NUM_THREADS=1` for tiny-model CPU tests if thread oversubscription is costly. Optional tensor/model tests skip without their libraries; record skips explicitly.
+
+These checks do not load the real 4B/27B weights or verify CUDA/NF4 kernels, production serving, model quality, or research claims. Use [the GPU runbook](../configs/gpu_smoke.md) for those checks.

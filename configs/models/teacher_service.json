@@ -3,5 +3,6 @@
   "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
   "base_url": "TBU",
   "temperature": 0.0,
+  "max_prompt_chars": 300000,
   "max_tokens": 8192
 }

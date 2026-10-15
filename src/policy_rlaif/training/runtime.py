@@ -1,15 +1,15 @@
 """External-GPU SFT and single-device DAPO with LoRA, audited sampling, and resume."""
 from __future__ import annotations
 
-import json
 import math
 import random
 import time
 from pathlib import Path
-from ..io import check_leakage, read_json, write_json, write_jsonl
+from ..io import append_jsonl, check_leakage, read_json, write_json
 from ..schemas import AIReference, ExperimentConfig, digest
 from ..models.teacher import student_prompt
 from .dapo import advantages, token_loss
+from .checkpoints import artifact_hashes, publish_checkpoint, reconcile_metrics, verify_checkpoint
 
 
 from ..models.student.qwen import ModelConfig, load_student
@@ -36,22 +36,16 @@ def _completion_log_probs(model, sequence, prompt_length: int):
     return logits.log_softmax(-1).gather(-1, labels.unsqueeze(-1)).squeeze(0).squeeze(-1)
 
 
-def train_external(references: list[AIReference], experiment: ExperimentConfig,
-                   model_config: ModelConfig, reward, output: Path, resume: Path | None = None,
-                   policy_release: dict | None = None) -> Path:
-    """Run real SFT or DAPO updates with bounded sampling and complete rollout accounting.
+def validate_training_request(references: list[AIReference], experiment: ExperimentConfig,
+                              model_config: ModelConfig, reward, policy_release: dict | None) -> None:
+    """Validate training artifacts without importing torch or allocating model weights.
 
-    This backend supports one process/device, beta=0, one policy update per rollout
-    batch, token-level normalization and asymmetric clipping. Dynamic sampling is
-    performed after actual reward computation, with fixed uniform slots and a cap.
-    Returns: final model/adapter path. Saves optimizer/RNG state for exact-input resume.
-    Raises: ValueError for provenance/configuration errors; RuntimeError for exhausted
-        sampling or nonfinite loss/gradients. No completion record is written on failure.
+    Args: references: Frozen train silver; experiment/model_config: Execution profiles;
+        reward: Bound evaluator; policy_release: Manifest from a human-reviewed bundle.
+    Raises: ValueError for incompatible identities, fixtures, leakage or unsupported modes.
+        The CLI additionally validates every clause's human review and bundle hashes.
     """
     import os
-    from importlib.metadata import version
-    from ..pipeline import file_hash
-
     model_config.validate_ready()
     if (not policy_release or policy_release.get("policy_hash") != reward.policy.content_hash
             or policy_release.get("training_approved") is not True or not policy_release.get("reviewers")
@@ -67,25 +61,81 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
         raise ValueError("research training cannot use fixture artifacts")
     if reward.config != experiment:
         raise ValueError("reward and training configuration mismatch")
-    if experiment.method == "rl" and experiment.initialization == "B2" and not model_config.adapter_path:
-        raise ValueError("B3/B4 must specify the same B2 adapter_path")
+    if experiment.initialization == "B2" and not model_config.adapter_path:
+        raise ValueError("B2 initialization requires the shared B2 adapter_path, including continued-SFT")
+    if experiment.initialization == "base" and model_config.adapter_path:
+        raise ValueError("base initialization cannot load a B2 adapter")
+    if not model_config.use_lora:
+        raise ValueError("the supported training runtime requires LoRA for verifiable checkpoint resume")
+    if model_config.dtype == "float16":
+        raise ValueError("training requires bfloat16 or float32; float16 scaling is not implemented")
     check_leakage([r.query for r in references])
     families = set(reward.bank.construction_family_ids)
     texts = set(reward.bank.provenance.get("construction_text_hashes", []))
     if any(r.query.family_id in families or digest(r.query.text) in texts for r in references):
         raise ValueError("training overlaps RRD construction data")
-    identities = {(r.dataset_hash, r.policy_hash, r.rubric_hash, r.taxonomy_hash, r.teacher_model, r.teacher_revision) for r in references}
+    identities = {(r.dataset_hash, r.policy_hash, r.rubric_hash, r.taxonomy_hash,
+                   r.teacher_model, r.teacher_revision, r.prompt_version) for r in references}
     if len(identities) != 1:
         raise ValueError("mixed reference provenance")
+    import re
+    from ..constitution import TextContextRenderer
+    renderer = TextContextRenderer(reward.taxonomy)
     for reference in references:
+        if not re.fullmatch(r"[0-9a-f]{40}", reference.teacher_revision):
+            raise ValueError("references require an immutable Teacher revision")
+        if reference.context != renderer.render(reward.policy, reference.context.clause_ids,
+                                                 reference.context.retrieval_metadata):
+            raise ValueError("reference context differs from its frozen policy and retrieval selection")
         reward.evaluate(reference.output.model_dump_json(), reference)
-    libraries = {name: version(name) for name in ("torch", "transformers", "peft", "numpy")}
+
+
+def rollout_generation_config(tokenizer, max_tokens: int):
+    """Return unfiltered, temperature-one sampling matching the raw-softmax RL loss.
+
+    Args: tokenizer: EOS/padding IDs; max_tokens: Completion cap.
+    Returns: Fresh HF GenerationConfig. Assign it to the model before generation so
+        unset fields cannot inherit model-card sampling filters or repetition penalties.
+    """
+    from transformers import GenerationConfig
+    return GenerationConfig(do_sample=True, temperature=1.0, top_k=0, top_p=1.0,
+        min_p=0.0, typical_p=1.0, repetition_penalty=1.0, max_new_tokens=max_tokens,
+        eos_token_id=tokenizer.eos_token_id, pad_token_id=tokenizer.pad_token_id,
+        bos_token_id=tokenizer.bos_token_id, use_cache=True)
+
+
+def train_external(references: list[AIReference], experiment: ExperimentConfig,
+                   model_config: ModelConfig, reward, output: Path, resume: Path | None = None,
+                   policy_release: dict | None = None, stop_after_step: int | None = None) -> Path:
+    """Run single-device LoRA SFT/DAPO, preserving sampling costs and verified resume state.
+
+    Args: references/experiment/model_config/reward/policy_release: Validated frozen inputs;
+        output: Empty new run or matching existing run; resume: Latest complete checkpoint;
+        stop_after_step: Optional absolute update boundary for a controlled resume smoke test.
+    Returns: Final adapter directory, or the checkpoint at a requested early stop.
+    Raises: ValueError for changed inputs/checkpoints; RuntimeError for exhausted sampling
+        or nonfinite loss/gradients. A paused/failed run never writes completion.json.
+    """
+    import platform
+    from importlib.metadata import version
+    from ..pipeline import file_hash
+    import torch
+
+    validate_training_request(references, experiment, model_config, reward, policy_release)
+    if stop_after_step is not None and not 1 <= stop_after_step <= experiment.max_steps:
+        raise ValueError("stop_after_step must be within the locked training step budget")
+    libraries = {name: version(name) for name in
+                 ("torch", "transformers", "peft", "numpy", "pydantic", "accelerate", "tokenizers", "safetensors")}
+    if model_config.quantization == "nf4":
+        libraries["bitsandbytes"] = version("bitsandbytes")
+    source_root = Path(__file__).resolve().parents[1]
     lock = {"experiment": experiment.model_dump(), "model": model_config.model_dump(), "libraries": libraries,
             "references_hash": digest([r.model_dump() for r in references]), "rubric_hash": reward.bank.content_hash,
-            "policy_release_hash": digest(policy_release)}
+            "policy_release_hash": digest(policy_release), "python": platform.python_version(),
+            "source_hashes": {p.relative_to(source_root).as_posix(): file_hash(p) for p in sorted(source_root.rglob("*.py"))},
+            "sampling": "unfiltered_softmax_temperature_1", "cuda_version": torch.version.cuda}
     if model_config.adapter_path:
-        lock["adapter_hashes"] = {str(p.relative_to(model_config.adapter_path)): file_hash(p)
-                                  for p in sorted(Path(model_config.adapter_path).rglob("*")) if p.is_file()}
+        lock["adapter_hashes"] = artifact_hashes(Path(model_config.adapter_path))
     output.mkdir(parents=True, exist_ok=True)
     if (output / "training_lock.json").exists():
         if resume is None or read_json(output / "training_lock.json") != lock:
@@ -95,19 +145,28 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
     if resume is not None and not resume.resolve().is_relative_to(output.resolve()):
         raise ValueError("resume checkpoint must be inside the same run")
     if resume is not None:
-        completed = [p for p in output.glob("checkpoint-*") if (p / "optimizer_rng.pt").is_file()]
+        completed = [p for p in output.glob("checkpoint-*") if (p / "checkpoint_manifest.json").is_file()]
         latest = max(completed, key=lambda p: int(p.name.split("-")[-1]), default=None)
         if latest is None or latest.resolve() != resume.resolve():
             raise ValueError("resume requires the latest completed checkpoint; fork a new run for an older state")
+        manifest = verify_checkpoint(resume, digest(lock))
+        if manifest["step"] != int(resume.name.split("-")[-1]):
+            raise ValueError("checkpoint directory and recorded step disagree")
+        if manifest["step"] >= (stop_after_step or experiment.max_steps):
+            raise ValueError("resume must perform at least one additional update within the locked budget")
+        reconcile_metrics(output, resume)
     write_json(output / "training_lock.json", lock)
-    import torch
     torch.manual_seed(experiment.seed)
     torch.cuda.manual_seed_all(experiment.seed)
     randomizer = random.Random(experiment.seed)
     loading = model_config.model_copy(update={"adapter_path": str(resume)}) if resume and model_config.use_lora else model_config
-    if resume and not model_config.use_lora:
-        raise ValueError("resume currently requires LoRA; full-parameter resume is not supported")
     model, tokenizer = load_student(loading)
+    if experiment.method == "rl":
+        if any((isinstance(module, torch.nn.Dropout) and module.p != 0)
+               or getattr(module, "attention_dropout", 0) != 0 for module in model.modules()):
+            raise ValueError("RL requires zero dropout so rollout and update probabilities agree")
+        # Reset the inherited generation config, not only temperature: HF merges unset fields.
+        model.generation_config = rollout_generation_config(tokenizer, experiment.max_completion_length)
     optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=experiment.learning_rate)
     start_step = 0
     if resume:
@@ -117,7 +176,7 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
         torch.cuda.set_rng_state_all(state["cuda_rng"])
         randomizer.setstate(state["python_rng"])
         start_step = state["step"]
-        if state["lock_hash"] != digest(lock):
+        if state["lock_hash"] != digest(lock) or state["step"] != manifest["step"]:
             raise ValueError("checkpoint belongs to a different training lock")
     ledger_path = output / "rollouts.jsonl"
     metrics_path = output / "training_metrics.jsonl"
@@ -127,13 +186,12 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
 
     def append(path: Path, value: dict) -> None:
         """Append one flushed audit record so failures preserve attempted generation cost."""
-        with path.open("a", encoding="utf-8") as stream:
-            stream.write(json.dumps({"session_id": session_id, **value}, ensure_ascii=False, allow_nan=False) + "\n")
-            stream.flush()
+        append_jsonl(path, {"session_id": session_id, **value})
 
     append(output / "sessions.jsonl", {"start_step": start_step, "resume": str(resume) if resume else None})
     for step in range(start_step, experiment.max_steps):
         torch.cuda.synchronize(device)
+        torch.cuda.reset_peak_memory_stats(device)
         step_started = time.perf_counter()
         informative_attempts = informative_accepted = 0
         all_tokens = signal_tokens = 0
@@ -148,6 +206,8 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
             sequence = torch.cat((prompt, torch.tensor([completion], device=device)), dim=1)
             loss = -_completion_log_probs(model, sequence, prompt.shape[1]).mean()
             loss.backward()
+            append(ledger_path, {"step": step, "query_id": reference.query.query_id,
+                "method": "sft", "prompt_tokens": prompt.shape[1], "completion_tokens": len(completion)})
             attempted = accepted = 1
             batch_reward = None
         else:
@@ -163,10 +223,7 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
                     torch.cuda.synchronize(device)
                     generation_started = time.perf_counter()
                     with torch.no_grad():
-                        sequence = model.generate(input_ids=prompt, attention_mask=torch.ones_like(prompt),
-                            do_sample=True, temperature=1.0, max_new_tokens=experiment.max_completion_length,
-                            pad_token_id=tokenizer.pad_token_id, eos_token_id=tokenizer.eos_token_id,
-                            use_cache=True)
+                        sequence = model.generate(input_ids=prompt, attention_mask=torch.ones_like(prompt))
                         completion = sequence[0, prompt.shape[1]:]
                         truncated = int(completion[-1]) != tokenizer.eos_token_id
                         raw = tokenizer.decode(completion, skip_special_tokens=True)
@@ -198,6 +255,8 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
             all_tokens = sum(len(item[2]) for item, _, _ in groups)
             signal_tokens = sum(len(item[2]) for item, value, _ in groups if item[3] and value != 0)
             loss_value = 0.0
+            # Enable activation checkpointing for backward; verified zero dropout keeps the policy fixed.
+            model.train()
             for (sequence, prompt_length, old, trainable), value, _ in groups:
                 if not trainable:
                     continue
@@ -212,24 +271,24 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
         if not torch.isfinite(loss):
             raise RuntimeError("nonfinite training loss")
         optimizer.step()
-        checkpoint = output / f"checkpoint-{step + 1}"
-        model.save_pretrained(checkpoint)
-        tokenizer.save_pretrained(checkpoint)
-        torch.save({"optimizer": optimizer.state_dict(), "torch_rng": torch.get_rng_state(),
-                    "cuda_rng": torch.cuda.get_rng_state_all(), "python_rng": randomizer.getstate(),
-                    "step": step + 1, "lock_hash": digest(lock)}, checkpoint / "optimizer_rng.pt.tmp")
-        # The completed-checkpoint marker appears only after the entire state is durable.
-        (checkpoint / "optimizer_rng.pt.tmp").replace(checkpoint / "optimizer_rng.pt")
-        append(metrics_path, {"step": step + 1, "loss": float(loss.detach()), "gradient_norm": float(gradient_norm),
+        torch.cuda.synchronize(device)
+        metrics = {"session_id": session_id, "step": step + 1, "loss": float(loss.detach()), "gradient_norm": float(gradient_norm),
             "reward": batch_reward, "attempted_groups": attempted, "accepted_groups": accepted,
             "peak_cuda_bytes": torch.cuda.max_memory_allocated(device),
-            "step_wall_seconds": time.perf_counter() - step_started,
             "zero_advantage_all_attempts_ratio": 1 - informative_attempts / attempted if experiment.method == "rl" else None,
             "zero_advantage_accepted_ratio": 1 - informative_accepted / accepted if experiment.method == "rl" else None,
-            "loss_bearing_nonzero_advantage_token_ratio": signal_tokens / all_tokens if all_tokens else None})
+            "loss_bearing_nonzero_advantage_token_ratio": signal_tokens / all_tokens if all_tokens else None}
+        checkpoint = publish_checkpoint(model, tokenizer, optimizer, randomizer, output,
+                                        step + 1, digest(lock), metrics, step_started)
+        append_jsonl(metrics_path, read_json(checkpoint / "update_metrics.json"))
+        if stop_after_step == step + 1 and stop_after_step < experiment.max_steps:
+            write_json(output / "pause.json", {"status": "paused_after_checkpoint", "step": step + 1,
+                       "lock_hash": digest(lock), "session_id": session_id})
+            return checkpoint
     final = output / "final"
     model.save_pretrained(final)
     tokenizer.save_pretrained(final)
     write_json(output / "completion.json", {"status": "training_finished", "steps": experiment.max_steps,
-               "lock_hash": digest(lock), "is_mock": False, "evaluation_completed": False})
+               "lock_hash": digest(lock), "is_mock": False, "evaluation_completed": False,
+               "final_files_sha256": artifact_hashes(final)})
     return final

@@ -19,6 +19,7 @@ jobs:
       - run: python scripts/validate_policy_bundle.py
       - run: python scripts/export_guidelines.py --check
       - run: python scripts/validate_query_corpus.py
+      - run: python scripts/check_repository.py
   paper:
     runs-on: ubuntu-latest
     steps:
@@ -30,5 +31,5 @@ jobs:
       - run: python scripts/build_paper.py
       - uses: actions/upload-artifact@v4
         with:
-          name: bilingual-manuscripts
-          path: paper/*/manuscript.pdf
+          name: english-manuscript
+          path: paper/en/manuscript.pdf
