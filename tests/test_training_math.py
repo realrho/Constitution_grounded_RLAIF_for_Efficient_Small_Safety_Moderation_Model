@@ -97,3 +97,22 @@ class ModelIntegrationTest(unittest.TestCase):
             tokenize=True, return_tensors="pt", return_dict=False)
         self.assertIsInstance(values, torch.Tensor)
         self.assertEqual(values.tolist(), [[1]])
+
+    def test_rollout_logits_are_not_filtered_by_model_defaults(self):
+        """HF generation scores equal raw logits after resetting inherited sampling filters."""
+        import torch
+        from types import SimpleNamespace
+        from transformers import GPT2Config, GPT2LMHeadModel, GenerationConfig
+        from policy_rlaif.training.runtime import rollout_generation_config
+        model = GPT2LMHeadModel(GPT2Config(vocab_size=8, n_embd=16, n_layer=1, n_head=2,
+            bos_token_id=1, eos_token_id=2, pad_token_id=0, resid_pdrop=0, embd_pdrop=0, attn_pdrop=0))
+        model.eval()
+        model.generation_config = GenerationConfig(top_k=1, top_p=0.1, repetition_penalty=2)
+        model.generation_config = rollout_generation_config(SimpleNamespace(
+            eos_token_id=2, pad_token_id=0, bos_token_id=1), 3)
+        with torch.no_grad():
+            output = model.generate(input_ids=torch.tensor([[1, 3]]), attention_mask=torch.ones(1, 2, dtype=torch.long),
+                                    output_scores=True, output_logits=True, return_dict_in_generate=True)
+        for scores, logits in zip(output.scores, output.logits):
+            torch.testing.assert_close(scores, logits)
+            self.assertTrue(bool(torch.isfinite(scores).all()))

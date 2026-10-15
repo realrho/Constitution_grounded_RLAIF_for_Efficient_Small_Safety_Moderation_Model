@@ -33,6 +33,12 @@ class ModelConfig(Contract):
             raise ValueError("NF4 training requires LoRA")
         if self.adapter_path is not None and ("TBU" in self.adapter_path or not Path(self.adapter_path).is_dir()):
             raise ValueError("Fill adapter_path with the shared B2 checkpoint directory")
+        if self.adapter_path is not None:
+            from ...io import read_json
+            adapter = read_json(Path(self.adapter_path) / "adapter_config.json")
+            if (adapter.get("base_model_name_or_path") != self.model or adapter.get("revision") != self.revision
+                    or not (Path(self.adapter_path) / "adapter_model.safetensors").is_file()):
+                raise ValueError("adapter must contain safetensors and match the pinned base model/revision")
 
 
 def load_student(config: ModelConfig, trainable: bool = True):
@@ -48,6 +54,7 @@ def load_student(config: ModelConfig, trainable: bool = True):
     from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training
     if not torch.cuda.is_available():
         raise ValueError("CUDA is unavailable on the experiment host")
+    torch.cuda.set_device(config.device)
     if trainable and config.dtype == "float16":
         raise ValueError("training requires bfloat16 or float32; float16 scaling is not implemented")
     if config.dtype == "bfloat16" and not torch.cuda.is_bf16_supported():
@@ -69,7 +76,7 @@ def load_student(config: ModelConfig, trainable: bool = True):
         model = PeftModel.from_pretrained(model, config.adapter_path, is_trainable=trainable)
     elif trainable and config.use_lora:
         model = get_peft_model(model, LoraConfig(r=config.lora_rank, lora_alpha=config.lora_alpha,
-            lora_dropout=0.0, target_modules=config.lora_targets, task_type="CAUSAL_LM"))
+            lora_dropout=0.0, target_modules=config.lora_targets, task_type="CAUSAL_LM", revision=config.revision))
     if trainable:
         model.config.use_cache = False
         # Non-reentrant checkpointing propagates gradients through frozen embeddings.

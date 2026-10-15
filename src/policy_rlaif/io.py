@@ -41,6 +41,21 @@ def write_jsonl(path: str | Path, records: list) -> None:
     temporary.replace(path)
 
 
+def append_jsonl(path: str | Path, record: dict) -> None:
+    """Append and flush one audit record without rewriting previous predictions.
+
+    Args: path: Single-writer JSONL artifact; record: JSON-compatible dictionary.
+    Raises: IO/serialization errors. A crash can leave a partial final line, which the
+        strict reader rejects; callers must never treat a partial run as complete.
+    """
+    path = Path(path)
+    line = json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="\n") as stream:
+        stream.write(line)
+        stream.flush()
+
+
 def check_leakage(queries: list[Query], rubric_families: list[str] = ()) -> None:
     """Reject duplicate query IDs/text across splits and family/rubric leakage; return None."""
     ids, families, texts = set(), {}, {}

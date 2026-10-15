@@ -15,7 +15,7 @@ from policy_rlaif.schemas import (AIReference, ExperimentConfig, ModerationOutpu
                                   RubricBank, Taxonomy, digest, validate_output)
 from policy_rlaif.models.teacher import MockTeacher, build_references, student_prompt
 from policy_rlaif.training.groups import advantages, select_groups
-from policy_rlaif.training.trl_backend import validate_training_request
+from policy_rlaif.training.runtime import ModelConfig, validate_training_request
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "data/examples"
@@ -254,12 +254,16 @@ class ContractsTest(unittest.TestCase):
             map_public_label("new", {"safe": "allow"})
 
     def test_training_gates(self) -> None:
-        """Unsupported dynamic mode and synthetic train data fail before optional GPU imports."""
-        config = ExperimentConfig(backend="trl", model="candidate", model_revision="a" * 40, dynamic_sampling=True)
-        with self.assertRaisesRegex(NotImplementedError, "GPU-DYNAMIC"):
-            validate_training_request(self.references, config)
+        """Policy approval and synthetic train gates fail without loading a model."""
+        config = ExperimentConfig(backend="torch", model="candidate", model_revision="a" * 40, dynamic_sampling=True)
+        model = ModelConfig(model="candidate", revision="a" * 40)
+        reward = ReferenceReward(self.policy, self.taxonomy, self.bank, config)
+        with self.assertRaisesRegex(ValueError, "policy review"):
+            validate_training_request(self.references, config, model, reward, None)
         with self.assertRaisesRegex(ValueError, "non-mock"):
-            validate_training_request(self.references, config.model_copy(update={"dynamic_sampling": False}))
+            validate_training_request(self.references, config, model, reward,
+                {"policy_hash": self.policy.content_hash, "training_approved": True,
+                 "reviewers": ["unit-test-only"], "status": "approved_frozen"})
 
     def test_cpu_pipeline_resume_reproducibility_and_paper_gate(self) -> None:
         """Two fresh CPU runs agree logically, resume preserves references, fixture export fails."""
@@ -324,7 +328,7 @@ class ContractsTest(unittest.TestCase):
             bank = RubricBank.model_validate({**self.bank.model_dump(), "content_hash": "", "is_fixture": False,
                                              "rubric_source": "manual", "policy_hash": policy.content_hash,
                                              "taxonomy_hash": digest(taxonomy)})
-            config = ExperimentConfig(backend="trl", model="unit-test-only", model_revision="a" * 40)
+            config = ExperimentConfig(backend="torch", model="unit-test-only", model_revision="a" * 40)
             query = self.queries[-1].model_copy(update={"is_synthetic": False})
             for name, value in (("config.json", config), ("policy.json", policy), ("taxonomy.json", taxonomy), ("rubrics.json", bank)):
                 write_json(root / name, value)

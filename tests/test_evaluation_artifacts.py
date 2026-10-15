@@ -38,7 +38,8 @@ class EvaluationArtifactTest(unittest.TestCase):
 
     def test_mixed_or_wrong_identity_fails_before_writing(self):
         """Reject stale policies, duplicate IDs, and mixed model outputs."""
-        for key, value in (("query_id", "q0"), ("policy_hash", "wrong"), ("model", "other")):
+        for key, value in (("query_id", "q0"), ("policy_hash", "wrong"), ("model", "other"),
+                           ("adapter_hash", "changed-weights"), ("training_lock_hash", "other-run")):
             rows = [dict(row) for row in self.predictions]
             rows[1][key] = value
             with tempfile.TemporaryDirectory() as folder, self.assertRaises(ValueError):
@@ -53,6 +54,18 @@ class EvaluationArtifactTest(unittest.TestCase):
             result = score_predictions(self.gold, self.predictions, self.policy, self.taxonomy, Path(folder)/"metrics.json")
         self.assertEqual(result["metrics"]["invalid_rate"], 0.5)
         self.assertEqual(result["metrics"]["decision_accuracy"], 0.5)
+
+    def test_truncated_json_is_invalid_and_metrics_cannot_be_overwritten(self):
+        """A complete-looking JSON prefix without EOS must not receive evaluation credit."""
+        for row, gold in zip(self.predictions, self.gold):
+            row.update(kind="student", parsed=gold.output.model_dump())
+        self.predictions[1]["truncated"] = True
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "metrics.json"
+            result = score_predictions(self.gold, self.predictions, self.policy, self.taxonomy, out)
+            self.assertEqual(result["metrics"]["invalid_rate"], 0.5)
+            with self.assertRaisesRegex(ValueError, "already exist"):
+                score_predictions(self.gold, self.predictions, self.policy, self.taxonomy, out)
 
 
     def test_teacher_qualification_has_no_rrd_dependency(self):

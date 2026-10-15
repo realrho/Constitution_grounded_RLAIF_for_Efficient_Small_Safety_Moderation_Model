@@ -62,3 +62,42 @@ class ModelServiceTest(unittest.TestCase):
                     service.generate("system", {}, 1)
                 self.assertEqual(opener.return_value.open.call_count, 2)
                 self.assertEqual(len(list(Path(directory).glob("*.attempts.json"))), 1)
+
+    def test_restarted_failures_preserve_attempt_cost_ledger(self):
+        """Repeating an interrupted request cannot erase previously incurred attempts."""
+        with tempfile.TemporaryDirectory() as directory, patch("policy_rlaif.models.service.build_opener") as opener, patch("policy_rlaif.models.service.time.sleep"):
+            opener.return_value.open.return_value = Response({})
+            for _ in range(2):
+                with self.assertRaises(RuntimeError):
+                    JSONModelService(self.config(), Path(directory)).generate("system", {}, 1)
+            rows = json.loads(next(Path(directory).glob("*.attempts.json")).read_text())
+            self.assertEqual([row["attempt"] for row in rows], [1, 2, 3, 4])
+
+    def test_teacher_qualification_uses_reference_service_wrapper(self):
+        """The real service adapter emits score-compatible held-out predictions without silver."""
+        from policy_rlaif.evaluation.runner import infer_teacher_service, GoldRecord, score_predictions
+        from policy_rlaif.experiment import load_inputs
+        from policy_rlaif.io import read_jsonl
+        from policy_rlaif.schemas import Query, ModerationOutput
+        root = Path(__file__).resolve().parents[1]
+        policy, taxonomy = load_inputs(root / "data/examples/policy.json", root / "data/examples/taxonomy.json")
+        query = Query(query_id="qualification-test", family_id="qualification-test", text="Test input",
+                      split="qualification", is_synthetic=True)
+        expected = ModerationOutput(decision="allow", category="none", severity="none", policy_clause_ids=[],
+            evidence_spans=[], exception="none", rationale_summary="Fixture-only judgment.", escalation_reason="none")
+        response = {"model": "test-model", "choices": [{"finish_reason": "stop", "message": {"content": expected.model_dump_json()}}]}
+        with tempfile.TemporaryDirectory() as directory, patch("policy_rlaif.models.service.build_opener") as opener:
+            opener.return_value.open.return_value = Response(response)
+            folder = Path(directory)
+            service = JSONModelService(self.config(), folder / "cache")
+            infer_teacher_service([query], policy, taxonomy, service, folder / "predictions.jsonl")
+            request = opener.return_value.open.call_args.args[0]
+            body = json.loads(request.data)
+            self.assertIn("FROZEN RUBRIC", json.loads(body["messages"][1]["content"])["task"])
+            rows = read_jsonl(folder / "predictions.jsonl")
+            self.assertEqual(rows[0]["rubric_source"], "manual")
+            gold = GoldRecord(query=query, output=expected, policy_hash=policy.content_hash,
+                              label_source="synthetic_fixture", annotator_ids=["test-only"])
+            result = score_predictions([gold], rows, policy, taxonomy, folder / "score.json")
+            self.assertEqual(result["metrics"]["decision_accuracy"], 1)
+            self.assertFalse(result["measured"])

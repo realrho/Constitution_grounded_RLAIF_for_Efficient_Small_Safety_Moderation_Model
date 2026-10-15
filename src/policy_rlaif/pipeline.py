@@ -17,7 +17,9 @@ from .training.groups import select_groups
 
 def file_hash(path: Path) -> str:
     """Return SHA-256 of file bytes; propagate missing-file errors to detect partial/tampered runs."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # Checkpoints may be large; streaming avoids an additional model-sized RAM allocation.
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def verify_run(output: Path) -> RunManifest:

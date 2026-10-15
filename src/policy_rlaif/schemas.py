@@ -238,11 +238,11 @@ class ExperimentConfig(Contract):
     rubric_weighting: Literal["bank", "uniform"] = "bank"
     reference_rubric_hash: str | None = None
     dynamic_sampling: bool = False
-    backend: Literal["mock", "trl", "torch"] = "mock"
+    backend: Literal["mock", "torch"] = "mock"
     method: Literal["sft", "rl"] = "rl"
     model: str | None = None
     model_revision: str | None = None
-    initialization: str = "B2"
+    initialization: Literal["base", "B2"] = "B2"
     epsilon_low: float = Field(default=0.20, gt=0, lt=1)
     epsilon_high: float = Field(default=0.28, gt=0, lt=1)
     beta: float = Field(default=0.0, ge=0)
@@ -259,7 +259,7 @@ class ExperimentConfig(Contract):
         """Reject impossible sampling budgets and underspecified real model identity."""
         if self.max_attempted_groups < self.target_groups:
             raise ValueError("generation cap must cover target_groups")
-        if self.backend in {"trl", "torch"} and (not self.model or not self.model_revision):
+        if self.backend == "torch" and (not self.model or not self.model_revision):
             raise ValueError("real backend requires explicit model and immutable revision")
         return self
 

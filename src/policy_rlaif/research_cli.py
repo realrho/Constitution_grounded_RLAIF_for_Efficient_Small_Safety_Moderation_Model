@@ -19,7 +19,9 @@ def add_commands(subparsers) -> None:
             parser.add_argument("--" + option, type=Path, required=True)
         if name == "infer":
             parser.add_argument("--queries", type=Path, required=True)
-            parser.add_argument("--model", type=Path, required=True)
+            endpoint = parser.add_mutually_exclusive_group(required=True)
+            endpoint.add_argument("--model", type=Path)
+            endpoint.add_argument("--service", type=Path, help="Use the actual Teacher service for qualification/evaluation")
             parser.add_argument("--kind", choices=["student", "teacher", "qwen_guard", "llama_guard"], required=True)
             parser.add_argument("--rubrics", type=Path)
         elif name == "score":
@@ -35,6 +37,10 @@ def add_commands(subparsers) -> None:
             for option in ("config", "model", "references", "rubrics"):
                 parser.add_argument("--" + option, type=Path, required=True)
             parser.add_argument("--resume", type=Path)
+            parser.add_argument("--stop-after-step", type=int,
+                                help="Stop at an absolute checkpoint boundary without changing the locked budget")
+            parser.add_argument("--check-only", action="store_true",
+                                help="Validate artifacts and approval without loading weights or writing output")
         else:
             for option in ("queries", "teacher"):
                 parser.add_argument("--" + option, type=Path, required=True)
@@ -61,7 +67,13 @@ def run_command(args) -> bool:
         from .models.student.qwen import ModelConfig
         from .evaluation.runner import infer
         bank = FrozenRubricProvider().load(args.rubrics, policy, taxonomy) if args.rubrics else None
-        infer(load_queries(args.queries), policy, taxonomy, ModelConfig.model_validate(read_json(args.model)), args.kind, args.out, bank)
+        if args.service:
+            if args.kind != "teacher":
+                raise ValueError("--service inference currently supports --kind teacher only")
+            from .evaluation.runner import infer_teacher_service
+            infer_teacher_service(load_queries(args.queries), policy, taxonomy, service(args.service, "teacher"), args.out, bank)
+        else:
+            infer(load_queries(args.queries), policy, taxonomy, ModelConfig.model_validate(read_json(args.model)), args.kind, args.out, bank)
     elif args.command == "score":
         from .evaluation.runner import GoldRecord, score_predictions
         score_predictions([GoldRecord.model_validate(row) for row in read_jsonl(args.gold)],
@@ -77,13 +89,18 @@ def run_command(args) -> bool:
         bank = FrozenRubricProvider().load(args.rubrics, policy, taxonomy)
         generate_references(load_queries(args.queries), policy, taxonomy, bank, service(args.teacher, "teacher"), args.seed, args.out)
     else:
-        from .training.runtime import ModelConfig, train_external
+        from .training.runtime import ModelConfig, train_external, validate_training_request
         config = ExperimentConfig.model_validate(read_json(args.config))
         bank = FrozenRubricProvider().load(args.rubrics, policy, taxonomy)
         model = ModelConfig.model_validate(read_json(args.model))
         references = [AIReference.model_validate(row) for row in read_jsonl(args.references)]
         from .constitution.validation import validate_bundle
         validate_bundle(args.policy.parent, require_approved=True)
-        train_external(references, config, model, ReferenceReward(policy, taxonomy, bank, config), args.out, args.resume,
-                       read_json(args.policy.parent / "manifest.json"))
+        release = read_json(args.policy.parent / "manifest.json")
+        reward = ReferenceReward(policy, taxonomy, bank, config)
+        validate_training_request(references, config, model, reward, release)
+        if args.check_only:
+            print("Training inputs and policy approval validated; no model was loaded or training executed.")
+        else:
+            train_external(references, config, model, reward, args.out, args.resume, release, args.stop_after_step)
     return True

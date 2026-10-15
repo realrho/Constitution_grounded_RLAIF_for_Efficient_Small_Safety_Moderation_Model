@@ -93,10 +93,14 @@ class JSONModelService:
         secret = os.environ.get(self.config.api_key_env)
         if secret:
             headers["Authorization"] = "Bearer " + secret
-        attempts = []
+        attempts_path = self.cache / (key + ".attempts.json")
+        # A restarted failed request must not erase earlier attempts or their measured cost.
+        attempts = read_json(attempts_path) if attempts_path.exists() else []
+        if any(item.get("request_hash") != key for item in attempts):
+            raise ValueError("model attempt ledger identity mismatch")
         for attempt in range(self.config.max_attempts):
             started = time.monotonic()
-            audit = {"attempt": attempt + 1, "request_hash": key, "model": self.model,
+            audit = {"attempt": len(attempts) + 1, "request_hash": key, "model": self.model,
                      "revision": self.revision, "input_tokens": None, "output_tokens": None,
                      "error": None, "cache_hit": False}
             try:
