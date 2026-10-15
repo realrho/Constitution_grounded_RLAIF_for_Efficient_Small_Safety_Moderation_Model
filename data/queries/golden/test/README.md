@@ -4,4 +4,4 @@
 
 사람 정답은 아직 없으므로 `labels.jsonl`을 만들지 않았다. Approve/violation은 원천 라벨 기반 선정 유형이다. 독립 판정이 예상과 달라도 수량을 맞추려고 라벨을 바꾸지 않는다. 필요한 교체는 모델 평가 전에 검토하고 새 버전으로 기록한다.
 
-학습·RRD·Teacher 선택·checkpoint 선택에 사용하지 않는다. 전체 결과와 유형별 결과를 함께 보고한다. [provenance](../../../corpus/english_v1/test.provenance.jsonl)와 [자료 설명](../../../corpus/english_v1/README.md)을 따른다.
+학습·RRD·Teacher 선택·checkpoint 선택에 사용하지 않는다. 전체 결과와 유형별 결과를 함께 보고한다. [provenance](../../../corpus/english_search_v2/test.provenance.jsonl)와 [자료 설명](../../../corpus/english_search_v2/README.md)을 따른다.

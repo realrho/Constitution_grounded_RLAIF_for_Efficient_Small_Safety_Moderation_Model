@@ -9,8 +9,8 @@
 | `collect_tiktok_guidelines.py` | 공식 영문 핵심 페이지와 연결 참고 수집; 원문은 Git에서 제외되는 `data/raw/`에 저장 |
 | `export_guidelines.py` | 기준 JSON에서 CSV·열람 표 생성; `--check`는 내용·해시 불일치 검사 |
 | `download_query_sources.py` | 공개 원천의 고정 버전과 파일 hash 확보; 원본 전체는 Git 제외 |
-| `build_query_corpus.py` | 영문 판별·공개 제외·중복 검사 후 학습 50,000 / RRD 1,000 / 최종 후보 5,000 배정 |
-| `validate_query_corpus.py` | 수량·출처·정확 중복·후보 상태를 오프라인 검사 |
+| `build_query_corpus.py` | 고정한 이전 쿼리를 70/20/10 검색형으로 변환; 출처·split 유지, 중복 없는 할당과 새 hash 생성 |
+| `validate_query_corpus.py` | 수량·70/20/10·출처·중복·후보 상태 검사; `--verify-parent`로 Git 원문과 대조 |
 | `prepare_queries.py` | 등록된 split의 원천·누수 확인 후 query snapshot 동결 |
 | `aggregate_results.py` | 같은 protocol·Gold·모델의 서로 다른 seed 실측 결과 집계 |
 | `preflight.py` | 외부 서버·모델·승인 상태의 미입력 항목 확인 |

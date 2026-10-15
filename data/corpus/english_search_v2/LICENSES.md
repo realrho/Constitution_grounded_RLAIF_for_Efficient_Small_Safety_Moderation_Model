@@ -1,6 +1,6 @@
 # Source attribution and data licenses
 
-This release selects and repackages input texts from the following sources. Query wording is unchanged; filtering, split assignment, identifiers and provenance metadata were added by this research project. No source endorses this study. Dataset licenses remain separate from any repository software license.
+This release selects and repackages input texts from the following sources. Modification notice: English Search v2 derives short search phrases from selected source prompts using linguistic parsing, noun phrases and action/object extraction. Ten percent retain their original question/request form. Wording and intent may change; source safety labels do not transfer. Filtering, split assignment, identifiers and row-level transformation records were added by this research project. No source endorses this study. Dataset licenses remain separate from any repository software license.
 
 | Source / attribution | Upstream license | Selected material |
 |---|---|---|
