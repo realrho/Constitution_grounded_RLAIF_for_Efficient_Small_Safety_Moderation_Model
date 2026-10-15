@@ -61,8 +61,8 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
         raise ValueError("experiment and model profile identities must match (backend=torch)")
     if int(os.environ.get("WORLD_SIZE", "1")) != 1 or experiment.beta != 0:
         raise ValueError("external runtime currently supports one process and beta=0")
-    if not references or any(r.is_mock or r.query.is_synthetic or r.query.split != "train" for r in references):
-        raise ValueError("training requires non-mock, non-synthetic TRAIN references")
+    if not references or any(r.is_mock or r.query.is_fixture_query or r.query.split != "train" for r in references):
+        raise ValueError("training requires non-mock, non-fixture TRAIN references")
     if reward.bank.is_fixture or reward.policy.is_fixture or reward.taxonomy.is_fixture:
         raise ValueError("research training cannot use fixture artifacts")
     if reward.config != experiment:

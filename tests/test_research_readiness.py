@@ -51,6 +51,13 @@ class DatasetSnapshotTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "already exists"):
             freeze_queries(self.root, self.manifest, self.output)
 
+    def test_unicode_separators_remain_inside_query_text(self):
+        """Source paragraph separators must survive loading and freezing unchanged."""
+        text = "First paragraph\u2028second paragraph\u2029third\u0085last"
+        self.change_query("train", text=text)
+        freeze_queries(self.root, self.manifest, self.output)
+        self.assertEqual(read_jsonl(self.output / "train.jsonl")[0]["text"], text)
+
     def test_family_leakage_produces_no_snapshot(self):
         """A translated/rewritten family must stay in one experimental split."""
         self.change_query("test", family_id="train")
@@ -98,6 +105,28 @@ class DatasetSnapshotTests(unittest.TestCase):
         manifest["splits"][0]["path"] = "../outside.jsonl"
         write_json(self.manifest, manifest)
         with self.assertRaisesRegex(ValueError, "inside the repository"):
+            freeze_queries(self.root, self.manifest, self.output)
+
+    def test_three_split_release_accepts_explicit_research_synthesis(self):
+        """Research-generated queries are valid without inventing optional gold splits."""
+        manifest = read_json(self.manifest)
+        manifest["splits"] = [e for e in manifest["splits"] if e["split"] in {"train", "rubric", "test"}]
+        write_json(self.manifest, manifest)
+        self.change_query("train", is_synthetic=True, is_fixture=False)
+        report = freeze_queries(self.root, self.manifest, self.output)
+        self.assertEqual(len(report["splits"]), 3)
+        self.assertTrue(read_jsonl(self.output / "train.jsonl")[0]["is_synthetic"])
+
+    def test_explicit_fixture_and_stale_registered_counts_fail(self):
+        """False synthetic flags and stale count metadata cannot bypass snapshot gates."""
+        self.change_query("train", is_synthetic=False, is_fixture=True)
+        with self.assertRaisesRegex(ValueError, "fixture"):
+            freeze_queries(self.root, self.manifest, self.output)
+        self.change_query("train", is_fixture=False)
+        manifest = read_json(self.manifest)
+        manifest["splits"][0]["record_count"] = 99
+        write_json(self.manifest, manifest)
+        with self.assertRaisesRegex(ValueError, "count"):
             freeze_queries(self.root, self.manifest, self.output)
 
     def test_duplicate_ids_and_repeated_query_text_are_rejected(self):
@@ -154,10 +183,10 @@ class ConstitutionReadingTests(unittest.TestCase):
                 validate_bundle(bundle, require_approved=True)
 
     def test_public_examples_are_explicit_fixtures(self):
-        """Each new folder has a valid example with a distinct split and family."""
+        """Published folders retain fixtures; challenge is now a test stratum."""
         paths = list((BUNDLE.parents[2] / "data/queries").rglob("queries.example.jsonl"))
         queries = [Query.model_validate(read_jsonl(path)[0]) for path in paths]
-        self.assertEqual({query.split for query in queries}, SPLITS)
+        self.assertEqual({query.split for query in queries}, SPLITS - {"challenge"})
         self.assertTrue(all(query.is_synthetic for query in queries))
 
 

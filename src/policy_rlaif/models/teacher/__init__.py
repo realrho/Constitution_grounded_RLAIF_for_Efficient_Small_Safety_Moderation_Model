@@ -92,7 +92,7 @@ class MockTeacher:
 
     def adjudicate(self, query: Query, context: PolicyContext, bank: RubricBank, seed: int) -> tuple[str, dict]:
         """Return deterministic fixture output and unmeasured usage; reject non-synthetic input."""
-        if not query.is_synthetic or not bank.is_fixture:
+        if not query.is_fixture_query or not bank.is_fixture:
             raise ValueError("MockTeacher requires synthetic input and fixture bank")
         ambiguous = "[AMBIGUOUS]" in query.text
         blocked = "[BLOCK]" in query.text

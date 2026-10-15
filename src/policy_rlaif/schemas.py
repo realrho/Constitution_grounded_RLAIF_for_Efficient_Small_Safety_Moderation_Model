@@ -56,6 +56,17 @@ class Query(Contract):
     text: str = Field(min_length=1)
     split: Split
     is_synthetic: bool
+    is_fixture: bool | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @property
+    def is_fixture_query(self) -> bool:
+        """Distinguish research synthesis from fixtures; legacy synthetic rows stay gated.
+
+        Explicit ``is_fixture=False`` permits attributed synthetic research inputs.
+        Missing flags retain the historical fixture interpretation and JSON hash.
+        This flag is provenance, not proof of human review or annotation quality.
+        """
+        return self.is_synthetic if self.is_fixture is None else self.is_fixture
 
 
 class Clause(Contract):

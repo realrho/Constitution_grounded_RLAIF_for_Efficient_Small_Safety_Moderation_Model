@@ -16,8 +16,8 @@ def export_results(result_path: Path, manifest_path: Path, output: Path) -> None
     result = EvaluationResult.model_validate(read_json(result_path))
     manifest = RunManifest.model_validate(read_json(manifest_path))
     for artifact in (result, manifest):
-        if artifact.is_fixture or artifact.is_mock or artifact.is_synthetic or not artifact.measured:
-            raise ValueError("paper export refuses fixture, synthetic, mock, or unmeasured artifacts")
+        if artifact.is_fixture or artifact.is_mock or not artifact.measured:
+            raise ValueError("paper export refuses fixture, mock, or unmeasured artifacts")
     if result.label_source not in {"human_gold", "human_challenge"}:
         raise ValueError("paper export requires independently annotated evaluation labels")
     if (result.run_id, result.config_hash, result.dataset_hash) != (manifest.run_id, manifest.config_hash, manifest.dataset_hash):
@@ -39,7 +39,9 @@ def export_results(result_path: Path, manifest_path: Path, output: Path) -> None
     queries = [Query.model_validate(value) for value in read_jsonl(root / "queries.jsonl")]
     if config.backend == "mock" or policy.is_fixture or taxonomy.is_fixture or bank.is_fixture or bank.rubric_source == "fixture":
         raise ValueError("paper export refuses fixture inputs even when result flags were changed")
-    if (not queries or any(query.is_synthetic or query.split != result.split for query in queries)
+    if any(artifact.is_synthetic != any(q.is_synthetic for q in queries) for artifact in (result, manifest)):
+        raise ValueError("synthetic provenance must agree with the underlying query origins")
+    if (not queries or any(query.is_fixture_query or query.split != result.split for query in queries)
             or result.split not in {"test", "challenge"} or len(queries) != result.n):
         raise ValueError("paper export requires aligned real held-out evaluation queries")
     check_leakage(queries, bank.construction_family_ids)

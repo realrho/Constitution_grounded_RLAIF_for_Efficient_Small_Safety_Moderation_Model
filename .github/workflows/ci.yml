@@ -19,6 +19,7 @@ jobs:
       - run: python scripts/validate_policy_bundle.py
       - run: python scripts/export_guidelines.py --check
       - run: python scripts/check_reward_fixture.py
+      - run: python scripts/validate_query_corpus.py
   paper:
     runs-on: ubuntu-latest
     steps:

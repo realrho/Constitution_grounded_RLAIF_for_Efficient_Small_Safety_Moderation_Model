@@ -50,7 +50,7 @@ def prepare(examples: Path, config_path: Path, output: Path) -> None:
     bank = FrozenRubricProvider().load(examples / "rubrics.json", policy, taxonomy)
     queries = [Query.model_validate(item) for item in read_jsonl(examples / "queries.jsonl")]
     check_leakage(queries, bank.construction_family_ids)
-    if not queries or not all(q.is_synthetic for q in queries) or not (bank.is_fixture and policy.is_fixture and taxonomy.is_fixture):
+    if not queries or not all(q.is_fixture_query for q in queries) or not (bank.is_fixture and policy.is_fixture and taxonomy.is_fixture):
         raise ValueError("CPU demo accepts only labeled synthetic fixtures")
     dataset_hash = digest([query.model_dump() for query in queries])
     if (output / "manifest.json").exists():

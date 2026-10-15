@@ -46,6 +46,9 @@ data/construction/
 data/references/
 data/frozen/
 data/queries/**/queries.jsonl
+!data/queries/rl/queries.jsonl
+!data/queries/rrd/queries.jsonl
+!data/queries/golden/test/queries.jsonl
 data/queries/**/labels.jsonl
 data/queries/**/annotations/
 data/queries/**/adjudication.jsonl

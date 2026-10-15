@@ -1,7 +1,7 @@
-# Human Golden sets
+# Human Golden candidates
 
-검색어와 사람이 검증한 정답을 함께 버전 관리한다. Teacher 자격 검증, 설정 선택, 최종 평가의 역할이 달라 네 폴더로 나눈다. 각 폴더의 `queries.jsonl`과 `labels.jsonl`은 query ID·원문·split·constitution hash가 일치해야 한다.
+[test](test/README.md)에 최종 평가 후보 5,000개를 두었다. Approve 후보 3,000개, 위반 후보 1,000개, challenge 사례 1,000개이며 같은 test 파일에 포함한다. 유형별 표시는 [test.provenance.jsonl](../../corpus/english_v1/test.provenance.jsonl)에 있다.
 
-[qualification](qualification/README.md) · [validation](validation/README.md) · [test](test/README.md) · [challenge](challenge/README.md)
+**현재 사람 정답은 0개다.** 원천 라벨로 후보를 선정했으며 우리 Constitution으로 승인한 정답이 아니다. [annotation.md](../../annotation.md)에 따라 모델 출력과 원천 라벨을 보기 전에 독립 판정한다. `labels.jsonl`은 검토가 실제로 완료된 뒤 생성한다.
 
-실제 라벨은 아직 없다. [annotation.md](../../annotation.md)에 따라 독립적으로 작성하며 Teacher 출력을 복사해 Human Gold로 취급하지 않는다.
+[qualification](qualification/README.md)과 [validation](validation/README.md)은 미확보다. 이들 선택 작업에 최종 5,000개 또는 RRD 구성용 1,000개를 재사용하지 않는다.

@@ -5,7 +5,7 @@
 | 항목 | 현재 상태 | 다음 작업 | 완료 증거 | 담당 |
 |---|---|---|---|---|
 | Constitution | 영문 24개 조항·출처 연결 구현, 사람 승인 대기 | 원문·번역·매핑·예외·query 적용 검토 | [review.json](constitution/community_guidelines/research_v1/review.json), 승인 manifest | TBU |
-| 검색어 분리 | 폴더·형식·누수 검사 준비, 실제 목록 미입력 | RL/RRD/Golden별 수집·family 분리 | [data/manifest.json](data/manifest.json), 동결 데이터 hash | TBU |
+| 검색어 분리 | 영문 56,000개: 학습 50,000·RRD 1,000·최종 후보 5,000; 출처·hash·lexical 중복 검사 | 의미 family·개인정보·문맥 검토, 별도 qualification/validation 확보 | [수집 보고서](data/corpus/english_v1/README.md), [manifest](data/manifest.json) | TBU |
 | Human Gold | 절차 준비, 실제 정답 없음 | 독립 라벨링·불일치 조정 | [annotation.md](data/annotation.md), labels·adjudication 기록 | TBU |
 | Teacher qualification | 추론·채점 구현, 자격 미확정 | qualification Gold로 사전 기준 충족 확인 | [teacher_qualification.json](configs/teacher_qualification.json), 실제 평가 결과 | TBU |
 | RRD | 생성·필터·가중치·재개 구현, 실측 bank 없음 | 분리된 RRD 검색어와 실제 모델로 구성 | bank·점수·공분산·필터 로그·완료 manifest | TBU |

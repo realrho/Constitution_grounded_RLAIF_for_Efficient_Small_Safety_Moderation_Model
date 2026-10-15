@@ -39,6 +39,12 @@ B3/B4는 동일 B2 checkpoint에서 시작한다. Continued-SFT, 수동 structur
 
 기대 가설은 RL의 추가 성능 향상, RRD의 정책 근거·예외 처리 개선, Dynamic Sampling의 유효 학습 신호 증가다. **모델 성능과 GPU 효율은 아직 측정하지 않았으며 결과는 TBD다.** Macro-F1, under/over-block, policy/evidence agreement, defer, latency와 모든 폐기 rollout을 포함한 비용으로 평가한다.
 
+## 데이터
+
+영문 입력 **56,000개**를 공개 자료에서 선별했다. 학습 50,000개, RRD 구성·실행 흐름 점검 1,000개, 최종 평가 후보 5,000개는 서로 겹치지 않게 관리한다. Challenge 1,000개는 최종 평가 5,000개 안에 포함된다. [출처별 수량·선정 방법·재현 절차](data/corpus/english_v1/README.md)와 [이용 조건](data/corpus/english_v1/LICENSES.md)을 제공한다.
+
+골든셋의 approve/위반 구분은 원천 라벨에 따른 **후보 층**이다. 우리 Constitution에 따른 사람 정답은 아직 없으며, 독립 검토 후 확정한다. 입력은 대화형 요청·질문 중심으로 실제 소셜미디어 검색 로그의 대표 표본은 아니다. Teacher 자격 검증·checkpoint 선택용 데이터는 별도로 확보해야 한다.
+
 ## 실행
 
 Python 3.11 이상에서 기본 코드와 테스트를 설치한다.
@@ -69,7 +75,7 @@ python scripts/preflight.py --require-ready
 | `configs/` | 모델·RRD·비교군·protocol·Teacher 자격 기준·외부 환경 |
 | `data/queries/rl/` | SFT/RL 공통 학습 검색어 |
 | `data/queries/rrd/` | RRD 구성 전용 검색어 |
-| `data/queries/golden/` | 자격 검증·validation·test·challenge 검색어와 Human Gold |
+| `data/queries/golden/` | 최종 평가 후보 5,000개(approve 3,000·위반 1,000·challenge 1,000), 별도 자격·validation 준비 |
 | `data/` | 수집 manifest·라벨링 절차·동결 snapshot·Teacher reference |
 | `artifacts/rrd/` | 고정된 기준집과 구성 근거 |
 | `outputs/` | 모델 출력·checkpoint·실행 로그 |
