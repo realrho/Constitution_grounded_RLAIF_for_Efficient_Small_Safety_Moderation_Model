@@ -19,7 +19,7 @@ This research repository asks whether reinforcement learning improves search-que
 flowchart LR
     P[Reviewed Constitution] --> R[Independent RRD construction]
     R --> B[Frozen rubric bank]
-    P --> T[Qualified Teacher]
+    P --> T[Fixed Teacher]
     B --> T
     T --> F[Fixed train references]
     F --> S[B2 AI-SFT]
@@ -36,7 +36,7 @@ flowchart LR
 | B2 | AI-SFT on fixed Teacher references |
 | B3 | Scalar-reward RLAIF starting from B2 |
 | B4 | RRD structured-reward RLAIF starting from the same B2 |
-| B5 | Qualified Teacher; Qwen3.8-27B is the current candidate |
+| B5 | Fixed Teacher; Qwen3.8-27B; development checks use shared validation |
 
 Controls cover continued-SFT, manual structured reward, uniform rubric weights, and Dynamic Sampling off/on. The global reference-agreement RRD bank and single-device DAPO loop are explicit research adaptations. They do not establish replication of the source papers or empirical benefits.
 
@@ -59,7 +59,7 @@ Optional torch/Hugging Face tests skip when their dependencies are absent. The C
 
 ## Data and evidence
 
-[English Search v2](data/corpus/english_search_v2/README.md) contains 50,000 train inputs, 1,000 RRD inputs, and 5,000 final-evaluation candidates, including 1,000 challenge cases. The 70/20/10 allocation of short searches, longer search phrases, and original requests is a design choice, not a measured search-log distribution. Upstream labels are selection metadata; **independent Human Gold, qualification/validation inputs, Teacher references, and a real RRD bank remain outstanding**.
+[English Search v2](data/corpus/english_search_v2/README.md) contains 49,000 train inputs, 1,000 RRD inputs, 1,000 shared validation inputs, and 5,000 final-evaluation candidates, including 1,000 challenge cases. The 70/20/10 allocation of short searches, longer search phrases, and original requests is a design choice, not a measured search-log distribution. Upstream labels are selection metadata; **reviewed validation/test Human Gold, Teacher references, and a real RRD bank remain outstanding**. The fixed Qwen 27B Teacher and Student selection share validation as development evidence. Unlabeled validation inputs support GPU smoke tests; final test stays sealed until development decisions are frozen. See [query and Gold roles](data/README.md).
 
 The current Constitution has 41 clauses and 13 harm categories. Its source text, review gates, query text, dataset provenance, and licenses are preserved. Experimental outputs and checkpoints belong in ignored `outputs/`, with metrics in `results/`. Only reviewed releases belong in [public results](results/public/README.md) and [public rubric banks](artifacts/rrd/releases/README.md).
 
