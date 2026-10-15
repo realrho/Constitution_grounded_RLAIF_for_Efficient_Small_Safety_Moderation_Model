@@ -25,10 +25,13 @@ def inspect_settings(root: Path, stage: str, *, purpose: str = "smoke") -> dict:
     """
     issues = []
     environment = json.loads((root / "configs/environment.json").read_text(encoding="utf-8"))
-    for key, value in environment.items():
+    required = ["ssh_host", "ssh_user", "remote_repository", "python_executable", "gpu_type", "gpu_count", "policy_review"]
+    required += ["rubric_queries", "other_split_queries"] if stage == "construction" else ["train_queries"]
+    for key in required:
+        value = environment.get(key)
         if value is None or str(value).strip() in {"", "TBU"}:
             issues.append(f"configs/environment.json:{key} = TBU")
-    paths = ["qualification_gold", "teacher_qualification", "policy_review"]
+    paths = ["policy_review"]
     paths += ["rubric_queries", "other_split_queries"] if stage == "construction" else ["train_queries"]
     for key in paths:
         value = environment.get(key)
@@ -54,14 +57,11 @@ def inspect_settings(root: Path, stage: str, *, purpose: str = "smoke") -> dict:
     except (ValueError, OSError) as error:
         issues.append(f"policy bundle: {error}")
     try:
-        qualification = json.loads((root / "configs/teacher_qualification.json").read_text(encoding="utf-8"))
-        if qualification.get("decision") != "pass" or qualification.get("status") != "frozen":
-            issues.append("Teacher qualification: freeze thresholds, evaluate independent gold, and record a reviewed pass")
-        if unresolved(qualification):
-            issues.append("Teacher qualification unresolved fields: " + ", ".join(unresolved(qualification)))
         if purpose == "campaign":
-            if protocol.get("status") != "frozen" or unresolved(protocol):
-                issues.append("Main experiment protocol is not frozen: " + ", ".join(unresolved(protocol)))
+            # The eventual checkpoint is selected during development, after training.
+            design = {key: value for key, value in protocol.items() if key != "development_selection"}
+            if protocol.get("status") != "frozen" or unresolved(design):
+                issues.append("Main experiment protocol is not frozen: " + ", ".join(unresolved(design)))
     except (ValueError, OSError) as error:
         issues.append(f"research governance: {error}")
     pins = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]["optional-dependencies"]["train"]
@@ -87,7 +87,9 @@ def inspect_settings(root: Path, stage: str, *, purpose: str = "smoke") -> dict:
             issues.append("CUDA unavailable here; run this stage on the external GPU host")
     return {"stage": stage, "purpose": purpose, "python": platform.python_version(), "packages": packages,
             "cuda_available": cuda, "issues": issues, "configuration_ready": not issues,
-            "server_contacted": False, "training_validated": False}
+            "server_contacted": False, "training_validated": False,
+            "teacher_validation": "development evidence only; no approval gate",
+            "gold_required_for": "quality scoring and Student model selection, not unlabeled GPU smoke inference"}
 
 
 def unresolved(value, prefix: str = "") -> list[str]:

@@ -19,7 +19,7 @@ VERSION = "english_search_v2"
 RELEASE = ROOT / "data/corpus" / VERSION
 PARENT = "08dac3545d001dc4e0c5bb6a5198438c35928fec"
 PARENT_RELEASE = "data/corpus/english_v1"
-PATHS = {"test": "golden/test", "rubric": "rrd", "train": "rl"}
+PATHS = {"test": "test", "rubric": "rrd", "train": "rl"}
 
 
 def parent_bytes(path: str) -> bytes:
@@ -177,7 +177,7 @@ def publish(queries: dict, provenance: dict, parent_summary: dict, selected: dic
         write_rows(path, published)
         write_rows(RELEASE / f"{split}.provenance.jsonl", lineage)
         write_text(path.with_suffix(".txt"), "\n".join(re.sub(r"[\r\n\x85\u2028\u2029]", lambda m: "\\u%04x" % ord(m[0]), q["text"]) for q in published) + "\n")
-        summary["splits"][split] = {**parent_summary["splits"][split], "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        summary["splits"][split] = {**parent_summary["splits"][split], "path": path.relative_to(ROOT).as_posix(), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
             "provenance_sha256": hashlib.sha256((RELEASE / f"{split}.provenance.jsonl").read_bytes()).hexdigest(),
             "parent_query_sha256": parent_summary["splits"][split]["sha256"],
             "by_style": dict(Counter(p["query_style"] for p in lineage)),
@@ -197,7 +197,7 @@ def publish(queries: dict, provenance: dict, parent_summary: dict, selected: dic
     manifest.update(corpus=VERSION, status="derived_queries_pending_human_review")
     for entry in manifest["splits"]:
         report = summary["splits"][entry["split"]]
-        entry.update(sha256=report["sha256"], status="derived_pending_review",
+        entry.update(path=report["path"], sha256=report["sha256"], status="derived_pending_review",
             collection_method=f"scripts/build_query_corpus.py; see data/corpus/{VERSION}/README.md", formats=report["by_style"])
     write_json(ROOT / "data/manifest.json", manifest)
     print(json.dumps({s: summary["splits"][s]["by_style"] for s in PATHS}, indent=2))
@@ -211,6 +211,14 @@ def main() -> None:
     queries, provenance, summary = load_parents()
     candidates = parse_candidates(queries, args.cache)
     publish(queries, provenance, summary, assign(queries, provenance, candidates))
+    from build_validation_split import main as allocate_validation, original
+    # Do not silently replace changed parser output with the historical allocation.
+    baseline = json.loads(original("data/manifest.json"))
+    for entry in baseline["splits"]:
+        path = ROOT / f"data/queries/{PATHS[entry['split']]}/queries.jsonl"
+        if path.read_bytes() != original(entry["path"]):
+            raise ValueError("rebuilt queries differ from the pinned allocation baseline; version the corpus explicitly")
+    allocate_validation()
 
 
 if __name__ == "__main__":

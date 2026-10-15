@@ -42,7 +42,7 @@ def build_references(queries: list[Query], policy: PolicySnapshot, taxonomy: Tax
     """
     references, hard_cases = [], []
     if not teacher.is_mock and any(query.split != "train" for query in queries):
-        raise ValueError("real silver generation accepts train only; qualification/final evaluation are separate")
+        raise ValueError("real silver generation accepts train only; validation/final evaluation are separate")
     dataset_hash = digest(queries_as_dicts(queries))
     for query in queries:
         attempts, outputs, contexts, raw_outputs = [], [], [], []

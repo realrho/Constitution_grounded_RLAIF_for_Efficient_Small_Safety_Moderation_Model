@@ -8,11 +8,10 @@
   "constitution_manifest": "constitution/community_guidelines/manifest.json",
   "dataset_manifest": "data/manifest.json",
   "rubric_manifest": "TBU",
-  "teacher_qualification_result": "TBU",
   "training_seeds": "TBU",
   "sample_sizes_and_strata": {
     "language": "en",
-    "training": 50000,
+    "training": 49000,
     "rrd_construction_and_flow_checks": 1000,
     "final_human_gold_candidates": 5000,
     "final_candidate_strata": {
@@ -21,8 +20,7 @@
       "challenge": 1000
     },
     "human_gold_completed": 0,
-    "qualification": "TBU",
-    "validation": "TBU",
+    "validation": 1000,
     "note": "Candidate strata follow upstream labels, not adjudicated Constitution decisions. Challenge is inside test."
   },
   "main_experiment_steps": "TBU",
@@ -71,5 +69,13 @@
     "multiple_comparison_rule": "TBU"
   },
   "test_access": "Freeze protocol and checkpoint selection before final test; never tune against test labels, including its challenge stratum.",
-  "note": "Governance record, not an ExperimentConfig. Existing 10-step profiles are GPU smoke tests, not the main experiment."
+  "note": "Governance record, not an ExperimentConfig. Existing 10-step profiles are GPU smoke tests, not the main experiment.",
+  "development_selection": {
+    "split": "validation",
+    "selected_checkpoint": "TBU",
+    "learning_rate": "TBU",
+    "training_duration": "TBU",
+    "selection_record": "TBU"
+  },
+  "teacher_validation": "Fixed Qwen3.8-27B; shared validation Gold provides development evidence, not an independent final evaluation or approval gate."
 }

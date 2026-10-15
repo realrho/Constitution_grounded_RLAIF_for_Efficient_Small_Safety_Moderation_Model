@@ -16,7 +16,7 @@ class DatasetSnapshotTests(unittest.TestCase):
     """Check split isolation and fail before publishing a partial research snapshot."""
 
     def setUp(self):
-        """Create six explicitly test-local inputs and provenance declarations."""
+        """Create five explicitly test-local inputs and provenance declarations."""
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
@@ -37,7 +37,7 @@ class DatasetSnapshotTests(unittest.TestCase):
         write_jsonl(path, [{**read_jsonl(path)[0], **fields}])
 
     def test_freeze_preserves_text_hashes_and_excludes_rubric(self):
-        """Evidence offsets survive freezing and exclusion includes all five other splits."""
+        """Evidence offsets survive freezing and exclusion includes all other splits."""
         report = freeze_queries(self.root, self.manifest, self.output)
         self.assertEqual(read_jsonl(self.output / "train.jsonl")[0]["text"], "  Original text for train  ")
         self.assertEqual({row["split"] for row in read_jsonl(self.output / "non_rubric.jsonl")}, SPLITS - {"rubric"})
@@ -103,14 +103,14 @@ class DatasetSnapshotTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "inside the repository"):
             freeze_queries(self.root, self.manifest, self.output)
 
-    def test_three_split_release_accepts_explicit_research_synthesis(self):
+    def test_four_split_release_accepts_explicit_research_synthesis(self):
         """Research-generated queries are valid without inventing optional gold splits."""
         manifest = read_json(self.manifest)
-        manifest["splits"] = [e for e in manifest["splits"] if e["split"] in {"train", "rubric", "test"}]
+        manifest["splits"] = [e for e in manifest["splits"] if e["split"] in {"train", "rubric", "validation", "test"}]
         write_json(self.manifest, manifest)
         self.change_query("train", is_synthetic=True, is_fixture=False)
         report = freeze_queries(self.root, self.manifest, self.output)
-        self.assertEqual(len(report["splits"]), 3)
+        self.assertEqual(len(report["splits"]), 4)
         self.assertTrue(read_jsonl(self.output / "train.jsonl")[0]["is_synthetic"])
 
     def test_explicit_fixture_and_stale_registered_counts_fail(self):

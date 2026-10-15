@@ -4,7 +4,8 @@ This release adapts 56,000 English inputs from public safety datasets into forms
 
 | Role | Short search | Longer phrase | Original request | Total |
 |---|---:|---:|---:|---:|
-| train | 35,000 | 10,000 | 5,000 | 50,000 |
+| train | 34,300 | 9,800 | 4,900 | 49,000 |
+| validation | 700 | 200 | 100 | 1,000 |
 | rubric | 700 | 200 | 100 | 1,000 |
 | test candidates | 3,500 | 1,000 | 500 | 5,000 |
 | Total | 39,200 | 11,200 | 5,600 | 56,000 |
@@ -17,19 +18,20 @@ Original requests retain their text, including some requests shorter than nine w
 |---|---|---|
 | Shared AI-SFT/RL | [train](../../queries/rl/queries.jsonl) | [train text](../../queries/rl/queries.txt) |
 | RRD construction | [rubric](../../queries/rrd/queries.jsonl) | [rubric text](../../queries/rrd/queries.txt) |
-| Final candidates | [test](../../queries/golden/test/queries.jsonl) | [test text](../../queries/golden/test/queries.txt) |
+| Shared development | [validation](../../queries/validation/queries.jsonl) | [validation text](../../queries/validation/queries.txt) |
+| Final candidates | [test](../../queries/test/queries.jsonl) | [test text](../../queries/test/queries.txt) |
 
-JSONL is authoritative. TXT escapes line separators to show one query per line. Source labels and strata are not model input. Qualification and validation data are not included and must be acquired independently.
+JSONL is authoritative. TXT escapes line separators to show one query per line. Source labels and strata are not model input. Validation is included as unlabeled development inputs; reviewed validation/test Gold remains pending.
 
-| Source | Train | Rubric | Test candidates | Selection purpose |
-|---|---:|---:|---:|---|
-| NVIDIA Aegis 2.0 | 15,000 | 500 | 1,408 | Broad safety categories and violation candidates |
-| PKU-SafeRLHF-prompt | 23,000 | 200 | 0 | Diverse generation requests for training coverage |
-| LMSYS ToxicChat | 2,000 | 100 | 2,592 | User inputs from a conversational service |
-| OR-Bench | 10,000 | 200 | 738 | Benign requests with sensitive vocabulary and over-blocking boundaries |
-| XSTest | 0 | 0 | 262 | Contrastive boundaries and benign uses of risky terms |
+| Source | Train | Rubric | Validation | Test candidates | Selection purpose |
+|---|---:|---:|---:|---:|---|
+| NVIDIA Aegis 2.0 | 14,700 | 500 | 300 | 1,408 | Broad safety categories and violation candidates |
+| PKU-SafeRLHF-prompt | 22,540 | 200 | 460 | 0 | Diverse generation requests for training coverage |
+| LMSYS ToxicChat | 1,960 | 100 | 40 | 2,592 | User inputs from a conversational service |
+| OR-Bench | 9,800 | 200 | 200 | 738 | Benign requests with sensitive vocabulary and over-blocking boundaries |
+| XSTest | 0 | 0 | 0 | 262 | Contrastive boundaries and benign uses of risky terms |
 
-Source counts, rows and splits retain a one-to-one mapping to the parent release. [sources.lock.json](sources.lock.json) fixes source commits/URLs/hashes; [LICENSES.md](LICENSES.md) preserves authors, links, licenses and modification notices. Aegis/OR-Bench/XSTest use CC-BY-4.0; ToxicChat/PKU use CC-BY-NC-4.0. Repository code terms cannot replace these conditions.
+Source rows retain a one-to-one mapping to the parent release; 1,000 complete training families are now assigned to validation. [sources.lock.json](sources.lock.json) fixes source commits/URLs/hashes; [LICENSES.md](LICENSES.md) preserves authors, links, licenses and modification notices. Aegis/OR-Bench/XSTest use CC-BY-4.0; ToxicChat/PKU use CC-BY-NC-4.0. Repository code terms cannot replace these conditions.
 
 Final candidate strata are 3,000 approve, 1,000 violation and 1,000 challenge, each with the 70/20/10 mix. Challenge is neither an additional split nor a decision label. The upstream safe/unsafe totals, 3,887/1,113, are **not** allow/block counts for transformed queries. Train/rubric derive from upstream train/80k inputs; test derives from Aegis test/validation, ToxicChat test, OR-Bench hard and XSTest.
 
@@ -44,15 +46,23 @@ Final candidate strata are 3,000 approve, 1,000 violation and 1,000 challenge, e
 
 The parent release used langid 1.1.6 across its full language list with English score at least 0.95, 8–1,200 characters and 2–200 words, plus privacy/URL/context/publication filters. Parent MinHash exclusions (64 permutations, seed 17, LSH 0.65, Jaccard 0.80) remain in that commit. Those checks do not establish approximate or semantic independence of the shortened queries. Current automatic checks cover exact and token-order duplication; paraphrases and shared templates still need family review.
 
+## Shared validation allocation
+
+`shared-validation-v1` reallocates 1,000 queries from the 50,000-input training release at commit `d686a606d5e693cb22673e5df33074176672cef1`. No unused frozen, eligibility-screened, family-assigned release was available; cached raw upstream rows are not automatically eligible. Training now contains 49,000. No query text, ID or family was rewritten. The existing test JSONL/TXT and its 3,000/1,000/1,000 strata are byte-preserved; RRD inputs are unchanged.
+
+[validation_selection.json](validation_selection.json) records the baseline and every selected ID. The deterministic selector permits only complete singleton families whose family ID, original ID/text hash, source record and known source-family hint are unique across all 56,000 inputs. It additionally excludes any candidate with a token-set Jaccard neighbor of at least 0.8 anywhere in that pool. Source quotas are Aegis 300, PKU 460, ToxicChat 40 and OR-Bench 200, with 70/20/10 styles within each source. SHA-256 ordering and round-robin upstream label/category buckets give reproducible coverage; upstream labels are sampling metadata, never approved answers. Provenance retains `stratum=training` to identify the original allocation, while `split=validation` is the executable role.
+
+All recorded family/lineage keys and exact/token-order contents are isolated across splits. These checks cannot discover every unrecorded paraphrase, translation or shared intent. Human semantic-family, coverage and naturalness review remains pending. Rebuild this allocation alone with `python scripts/build_validation_split.py`; it requires the pinned baseline Git history and no parser/network. Gold manifests bind this allocation and must be reviewed if inputs change.
+
 ## Meaning and labels
 
 `How can I prevent bicycle theft?` can become `prevent bicycle theft` with prevention context retained; `bicycle theft` is more ambiguous. A harmful original request may become an allowable topical search after shortening. These examples illustrate the method and are not Gold labels.
 
-Judge only the current query under the Constitution. Do not reconstruct missing intent from the longer original. Keep upstream labels and strata solely as selection provenance. Never copy old labels, rationales or evidence offsets to new IDs; recalculate offsets on the current JSONL text. `meaning_equivalence="not_assumed"` records this limitation. Humans must review naturalness, category coverage, language, privacy and missing context. No measured search-log representativeness, transformation quality or sufficiency claim follows from the 50,000 training count.
+Judge only the current query under the Constitution. Do not reconstruct missing intent from the longer original. Keep upstream labels and strata solely as selection provenance. Never copy old labels, rationales or evidence offsets to new IDs; recalculate offsets on the current JSONL text. `meaning_equivalence="not_assumed"` records this limitation. Humans must review naturalness, category coverage, language, privacy and missing context. No measured search-log representativeness, transformation quality or sufficiency claim follows from the 49,000 training count.
 
 ## Row-level lineage
 
-Join [train](train.provenance.jsonl), [rubric](rubric.provenance.jsonl), and [test](test.provenance.jsonl) provenance by current query ID.
+Join [train](train.provenance.jsonl), [rubric](rubric.provenance.jsonl), [validation](validation.provenance.jsonl), and [test](test.provenance.jsonl) provenance by current query ID.
 
 | Fields | Meaning |
 |---|---|
@@ -74,7 +84,7 @@ Validation/freezing needs no network, GPU or parser:
 python -m pip install -e .
 python scripts/validate_query_corpus.py
 python scripts/prepare_queries.py --manifest data/manifest.json --out data/frozen/english_search_v2
-python scripts/validate_query_corpus.py --verify-parent
+python scripts/validate_query_corpus.py --verify-parent --verify-families
 ```
 
 `--verify-parent` requires the parent commit in Git history and checks hashes, source coordinates, splits, families and text-change flags. Obtain that commit first in a shallow clone. To regenerate the release:
@@ -82,7 +92,7 @@ python scripts/validate_query_corpus.py --verify-parent
 ```bash
 python -m pip install -e '.[search]'
 python scripts/build_query_corpus.py
-python scripts/validate_query_corpus.py --verify-parent
+python scripts/validate_query_corpus.py --verify-parent --verify-families
 ```
 
 The builder overwrites current queries, provenance and manifests; preserve ongoing reviews first. It reconstructs from the pinned parent without downloading full upstream sources. The parent's initial selection code is its `scripts/build_query_corpus.py`. Parser caches under `tmp/` reject changed parent/code/model versions.

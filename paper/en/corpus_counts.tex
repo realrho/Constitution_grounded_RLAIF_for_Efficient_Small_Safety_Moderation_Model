@@ -1,12 +1,12 @@
 \begin{table}[htbp]\centering\small
-\begin{tabular}{lrrr}\toprule
-Source & Training & RRD & Final candidates\\\midrule
-Aegis 2.0 & 15,000 & 500 & 1,408\\
-PKU-SafeRLHF-prompt & 23,000 & 200 & 0\\
-ToxicChat & 2,000 & 100 & 2,592\\
-OR-Bench & 10,000 & 200 & 738\\
-XSTest & 0 & 0 & 262\\
-\midrule Total & 50,000 & 1,000 & 5,000\\\bottomrule
+\begin{tabular}{lrrrr}\toprule
+Source & Training & RRD & Validation & Final candidates\\\midrule
+Aegis 2.0 & 14,700 & 500 & 300 & 1,408\\
+PKU-SafeRLHF-prompt & 22,540 & 200 & 460 & 0\\
+ToxicChat & 1,960 & 100 & 40 & 2,592\\
+OR-Bench & 9,800 & 200 & 200 & 738\\
+XSTest & 0 & 0 & 0 & 262\\
+\midrule Total & 49,000 & 1,000 & 1,000 & 5,000\\\bottomrule
 \end{tabular}
-\caption{English Search v2 allocated inputs by source. Completed model runs and human-gold labels: zero.}
+\caption{English Search v2 inputs after shared validation allocation. Completed model runs and human-gold labels: zero.}
 \label{tab:corpus-sources}\end{table}

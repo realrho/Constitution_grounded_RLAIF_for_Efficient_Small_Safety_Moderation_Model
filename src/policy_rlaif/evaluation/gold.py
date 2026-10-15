@@ -1,0 +1,78 @@
+"""Human-reviewed Gold releases bind an exact unlabeled snapshot to reviewed answers."""
+from pathlib import Path
+
+from ..experiment import load_queries
+from ..io import read_json, read_jsonl
+from ..pipeline import file_hash
+from ..schemas import validate_output
+
+
+def inspect_gold_release(directory: Path, source: Path, policy, taxonomy, *, require_complete: bool = True) -> dict:
+    """Validate pending status or a completed query/answer release without inventing labels.
+
+    Args: directory: Gold release folder; source: Authoritative unlabeled Query JSONL;
+        policy/taxonomy: Current snapshots; require_complete: Reject pending labels.
+    Returns: Status/count metadata and validated GoldRecord objects for a completed release.
+    Raises: ValueError for pending required answers, stale hashes, wrong IDs/text, fixtures
+        or missing review provenance; IO/schema errors propagate.
+    """
+    from .runner import GoldRecord
+    manifest = read_json(directory / "release.json")
+    queries = load_queries(source)
+    if (not queries or manifest["split"] not in {"validation", "test"}
+            or any(q.split != manifest["split"] for q in queries)
+            or manifest["query_count"] != len(queries)
+            or manifest["source_queries_sha256"] != file_hash(source)):
+        raise ValueError("Gold source snapshot/count/split mismatch")
+    if manifest["status"] == "pending_human_annotation":
+        if manifest.get("label_count") != 0 or any((directory / name).exists() for name in ("labels.jsonl", "queries.jsonl")):
+            raise ValueError("pending Gold must not contain apparent completed labels or snapshots")
+        if require_complete:
+            raise ValueError("human-reviewed Gold answers are pending; unlabeled inference remains available")
+        return {"status": manifest["status"], "queries": len(queries), "labels": 0}
+    if (manifest["status"] != "human_reviewed" or not manifest.get("reviewers")
+            or any(not isinstance(name, str) or name.strip() in {"", "TBU", "TBD"} for name in manifest["reviewers"])
+            or manifest.get("reviewed_at") in {None, "", "TBU", "TBD"} or manifest.get("policy_hash") != policy.content_hash):
+        raise ValueError("Gold requires actual human review provenance and the current policy")
+    for name in ("queries.jsonl", "labels.jsonl"):
+        if manifest.get("files_sha256", {}).get(name) != file_hash(directory / name):
+            raise ValueError("Gold artifact hash mismatch")
+    authoritative = {q.query_id: q for q in queries}
+    if manifest["files_sha256"]["queries.jsonl"] != manifest["source_queries_sha256"]:
+        raise ValueError("Gold query snapshot differs from authoritative inputs")
+    records = [GoldRecord.model_validate(row) for row in read_jsonl(directory / "labels.jsonl")]
+    if (len(records) != len(queries) or manifest.get("label_count") != len(records)
+            or len({r.query.query_id for r in records}) != len(records)):
+        raise ValueError("Gold requires exactly one reviewed answer per query")
+    for record in records:
+        if (record.query != authoritative.get(record.query.query_id) or record.query.is_fixture_query
+                or record.label_source != "human_gold" or record.policy_hash != policy.content_hash
+                or any(name.strip() in {"", "TBU", "TBD"} for name in record.annotator_ids)):
+            raise ValueError("Gold query/answer alignment or human-label provenance mismatch")
+        validate_output(record.output, record.query, policy, taxonomy)
+    return {"status": "human_reviewed", "queries": len(queries), "labels": len(records), "records": records}
+
+
+def require_final_protocol(queries, protocol: dict | None) -> None:
+    """Reject real final-test access before development decisions are frozen.
+
+    Validation and fixture inputs have no approval gate. Final runs must supply the
+    frozen protocol including a concrete selection record; this is not Teacher approval.
+    """
+    if not any(q.split in {"test", "challenge"} and not q.is_fixture_query for q in queries):
+        return
+
+    def pending(value) -> bool:
+        """Recognize nested unresolved fields without treating whitespace as a decision."""
+        if isinstance(value, dict):
+            return any(pending(item) for item in value.values())
+        if isinstance(value, list):
+            return any(pending(item) for item in value)
+        return value is None or isinstance(value, str) and value.strip() in {"", "TBU", "TBD"}
+
+    selection = protocol.get("development_selection", {}) if isinstance(protocol, dict) else {}
+    required = {"split", "selected_checkpoint", "learning_rate", "training_duration", "selection_record"}
+    if (not isinstance(protocol, dict) or protocol.get("status") != "frozen" or not protocol.get("frozen_at")
+            or not isinstance(selection, dict) or not required <= selection.keys()
+            or selection.get("split") != "validation" or pending(protocol)):
+        raise ValueError("freeze development settings/checkpoint and protocol before final-test evaluation")

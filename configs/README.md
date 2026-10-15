@@ -25,7 +25,7 @@ Supply `HF_TOKEN` for gated models when needed and `MODEL_API_KEY` for the model
 |---|---|
 | `models/student.json` | Qwen3.5-4B base with NF4 and LoRA |
 | `models/student_b2.json` | Same model/revision, with `adapter_path` set to the shared B2 final adapter |
-| `models/teacher.json` | Qwen3.8-27B candidate; qualification is outstanding |
+| `models/teacher.json` | Fixed Qwen3.8-27B Teacher; validate on shared development inputs |
 | `models/teacher_service.json` | Teacher/RRD JSON endpoint; replace `base_url=TBU` |
 | `models/student_service.json` | Construction-response endpoint; replace `base_url=TBU` |
 | `models/qwen_guard_4b.json`, `qwen_guard_8b.json`, `llama_guard_12b.json` | Public baselines with native prompts/parsers |
@@ -34,7 +34,7 @@ Model revisions are immutable commits. Qwen3.8 uses the configured Qwen3.5-compa
 
 Services must expose `/v1/chat/completions`, support JSON-object responses, seeds, `chat_template_kwargs.enable_thinking=false`, and report model identity and usage. Load the pinned revision and record server launch settings. A returned model name alone cannot establish weight identity. Use HTTPS or a localhost SSH tunnel. Hosting software and its compatible revision are external prerequisites; this repository does not install or certify a serving backend.
 
-Local Teacher inference and service generation use different message wrappers. Check both prompt budgets and compare qualification outputs from the actual service before approving Teacher use; local inference alone does not certify the deployed endpoint.
+Local Teacher inference and service generation use different message wrappers. Check both prompt budgets and use validation inputs to inspect the actual service. Local inference alone does not certify the deployed endpoint. Teacher validation is development evidence, with no mandatory pass/approval procedure.
 
 ## Frozen conditions
 
@@ -46,9 +46,9 @@ The Constitution currently has 41 clauses and 13 harm categories. Do not combine
 
 ## Approval and protocol
 
-Complete the clause-level review and release procedure in [the Constitution documentation](../constitution/community_guidelines/README.md). `train-external` validates the full bundle with `require_approved=True`. Neither the audit nor a CPU fixture approves policy. Qualification, reference generation and final inference retain their explicit provenance; the team must freeze Teacher criteria before inspecting performance.
+Complete the clause-level review and release procedure in [the Constitution documentation](../constitution/community_guidelines/README.md). `train-external` validates the full bundle with `require_approved=True`. Neither the audit nor a CPU fixture approves policy. Reference generation and inference retain their explicit provenance. Unlabeled inference smoke tests do not need Gold answers.
 
-Fill `teacher_qualification.json`, evaluate independent qualification Gold, and record `status=frozen`, `decision=pass`, reviewer, thresholds, counts/slices and metrics. `preflight.py` inspects this governance record; it does not certify the truth of a review. Freeze campaign seeds, sample sizes, compute budgets, checkpoint selection, statistical rules, and shared artifacts in `protocol.json` before final test access.
+Use the same 1,000 validation inputs for fixed-Teacher quality checks and Student learning-rate, duration and checkpoint selection. Score only against completed human-reviewed validation Gold; neither upstream nor Teacher labels are Gold. These are development scores, not independent final evaluation. Freeze campaign design parameters before training; fill `development_selection` after validation-based selection. Final-test inference/scoring requires `--protocol configs/protocol.json` with all development decisions frozen. No Teacher approval record is required.
 
 ```bash
 python scripts/preflight.py --stage construction --require-ready

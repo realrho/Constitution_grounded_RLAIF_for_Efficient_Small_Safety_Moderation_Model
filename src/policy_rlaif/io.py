@@ -67,5 +67,5 @@ def check_leakage(queries: list[Query], rubric_families: list[str] = ()) -> None
             if key in lookup and lookup[key] != query.split:
                 raise ValueError("split leakage: query text or family crosses splits")
             lookup[key] = query.split
-        if query.split in {"validation", "test", "qualification", "challenge"} and query.family_id in rubric_families:
+        if query.split in {"validation", "test", "challenge"} and query.family_id in rubric_families:
             raise ValueError("rubric construction overlaps held-out evaluation")

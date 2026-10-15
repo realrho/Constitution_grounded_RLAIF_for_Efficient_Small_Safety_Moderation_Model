@@ -8,7 +8,7 @@ from pathlib import Path
 from .io import check_leakage, read_json, read_jsonl, write_json, write_jsonl
 from .schemas import Query, utc_now
 
-SPLITS = {"train", "rubric", "qualification", "validation", "test", "challenge"}
+SPLITS = {"train", "rubric", "validation", "test", "challenge"}
 
 
 def freeze_queries(root: Path, manifest_path: Path, output: Path) -> dict:
@@ -28,8 +28,8 @@ def freeze_queries(root: Path, manifest_path: Path, output: Path) -> dict:
     manifest = read_json(manifest_path)
     entries = manifest["splits"]
     declared = {entry["split"] for entry in entries}
-    if len(entries) != len(declared) or not {"train", "rubric", "test"} <= declared or not declared <= SPLITS:
-        raise ValueError("manifest requires unique train/rubric/test splits; other supported splits are optional")
+    if len(entries) != len(declared) or not {"train", "rubric", "validation", "test"} <= declared or not declared <= SPLITS:
+        raise ValueError("manifest requires unique train/rubric/validation/test splits")
     if output.exists():
         raise ValueError("snapshot already exists; choose a new version")
     all_queries, prepared, normalized_splits = [], [], {}

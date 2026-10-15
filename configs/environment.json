@@ -5,11 +5,12 @@
   "python_executable": "TBU",
   "gpu_type": "TBU",
   "gpu_count": "TBU",
-  "qualification_gold": "TBU",
   "rubric_queries": "TBU",
   "other_split_queries": "TBU",
   "train_queries": "TBU",
-  "evaluation_gold": "TBU",
-  "teacher_qualification": "TBU",
-  "policy_review": "TBU"
+  "policy_review": "TBU",
+  "validation_queries": "data/queries/validation/queries.jsonl",
+  "validation_gold": "data/golden/validation",
+  "test_queries": "data/queries/test/queries.jsonl",
+  "test_gold": "data/golden/test"
 }

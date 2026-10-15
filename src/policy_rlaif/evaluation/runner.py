@@ -16,7 +16,7 @@ from . import evaluate_outputs, macro_f1
 
 
 class GoldRecord(Contract):
-    """Independent evaluation label bound to a query and policy snapshot."""
+    """Reviewed development/final answer bound to a query and policy snapshot."""
 
     query: Query
     output: ModerationOutput
@@ -41,7 +41,7 @@ def infer_teacher_service(queries: list[Query], policy, taxonomy, service, out: 
     FrozenRubricProvider().validate(bank, policy, taxonomy)
     check_leakage(queries, bank.construction_family_ids)
     if not queries or len({q.split for q in queries}) != 1 or any(q.split not in
-            {"qualification", "validation", "test", "challenge"} for q in queries):
+            {"validation", "test", "challenge"} for q in queries):
         raise ValueError("Teacher inference requires one nonempty evaluation split")
     if any(digest(q.text) in bank.provenance.get("construction_text_hashes", []) for q in queries):
         raise ValueError("evaluation queries overlap rubric construction")
@@ -88,7 +88,7 @@ def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str
     if not queries:
         raise ValueError("evaluation queries are empty")
     check_leakage(queries)
-    if any(q.split not in {"qualification", "validation", "test", "challenge"} for q in queries):
+    if any(q.split not in {"validation", "test", "challenge"} for q in queries):
         raise ValueError("inference evaluation accepts evaluation splits only")
     if out.exists():
         raise ValueError("prediction file already exists; use a new run path")
@@ -130,6 +130,7 @@ def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str
         if inputs["input_ids"].shape[1] > config.max_input_tokens:
             raise ValueError("evaluation prompt exceeds max_input_tokens; do not silently truncate policy")
         torch.cuda.synchronize(device)
+        torch.cuda.reset_peak_memory_stats(device)
         started = time.perf_counter()
         with torch.no_grad():
             generated = model.generate(**inputs, do_sample=False, max_new_tokens=config.max_output_tokens,
@@ -164,7 +165,7 @@ def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str
                      "kind": kind, "raw": raw, "parsed": parsed, "error": error, "is_mock": False,
                      "truncated": truncated,
                      "input_tokens": int(inputs["input_ids"].shape[1]), "output_tokens": len(completion),
-                     "latency_seconds": elapsed})
+                     "latency_seconds": elapsed, "peak_cuda_bytes": torch.cuda.max_memory_allocated(device)})
 
 
 def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, taxonomy, out: Path) -> dict:
@@ -182,7 +183,7 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
     indexed = {row["query_id"]: row for row in predictions}
     if len(indexed) != len(predictions) or set(indexed) != {row.query.query_id for row in gold}:
         raise ValueError("prediction query IDs do not match gold")
-    if len({record.query.split for record in gold}) != 1 or any(record.query.split not in {"qualification", "validation", "test", "challenge"} for record in gold):
+    if len({record.query.split for record in gold}) != 1 or any(record.query.split not in {"validation", "test", "challenge"} for record in gold):
         raise ValueError("evaluate one evaluation split at a time")
     identities = {(row["model"], row["revision"], row["profile_hash"], row["kind"], row.get("rubric_hash"),
                    row.get("adapter_hash"), row.get("training_lock_hash")) for row in predictions}
@@ -218,6 +219,8 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
                 and not policy.is_fixture and not taxonomy.is_fixture and all(not row["is_mock"] for row in ordered))
     from collections import Counter
     result = {"metrics": metrics, "denominators": denominators, "measured": measured,
+              "evaluation_role": "development" if gold[0].query.split == "validation" else "final",
+              "independent_final_evaluation": gold[0].query.split in {"test", "challenge"},
               "gold_counts": {field: dict(Counter(getattr(r.output, field) for r in gold))
                               for field in ("decision", "category", "exception")},
               "model": ordered[0]["model"], "revision": ordered[0]["revision"], "kind": ordered[0]["kind"],

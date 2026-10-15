@@ -11,20 +11,20 @@
       "purpose": "Shared AI-SFT and RL inputs",
       "status": "derived_pending_review",
       "source": "aegis, orbench, pku, toxicchat",
-      "collection_method": "scripts/build_query_corpus.py; see data/corpus/english_search_v2/README.md",
+      "collection_method": "scripts/build_query_corpus.py + scripts/build_validation_split.py",
       "collected_at": "2026-10-15",
       "usage_basis": "Per-row CC-BY-4.0 / CC-BY-NC-4.0; see corpus LICENSES.md",
       "owner": "research_team",
-      "target_count": 50000,
-      "record_count": 50000,
-      "sha256": "c97ccbb6e2a76699be4eb3057a6d0023b7a42d622b6e56c584c38fe8440d7092",
+      "target_count": 49000,
+      "record_count": 49000,
+      "sha256": "ecac8fa569b0edf162e0ec8b6478161574a3b2e50a39055fdc4e97a82bd7e97c",
       "strata": {
-        "training": 50000
+        "training": 49000
       },
       "formats": {
-        "phrase": 10000,
-        "short": 35000,
-        "sentence": 5000
+        "phrase": 9800,
+        "short": 34300,
+        "sentence": 4900
       }
     },
     {
@@ -33,7 +33,7 @@
       "purpose": "RRD construction and execution-flow checks",
       "status": "derived_pending_review",
       "source": "aegis, orbench, pku, toxicchat",
-      "collection_method": "scripts/build_query_corpus.py; see data/corpus/english_search_v2/README.md",
+      "collection_method": "scripts/build_query_corpus.py + scripts/build_validation_split.py",
       "collected_at": "2026-10-15",
       "usage_basis": "Per-row CC-BY-4.0 / CC-BY-NC-4.0; see corpus LICENSES.md",
       "owner": "research_team",
@@ -50,12 +50,34 @@
       }
     },
     {
+      "split": "validation",
+      "path": "data/queries/validation/queries.jsonl",
+      "purpose": "Shared Teacher development checks and Student hyperparameter/checkpoint selection",
+      "status": "derived_pending_review",
+      "source": "aegis, orbench, pku, toxicchat",
+      "collection_method": "scripts/build_query_corpus.py + scripts/build_validation_split.py",
+      "collected_at": "2026-10-15",
+      "usage_basis": "Per-row CC-BY-4.0 / CC-BY-NC-4.0; see corpus LICENSES.md",
+      "owner": "research_team",
+      "target_count": 1000,
+      "record_count": 1000,
+      "sha256": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+      "strata": {
+        "training": 1000
+      },
+      "formats": {
+        "phrase": 200,
+        "sentence": 100,
+        "short": 700
+      }
+    },
+    {
       "split": "test",
-      "path": "data/queries/golden/test/queries.jsonl",
+      "path": "data/queries/test/queries.jsonl",
       "purpose": "Final human-gold candidates only",
       "status": "derived_pending_review",
       "source": "aegis, orbench, toxicchat, xstest",
-      "collection_method": "scripts/build_query_corpus.py; see data/corpus/english_search_v2/README.md",
+      "collection_method": "scripts/build_query_corpus.py + scripts/build_validation_split.py",
       "collected_at": "2026-10-15",
       "usage_basis": "Per-row CC-BY-4.0 / CC-BY-NC-4.0; see corpus LICENSES.md",
       "owner": "research_team",
@@ -74,10 +96,8 @@
       }
     }
   ],
-  "uncollected_splits": [
-    "qualification",
-    "validation"
-  ],
+  "uncollected_splits": [],
   "challenge": "analysis stratum inside test; no separate split",
-  "note": "Counts are allocated inputs, not completed model runs or human-approved labels."
+  "note": "Counts are allocated inputs, not completed model runs or human-approved labels.",
+  "allocation_version": "shared-validation-v1"
 }

@@ -68,8 +68,8 @@ class EvaluationArtifactTest(unittest.TestCase):
                 score_predictions(self.gold, self.predictions, self.policy, self.taxonomy, out)
 
 
-    def test_teacher_qualification_has_no_rrd_dependency(self):
-        """Before construction, qualification uses an explicitly manual, stable bank."""
+    def test_teacher_validation_has_no_rrd_dependency(self):
+        """Before construction, validation uses an explicitly manual, stable bank."""
         from policy_rlaif.experiment import bootstrap_bank
         bank = bootstrap_bank(self.policy, self.taxonomy)
         self.assertEqual(bank.rubric_source, "manual")

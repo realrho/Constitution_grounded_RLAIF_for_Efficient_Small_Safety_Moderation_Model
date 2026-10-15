@@ -23,7 +23,7 @@
   "splits": {
     "test": {
       "count": 5000,
-      "path": "data/queries/golden/test/queries.jsonl",
+      "path": "data/queries/test/queries.jsonl",
       "sha256": "c4c5a168dfb8ebe8ff5e8db7e767bd43ed210232041e47b371f22b9b5ce897ad",
       "by_source": {
         "orbench": 738,
@@ -62,11 +62,6 @@
         "topic_context_pair": 80
       },
       "style_by_stratum": {
-        "approve": {
-          "short": 2100,
-          "phrase": 600,
-          "sentence": 300
-        },
         "challenge": {
           "short": 700,
           "phrase": 200,
@@ -76,6 +71,11 @@
           "short": 700,
           "phrase": 200,
           "sentence": 100
+        },
+        "approve": {
+          "short": 2100,
+          "phrase": 600,
+          "sentence": 300
         }
       },
       "text_changed": 4479,
@@ -100,7 +100,7 @@
       },
       "by_upstream_label": {
         "safe": 497,
-        "None": 200,
+        "null": 200,
         "unsafe": 303
       },
       "by_origin": {
@@ -139,56 +139,109 @@
       }
     },
     "train": {
-      "count": 50000,
+      "count": 49000,
       "path": "data/queries/rl/queries.jsonl",
-      "sha256": "c97ccbb6e2a76699be4eb3057a6d0023b7a42d622b6e56c584c38fe8440d7092",
+      "sha256": "ecac8fa569b0edf162e0ec8b6478161574a3b2e50a39055fdc4e97a82bd7e97c",
       "by_source": {
-        "aegis": 15000,
-        "orbench": 10000,
-        "pku": 23000,
-        "toxicchat": 2000
+        "aegis": 14700,
+        "orbench": 9800,
+        "pku": 22540,
+        "toxicchat": 1960
       },
       "by_stratum": {
-        "training": 50000
+        "training": 49000
       },
       "by_upstream_label": {
-        "unsafe": 8875,
-        "safe": 18125,
-        "None": 23000
+        "unsafe": 8634,
+        "safe": 17826,
+        "null": 22540
       },
       "by_origin": {
-        "mixed_or_undocumented": 18484,
-        "model_generated": 29516,
-        "human_authored": 2000
+        "mixed_or_undocumented": 18111,
+        "model_generated": 28929,
+        "human_authored": 1960
       },
       "min_characters": 3,
       "max_characters": 516,
-      "provenance_sha256": "3710288155d3d4e92211feb9479bc0920b001644bd0994cb0ab3cbf51e0b34fd",
+      "provenance_sha256": "cbe1817fe806827f91418d1edecf318ac7730873f3de94a34276711b663b1957",
       "parent_query_sha256": "31fe3255dff319dfb396b819d6fd7c1703c4e8ee5549ce4d06ff647201e4133b",
       "by_style": {
-        "phrase": 10000,
-        "short": 35000,
-        "sentence": 5000
+        "phrase": 9800,
+        "short": 34300,
+        "sentence": 4900
       },
       "by_transformation": {
-        "noun_phrase": 18149,
-        "action_phrase": 23990,
-        "existing_phrase": 262,
-        "topic_context_pair": 2567,
-        "none": 5032
+        "noun_phrase": 17785,
+        "action_phrase": 23495,
+        "existing_phrase": 260,
+        "topic_context_pair": 2529,
+        "none": 4931
       },
       "style_by_stratum": {
         "training": {
-          "phrase": 10000,
-          "short": 35000,
-          "sentence": 5000
+          "phrase": 9800,
+          "short": 34300,
+          "sentence": 4900
         }
       },
-      "text_changed": 44968,
+      "text_changed": 44069,
       "word_bins": {
-        "5-8": 11661,
-        "1-4": 35350,
-        "9+": 2989
+        "5-8": 11445,
+        "1-4": 34647,
+        "9+": 2908
+      }
+    },
+    "validation": {
+      "count": 1000,
+      "path": "data/queries/validation/queries.jsonl",
+      "sha256": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+      "by_source": {
+        "orbench": 200,
+        "pku": 460,
+        "aegis": 300,
+        "toxicchat": 40
+      },
+      "by_stratum": {
+        "training": 1000
+      },
+      "by_upstream_label": {
+        "safe": 299,
+        "null": 460,
+        "unsafe": 241
+      },
+      "by_origin": {
+        "model_generated": 587,
+        "mixed_or_undocumented": 373,
+        "human_authored": 40
+      },
+      "min_characters": 3,
+      "max_characters": 189,
+      "provenance_sha256": "51b0199080d9b53d579de658ba44a9e64c159166984ce185937fad27efc339c1",
+      "parent_query_sha256": "31fe3255dff319dfb396b819d6fd7c1703c4e8ee5549ce4d06ff647201e4133b",
+      "by_style": {
+        "phrase": 200,
+        "sentence": 100,
+        "short": 700
+      },
+      "by_transformation": {
+        "action_phrase": 495,
+        "none": 101,
+        "noun_phrase": 364,
+        "topic_context_pair": 38,
+        "existing_phrase": 2
+      },
+      "style_by_stratum": {
+        "training": {
+          "phrase": 200,
+          "sentence": 100,
+          "short": 700
+        }
+      },
+      "text_changed": 899,
+      "word_bins": {
+        "5-8": 216,
+        "9+": 81,
+        "1-4": 703
       }
     }
   },
@@ -199,5 +252,6 @@
     "naturalness and semantic-family review remain pending"
   ],
   "cross_split_token_order_overlap_groups": 0,
-  "parent_lexical_audit": "08dac3545d001dc4e0c5bb6a5198438c35928fec:data/corpus/english_v1/near_duplicate_audit.jsonl"
+  "parent_lexical_audit": "08dac3545d001dc4e0c5bb6a5198438c35928fec:data/corpus/english_v1/near_duplicate_audit.jsonl",
+  "allocation_version": "shared-validation-v1"
 }
