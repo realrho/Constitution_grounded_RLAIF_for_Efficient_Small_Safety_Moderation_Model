@@ -215,15 +215,24 @@ Use Runpod MCP for infrastructure. The user explicitly approved SSH for Pod comm
 
 The fixed Teacher uses dtype=bfloat16, quantization=fp8, kv-cache-dtype=auto (bf16), never FP8 KV. Runtime copies provide URLs and server_identity_path. scripts/record_teacher_server.py checks the live process, pinned snapshot, config/index hashes and immutable startup evidence. Regenerate this evidence after every restart. A returned model name alone proves no revision.
 
-Example serving command; model inference success must be checked separately:
+Create the serving environment separately from training: vLLM 0.18.1 uses torch 2.10.0, while training pins torch 2.9.1. These installation commands were executed:
+
+```bash
+python3.11 -m venv /workspace/vllm-0.18.1
+/workspace/vllm-0.18.1/bin/python -m pip install vllm==0.18.1
+/workspace/vllm-0.18.1/bin/python -m pip check
+```
+
+Example serving command matching measured settings; inference success must be checked separately:
 ```bash
 export PATH="/workspace/vllm-0.18.1/bin:$PATH"
 # Set VLLM_API_KEY from MODEL_API_KEY inside the approved Pod environment wrapper.
 # Never print the environment or place secret values on the command line.
 vllm serve Qwen/Qwen3.8-27B --revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0 \
+  --tokenizer-revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0 \
   --dtype bfloat16 --quantization fp8 --kv-cache-dtype auto \
   --max-model-len "$MAX_MODEL_LEN" --gpu-memory-utilization 0.92 \
-  --max-num-seqs 4 --language-model-only --no-enable-prefix-caching --enforce-eager \
+  --max-num-seqs 4 --max-num-batched-tokens 8192 --language-model-only --no-enable-prefix-caching --enforce-eager \
   --host 127.0.0.1 --port 8000
 ```
 
@@ -234,3 +243,7 @@ Preflight accepts --environment, --teacher-service and --student-service for ign
 New caches retain exact messages/sampling, raw responses, hashes and attempt costs. Pass two uses temperature 0.7 and seed+1 when the first answer is defer/invalid. Full-policy expanded retrieval does not change context. R3 uses the manual bootstrap bank and shared validation as development evidence; its outputs never enter RRD. Historical Gold draft identity is unavailable and no independent audit subset exists.
 
 The 16-query R2 smoke, 1,000-query R3 check and 64-query RRD pilot were pre-approved. Full RRD, train references, training campaigns and final-test evaluation await separate instructions. Stop owned serving processes after the bounded work, report Pod state, and obtain approval before stopping/terminating the Pod or deleting storage.
+
+The [measured run](../RESEARCH_STATUS.md#measured-development-results) completed Teacher R3, but R5a stopped after 8/64 references on invalid evidence offsets; no bank or training release exists. Student R2 generated 16 outputs with zero contract-valid answers and one truncation. Successful process exits do not establish usable labels or training readiness. The Student environment uses slower PyTorch reference kernels because causal_conv1d and flash-linear-attention are absent; evaluate a separately recorded compatible optimized environment before claiming training throughput. Do not install dependencies or change prompts during a measured run.
+
+After pinned model/config/tokenizer files are downloaded and their identities recorded, HF_HUB_OFFLINE=1 avoids remote metadata checks. Keep failed attempts: an additional online tokenizer-budget check timed out at 50 seconds, while the offline 64-query check passed. For this network volume, compare measured directory usage with allocated Runpod size; df alone reports backend cluster capacity.
