@@ -1,4 +1,4 @@
-# Human Gold annotation
+# AI-assisted human annotation (v2)
 
 Provide annotators with the frozen Constitution, taxonomy and exact current query. The imported Astra release uses **AI-assisted human annotation**, not independent initial human judgments. AI drafts were revised by Opus, selected decisions were entered by a person, and the resulting set was approved by `jae.rho` at the supplied timestamp `2026-10-19T09:43:41+00:00`. This is the packet's recorded approval, not a separately authenticated review or policy approval.
 
@@ -44,3 +44,33 @@ When all answers are reviewed, copy the authoritative `queries/<split>/queries.j
 Each imported release also publishes `review_provenance.jsonl`: stable query ID/hash, explicit-decision versus bulk-approval mode, label basis, reviewer identity and the supplied review timestamp. Its file hash and basis counts are checked with the release. Answer JSONL bytes were copied unchanged from the new ZIP. Missing `query_count` and source-path fields were added to match the repository contract; the original packet manifests are retained and hash-addressed. Policy/taxonomy hashes were verified, not replaced.
 
 Keep upstream labels/category hints in `corpus/english_search_v2/*.provenance.jsonl`. The strict Query schema and inference loader accept no answer fields. Never join annotation or source labels into inference prompts. Review family links across all four splits, including translations and paraphrases not found by lexical screening; any correction requires a versioned allocation and updated identity manifests, without tuning the sealed final test. Import checks establish identity and syntax, not annotation correctness, GPU execution or scientific performance. The research owner approval of the unchanged constitution is recorded; a future constitution revision requires label reconciliation before scoring.
+
+## Traceable future releases and historical limitations
+
+New fully traceable records use label_source=ai_assisted_human_reviewed. GoldRecord
+requires draft_model, draft_model_revision, draft_prompt_sha256,
+draft_output_sha256, edited_fields, reviewer_ids, reviewed_at (with UTC offset)
+and audit_subset. Use actual provider identities; do not invent a commit for a
+hosted model. adjudicator_id is optional when no separate adjudicator exists.
+Retain the exact initial draft and prompt privately so their hashes remain auditable.
+Reviewers correct every relevant field, preserve edits and adjudicate disagreements.
+The before-seeing-model-outputs requirement applies to a separately sampled,
+independent audit subset. Record its size and agreement summary; AI draft corrections
+and bulk approval are not inter-annotator agreement.
+
+The current validation release retains its legacy human_gold records unchanged.
+Its annotation_method explicitly declares AI assistance. The research owner confirmed
+that the initial generation logs are unavailable; draft_provenance records this
+absence and the hash of the available merged answer artifact. That artifact includes
+review corrections and is not represented as an initial AI draft. The initial model
+family is unknown; shared-family bias with the Teacher cannot be ruled out or measured.
+No independent audit was performed (size zero, agreement unavailable). This is a
+limitation of development evidence, not a new Teacher approval gate.
+
+The strict importer, scripts/ingest_gold.py, accepts existing legacy releases with
+this explicit historical disclosure. It never fills missing draft fields, rewrites
+human answers or overwrites an existing destination. Future fully traceable releases
+must satisfy the new type. It copies the authoritative query snapshot byte-for-byte,
+checks all answers/offsets and reports individual failures before publication.
+Run with --check-only and --report under ignored outputs/ before using a new release
+directory. Exact commands and outcomes belong in the server run log.

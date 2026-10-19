@@ -5,7 +5,8 @@ import time
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
+from datetime import datetime
 
 from ..io import append_jsonl, check_leakage, read_json, write_json
 from ..models.student.qwen import ModelConfig, load_student
@@ -21,8 +22,47 @@ class GoldRecord(Contract):
     query: Query
     output: ModerationOutput
     policy_hash: str
-    label_source: Literal["human_gold", "synthetic_fixture"]
+    label_source: Literal["human_gold", "ai_assisted_human_reviewed", "synthetic_fixture"]
     annotator_ids: list[str] = Field(min_length=1)
+
+    draft_model: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    draft_model_revision: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    draft_prompt_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None)
+    draft_output_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None)
+    edited_fields: list[str] | None = Field(default=None, exclude_if=lambda v: v is None)
+    reviewer_ids: list[str] | None = Field(default=None, exclude_if=lambda v: v is None)
+    adjudicator_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    reviewed_at: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    audit_subset: bool | None = Field(default=None, exclude_if=lambda v: v is None)
+
+    @model_validator(mode="after")
+    def check_annotation_provenance(self):
+        """Require traceable draft/review evidence for the new provenance type.
+
+        Legacy declarations remain byte-compatible; they do not imply independent
+        initial human judgments. Raise ValueError for absent or inconsistent evidence.
+        """
+        if self.label_source != "ai_assisted_human_reviewed":
+            return self
+        required = ("draft_model", "draft_model_revision", "draft_prompt_sha256",
+                    "draft_output_sha256", "edited_fields", "reviewer_ids",
+                    "reviewed_at", "audit_subset")
+        missing = [key for key in required if getattr(self, key) is None]
+        if missing:
+            raise ValueError("missing AI-assisted provenance: " + ", ".join(missing))
+        names = [self.draft_model, self.draft_model_revision, *self.reviewer_ids]
+        if (any(not name.strip() or name.strip() in {"TBU", "TBD"} for name in names)
+                or not self.reviewer_ids or len(set(self.reviewer_ids)) != len(self.reviewer_ids)
+                or set(self.reviewer_ids) != set(self.annotator_ids)):
+            raise ValueError("invalid AI-assisted model or reviewer identity")
+        if (len(set(self.edited_fields)) != len(self.edited_fields)
+                or not set(self.edited_fields) <= ModerationOutput.model_fields.keys() - {"schema_version"}):
+            raise ValueError("edited_fields must name distinct moderation output fields")
+        if self.adjudicator_id is not None and not self.adjudicator_id.strip():
+            raise ValueError("adjudicator_id must be omitted when unavailable")
+        if datetime.fromisoformat(self.reviewed_at).tzinfo is None:
+            raise ValueError("reviewed_at must include the UTC offset")
+        return self
 
 
 def infer_teacher_service(queries: list[Query], policy, taxonomy, service, out: Path, bank=None) -> None:
@@ -201,7 +241,7 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
                   if row["parsed"] and not row.get("truncated") and not row.get("error") else None
                   for row, record in zip(ordered, gold)]
         metrics, denominators = evaluate_outputs([r.output for r in gold], parsed, list(taxonomy.categories),
-            independent_defer_labels=all(r.label_source == "human_gold" for r in gold),
+            independent_defer_labels=all(r.label_source in {"human_gold", "ai_assisted_human_reviewed"} for r in gold),
             clause_available=bool(policy.clauses))
     else:
         expected = [r.output.decision for r in gold]
@@ -215,10 +255,13 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
                    "category_macro_f1": None}
         denominators = {"all": len(gold), "unmappable": decisions.count("unmappable"),
                         "invalid": sum(row["parsed"] is None or bool(row.get("error")) or bool(row.get("truncated")) for row in ordered)}
-    measured = (all(record.label_source == "human_gold" and not record.query.is_fixture_query for record in gold)
+    measured = (all(record.label_source in {"human_gold", "ai_assisted_human_reviewed"} and not record.query.is_fixture_query for record in gold)
                 and not policy.is_fixture and not taxonomy.is_fixture and all(not row["is_mock"] for row in ordered))
     from collections import Counter
     result = {"metrics": metrics, "denominators": denominators, "measured": measured,
+              "label_source_counts": dict(Counter(r.label_source for r in gold)),
+              "annotation_audit_subset_count": sum(r.audit_subset is True for r in gold),
+              "annotation_audit_membership_known": all(r.audit_subset is not None for r in gold),
               "evaluation_role": "development" if gold[0].query.split == "validation" else "final",
               "independent_final_evaluation": gold[0].query.split in {"test", "challenge"},
               "gold_counts": {field: dict(Counter(getattr(r.output, field) for r in gold))

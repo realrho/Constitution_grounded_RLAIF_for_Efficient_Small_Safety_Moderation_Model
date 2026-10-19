@@ -121,6 +121,53 @@ class HumanGoldReleaseTests(unittest.TestCase):
         """Require a complete test-local release."""
         return inspect_gold_release(self.gold, self.source, self.policy, self.taxonomy)
 
+    def test_traceable_ai_assistance_requires_every_provenance_field(self):
+        """Missing draft identities cannot be silently upgraded to fully traceable Gold."""
+        values = {**self.record.model_dump(), "label_source": "ai_assisted_human_reviewed",
+            "draft_model": "unit-test-draft", "draft_model_revision": "test-revision",
+            "draft_prompt_sha256": "a" * 64, "draft_output_sha256": "b" * 64,
+            "edited_fields": ["decision"], "reviewer_ids": self.record.annotator_ids,
+            "reviewed_at": "2026-10-20T00:00:00+00:00", "audit_subset": False}
+        record = GoldRecord.model_validate(values)
+        for key in ("draft_model", "draft_model_revision", "draft_prompt_sha256",
+                    "draft_output_sha256", "edited_fields", "reviewer_ids", "reviewed_at", "audit_subset"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                GoldRecord.model_validate({k: v for k, v in values.items() if k != key})
+        write_jsonl(self.gold / "labels.jsonl", [record])
+        self.manifest["audit"] = {"subset_size": 0, "agreement_summary": None}
+        self.save_manifest()
+        self.assertEqual(self.inspect()["labels"], 1)
+        self.manifest["audit"]["subset_size"] = 1
+        self.save_manifest()
+        with self.assertRaisesRegex(ValueError, "audit summary"):
+            self.inspect()
+        self.assertNotIn("draft_model", self.record.model_dump())
+
+    def test_importer_preserves_bytes_and_never_overwrites_or_fills(self):
+        """A checked import copies source bytes; missing historical evidence stays explicit."""
+        spec = importlib.util.spec_from_file_location("ingest_gold", ROOT / "scripts/ingest_gold.py")
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        destination = self.root / "imported"
+        result = module.ingest(self.gold, self.source, destination, "validation", self.policy, self.taxonomy)
+        self.assertFalse(result["failures"])
+        self.assertEqual((destination / "queries.jsonl").read_bytes(), self.source.read_bytes())
+        self.assertEqual((destination / "labels.jsonl").read_bytes(), (self.gold / "labels.jsonl").read_bytes())
+        with self.assertRaisesRegex(ValueError, "destination exists"):
+            module.ingest(self.gold, self.source, destination, "validation", self.policy, self.taxonomy)
+        self.manifest["annotation_method"] = "ai_assisted_human_annotation"
+        self.save_manifest()
+        rejected = self.root / "rejected"
+        result = module.ingest(self.gold, self.source, rejected, "validation", self.policy, self.taxonomy)
+        self.assertEqual(result["failures"][0]["query_id"], self.query.query_id)
+        self.assertFalse(rejected.exists())
+        self.manifest["draft_provenance"] = {"status": "unavailable_in_source",
+            "missing_fields": ["initial_draft_model"], "owner_confirmation_recorded_at": "2026-10-20T00:00:00Z",
+            "note": "Synthetic owner confirmation for this fixture only."}
+        self.save_manifest()
+        self.assertFalse(module.ingest(self.gold, self.source, rejected, "validation",
+                                      self.policy, self.taxonomy, check_only=True)["failures"])
+        self.assertFalse(rejected.exists())
+
     def test_completed_release_and_development_result_role(self):
         """Aligned declared review passes; validation is never independent final evidence."""
         self.assertEqual(self.inspect()["labels"], 1)

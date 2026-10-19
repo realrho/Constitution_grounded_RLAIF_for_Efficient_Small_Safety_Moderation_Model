@@ -83,12 +83,25 @@ def inspect_gold_release(directory: Path, source: Path, policy, taxonomy, *, req
         raise ValueError("Gold requires exactly one reviewed answer per query")
     for record in records:
         if (record.query != authoritative.get(record.query.query_id) or record.query.is_fixture_query
-                or record.label_source != "human_gold" or record.policy_hash != policy.content_hash
+                or record.label_source not in {"human_gold", "ai_assisted_human_reviewed"} or record.policy_hash != policy.content_hash
                 or any(name.strip() in {"", "TBU", "TBD"} for name in record.annotator_ids)
                 or not set(record.annotator_ids) <= set(manifest["reviewers"])):
             raise ValueError("Gold query/answer alignment or human-label provenance mismatch")
         validate_output(record.output, record.query, policy, taxonomy)
     validate_review_provenance(directory, manifest, records)
+    for record in records:
+        if (record.adjudicator_id is not None
+                and record.adjudicator_id not in manifest["reviewers"]):
+            raise ValueError("Gold adjudicator is absent from release reviewers")
+    audit = manifest.get("audit")
+    if audit is not None:
+        if (not isinstance(audit, dict) or type(audit.get("subset_size")) is not int
+                or audit["subset_size"] < 0 or audit["subset_size"] > len(records)
+                or audit["subset_size"] != sum(r.audit_subset is True for r in records)
+                or not isinstance(audit.get("agreement_summary"), (dict, type(None)))):
+            raise ValueError("Gold audit summary disagrees with record membership")
+        if audit["subset_size"] and not all(r.audit_subset is not None for r in records):
+            raise ValueError("Gold audit membership must be declared for every answer")
     if ("decision_counts" in manifest
             and manifest["decision_counts"] != dict(Counter(r.output.decision for r in records))):
         raise ValueError("Gold decision counts disagree with reviewed answers")
