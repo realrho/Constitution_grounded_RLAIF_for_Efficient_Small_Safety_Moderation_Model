@@ -10,7 +10,7 @@ This research repository asks whether reinforcement learning improves search-que
 | [Setup and experiment configuration](configs/README.md) | Installation, model identities, credentials, and experiment arms |
 | [Server handoff](configs/gpu_smoke.md) | Exact preparation, training, resume, and evaluation commands |
 | [Implementation architecture](src/policy_rlaif/README.md) | Execution path, reward/sampling semantics, and limitations |
-| [Data](data/README.md) | Query snapshots, provenance, licenses, and independent annotation |
+| [Data](data/README.md) | Query snapshots, provenance, licenses, and AI-assisted human annotation |
 | [Constitution](constitution/community_guidelines/README.md) | Source adaptation, design rationale, and approval records |
 
 ## Research design
@@ -25,7 +25,7 @@ flowchart LR
     F --> S[B2 AI-SFT]
     S --> A[B3 Scalar RLAIF]
     S --> C[B4 RRD RLAIF]
-    A --> E[Independent Human Gold evaluation]
+    A --> E[Held-out human-reviewed Gold evaluation]
     C --> E
 ```
 
@@ -59,7 +59,7 @@ Optional torch/Hugging Face tests skip when their dependencies are absent. The C
 
 ## Data and evidence
 
-[English Search v2](data/corpus/english_search_v2/README.md) contains 49,000 train inputs, 1,000 RRD inputs, 1,000 shared validation inputs, and 5,000 final-evaluation candidates, including 1,000 challenge cases. The 70/20/10 allocation of short searches, longer search phrases, and original requests is a design choice, not a measured search-log distribution. Upstream labels are selection metadata; **reviewed validation/test Human Gold, Teacher references, and a real RRD bank remain outstanding**. The fixed Qwen 27B Teacher and Student selection share validation as development evidence. Unlabeled validation inputs support GPU smoke tests; final test stays sealed until development decisions are frozen. See [query and Gold roles](data/README.md).
+[English Search v2](data/corpus/english_search_v2/README.md) contains 49,000 train inputs, 1,000 RRD inputs, 1,000 shared validation inputs, and 5,000 final-evaluation candidates, including 1,000 challenge cases. The 70/20/10 allocation of short searches, longer search phrases, and original requests is a design choice, not a measured search-log distribution. Upstream labels are selection metadata; **1,000 reviewed validation answers are available; 4,999 reviewed test answers are retained with one unresolved source-query omission. Teacher references and a real RRD bank remain outstanding**. The fixed Qwen 27B Teacher and Student selection share validation as development evidence. Unlabeled validation inputs support GPU smoke tests; final test stays sealed until development decisions are frozen. The annotation is AI-assisted with disclosed bulk approval, not independent initial human judgments. See [query and Gold roles](data/README.md).
 
 The current Constitution has 41 clauses and 13 harm categories. Its source text, review gates, query text, dataset provenance, and licenses are preserved. Experimental outputs and checkpoints belong in ignored `outputs/`, with metrics in `results/`. Only reviewed releases belong in [public results](results/public/README.md) and [public rubric banks](artifacts/rrd/releases/README.md).
 

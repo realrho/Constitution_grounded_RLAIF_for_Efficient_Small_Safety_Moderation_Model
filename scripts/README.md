@@ -13,7 +13,7 @@ Real-model stages use `policy-rlaif`; see [server handoff](../configs/gpu_smoke.
 | `validate_query_corpus.py` | Verify counts, styles, provenance, duplicates and candidate status; `--verify-parent` checks Git originals; `--verify-families` rechecks validation lexical neighbors |
 | `build_validation_split.py` | Reallocate 1,000 isolated families from the pinned training release; preserve final-test bytes |
 | `select_smoke_queries.py` | Select 16 unchanged validation inputs spanning sources/styles and long requests |
-| `validate_gold.py` | Verify pending status or completed query/answer identity and human-review provenance |
+| `validate_gold.py` | Verify pending, alignment-blocked or completed Gold; bind answer identity and explicit/bulk review provenance |
 | `prepare_queries.py` | Freeze registered query splits after provenance/leakage checks |
 | `preflight.py` | Inspect server/model/approval settings and dependencies; `--purpose campaign` requires frozen protocol |
 | `check_prompt_budget.py` | Tokenizer-only full-prompt measurement, with no model weights or training |
