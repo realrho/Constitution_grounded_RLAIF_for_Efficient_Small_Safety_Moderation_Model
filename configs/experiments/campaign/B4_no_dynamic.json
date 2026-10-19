@@ -1,0 +1,31 @@
+{
+  "schema_version": "campaign-skeleton-v1",
+  "status": "recommended_unapproved_not_executable",
+  "arm": "B4_no_dynamic",
+  "training_seeds": "TBU",
+  "shared_teacher_reference_hash": "TBU",
+  "shared_b2_checkpoint": "TBU",
+  "experiment": {
+    "name": "B4_no_dynamic",
+    "backend": "torch",
+    "method": "rl",
+    "model": "Qwen/Qwen3.5-4B",
+    "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "initialization": "B2",
+    "reward_mode": "structured",
+    "rubric_source_required": "rrd",
+    "dynamic_sampling": false,
+    "group_size": 4,
+    "target_groups": 4,
+    "max_attempted_groups": 16,
+    "max_steps": "TBU",
+    "max_prompt_length": 16384,
+    "max_completion_length": 512,
+    "learning_rate": "TBU",
+    "max_budget_tokens": "TBU",
+    "cap_policy": "fill_uniform",
+    "informative_rule": "variance",
+    "informative_threshold": 1e-08,
+    "scalar_penalties": false
+  }
+}

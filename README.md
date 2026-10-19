@@ -2,7 +2,7 @@
 
 This research repository asks whether reinforcement learning improves search-query safety moderation beyond AI-SFT **under the same Teacher supervision and a controlled compute budget**. The normative **Constitution** is distinct from the Student's learned **RL policy**.
 
-**Status: conditionally ready for a server smoke test after the prerequisites below are resolved. Connecting a GPU server alone is insufficient.** The real single-GPU LoRA/QLoRA SFT and DAPO adaptation is implemented. Local tests validate software behavior; real pretrained-model GPU training and scientific performance remain unverified. The Constitution is still awaiting human approval.
+**Status: Teacher validation executed; RRD and training are blocked by output-contract failures. Connecting a GPU server alone is insufficient.** The real single-GPU LoRA/QLoRA SFT and DAPO adaptation is implemented. 125 CPU contract tests pass. H100 Teacher development inference and a base-Student inference smoke ran; real pretrained-model GPU training and scientific performance remain unverified. The research owner has approved all 41 constitution clauses; the approval is now recorded without changing the normative text.
 
 | Start here | Contents |
 |---|---|
@@ -38,7 +38,11 @@ flowchart LR
 | B4 | RRD structured-reward RLAIF starting from the same B2 |
 | B5 | Fixed Teacher; Qwen3.8-27B; development checks use shared validation |
 
-Controls cover continued-SFT, manual structured reward, uniform rubric weights, and Dynamic Sampling off/on. The global reference-agreement RRD bank and single-device DAPO loop are explicit research adaptations. They do not establish replication of the source papers or empirical benefits.
+B3p adds the structured path's decision penalties to B3. C1/C2/C3/B3p were added after the proposal; campaign numbers remain unresolved. Controls cover continued-SFT, manual structured reward, uniform rubric weights, and Dynamic Sampling off/on. The global reference-agreement RRD bank and single-device DAPO loop are explicit research adaptations. They do not establish replication of the source papers or empirical benefits.
+
+The maintained scope is English-only. The fixed Teacher uses dynamic FP8 weights with bf16 KV at the same pinned checkpoint. Full-constitution retrieval ignores expanded retrieval, so the optional second pass is redefined as a temperature-0.7 self-consistency call with a different seed. Disagreements stay hard cases. Shared validation can yield optimistic development estimates.
+
+The trainer uses one update per rollout (mu=1): the importance ratio starts at one and Clip-Higher is inactive in that update. This is a REINFORCE-style DAPO adaptation. RRD recombines a closed executable evaluator catalog and uses normalized WU weights; it does not establish replication or empirical benefits.
 
 ## Local verification
 

@@ -65,3 +65,7 @@ data/queries/**/adjudication.jsonl
 *.key
 연구 계획서/main.pdf
 연구 계획서/*.zip
+
+# Published analysis sources must not expose generated Python bytecode.
+results/public/**/__pycache__/
+results/public/**/*.py[cod]

@@ -42,6 +42,7 @@ class ConstructionDataset(Contract):
     response_model: str
     response_revision: str
     is_fixture: bool
+    teacher_identity: dict | None = Field(default=None, exclude_if=lambda value: value is None)
     samples: list[ConstructionSample] = Field(min_length=2)
 
 
@@ -60,6 +61,9 @@ class ConstructionConfig(Contract):
     match_threshold: float = Field(default=1.0, gt=0, le=1)
     decompose_when_matches_exceed: int = Field(default=2, ge=1)
     min_variance: float = Field(default=1e-8, ge=0)
+    min_discrimination: float = Field(default=0, ge=0, le=1)
+    drop_covered_parent: bool = False
+    corrected_set_evaluators: bool = False
     require_all_categories: bool = True
     required_targets: list[str] = Field(default_factory=lambda: [
         "decision", "category", "severity", "clause", "evidence", "exception", "escalation"])
@@ -135,7 +139,16 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
 
     excluded = excluded or []
     validate_dataset(dataset, policy, taxonomy, excluded)
+    if not dataset.is_fixture:
+        identity = service.config.verify_teacher_server()
+        if dataset.teacher_identity != identity or (dataset.reference_model, dataset.reference_revision) != (service.model, service.revision):
+            raise ValueError("construction Teacher model/precision provenance mismatch")
     catalog = evaluator_catalog(policy, taxonomy)
+    if config.corrected_set_evaluators:
+        catalog = {key: value for key, value in catalog.items()
+                   if not key.endswith((".precision.v2", ".recall.v2"))}
+    else:
+        catalog = {key: value for key, value in catalog.items() if not key.endswith(".v3")}
     if not set(config.required_targets) <= {item.target for item in catalog.values()}:
         raise ValueError("unknown or unavailable required target")
     if not dataset.is_fixture and service.is_mock:
@@ -144,7 +157,8 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
             "taxonomy_hash": digest(taxonomy), "config": config.model_dump(),
             "excluded_hash": digest([q.model_dump() for q in excluded]),
             "service_config": service.config.model_dump() if hasattr(service, "config") else None,
-            "model": service.model, "revision": service.revision, "prompt_version": PROMPT_VERSION}
+            "model": service.model, "revision": service.revision, "prompt_version": PROMPT_VERSION,
+            "teacher_identity": dataset.teacher_identity}
     output.mkdir(parents=True, exist_ok=True)
     lock_path = output / "construction_lock.json"
     if lock_path.exists():
@@ -260,8 +274,10 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
                 queue.extend(children)
                 log(candidate_id, "decomposition", bool(children), "broad parent retained pending distinct children",
                     child_count=len(children))
-            if float(np.var(scores)) <= config.min_variance:
-                log(candidate_id, "discrimination", False, "constant or insufficiently varying scores")
+            _, frequencies = np.unique(scores, return_counts=True)
+            discrimination = 1 - int(frequencies.max()) / len(scores)
+            if float(np.var(scores)) <= config.min_variance or discrimination < config.min_discrimination:
+                log(candidate_id, "discrimination", False, "constant or insufficiently varying scores", discrimination=discrimination)
                 rejected += 1
                 continue
             duplicate = next((entry[0]["candidate_id"] for entry in kept
@@ -285,6 +301,22 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
             kept.append((record, scores))
             log(candidate_id, "selection", True, "policy-aligned, executable, varying and nonredundant")
             save_progress("constructing", kept=len(kept), rejected=rejected)
+        if config.drop_covered_parent:
+            drop = set()
+            for parent, parent_scores in kept:
+                children = [(child, scores) for child, scores in kept
+                            if child["parent_id"] == parent["candidate_id"]
+                            and catalog[child["evaluator_id"]].target == catalog[parent["evaluator_id"]].target]
+                if not children:
+                    continue
+                clauses = set().union(*(set(child["clause_ids"]) for child, _ in children))
+                failures_covered = np.logical_or.reduce([scores < 1 - config.weighting.tolerance for _, scores in children])
+                if (set(parent["clause_ids"]) <= clauses
+                        and np.all(failures_covered[parent_scores < 1 - config.weighting.tolerance])):
+                    drop.add(parent["candidate_id"])
+                    log(parent["candidate_id"], "covered_parent", False,
+                        "children cover parent clause bindings and observed error rows")
+            kept = [entry for entry in kept if entry[0]["candidate_id"] not in drop]
         if not kept:
             raise ValueError("no usable criteria; expand construction evidence or revise proposals")
         observed_categories = {sample.reference.category for sample in dataset.samples}
@@ -294,7 +326,14 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
             raise ValueError(f"insufficient coverage: targets={missing_targets}, categories={missing_categories}")
         matrix = np.column_stack([entry[1] for entry in kept]).tolist()
         rubric_ids = [entry[0]["candidate_id"] for entry in kept]
+        original_scores = {"sample_ids": sample_ids, "rubric_ids": rubric_ids, "scores": matrix}
         weighted = compute_weights(matrix, rubric_ids, sample_ids, config.weighting)
+        kept = [kept[index] for index in weighted["kept_indices"]]
+        matrix = np.column_stack([entry[1] for entry in kept]).tolist()
+        rubric_ids = [entry[0]["candidate_id"] for entry in kept]
+        missing_after_weights = set(config.required_targets) - {catalog[entry[0]["evaluator_id"]].target for entry in kept}
+        if missing_after_weights:
+            raise ValueError(f"insufficient coverage after weight adjustments: {sorted(missing_after_weights)}")
         fixture = dataset.is_fixture or service.is_mock or policy.is_fixture or taxonomy.is_fixture
         bank = RubricBank(version=config.version, policy_hash=policy.content_hash, taxonomy_hash=digest(taxonomy),
             rubric_source="rrd", is_fixture=fixture,
@@ -302,8 +341,9 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
             provenance={"algorithm": "global_reference_agreement_rrd_v1", "prompt_version": PROMPT_VERSION,
                         "construction_lock_hash": digest(lock), "dataset_hash": digest(dataset),
                         "model": service.model, "revision": service.revision, "is_mock": service.is_mock,
-                        "construction_query_ids": [sample.query.query_id for sample in dataset.samples],
+                        "teacher_identity": dataset.teacher_identity, "construction_query_ids": [sample.query.query_id for sample in dataset.samples],
                         "construction_text_hashes": [digest(sample.query.text) for sample in dataset.samples],
+                        "weight_adjustments": weighted["weight_adjustments"],
                         "weighting_method": weighted["method"], "weighting_config": config.weighting.model_dump(),
                         "missing_categories": missing_categories, "required_targets": config.required_targets,
                         "clause_bindings": {entry[0]["candidate_id"]: entry[0]["clause_ids"] for entry in kept},
@@ -312,7 +352,8 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
                            evaluator_id=entry[0]["evaluator_id"], target_field=catalog[entry[0]["evaluator_id"]].target,
                            weight=float(weight)) for entry, weight in zip(kept, weighted["weights"])])
         FrozenRubricProvider().validate(bank, policy, taxonomy)
-        write_json(output / "score_matrix.json", {"sample_ids": sample_ids, "rubric_ids": rubric_ids, "scores": matrix})
+        write_json(output / "score_matrix.json", {**original_scores,
+                   "retained_rubric_ids": rubric_ids, "retained_indices": weighted["kept_indices"]})
         write_json(output / "covariance.json", {key: weighted[key] for key in
                    ("rubric_ids", "covariance", "regularized_covariance", "eigenvalues", "condition_number")})
         write_json(output / "weights.json", weighted)
@@ -321,7 +362,8 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
         files = ["construction_lock.json", "construction_input.json", "candidate_log.jsonl", "filter_log.jsonl",
                  "score_matrix.json", "covariance.json", "weights.json", "rubric_bank.json", "model_calls.jsonl", "progress.json"]
         write_json(output / "construction_manifest.json", {"status": "complete", "is_fixture": fixture,
-                   "lock_hash": digest(lock), "bank_hash": bank.content_hash, "stop_reason": stop_reason,
+                   "lock_hash": digest(lock), "teacher_identity": dataset.teacher_identity, "bank_hash": bank.content_hash, "stop_reason": stop_reason,
+                   "weight_adjustments": weighted["weight_adjustments"],
                    "files_sha256": {name: hashlib.sha256((output / name).read_bytes()).hexdigest() for name in files}})
         return bank
     except Exception as error:

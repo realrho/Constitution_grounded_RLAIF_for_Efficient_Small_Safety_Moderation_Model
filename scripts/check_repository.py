@@ -76,7 +76,21 @@ def inspect(root: Path = ROOT) -> dict:
                 errors.append(f"{relative}: missing anchor: {target}")
     profiles = [(p, ExperimentConfig) for p in (root / "configs/experiments").glob("*.json") if p.name != "registry.json"]
     profiles += [(p, ServiceConfig if p.stem.endswith("_service") else ModelConfig) for p in (root / "configs/models").glob("*.json")]
-    profiles += [(root / "configs/rrd/default.json", ConstructionConfig), (root / "configs/mock.json", ExperimentConfig)]
+    profiles += [(p, ConstructionConfig) for p in (root / "configs/rrd").glob("*.json")]
+    profiles += [(root / "configs/mock.json", ExperimentConfig)]
+    for path in (root / "configs/experiments/campaign").glob("*.json"):
+        try:
+            template = json.loads(path.read_text())
+            if template["status"] != "recommended_unapproved_not_executable":
+                raise ValueError("campaign skeleton must remain non-executable")
+            config = template["experiment"].copy()
+            for key, value in (("learning_rate", 1e-5), ("max_steps", 1), ("max_budget_tokens", 1)):
+                if config[key] != "TBU":
+                    raise ValueError("campaign numeric decision unexpectedly filled: " + key)
+                config[key] = value  # Validate structure only; never emit an executable campaign.
+            ExperimentConfig.model_validate(config)
+        except (ValueError, KeyError) as error:
+            errors.append(f"{path.relative_to(root)}: {error}")
     for path, schema in profiles:
         try:
             schema.model_validate_json(path.read_text(encoding="utf-8"))

@@ -17,6 +17,18 @@ def macro_f1(expected: list[str], predicted: list[str], labels: Sequence[str]) -
     return sum(scores) / len(scores)
 
 
+def binary_decision_f1(expected: list[str], predicted: list[str]) -> float | None:
+    """Score allow/block Gold only; defer and invalid predictions remain errors.
+
+    Return None when there are no binary Gold decisions. Raise ValueError on
+    unaligned arrays. The legacy three-class metric is calculated independently.
+    """
+    if len(expected) != len(predicted):
+        raise ValueError("binary decisions must be aligned")
+    pairs = [(a, b) for a, b in zip(expected, predicted) if a in {"allow", "block"}]
+    return macro_f1([a for a, _ in pairs], [b for _, b in pairs], ["allow", "block"]) if pairs else None
+
+
 def evaluate_outputs(expected: list[ModerationOutput], predicted: list[ModerationOutput | None],
                      category_labels: list[str], *, clause_available: bool = True,
                      independent_defer_labels: bool = False) -> tuple[dict, dict]:
@@ -39,6 +51,7 @@ def evaluate_outputs(expected: list[ModerationOutput], predicted: list[Moderatio
     metrics = {
         "decision_accuracy": sum(a == b for a, b in zip(truth, decisions)) / n,
         "decision_macro_f1": macro_f1(truth, decisions, ["allow", "block", "defer"]),
+        "decision_binary_macro_f1": binary_decision_f1(truth, decisions),
         "category_accuracy": sum(p is not None and p.category == e.category for e, p in zip(expected, predicted)) / n,
         "category_macro_f1": macro_f1([e.category for e in expected], [p.category if p else "invalid" for p in predicted], category_labels),
         "under_block_all": under / n, "over_block_all": over / n,
@@ -51,6 +64,9 @@ def evaluate_outputs(expected: list[ModerationOutput], predicted: list[Moderatio
         "defer_precision": (sum(a == b == "defer" for a, b in zip(truth, decisions)) / defer_count
                             if independent_defer_labels and defer_count else None),
     }
+    for category in category_labels:
+        metrics["category_f1/" + category] = macro_f1(
+            [e.category for e in expected], [p.category if p else "invalid" for p in predicted], [category])
     scores = [field_scores(p, e) if p else {} for e, p in zip(expected, predicted)]
     for component in ("severity", "clause", "evidence", "exception", "escalation"):
         metrics[component + "_agreement"] = (sum(s.get(component, 0) for s in scores) / n
@@ -66,7 +82,7 @@ def evaluate_outputs(expected: list[ModerationOutput], predicted: list[Moderatio
         metrics[label + "_recall"] = true_positive / truth.count(label) if truth.count(label) else None
     if not independent_defer_labels:
         metrics["defer_precision"] = None
-    return metrics, {"all": n, "gold_block": harmful, "gold_allow": benign, "predicted_defer": defer_count,
+    return metrics, {"all": n, "binary_gold": harmful + benign, "excluded_gold_defer": truth.count("defer"), "gold_block": harmful, "gold_allow": benign, "predicted_defer": defer_count,
                      "answered": len(answered), "invalid": decisions.count("invalid")}
 
 

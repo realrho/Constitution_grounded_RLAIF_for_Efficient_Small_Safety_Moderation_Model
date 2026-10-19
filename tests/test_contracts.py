@@ -47,6 +47,20 @@ class ContractsTest(unittest.TestCase):
                     raw.update(decision=predicted, escalation_reason="unknown_term" if predicted == "defer" else "none")
                     self.assertEqual(scorer.evaluate(json.dumps(raw), reference).total, score)
 
+    def test_scalar_penalty_control_changes_only_penalty_terms(self) -> None:
+        """B3 remains unchanged; B3p applies the same exclusive penalties as structured reward."""
+        config = ExperimentConfig(reward_mode="scalar", scalar_penalties=True)
+        scorer = ReferenceReward(self.policy, self.taxonomy, self.bank, config)
+        for reference in self.references:
+            for decision in ("allow", "block", "defer"):
+                raw = reference.output.model_dump()
+                raw.update(decision=decision, escalation_reason="unknown_term" if decision == "defer" else "none")
+                value = json.dumps(raw)
+                base, penalized, structured = self.scorer("scalar").evaluate(value, reference), scorer.evaluate(value, reference), self.scorer().evaluate(value, reference)
+                self.assertEqual(penalized.components, base.components)
+                self.assertEqual(penalized.penalties, structured.penalties)
+                self.assertAlmostEqual(penalized.total, base.total - sum(structured.penalties.values()))
+
     def test_structured_penalties_are_exclusive(self) -> None:
         """Under-block penalty is applied once and traceable independently of component scores."""
         reference = self.references[0]

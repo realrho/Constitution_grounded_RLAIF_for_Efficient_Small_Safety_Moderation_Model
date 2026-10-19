@@ -30,6 +30,7 @@ def add_commands(subparsers) -> None:
             parser.add_argument("--queries", type=Path, required=True, help="Authoritative unlabeled query snapshot")
             parser.add_argument("--protocol", type=Path)
             parser.add_argument("--predictions", type=Path, required=True)
+            parser.add_argument("--strata", type=Path, help="Query-ID/stratum JSONL for descriptive scoring only")
         elif name == "rrd-build":
             for option in ("config", "dataset", "service"):
                 parser.add_argument("--" + option, type=Path, required=True)
@@ -51,6 +52,8 @@ def add_commands(subparsers) -> None:
             if name == "rrd-prepare":
                 parser.add_argument("--student", type=Path, required=True)
                 parser.add_argument("--samples-per-query", type=int, default=8)
+                parser.add_argument("--stage", choices=["teacher", "student", "all"], default="all")
+                parser.add_argument("--resume", action="store_true")
             else:
                 parser.add_argument("--rubrics", type=Path, required=True)
 
@@ -85,11 +88,16 @@ def run_command(args) -> bool:
         from .evaluation.gold import inspect_gold_release, require_final_protocol
         require_final_protocol(load_queries(args.queries), read_json(args.protocol) if args.protocol else None)
         gold = inspect_gold_release(args.gold, args.queries, policy, taxonomy)["records"]
-        score_predictions(gold,
-                          read_jsonl(args.predictions), policy, taxonomy, args.out)
+        strata = None
+        if args.strata:
+            rows = read_jsonl(args.strata)
+            strata = {row["query_id"]: row["stratum"] for row in rows}
+            if len(strata) != len(rows):
+                raise ValueError("duplicate stratum query ID")
+        score_predictions(gold, read_jsonl(args.predictions), policy, taxonomy, args.out, strata=strata)
     elif args.command == "rrd-prepare":
         prepare_construction(load_queries(args.queries), policy, taxonomy, service(args.teacher, "teacher"),
-            service(args.student, "student"), args.samples_per_query, args.seed, args.out)
+            service(args.student, "student"), args.samples_per_query, args.seed, args.out, stage=args.stage, resume=args.resume)
     elif args.command == "rrd-build":
         construct_bank(ConstructionDataset.model_validate(read_json(args.dataset)), policy, taxonomy,
             ConstructionConfig.model_validate(read_json(args.config)), service(args.service, "rrd"),

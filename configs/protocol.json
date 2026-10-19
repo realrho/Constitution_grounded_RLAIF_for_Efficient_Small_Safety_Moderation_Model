@@ -42,18 +42,29 @@
   "hardware_and_precision": "TBU",
   "checkpoint_selection": {
     "split": "validation",
-    "primary_metric": "decision_macro_f1",
+    "primary_metric": "decision_binary_macro_f1",
     "tie_break_rule": "TBU",
     "evaluation_interval": "TBU",
-    "early_stopping_rule": "TBU"
+    "early_stopping_rule": "TBU",
+    "metric_decision_status": "recommended_unapproved",
+    "metric_note": "Binary Gold allow/block only; predicted defer/invalid count as errors. Legacy three-class decision_macro_f1 remains secondary."
   },
-  "comparisons": [
-    "B3_vs_B2",
-    "B4_vs_B3",
-    "B3_vs_C1_compute_matched",
-    "B4_vs_C2",
-    "B4_vs_C3"
-  ],
+  "comparisons": {
+    "confirmatory": [
+      "B3_vs_B2",
+      "B3_vs_C1",
+      "B4_vs_B3p",
+      "B4_vs_B4_no_dynamic_cost_efficiency"
+    ],
+    "exploratory": [
+      "B4_vs_C2",
+      "B4_vs_C3",
+      "B0_vs_B2",
+      "B1_vs_B4",
+      "B4_vs_B5"
+    ],
+    "status": "recommended_unapproved"
+  },
   "shared_b2_checkpoint": "TBU",
   "shared_teacher_reference_hash": "TBU",
   "report_metrics": [
@@ -67,7 +78,9 @@
     "invalid_rate",
     "clause_agreement",
     "evidence_agreement",
-    "exception_agreement"
+    "exception_agreement",
+    "decision_binary_macro_f1",
+    "truncation_rate"
   ],
   "cost_accounting": [
     "teacher_calls_and_tokens",
@@ -80,7 +93,9 @@
     "seed_summary": "mean_and_sample_standard_deviation_with_seed_count",
     "paired_comparison_unit": "query_family",
     "paired_interval_method_and_replicates": "TBU",
-    "multiple_comparison_rule": "TBU"
+    "multiple_comparison_rule": "Holm_confirmatory_family",
+    "paired_interval_method": "query_family_paired_percentile_bootstrap",
+    "decision_status": "recommended_unapproved"
   },
   "test_access": "Freeze protocol and checkpoint selection before final test; never tune against test labels, including its challenge stratum.",
   "note": "Governance record, not an ExperimentConfig. Existing 10-step profiles are GPU smoke tests, not the main experiment.",
@@ -91,5 +106,7 @@
     "training_duration": "TBU",
     "selection_record": "TBU"
   },
-  "teacher_validation": "Fixed Qwen3.8-27B; shared validation Gold provides development evidence, not an independent final evaluation or approval gate."
+  "teacher_validation": "Fixed Qwen3.8-27B; shared validation Gold provides development evidence, not an independent final evaluation or approval gate.",
+  "budget_unit": "logical_sequence_token_passes_excluding_checkpoint_recomputation",
+  "budget_limitation": "Token-pass matching is a reproducible proxy; report actual GPU hours separately. C1 step estimate comes from measured B3 budget and C1 pilot tokens."
 }

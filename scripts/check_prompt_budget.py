@@ -55,6 +55,7 @@ def main() -> None:
     completion_limit = experiment.max_completion_length if experiment else profile.max_output_tokens
     report = {"model": profile.model, "revision": profile.revision, "policy_hash": policy.content_hash,
         "query_hash": digest([q.model_dump() for q in queries]), "queries": len(queries),
+        "p99_prompt_tokens": sorted(counts)[max(0, __import__("math").ceil(len(counts) * 0.99) - 1)],
         "max_prompt_tokens": max(counts), "min_prompt_tokens": min(counts), "prompt_limit": prompt_limit,
         "completion_limit": completion_limit, "model_capacity": capacity,
         "overflow_queries": sum(n > prompt_limit or capacity is not None and n + completion_limit > capacity for n in counts),

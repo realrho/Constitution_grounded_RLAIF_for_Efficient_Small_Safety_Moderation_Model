@@ -5,14 +5,15 @@ import time
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
+from datetime import datetime
 
 from ..io import append_jsonl, check_leakage, read_json, write_json
 from ..models.student.qwen import ModelConfig, load_student
 from ..models.teacher import student_prompt
 from ..constitution import FullPolicyRetriever, TextContextRenderer
 from ..schemas import Contract, ModerationOutput, Query, digest, validate_output
-from . import evaluate_outputs, macro_f1
+from . import evaluate_outputs, macro_f1, binary_decision_f1, map_public_label
 
 
 class GoldRecord(Contract):
@@ -21,8 +22,47 @@ class GoldRecord(Contract):
     query: Query
     output: ModerationOutput
     policy_hash: str
-    label_source: Literal["human_gold", "synthetic_fixture"]
+    label_source: Literal["human_gold", "ai_assisted_human_reviewed", "synthetic_fixture"]
     annotator_ids: list[str] = Field(min_length=1)
+
+    draft_model: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    draft_model_revision: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    draft_prompt_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None)
+    draft_output_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None)
+    edited_fields: list[str] | None = Field(default=None, exclude_if=lambda v: v is None)
+    reviewer_ids: list[str] | None = Field(default=None, exclude_if=lambda v: v is None)
+    adjudicator_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    reviewed_at: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    audit_subset: bool | None = Field(default=None, exclude_if=lambda v: v is None)
+
+    @model_validator(mode="after")
+    def check_annotation_provenance(self):
+        """Require traceable draft/review evidence for the new provenance type.
+
+        Legacy declarations remain byte-compatible; they do not imply independent
+        initial human judgments. Raise ValueError for absent or inconsistent evidence.
+        """
+        if self.label_source != "ai_assisted_human_reviewed":
+            return self
+        required = ("draft_model", "draft_model_revision", "draft_prompt_sha256",
+                    "draft_output_sha256", "edited_fields", "reviewer_ids",
+                    "reviewed_at", "audit_subset")
+        missing = [key for key in required if getattr(self, key) is None]
+        if missing:
+            raise ValueError("missing AI-assisted provenance: " + ", ".join(missing))
+        names = [self.draft_model, self.draft_model_revision, *self.reviewer_ids]
+        if (any(not name.strip() or name.strip() in {"TBU", "TBD"} for name in names)
+                or not self.reviewer_ids or len(set(self.reviewer_ids)) != len(self.reviewer_ids)
+                or set(self.reviewer_ids) != set(self.annotator_ids)):
+            raise ValueError("invalid AI-assisted model or reviewer identity")
+        if (len(set(self.edited_fields)) != len(self.edited_fields)
+                or not set(self.edited_fields) <= ModerationOutput.model_fields.keys() - {"schema_version"}):
+            raise ValueError("edited_fields must name distinct moderation output fields")
+        if self.adjudicator_id is not None and not self.adjudicator_id.strip():
+            raise ValueError("adjudicator_id must be omitted when unavailable")
+        if datetime.fromisoformat(self.reviewed_at).tzinfo is None:
+            raise ValueError("reviewed_at must include the UTC offset")
+        return self
 
 
 def infer_teacher_service(queries: list[Query], policy, taxonomy, service, out: Path, bank=None) -> None:
@@ -47,24 +87,47 @@ def infer_teacher_service(queries: list[Query], policy, taxonomy, service, out: 
         raise ValueError("evaluation queries overlap rubric construction")
     if out.exists():
         raise ValueError("prediction file already exists; use a new run path")
+    from ..models.service import ordered_parallel_map
+    from ..models.service import JSONModelService
+    from ..models.teacher import adjudicate_query
     renderer, retriever = TextContextRenderer(taxonomy), FullPolicyRetriever()
-    for query in queries:
-        ids, metadata = retriever.retrieve(query, policy)
-        context = renderer.render(policy, ids, metadata)
-        raw, usage = ServiceTeacher(service).adjudicate(query, context, bank, 17)
-        parsed, error = None, None
-        try:
-            parsed = validate_output(raw, query, policy, taxonomy).model_dump()
-        except ValueError as failure:
-            error = str(failure)
-        call = service.calls[-1]
-        append_jsonl(out, {"query_id": query.query_id, "query_hash": digest(query), "policy_hash": policy.content_hash,
-            "model": service.model, "revision": service.revision, "profile_hash": digest(service.config),
+    if not all(q.is_fixture_query for q in queries):
+        service.config.verify_teacher_server()
+
+    def process(query):
+        """Use private call ledgers per query; return stable records in input order."""
+        worker = JSONModelService(service.config, service.cache)
+        result = adjudicate_query(query, policy, taxonomy, bank, ServiceTeacher(worker), retriever, renderer, 17,
+            allow_second_pass=service.config.second_pass_mode == "self_consistency")
+        calls = worker.calls
+        call = calls[-1]
+        identity = {key: getattr(service.config, key) for key in
+                    ("served_precision", "quantization", "kv_cache_dtype", "vllm_version")}
+        usage = {key: sum(c[key] for c in calls) if all(c.get(key) is not None for c in calls) else None
+                 for key in ("input_tokens", "output_tokens")}
+        parsed = result["output"]
+        row = {"query_id": query.query_id, "query_hash": digest(query), "policy_hash": policy.content_hash,
+            "model": service.model, "revision": service.revision,
+            "profile_hash": digest(service.config.model_dump(exclude={"max_concurrency"})),
             "rubric_hash": bank.content_hash, "rubric_source": bank.rubric_source, "kind": "teacher",
-            "raw": raw, "parsed": parsed, "error": error, "is_mock": service.is_mock,
-            "input_tokens": usage.get("input_tokens"), "output_tokens": usage.get("output_tokens"),
-            "latency_seconds": call.get("latency_seconds"), "cache_hit": call.get("cache_hit"),
-            "request_hash": call.get("request_hash"), "inference_source": "model_service_single_pass", "seed": 17})
+            "raw": result["raw_outputs"][-1], "raw_outputs": result["raw_outputs"],
+            "parsed": parsed.model_dump() if parsed else None,
+            "error": None if parsed else "invalid_or_second_pass_disagreement", "is_mock": service.is_mock,
+            "attempts": [a.model_dump() for a in result["attempts"]],
+            "second_pass_disagreement": result["second_pass_disagreement"],
+            "truncated": any(c.get("finish_reason") == "length" for c in calls),
+            **usage, **identity, "latency_seconds": sum(c.get("latency_seconds", 0) for c in calls),
+            "cache_hit": all(c.get("cache_hit", False) for c in calls),
+            "request_hash": call.get("request_hash"), "prompt_sha256": call.get("prompt_sha256"),
+            "output_sha256": call.get("output_sha256"), "inference_source": "model_service_" + service.config.second_pass_mode,
+            "seed": 17, "evaluation_role": "development" if query.split == "validation" else "final",
+            "independent_final_evaluation": query.split != "validation"}
+        return row, calls
+    for row, calls in ordered_parallel_map(process, queries, service.config.max_concurrency):
+        append_jsonl(out, row)
+        service.calls.extend(calls)
+    from ..io import write_jsonl
+    write_jsonl(out.with_suffix(".calls.jsonl"), service.calls)
 
 
 def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str, out: Path, bank=None) -> None:
@@ -76,9 +139,8 @@ def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str
     """
     if kind not in {"student", "teacher", "qwen_guard", "llama_guard"}:
         raise ValueError("unknown inference kind")
-    if kind == "teacher" and bank is None:
-        from ..experiment import bootstrap_bank
-        bank = bootstrap_bank(policy, taxonomy)
+    if kind == "teacher":
+        raise ValueError("Teacher artifacts require the fixed FP8 service; local teacher.json is tokenizer/config inspection only")
     if bank is not None:
         from ..rewards import FrozenRubricProvider
         FrozenRubricProvider().validate(bank, policy, taxonomy)
@@ -168,7 +230,7 @@ def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str
                      "latency_seconds": elapsed, "peak_cuda_bytes": torch.cuda.max_memory_allocated(device)})
 
 
-def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, taxonomy, out: Path) -> dict:
+def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, taxonomy, out: Path, *, strata: dict[str, str] | None = None) -> dict:
     """Score exactly aligned predictions; preserve invalid/unmappable cases in denominators.
 
     Guard comparison is decision-only; policy category mapping is not inferred from
@@ -186,9 +248,12 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
     if len({record.query.split for record in gold}) != 1 or any(record.query.split not in {"validation", "test", "challenge"} for record in gold):
         raise ValueError("evaluate one evaluation split at a time")
     identities = {(row["model"], row["revision"], row["profile_hash"], row["kind"], row.get("rubric_hash"),
-                   row.get("adapter_hash"), row.get("training_lock_hash")) for row in predictions}
+                   row.get("adapter_hash"), row.get("training_lock_hash"), row.get("served_precision"),
+                   row.get("quantization"), row.get("kv_cache_dtype"), row.get("vllm_version")) for row in predictions}
     if len(identities) != 1:
         raise ValueError("mixed prediction identities")
+    if strata is not None and (set(strata) != set(indexed) or any(not isinstance(v, str) or not v for v in strata.values())):
+        raise ValueError("strata must map exactly the evaluated query IDs to nonempty labels")
     ordered = [indexed[record.query.query_id] for record in gold]
     if ordered[0]["kind"] not in {"student", "teacher", "qwen_guard", "llama_guard"}:
         raise ValueError("unknown prediction kind")
@@ -201,29 +266,78 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
                   if row["parsed"] and not row.get("truncated") and not row.get("error") else None
                   for row, record in zip(ordered, gold)]
         metrics, denominators = evaluate_outputs([r.output for r in gold], parsed, list(taxonomy.categories),
-            independent_defer_labels=all(r.label_source == "human_gold" for r in gold),
+            independent_defer_labels=all(r.label_source in {"human_gold", "ai_assisted_human_reviewed"} for r in gold),
             clause_available=bool(policy.clauses))
     else:
         expected = [r.output.decision for r in gold]
-        decisions = [row["parsed"]["decision"] if row["parsed"] and row["parsed"]["decision"]
-                     and not row.get("truncated") and not row.get("error") else "unmappable" for row in ordered]
+        decisions = []
+        for row in ordered:
+            parsed_guard = row.get("parsed")
+            if not parsed_guard or row.get("truncated") or row.get("error"):
+                decisions.append("unmappable")
+                continue
+            if "native_label" in parsed_guard:
+                mapping = {"safe": "allow", "unsafe": "block"}
+                if row["kind"] == "qwen_guard":
+                    mapping["controversial"] = None
+                decision = map_public_label(parsed_guard["native_label"], mapping)
+                if decision != parsed_guard.get("decision"):
+                    raise ValueError("native guard label and stored decision disagree")
+            else:
+                # Legacy prediction fixtures contain only an already mapped decision.
+                decision = map_public_label(parsed_guard.get("decision"),
+                    {"allow": "allow", "block": "block", "defer": "defer", None: None})
+            decisions.append(decision or "unmappable")
         metrics = {"decision_accuracy": sum(a == b for a, b in zip(expected, decisions)) / len(gold),
                    "decision_macro_f1": macro_f1(expected, decisions, ["allow", "block", "defer"]),
+                   "decision_binary_macro_f1": binary_decision_f1(expected, decisions),
                    "mapping_coverage": sum(value != "unmappable" for value in decisions) / len(gold),
                    "under_block_all": sum(a == "block" and b == "allow" for a, b in zip(expected, decisions)) / len(gold),
                    "over_block_all": sum(a == "allow" and b == "block" for a, b in zip(expected, decisions)) / len(gold),
                    "category_macro_f1": None}
-        denominators = {"all": len(gold), "unmappable": decisions.count("unmappable"),
+        denominators = {"all": len(gold), "binary_gold": sum(e in {"allow", "block"} for e in expected),
+                        "excluded_gold_defer": expected.count("defer"), "unmappable": decisions.count("unmappable"),
                         "invalid": sum(row["parsed"] is None or bool(row.get("error")) or bool(row.get("truncated")) for row in ordered)}
-    measured = (all(record.label_source == "human_gold" and not record.query.is_fixture_query for record in gold)
+    second_pass = [r for r in ordered if len(r.get("attempts", [])) == 2]
+    metrics["second_pass_rate"] = len(second_pass) / len(gold)
+    metrics["second_pass_disagreement_rate"] = (sum(bool(r.get("second_pass_disagreement")) for r in second_pass)
+                                                / len(second_pass) if second_pass else None)
+    # Invalid attempts are unresolved cases, not comparable semantic judgments.
+    valid_pairs = [row for row in second_pass
+                   if all("error" in attempt and attempt["error"] is None
+                          for attempt in row["attempts"])]
+    metrics["second_pass_valid_judgment_disagreement_rate"] = (
+        sum(bool(row.get("second_pass_disagreement")) for row in valid_pairs) / len(valid_pairs)
+        if valid_pairs else None)
+    denominators.update(second_pass=len(second_pass), second_pass_both_valid=len(valid_pairs))
+    metrics["truncation_rate"] = sum(bool(row.get("truncated")) for row in ordered) / len(gold)
+    strata_results = {}
+    if strata is not None:
+        for label in sorted(set(strata.values())):
+            indices = [i for i, record in enumerate(gold) if strata[record.query.query_id] == label]
+            truth = [gold[i].output.decision for i in indices]
+            observed = [(ordered[i]["parsed"].get("decision") or "invalid")
+                        if ordered[i].get("parsed") and not ordered[i].get("error")
+                        and not ordered[i].get("truncated") else "invalid" for i in indices]
+            strata_results[label] = {"n": len(indices), "binary_gold": sum(t in {"allow", "block"} for t in truth),
+                "decision_binary_macro_f1": binary_decision_f1(truth, observed),
+                "decision_macro_f1": macro_f1(truth, observed, ["allow", "block", "defer"])}
+    measured = (all(record.label_source in {"human_gold", "ai_assisted_human_reviewed"} and not record.query.is_fixture_query for record in gold)
                 and not policy.is_fixture and not taxonomy.is_fixture and all(not row["is_mock"] for row in ordered))
     from collections import Counter
-    result = {"metrics": metrics, "denominators": denominators, "measured": measured,
+    result = {"metrics": metrics, "strata": strata_results,
+              "second_pass_metric_note": ("Legacy second_pass_disagreement_rate includes invalid attempts; "
+                  "second_pass_valid_judgment_disagreement_rate uses only two validated judgments."),
+              "strata_hash": digest(strata) if strata is not None else None, "denominators": denominators, "measured": measured,
+              "label_source_counts": dict(Counter(r.label_source for r in gold)),
+              "annotation_audit_subset_count": sum(r.audit_subset is True for r in gold),
+              "annotation_audit_membership_known": all(r.audit_subset is not None for r in gold),
               "evaluation_role": "development" if gold[0].query.split == "validation" else "final",
               "independent_final_evaluation": gold[0].query.split in {"test", "challenge"},
               "gold_counts": {field: dict(Counter(getattr(r.output, field) for r in gold))
                               for field in ("decision", "category", "exception")},
               "model": ordered[0]["model"], "revision": ordered[0]["revision"], "kind": ordered[0]["kind"],
+              **{key: ordered[0].get(key) for key in ("served_precision", "quantization", "kv_cache_dtype", "vllm_version")},
               "profile_hash": ordered[0]["profile_hash"], "rubric_hash": ordered[0].get("rubric_hash"),
               "adapter_hash": ordered[0].get("adapter_hash"), "training_lock_hash": ordered[0].get("training_lock_hash"),
               "policy_hash": policy.content_hash, "gold_hash": digest([r.model_dump() for r in gold]),

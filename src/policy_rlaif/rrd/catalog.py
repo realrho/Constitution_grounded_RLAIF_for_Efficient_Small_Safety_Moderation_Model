@@ -24,13 +24,15 @@ def _label_match(field: str, label: str) -> Callable:
     return score
 
 
-def _set_direction(field: str, direction: str) -> Callable:
+def _set_direction(field: str, direction: str, *, legacy_empty: bool = False) -> Callable:
     """Return precision/recall on clause IDs or Unicode evidence positions."""
     def score(candidate: ModerationOutput, reference: ModerationOutput) -> float:
-        """Return directional overlap; an empty denominator is vacuously satisfied."""
+        """Return directional overlap; omission of nonempty reference evidence scores zero."""
         from ..rewards import evidence_positions
         predicted = set(candidate.policy_clause_ids) if field == "clause" else evidence_positions(candidate)
         expected = set(reference.policy_clause_ids) if field == "clause" else evidence_positions(reference)
+        if not predicted and expected and not legacy_empty:
+            return 0.0
         denominator = predicted if direction == "precision" else expected
         return len(predicted & expected) / len(denominator) if denominator else 1.0
     return score
@@ -70,5 +72,10 @@ def evaluator_catalog(policy: PolicySnapshot, taxonomy: Taxonomy) -> dict[str, E
         for direction in ("precision", "recall"):
             catalog[f"{field}.{direction}.v2"] = Evaluator(
                 field, f"{direction} of {'cited clause IDs' if field == 'clause' else 'Unicode evidence positions'} "
-                "against the reference; empty denominator scores 1.", _set_direction(field, direction))
+                "against the reference; legacy v2 empty denominator scores 1.",
+                _set_direction(field, direction, legacy_empty=True))
+            catalog[f"{field}.{direction}.v3"] = Evaluator(
+                field, f"{direction} of {'cited clause IDs' if field == 'clause' else 'Unicode evidence positions'} "
+                "against the reference; empty prediction with nonempty reference scores 0; both empty score 1.",
+                _set_direction(field, direction))
     return catalog

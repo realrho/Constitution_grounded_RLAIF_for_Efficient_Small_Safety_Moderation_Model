@@ -76,3 +76,53 @@ class EvaluationArtifactTest(unittest.TestCase):
         self.assertEqual(len(bank.rubrics), 7)
         self.assertAlmostEqual(sum(r.weight for r in bank.rubrics), 1)
         self.assertEqual(bank.content_hash, bootstrap_bank(self.policy, self.taxonomy).content_hash)
+
+    def test_binary_metric_preserves_errors_and_legacy_three_class_values(self):
+        """Binary Gold excludes Gold defer, never predicted defer or invalid outputs."""
+        from policy_rlaif.evaluation import binary_decision_f1, macro_f1
+        self.assertEqual(binary_decision_f1(["allow", "block"], ["allow", "block"]), 1)
+        self.assertAlmostEqual(binary_decision_f1(["allow", "block"], ["allow", "defer"]), 0.5)
+        self.assertAlmostEqual(macro_f1(["allow", "block"], ["allow", "block"],
+                                      ["allow", "block", "defer"]), 2 / 3)
+        self.assertIsNone(binary_decision_f1(["defer"], ["allow"]))
+        self.assertEqual(binary_decision_f1(["allow", "block", "defer"],
+                                           ["allow", "block", "allow"]), 1)
+
+    def test_native_guard_mapping_and_strata_are_explicit(self):
+        """Unmappable native labels remain errors and stratum IDs must exactly align."""
+        self.predictions[0]["parsed"] = {"native_label": "safe", "decision": "allow"}
+        self.predictions[1]["parsed"] = {"native_label": "controversial", "decision": None}
+        with tempfile.TemporaryDirectory() as folder:
+            result = score_predictions(self.gold, self.predictions, self.policy, self.taxonomy,
+                Path(folder) / "metric.json", strata={"q0": "first", "q1": "second"})
+            self.assertEqual(result["strata"]["second"]["decision_binary_macro_f1"], 0)
+            self.assertEqual(result["denominators"]["binary_gold"], 2)
+            with self.assertRaisesRegex(ValueError, "strata"):
+                score_predictions(self.gold, self.predictions, self.policy, self.taxonomy,
+                    Path(folder) / "bad.json", strata={"q0": "first"})
+
+
+    def test_second_pass_invalid_attempts_are_not_valid_judgment_disagreements(self):
+        """Keep legacy nonagreement while distinguishing comparable valid judgment pairs."""
+        for row in self.predictions:
+            row.update(attempts=[{"error": None}, {"error": None}],
+                       second_pass_disagreement=False)
+        self.predictions[0].update(attempts=[{"error": "evidence mismatch"}, {"error": None}],
+                                   second_pass_disagreement=True)
+        with tempfile.TemporaryDirectory() as folder:
+            result = score_predictions(self.gold, self.predictions, self.policy, self.taxonomy,
+                                       Path(folder) / "metrics.json")
+        self.assertEqual(result["metrics"]["second_pass_disagreement_rate"], .5)
+        self.assertEqual(result["metrics"]["second_pass_valid_judgment_disagreement_rate"], 0)
+        self.assertEqual(result["denominators"]["second_pass_both_valid"], 1)
+
+    def test_second_pass_without_valid_pairs_has_no_semantic_disagreement_estimate(self):
+        """An invalid pair cannot be interpreted as either agreement or disagreement."""
+        for row in self.predictions:
+            row.update(attempts=[{"error": "invalid"}, {"error": None}],
+                       second_pass_disagreement=True)
+        with tempfile.TemporaryDirectory() as folder:
+            result = score_predictions(self.gold, self.predictions, self.policy, self.taxonomy,
+                                       Path(folder) / "metrics.json")
+        self.assertIsNone(result["metrics"]["second_pass_valid_judgment_disagreement_rate"])
+        self.assertEqual(result["denominators"]["second_pass_both_valid"], 0)

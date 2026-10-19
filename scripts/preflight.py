@@ -16,7 +16,8 @@ from policy_rlaif.constitution.validation import validate_bundle
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def inspect_settings(root: Path, stage: str, *, purpose: str = "smoke") -> dict:
+def inspect_settings(root: Path, stage: str, *, purpose: str = "smoke", environment_path: Path | None = None,
+                     service_paths: dict[str, Path] | None = None) -> dict:
     """Return missing settings and local facts for construction, sft, or rl.
 
     Args: root: repository directory; stage: desired execution stage;
@@ -24,7 +25,7 @@ def inspect_settings(root: Path, stage: str, *, purpose: str = "smoke") -> dict:
     Returns: JSON-compatible report. IO/config errors become actionable issues.
     """
     issues = []
-    environment = json.loads((root / "configs/environment.json").read_text(encoding="utf-8"))
+    environment = json.loads((environment_path or root / "configs/environment.json").read_text(encoding="utf-8"))
     required = ["ssh_host", "ssh_user", "remote_repository", "python_executable", "gpu_type", "gpu_count", "policy_review"]
     required += ["rubric_queries", "other_split_queries"] if stage == "construction" else ["train_queries"]
     for key in required:
@@ -40,13 +41,15 @@ def inspect_settings(root: Path, stage: str, *, purpose: str = "smoke") -> dict:
     profiles = (["teacher_service", "student_service"] if stage == "construction"
                 else ["student" if stage == "sft" else "student_b2"])
     for name in profiles:
-        path = root / "configs/models" / f"{name}.json"
+        path = (service_paths or {}).get(name, root / "configs/models" / f"{name}.json")
         try:
             schema = ServiceConfig if name.endswith("_service") else ModelConfig
             profile = schema.model_validate_json(path.read_text(encoding="utf-8"))
             profile.validate_ready()
+            if name == "teacher_service":
+                profile.teacher_identity()
         except (ValueError, OSError) as error:
-            issues.append(f"{path.relative_to(root)}: {error}")
+            issues.append(f"{path}: {error}")
     protocol = {}
     try:
         protocol = json.loads((root / "configs/protocol.json").read_text(encoding="utf-8"))
@@ -107,8 +110,13 @@ def main() -> None:
     parser.add_argument("--stage", choices=("construction", "sft", "rl"), default="construction")
     parser.add_argument("--require-ready", action="store_true")
     parser.add_argument("--purpose", choices=("smoke", "campaign"), default="smoke")
+    parser.add_argument("--environment", type=Path)
+    parser.add_argument("--teacher-service", type=Path)
+    parser.add_argument("--student-service", type=Path)
     args = parser.parse_args()
-    report = inspect_settings(ROOT, args.stage, purpose=args.purpose)
+    report = inspect_settings(ROOT, args.stage, purpose=args.purpose, environment_path=args.environment,
+        service_paths={key: value for key, value in {"teacher_service": args.teacher_service,
+                       "student_service": args.student_service}.items() if value is not None})
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if args.require_ready and report["issues"]:
         raise SystemExit(2)

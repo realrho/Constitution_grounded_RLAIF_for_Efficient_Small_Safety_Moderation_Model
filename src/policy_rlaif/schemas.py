@@ -191,6 +191,10 @@ class TeacherAttempt(Contract):
     input_tokens: int | None = Field(default=None, ge=0)
     output_tokens: int | None = Field(default=None, ge=0)
     error: str | None = None
+    seed: int | None = Field(default=None, exclude_if=lambda v: v is None)
+    temperature: float | None = Field(default=None, exclude_if=lambda v: v is None)
+    prompt_sha256: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    output_sha256: str | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class AIReference(Contract):
@@ -205,6 +209,10 @@ class AIReference(Contract):
     taxonomy_hash: str
     teacher_model: str
     teacher_revision: str
+    served_precision: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    quantization: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    kv_cache_dtype: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    vllm_version: str | None = Field(default=None, exclude_if=lambda v: v is None)
     prompt_version: str
     seed: int
     attempts: list[TeacherAttempt]
@@ -233,7 +241,12 @@ class ExperimentConfig(Contract):
     max_attempted_groups: int = Field(default=12, ge=1)
     uniform_fraction: float = Field(default=0.25, ge=0, le=1)
     variance_threshold: float = Field(default=1e-8, ge=0)
+    cap_policy: Literal["raise", "fill_uniform"] = "raise"
+    informative_rule: Literal["variance", "range"] = "variance"
+    informative_threshold: float | None = Field(default=None, ge=0)
+    max_budget_tokens: int | None = Field(default=None, ge=1)
     reward_mode: Literal["scalar", "structured"] = "structured"
+    scalar_penalties: bool = False
     rubric_source_required: Literal["manual", "rrd"] | None = None
     rubric_weighting: Literal["bank", "uniform"] = "bank"
     reference_rubric_hash: str | None = None

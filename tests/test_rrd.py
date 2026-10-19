@@ -87,6 +87,48 @@ class RRDTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "negative"):
             compute_weights(matrix, ["a", "b"], list("abcd"), WeightingConfig())
 
+    def test_corrected_empty_precision_is_versioned(self):
+        """Omitting reference evidence scores zero in v3; frozen v2 remains reproducible."""
+        from policy_rlaif.rrd.catalog import evaluator_catalog, _set_direction
+        candidate = self.dataset.samples[0].reference
+        reference = candidate.model_copy(update={"policy_clause_ids": ["FIX-1"]})
+        self.assertEqual(_set_direction("clause", "precision")(candidate, reference), 0)
+        self.assertEqual(_set_direction("clause", "precision")(candidate, candidate), 1)
+        catalog = evaluator_catalog(self.policy, self.taxonomy)
+        self.assertEqual(catalog["clause.precision.v2"].score(candidate, reference), 1)
+        self.assertEqual(catalog["clause.precision.v3"].score(candidate, reference), 0)
+
+    def test_negative_weight_removal_and_rare_weight_cap_are_audited(self):
+        """Correlated removal is deterministic; shrinkage/caps reduce rare-score dominance."""
+        matrix = [[0, 0], [0.1, 0.4], [0.2, 0.8], [0.3, 0.9]]
+        config = WeightingConfig(negative_weight_rule="drop_correlated")
+        result = compute_weights(matrix, ["a", "b"], list("abcd"), config)
+        self.assertEqual(result, compute_weights(matrix, ["a", "b"], list("abcd"), config))
+        self.assertEqual(result["weight_adjustments"][0]["action"], "drop_correlated")
+        self.assertEqual(result["weights"], [1.0])
+        # Exactly independent Bernoulli marginals: p=0.5 and p=0.01.
+        scores = [[a, b] for a in [0, 1] for b in [0] * 99 + [1]]
+        ids = [str(i) for i in range(len(scores))]
+        old = compute_weights(scores, ["common", "rare"], ids, WeightingConfig(ridge=0))
+        np.testing.assert_allclose(old["weights"], [0.166, 0.834], atol=0.001)
+        new = compute_weights(scores, ["common", "rare"], ids,
+            WeightingConfig(covariance_shrinkage=0.1, max_weight=0.6))
+        np.testing.assert_allclose(new["weights"], [0.4, 0.6], atol=1e-8)
+        self.assertEqual(new["weight_adjustments"][-1]["action"], "weight_cap")
+
+    def test_new_construction_preserves_coverage_and_score_identity(self):
+        """The new options build a finite fixture bank and retain an auditable input matrix."""
+        config = self.config.model_copy(update={"min_discrimination": 0.1,
+            "drop_covered_parent": True, "corrected_set_evaluators": True,
+            "weighting": WeightingConfig(covariance_shrinkage=0.1, negative_weight_rule="drop_correlated")})
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            bank = construct_bank(self.dataset, self.policy, self.taxonomy, config, ScriptedService(), output)
+            matrix, weights = read_json(output / "score_matrix.json"), read_json(output / "weights.json")
+            self.assertEqual(weights["score_hash"], digest({k: matrix[k] for k in ("scores", "rubric_ids", "sample_ids")}))
+            self.assertEqual(set(r.target_field for r in bank.rubrics), set(config.required_targets))
+            self.assertIn("weight_adjustments", read_json(output / "construction_manifest.json"))
+
     def test_build_resume_and_tampering(self):
         """Fixture construction retains provenance, finite weights and tamper-evident artifacts."""
         with tempfile.TemporaryDirectory() as directory:

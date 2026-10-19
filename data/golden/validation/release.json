@@ -42,5 +42,26 @@
     "queries_sha256": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
     "labels_sha256": "6cd1f016599812830eb3956c5aaa209b5649583dec9a73f12d10d42d56b0d85c",
     "original_status": "human_reviewed"
+  },
+  "draft_provenance": {
+    "status": "unavailable_in_source",
+    "missing_fields": [
+      "initial_draft_model",
+      "initial_draft_model_revision",
+      "initial_draft_prompt_sha256",
+      "initial_draft_output_sha256",
+      "initial_generation_parameters"
+    ],
+    "owner_confirmation_recorded_at": "2026-10-19T15:15:00.447614+00:00",
+    "note": "The research owner confirmed that historical generation records are unavailable. Retain the existing AI-assisted human-reviewed answers with this limitation; no initial model, prompt, or sampling identity is inferred.",
+    "retained_merged_answer_file": "astra_golden_set_final/validation.final.drafts.jsonl",
+    "retained_merged_answer_sha256": "ba022b46cca6f0b3395f6070461f6ecc60df3d28268fa4ac42bd66496992d4d2",
+    "retained_file_is_initial_ai_draft": false
+  },
+  "audit": {
+    "subset_size": 0,
+    "agreement_summary": null,
+    "status": "not_performed",
+    "note": "No independent initial human judgments are documented."
   }
 }

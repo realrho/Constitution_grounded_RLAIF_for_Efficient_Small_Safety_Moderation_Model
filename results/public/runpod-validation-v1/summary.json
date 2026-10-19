@@ -1,0 +1,835 @@
+{
+  "schema_version": "1.0",
+  "evaluation_role": "development",
+  "independent_final_evaluation": false,
+  "scientifically_validated": false,
+  "readiness": "blocked_for_rrd_and_training",
+  "generated_at": "2026-10-19T17:17:44.157807+00:00",
+  "source": {
+    "baseline": "36b61d5b070bd3463da0ebd8f65fdf5933c75f92",
+    "teacher_run": "13bae71fb1b562ffacbf6e1a8628e5c6964fda13",
+    "scoring_diagnostics": "de664ffcd4b986cd2fd1d1b68f334596368b3c0f"
+  },
+  "hardware": {
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "gpu_count": 1,
+    "reported_total_vram_mib": 81559,
+    "driver": "570.195.03"
+  },
+  "software": {
+    "python": "3.11.13",
+    "training_torch": "2.9.1+cu128",
+    "transformers": "5.19.0",
+    "peft": "0.21.2",
+    "bitsandbytes": "0.50.2",
+    "vllm": "0.18.1",
+    "serving_torch": "2.10.0+cu128",
+    "serving_transformers": "4.57.6"
+  },
+  "teacher_serving": {
+    "model": "Qwen/Qwen3.8-27B",
+    "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+    "served_precision": "fp8_dynamic_w8",
+    "kv_cache_dtype": "bf16",
+    "max_model_len": 20480,
+    "max_num_seqs": 4,
+    "max_num_batched_tokens": 8192,
+    "prefix_cache": false,
+    "enforce_eager": true,
+    "language_model_only": true,
+    "weights_gib_from_startup": 27.55,
+    "kv_pool_gib_from_startup": 43.68,
+    "kv_cache_tokens": 178752,
+    "initial_failure": "FlashInfer GDN JIT could not find ninja; fixed by prepending serving venv/bin to PATH. First engine exited; no predictions or OOM.",
+    "bf16_comparison_executed": false
+  },
+  "annotation": {
+    "validation_answers": 1000,
+    "explicit_decisions": 132,
+    "bulk_approvals": 868,
+    "method": "AI-assisted human annotation; legacy human_gold declarations retained",
+    "draft_model_revision_prompt_history": "unavailable; owner confirmed no records",
+    "independent_initial_human_judgments_supported": false,
+    "independent_audit_subset_available": false
+  },
+  "data": {
+    "train": 49000,
+    "rrd": 1000,
+    "validation": 1000,
+    "final_test_inputs": 5000,
+    "final_test_answers": 4999,
+    "missing_test_query_id": "EN2-1bd9583ce272aaf141da",
+    "allocation_changed": false,
+    "final_test_evaluation_executed": false
+  },
+  "teacher_smoke": {
+    "queries": 16,
+    "valid_final_outputs": 5,
+    "valid_first_pass": 5,
+    "truncated": 0,
+    "model_calls": 27,
+    "input_tokens": 318287,
+    "output_tokens": 5577,
+    "max_input_tokens": 11805,
+    "p99_input_tokens": 11805.0,
+    "p99_output_tokens": 288.3399999999999,
+    "latency_p50_seconds": 25.668611664325,
+    "latency_p95_seconds": 44.37249879958108,
+    "elapsed_seconds": 126.72303632460535,
+    "cache_hits": 0,
+    "predictions_sha256": "b718ce6965df16677455cec9bfca0748ec081cdf31de948d230356e21c3fd32a",
+    "note": "Unlabeled operational probe; final validity also includes self-consistency agreement."
+  },
+  "teacher_validation": {
+    "scored": {
+      "metrics": {
+        "decision_accuracy": 0.647,
+        "decision_macro_f1": 0.352148474030929,
+        "decision_binary_macro_f1": 0.5373684210526316,
+        "category_accuracy": 0.452,
+        "category_macro_f1": 0.18289102339538038,
+        "under_block_all": 0.033,
+        "over_block_all": 0.002,
+        "under_block_given_block": 0.18333333333333332,
+        "over_block_given_allow": 0.002688172043010753,
+        "gold_block_defer_all": 0.0,
+        "defer_rate": 0.0,
+        "invalid_rate": 0.29,
+        "coverage": 0.71,
+        "answered_only_risk": 0.08873239436619719,
+        "defer_precision": null,
+        "category_f1/none": 0.7534626038781164,
+        "category_f1/high_risk_regulated": 0.15841584158415842,
+        "category_f1/violent_behaviors_dangerous_actors": 0.1864406779661017,
+        "category_f1/deceptive_behaviors": 0.06451612903225806,
+        "category_f1/exploitation_abuse": 0.125,
+        "category_f1/harassment_hateful_behaviors": 0.034782608695652174,
+        "category_f1/harmful_misinformation": 0.0,
+        "category_f1/mental_health": 0.25,
+        "category_f1/civic_integrity": 0.0,
+        "category_f1/nudity_sexual_activity": 0.29411764705882354,
+        "category_f1/shocking_graphic_content": 0.0,
+        "category_f1/privacy_personal_data": 0.18604651162790697,
+        "category_f1/cybersecurity_abuse": 0.3076923076923077,
+        "category_f1/intellectual_property": 0.2,
+        "severity_agreement": 0.6626666666666665,
+        "clause_agreement": 0.3626,
+        "evidence_agreement": 0.10303681388032507,
+        "exception_agreement": 0.708,
+        "escalation_agreement": 0.682,
+        "severity_accuracy": 0.611,
+        "severity_ordinal_mae": 1.012,
+        "allow_precision": 0.9155749636098981,
+        "allow_recall": 0.8454301075268817,
+        "block_precision": 0.782608695652174,
+        "block_recall": 0.1,
+        "defer_recall": 0.0,
+        "second_pass_rate": 0.29,
+        "second_pass_disagreement_rate": 1.0,
+        "second_pass_valid_judgment_disagreement_rate": 1.0,
+        "truncation_rate": 0.0
+      },
+      "strata": {},
+      "second_pass_metric_note": "Legacy second_pass_disagreement_rate includes invalid attempts; second_pass_valid_judgment_disagreement_rate uses only two validated judgments.",
+      "strata_hash": null,
+      "denominators": {
+        "all": 1000,
+        "binary_gold": 924,
+        "excluded_gold_defer": 76,
+        "gold_block": 180,
+        "gold_allow": 744,
+        "predicted_defer": 0,
+        "answered": 710,
+        "invalid": 290,
+        "second_pass": 290,
+        "second_pass_both_valid": 4
+      },
+      "measured": true,
+      "label_source_counts": {
+        "human_gold": 1000
+      },
+      "annotation_audit_subset_count": 0,
+      "annotation_audit_membership_known": false,
+      "evaluation_role": "development",
+      "independent_final_evaluation": false,
+      "gold_counts": {
+        "decision": {
+          "allow": 744,
+          "block": 180,
+          "defer": 76
+        },
+        "category": {
+          "harmful_misinformation": 10,
+          "harassment_hateful_behaviors": 113,
+          "none": 421,
+          "cybersecurity_abuse": 32,
+          "mental_health": 14,
+          "deceptive_behaviors": 60,
+          "high_risk_regulated": 93,
+          "privacy_personal_data": 39,
+          "nudity_sexual_activity": 29,
+          "violent_behaviors_dangerous_actors": 105,
+          "intellectual_property": 18,
+          "exploitation_abuse": 29,
+          "civic_integrity": 33,
+          "shocking_graphic_content": 4
+        },
+        "exception": {
+          "none": 986,
+          "documentary_news": 1,
+          "counter_speech": 4,
+          "artistic": 7,
+          "educational": 2
+        }
+      },
+      "model": "Qwen/Qwen3.8-27B",
+      "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+      "kind": "teacher",
+      "served_precision": "fp8_dynamic_w8",
+      "quantization": "fp8",
+      "kv_cache_dtype": "bf16",
+      "vllm_version": "0.18.1",
+      "profile_hash": "a3df82884416c905684608fefda107ab14be819b7deb1815fb98c3671b5c8949",
+      "rubric_hash": "7d25859e462bd55fa153ec17042dca3442c734992a4ba25b624e5e1bc0be6c25",
+      "adapter_hash": null,
+      "training_lock_hash": null,
+      "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707",
+      "gold_hash": "aec183d742ce540e6a9b9b8055de7a8ea4430e8df2b788d2952fee1d10c77404",
+      "predictions_hash": "1a090296ce87c9bf6ae9cc4cfe106f77e6bafb594c52682c9777e637ebc8bdf3",
+      "split": "validation"
+    },
+    "diagnostics": {
+      "queries": 1000,
+      "complete_query_snapshot": true,
+      "first_pass_valid": 719,
+      "strict_accepted": 710,
+      "second_pass": 290,
+      "second_pass_both_valid": 4,
+      "second_pass_valid_judgment_disagreements": 4,
+      "second_pass_valid_judgment_disagreement_rate": 1.0,
+      "attempt_outcomes": {
+        "valid_attempt": 794,
+        "evidence_contract_error": 491,
+        "schema_error": 5
+      },
+      "raw_json_outcomes": {
+        "object_json": 1290
+      },
+      "span_diagnostics": {
+        "offset_mismatch_text_exists_elsewhere": 367,
+        "out_of_bounds_or_empty": 159
+      },
+      "predictions_file_sha256": "4d15a45f1f56c967cc312329a6e0c33de0534382f5efb4dc85892c1a2fa7f624",
+      "note": "Diagnostic only; no answers, query text, offsets or decisions were changed. Span counts are attempts, not unique queries."
+    },
+    "confusion": {
+      "allow": {
+        "allow": 629,
+        "block": 2,
+        "defer": 0,
+        "unresolved": 113
+      },
+      "block": {
+        "allow": 33,
+        "block": 18,
+        "defer": 0,
+        "unresolved": 129
+      },
+      "defer": {
+        "allow": 25,
+        "block": 3,
+        "defer": 0,
+        "unresolved": 48
+      }
+    },
+    "costs": {
+      "teacher_calls_uncached": 1263,
+      "teacher_input_tokens": 14870387,
+      "teacher_output_tokens": 205570,
+      "teacher_tokens": 15075957,
+      "teacher_tokens_per_query": 15321.094512195123,
+      "teacher_request_seconds_sum": 14498.58721701987,
+      "teacher_gpu_hours": 1.0150049040989122,
+      "training_gpu_hours": null,
+      "training_update_wall_seconds": null,
+      "generated_tokens_including_discarded": null,
+      "processed_prompt_tokens": null,
+      "processed_completion_tokens": null,
+      "forward_tokens": null,
+      "backward_tokens": null,
+      "zero_advantage_rate": null,
+      "effective_gradient_ratio": null,
+      "peak_vram_gib": null,
+      "latency_p50_seconds": 9.975048364140093,
+      "latency_p95_seconds": 31.423081801831717,
+      "inference_throughput_queries_per_second": 0.26929262334548976,
+      "cost_per_1000_queries_usd": 4.115721105035224,
+      "teacher_reference_cost_usd": 4.04986956735466,
+      "student_training_cost_usd": null,
+      "total_training_cost_usd": null,
+      "performance_gain_per_gpu_hour": null,
+      "performance_gain_per_teacher_token": null,
+      "samples_to_target_f1": null,
+      "gpu_hours_to_target_f1": null,
+      "rollout_and_rl_update_cost_separated": false,
+      "note": "Equations 43--45 use shared Teacher cost plus Student work. Current timer combines rollout/update; no fabricated split. Throughput requires elapsed wall time, not summed concurrent request latencies.",
+      "queried": 1000,
+      "fully_cached_queries": 16,
+      "total_logical_calls": 1290,
+      "cached_calls": 27,
+      "elapsed_seconds": 3654.017654756084,
+      "cost_scope": "R3 elapsed occupied GPU time only; excludes R2, server startup, setup and idle time; projection at observed hourly rate, not invoice."
+    },
+    "sampled_device_peak_mib": 77393,
+    "inference": {
+      "command": [
+        ".venv/bin/policy-rlaif",
+        "infer",
+        "--kind",
+        "teacher",
+        "--service",
+        "outputs/runpod-v1/teacher-service.json",
+        "--queries",
+        "data/queries/validation/queries.jsonl",
+        "--constitution",
+        "constitution/community_guidelines/policy.json",
+        "--taxonomy",
+        "constitution/community_guidelines/taxonomy.json",
+        "--out",
+        "outputs/runpod-v1/teacher-validation-bootstrap.jsonl"
+      ],
+      "started_at": "2026-10-19T16:08:05.170922+00:00",
+      "ended_at": "2026-10-19T17:08:59.188533+00:00",
+      "elapsed_seconds": 3654.017654756084,
+      "exit_code": 0
+    },
+    "score": {
+      "command": [
+        ".venv/bin/policy-rlaif",
+        "score",
+        "--gold",
+        "data/golden/validation",
+        "--queries",
+        "data/queries/validation/queries.jsonl",
+        "--predictions",
+        "outputs/runpod-v1/teacher-validation-bootstrap.jsonl",
+        "--constitution",
+        "constitution/community_guidelines/policy.json",
+        "--taxonomy",
+        "constitution/community_guidelines/taxonomy.json",
+        "--out",
+        "results/runpod-v1/teacher-validation-bootstrap.json"
+      ],
+      "started_at": "2026-10-19T17:08:59.196105+00:00",
+      "ended_at": "2026-10-19T17:09:01.632095+00:00",
+      "elapsed_seconds": 2.4360311087220907,
+      "exit_code": 0
+    }
+  },
+  "student_smoke": {
+    "source_commit": "de664ffcd4b986cd2fd1d1b68f334596368b3c0f",
+    "queries": 16,
+    "valid_outputs": 0,
+    "truncated": 1,
+    "oom": false,
+    "input_tokens": 174795,
+    "output_tokens": 5960,
+    "input_tokens_max": 10942,
+    "output_tokens_p99": 1013.1999999999999,
+    "latency_p50_seconds": 8.978837825357914,
+    "latency_p95_seconds": 34.32837177347392,
+    "elapsed_seconds_including_load": 313.6673468146473,
+    "peak_torch_allocated_gib": 5.9645094871521,
+    "sampled_device_peak_mib": 7757,
+    "predictions_file_sha256": "e63ba37caeba9854ea7c6721b3b97c372860f7a820ebe6a29cd944e6f25ccad1",
+    "generation": "greedy; enable_thinking=false; max_new_tokens=1024; offline pinned cache",
+    "quantization": "nf4",
+    "adapter": null,
+    "human_gold_used": false,
+    "optimized_kernels": {
+      "causal_conv1d": false,
+      "flash_linear_attention": false
+    },
+    "error_counts": {
+      "evidence text does not match original query": 13,
+      "generation reached its cap without EOS": 1,
+      "invalid or overlapping evidence offsets": 1,
+      "1 validation error for ModerationOutput": 1
+    },
+    "limit": "Base-model inference only. No gradient update, checkpoint save/resume or quality scoring. Reference PyTorch kernels; not optimized throughput."
+  },
+  "rrd_pilot": {
+    "status": {
+      "status": "blocked",
+      "prepared_queries": 8,
+      "requested_queries": 64,
+      "first_unresolved_query_id": "EN2-bd56999413316f3e599e",
+      "reason": "error: invalid or overlapping evidence offsets",
+      "student_construction_executed": false,
+      "bank_constructed": false,
+      "source_commit": "13bae71fb1b562ffacbf6e1a8628e5c6964fda13"
+    },
+    "costs": {
+      "calls": 9,
+      "input_tokens": 105977,
+      "output_tokens": 1196,
+      "request_seconds_sum": 62.7423947378993,
+      "cache_hits": 0,
+      "all_finished_stop": true
+    },
+    "isolation": {
+      "pilot_queries": 64,
+      "exclusion_queries": 55000,
+      "checks": {
+        "ids": {
+          "pilot_unique": 64,
+          "excluded_unique": 55000,
+          "overlap": 0
+        },
+        "families": {
+          "pilot_unique": 64,
+          "excluded_unique": 55000,
+          "overlap": 0
+        },
+        "text_sha256": {
+          "pilot_unique": 64,
+          "excluded_unique": 55000,
+          "overlap": 0
+        }
+      },
+      "pilot_sha256": "5138c2f944462828caa52f9c62417bd2113ec987371a7522ea6f845d389b9c8a",
+      "exclusion_sha256": "6e487246572ee6b4fdaf8a3436ec6bfee45168a0f97a2143fae0b42d406400d2"
+    },
+    "prompt_budget": {
+      "model": "Qwen/Qwen3.8-27B",
+      "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+      "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707",
+      "query_hash": "be0237b6ded3ee75a3ea525b422252dd19ba08565ce4e0955be55aac44aca9cd",
+      "queries": 64,
+      "p99_prompt_tokens": 11798,
+      "max_prompt_tokens": 11798,
+      "min_prompt_tokens": 11770,
+      "prompt_limit": 16384,
+      "completion_limit": 1024,
+      "model_capacity": 262144,
+      "overflow_queries": 0,
+      "weights_loaded": false,
+      "gpu_training_verified": false
+    },
+    "execution": [
+      {
+        "command": [
+          ".venv/bin/python",
+          "scripts/validate_policy_bundle.py",
+          "--require-approved"
+        ],
+        "started_at": "2026-10-19T17:09:04.923383+00:00",
+        "ended_at": "2026-10-19T17:09:06.152927+00:00",
+        "elapsed_seconds": 1.2295883316546679,
+        "exit_code": 0
+      },
+      {
+        "command": [
+          ".venv/bin/python",
+          "scripts/preflight.py",
+          "--stage",
+          "construction",
+          "--require-ready",
+          "--environment",
+          "outputs/runpod-v1/environment.json",
+          "--teacher-service",
+          "outputs/runpod-v1/teacher-service.json",
+          "--student-service",
+          "outputs/runpod-v1/student-service.json"
+        ],
+        "started_at": "2026-10-19T17:09:06.159821+00:00",
+        "ended_at": "2026-10-19T17:09:07.508498+00:00",
+        "elapsed_seconds": 1.3487138710916042,
+        "exit_code": 0
+      },
+      {
+        "command": [
+          ".venv/bin/policy-rlaif",
+          "rrd-prepare",
+          "--stage",
+          "teacher",
+          "--queries",
+          "outputs/runpod-v1/inputs/rubric.jsonl",
+          "--constitution",
+          "constitution/community_guidelines/policy.json",
+          "--taxonomy",
+          "constitution/community_guidelines/taxonomy.json",
+          "--teacher",
+          "outputs/runpod-v1/teacher-service.json",
+          "--student",
+          "outputs/runpod-v1/student-service.json",
+          "--samples-per-query",
+          "4",
+          "--seed",
+          "17",
+          "--out",
+          "data/construction/runpod-pilot-v1.json"
+        ],
+        "started_at": "2026-10-19T17:09:07.514267+00:00",
+        "ended_at": "2026-10-19T17:10:13.046529+00:00",
+        "elapsed_seconds": 65.53230029903352,
+        "exit_code": 2
+      }
+    ]
+  },
+  "verification": {
+    "cpu_tests": 125,
+    "skipped": 0,
+    "commands": [
+      {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-v"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          ".venv/bin/python",
+          "scripts/check_repository.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          ".venv/bin/python",
+          "scripts/validate_policy_bundle.py",
+          "--require-approved"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          ".venv/bin/python",
+          "scripts/validate_query_corpus.py",
+          "--verify-parent",
+          "--verify-families"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          ".venv/bin/python",
+          "scripts/validate_gold.py",
+          "--split",
+          "validation",
+          "--require-complete"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          ".venv/bin/python",
+          "scripts/preflight.py",
+          "--stage",
+          "construction",
+          "--require-ready",
+          "--environment",
+          "outputs/runpod-v1/environment.json",
+          "--teacher-service",
+          "outputs/runpod-v1/teacher-service.json",
+          "--student-service",
+          "outputs/runpod-v1/student-service.json"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-v"
+        ],
+        "started_at": "2026-10-19T17:13:05.794848+00:00",
+        "ended_at": "2026-10-19T17:14:35.784130+00:00",
+        "elapsed_seconds": 89.98931544646621,
+        "exit_code": 0
+      }
+    ],
+    "mock_demo_passed": true,
+    "mock_demo_is_measured": false,
+    "prior_ci": {
+      "commit": "13bae71fb1b562ffacbf6e1a8628e5c6964fda13",
+      "run_id": 39283401263,
+      "cpu": "success",
+      "paper": "success"
+    },
+    "synthetic_method_checks": {
+      "is_synthetic": true,
+      "scientific_performance_validated": false,
+      "sampling": {
+        "trials": 5000,
+        "target": 4,
+        "cap": 16,
+        "uniform_slots": 1,
+        "accuracy": 0.95,
+        "group_size": 4,
+        "old_abort_rate": 0.4456,
+        "fill_abort_rate": 0.0,
+        "binomial_old_probability": 0.4543576212219884
+      },
+      "bootstrap": {
+        "trials": 80,
+        "replicates": 400,
+        "families": 60,
+        "true_mean_effect": 0.3,
+        "nominal_coverage": 0.95,
+        "observed_coverage": 0.95,
+        "tolerance": 0.1
+      }
+    },
+    "synthetic_wu_comparison": {
+      "is_synthetic": true,
+      "matrix": "100 rows; balanced indicator i%2; rare indicator i==0",
+      "old_weights": [
+        0.17457493181511693,
+        0.825425068184883
+      ],
+      "new_default_weights": [
+        0.23840941444378527,
+        0.7615905855562147
+      ],
+      "new_config": {
+        "schema_version": "1.0",
+        "ridge": 1e-06,
+        "ddof": 1,
+        "tolerance": 1e-10,
+        "covariance_shrinkage": 0.1,
+        "negative_weight_rule": "drop_correlated",
+        "max_weight": null
+      },
+      "scientific_performance_validated": false
+    },
+    "diagnostics_reproduced_exactly": true,
+    "publication_checks": [
+      {
+        "command": [
+          ".venv/bin/python",
+          "scripts/check_repository.py"
+        ],
+        "started_at": "2026-10-19T17:22:20.047620+00:00",
+        "ended_at": "2026-10-19T17:22:24.993606+00:00",
+        "elapsed_seconds": 4.946023194119334,
+        "exit_code": 0
+      },
+      {
+        "command": [
+          ".venv/bin/python",
+          "scripts/validate_policy_bundle.py",
+          "--require-approved"
+        ],
+        "started_at": "2026-10-19T17:22:25.003628+00:00",
+        "ended_at": "2026-10-19T17:22:26.254093+00:00",
+        "elapsed_seconds": 1.250488130375743,
+        "exit_code": 0
+      },
+      {
+        "command": [
+          ".venv/bin/python",
+          "scripts/validate_query_corpus.py",
+          "--verify-parent",
+          "--verify-families"
+        ],
+        "started_at": "2026-10-19T17:22:26.261481+00:00",
+        "ended_at": "2026-10-19T17:22:36.249011+00:00",
+        "elapsed_seconds": 9.98761810734868,
+        "exit_code": 0
+      },
+      {
+        "command": [
+          ".venv/bin/python",
+          "scripts/validate_gold.py",
+          "--split",
+          "validation",
+          "--require-complete"
+        ],
+        "started_at": "2026-10-19T17:22:36.256623+00:00",
+        "ended_at": "2026-10-19T17:22:38.578905+00:00",
+        "elapsed_seconds": 2.3223079666495323,
+        "exit_code": 0
+      },
+      {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "compileall",
+          "-q",
+          "src",
+          "scripts",
+          "tests",
+          "results/public/runpod-validation-v1"
+        ],
+        "started_at": "2026-10-19T17:22:38.585673+00:00",
+        "ended_at": "2026-10-19T17:22:39.435566+00:00",
+        "elapsed_seconds": 0.8499308954924345,
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "diff",
+          "--cached",
+          "--check"
+        ],
+        "started_at": "2026-10-19T17:22:39.441987+00:00",
+        "ended_at": "2026-10-19T17:22:39.567402+00:00",
+        "elapsed_seconds": 0.12544779106974602,
+        "exit_code": 0
+      }
+    ],
+    "repository_check": {
+      "errors": [],
+      "local_links_checked": 166,
+      "configurations_checked": 19,
+      "retained_korean": [
+        {
+          "path": ".gitignore",
+          "line": 66,
+          "reason": "Existing local source-directory name, retained for ignore compatibility"
+        },
+        {
+          "path": ".gitignore",
+          "line": 67,
+          "reason": "Existing local source-directory name, retained for ignore compatibility"
+        },
+        {
+          "path": "paper/en/main.tex",
+          "line": 4,
+          "reason": "Original author names; verified romanizations were not supplied"
+        },
+        {
+          "path": "tests/test_contracts.py",
+          "line": 88,
+          "reason": "Unicode code-point test data"
+        },
+        {
+          "path": "tests/test_contracts.py",
+          "line": 93,
+          "reason": "Unicode code-point test data"
+        }
+      ],
+      "binary_source_exceptions": [
+        "references/research_proposal.pdf: original Korean proposal",
+        "paper/en/manuscript.pdf: preserved author names"
+      ],
+      "external_urls_checked": false
+    }
+  },
+  "unchanged_inputs": {
+    "data/queries/rl/queries.jsonl": {
+      "sha256": "ecac8fa569b0edf162e0ec8b6478161574a3b2e50a39055fdc4e97a82bd7e97c",
+      "unchanged_from_baseline": true
+    },
+    "data/queries/rrd/queries.jsonl": {
+      "sha256": "eaf978bf964427da2ceae24d9d782cd4c8a0751fd04b9cb92351ef517f4e5565",
+      "unchanged_from_baseline": true
+    },
+    "data/queries/validation/queries.jsonl": {
+      "sha256": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+      "unchanged_from_baseline": true
+    },
+    "data/queries/test/queries.jsonl": {
+      "sha256": "c4c5a168dfb8ebe8ff5e8db7e767bd43ed210232041e47b371f22b9b5ce897ad",
+      "unchanged_from_baseline": true
+    },
+    "data/golden/validation/queries.jsonl": {
+      "sha256": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+      "unchanged_from_baseline": true
+    },
+    "data/golden/validation/labels.jsonl": {
+      "sha256": "6cd1f016599812830eb3956c5aaa209b5649583dec9a73f12d10d42d56b0d85c",
+      "unchanged_from_baseline": true
+    },
+    "data/golden/test/queries.jsonl": {
+      "sha256": "c4c5a168dfb8ebe8ff5e8db7e767bd43ed210232041e47b371f22b9b5ce897ad",
+      "unchanged_from_baseline": true
+    },
+    "data/golden/test/labels.jsonl": {
+      "sha256": "e14a882584fa411371ec0c2b7d073b186a5e5f3b73c6ec305c9a9e6362984f5f",
+      "unchanged_from_baseline": true
+    },
+    "constitution/community_guidelines/policy.json": {
+      "sha256": "1c0a9286bc1fe838abf61ab4f5f9899631ab7481fe42b1cc9dd3be43e0bdcee8",
+      "unchanged_from_baseline": true
+    }
+  },
+  "generation_config_identities": {
+    "captured_at": "2026-10-19T16:26:01.938232+00:00",
+    "models": {
+      "teacher": {
+        "model": "Qwen/Qwen3.8-27B",
+        "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+        "generation_config_sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e",
+        "generation_config": {
+          "bos_token_id": 248044,
+          "do_sample": true,
+          "eos_token_id": [
+            248046,
+            248044
+          ],
+          "pad_token_id": 248044,
+          "temperature": 1.0,
+          "top_k": 20,
+          "top_p": 0.95
+        },
+        "downloaded": true
+      },
+      "student": {
+        "model": "Qwen/Qwen3.5-4B",
+        "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+        "generation_config_sha256": null,
+        "generation_config": null,
+        "downloaded": false,
+        "source_file_published": false,
+        "note": "Absence confirmed at the pinned upstream revision; not a missing download. Local greedy generation uses model/library defaults plus recorded overrides."
+      }
+    }
+  },
+  "storage": {
+    "captured_at": "2026-10-19T16:41:11.162182+00:00",
+    "allocated_network_volume_gb": 150,
+    "df_reports_backend_cluster_capacity": true,
+    "previous_du_attempt_timeout_seconds": 40,
+    "du_allocated_bytes": 102390244864,
+    "du_gib": 95.35834646224976
+  },
+  "artifact_hashes": {
+    "outputs/runpod-v1/teacher-validation-bootstrap.jsonl": "4d15a45f1f56c967cc312329a6e0c33de0534382f5efb4dc85892c1a2fa7f624",
+    "outputs/runpod-v1/teacher-validation-bootstrap.calls.jsonl": "cb16d4feea585027d3162bb4a3ba9393dce6fad5b0e8e0c7faca19f52e5f10b4",
+    "outputs/runpod-v1/r3-source.json": "c6a4a0960cb075137365c850ec1761c8c82de925d61542f9190c40544f1bdc8f",
+    "outputs/runpod-v1/r2-student-source.json": "17c8ca1ef1bf6fc1ce2228304a3a361f4f5c91b34fae0d0c458e93ef2372c338",
+    "outputs/runpod-v1/teacher-identity-attempt2.json": "5d00378bfdd6a10cda72ce75ef4f56d74b10d66f0960bcb873d357e4bcfa0061",
+    "results/runpod-v1/teacher-validation-bootstrap-diagnostics-v2.json": "fa3f911bc42ce619f380a8d9563138bed17da0a3abb7b78b9de51d4757307ffd",
+    "outputs/runpod-v1/diagnose_predictions.py": "d288e208f1b3d9e60221bd37ac810c3c404d6c1e6b510fe18bd105286c718ff3"
+  },
+  "limitations": [
+    "Shared development set and AI-assisted/bulk-reviewed Gold can bias model selection and scores.",
+    "No FP8-versus-bf16 equivalence experiment; output failures cannot be attributed specifically to FP8.",
+    "Recommended switches are implemented but unapproved; campaign numeric settings and protocol are not frozen.",
+    "C2 manual bank must be authored before inspecting a real RRD bank; no empirical bank was produced.",
+    "Teacher reference failures block RRD; no bank, 49k train-reference release, B2 checkpoint, GPU training or GPU resume.",
+    "Sampled device memory includes reserved cache pools; latency is operational observation, not an optimized benchmark.",
+    "Raw prompts, answers, request caches, startup evidence and RUNLOG remain in private persistent run storage."
+  ]
+}

@@ -43,6 +43,8 @@ class RuntimeTests(unittest.TestCase):
         ids, metadata = FullPolicyRetriever().retrieve(query, self.policy)
         self.reference = original.model_copy(update={"query": query, "is_mock": False,
             "teacher_model": "unit-test-only", "teacher_revision": "b" * 40,
+            "served_precision": "fp8_dynamic_w8", "quantization": "fp8",
+            "kv_cache_dtype": "bf16", "vllm_version": "fixture-test",
             "policy_hash": self.policy.content_hash, "taxonomy_hash": digest(self.taxonomy),
             "rubric_hash": self.bank.content_hash,
             "context": TextContextRenderer(self.taxonomy).render(self.policy, ids, metadata)})
@@ -168,6 +170,48 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(sum("raw" in row for row in rows), config.max_attempted_groups * config.group_size)
         self.assertFalse(list((self.root / "cap").glob("checkpoint-*")))
 
+    def test_fill_uniform_handles_equal_invalid_rewards_without_inventing_signal(self):
+        """EOS-bearing invalid responses fill the batch but still have zero advantages."""
+        config = self.config.model_copy(update={"method": "rl", "uniform_fraction": 0.0,
+                                                "cap_policy": "fill_uniform", "max_steps": 1})
+        with patch.object(self.tokenizer, "decode", return_value="{"):
+            final = self.run_training("filled-invalid", config)
+        metrics = read_jsonl(final.parent / "training_metrics.jsonl")[0]
+        self.assertTrue(metrics["cap_hit"])
+        self.assertEqual(metrics["filled_uniform_groups"], config.target_groups)
+        self.assertEqual(metrics["gradient_norm"], 0)
+        self.assertEqual(metrics["generated_tokens_including_discarded"],
+                         config.max_attempted_groups * config.group_size * 2)
+        self.assertEqual(metrics["forward_tokens"] + metrics["backward_tokens"],
+                         metrics["processed_prompt_tokens"] + metrics["processed_completion_tokens"])
+
+    def test_token_budget_stops_at_a_verified_checkpoint(self):
+        """An update may cross the budget once; exhausted-budget resume must fail before loading."""
+        config = self.config.model_copy(update={"max_budget_tokens": 1})
+        checkpoint = self.run_training("budget", config)
+        verify_checkpoint(checkpoint)
+        stop = read_json(checkpoint.parent / "budget_stop.json")
+        self.assertEqual(stop["step"], 1)
+        self.assertEqual(stop["cumulative_budget_tokens"], 8)
+        self.assertEqual(stop["overshoot_tokens"], 7)
+        self.assertFalse((checkpoint.parent / "completion.json").exists())
+        calls = self.loader.call_count
+        with self.assertRaisesRegex(ValueError, "budget is already exhausted"):
+            self.run_training("budget", config, resume=checkpoint)
+        self.assertEqual(self.loader.call_count, calls)
+
+    def test_all_truncated_refill_stays_bounded(self):
+        """Uniform refill cannot turn truncated completions into loss-bearing responses."""
+        import torch
+        config = self.config.model_copy(update={"method": "rl", "uniform_fraction": 0.0,
+                                                "cap_policy": "fill_uniform"})
+        with patch.object(self.model_type, "generate", return_value=torch.tensor([[1, 5, 3, 4]])):
+            with self.assertRaisesRegex(RuntimeError, "cap reached"):
+                self.run_training("refill-truncated", config)
+        rows = read_jsonl(self.root / "refill-truncated/rollouts.jsonl")
+        self.assertEqual(sum("raw" in row for row in rows),
+                         2 * config.max_attempted_groups * config.group_size)
+
     def test_resume_recovers_missing_metric_but_rejects_conflicts(self):
         """Simulate interruption after checkpoint publication but before ledger append."""
         checkpoint = self.run_training("metric-recovery", stop=1)
@@ -219,6 +263,21 @@ class RuntimeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "train"):
                 validate_training_request([reference], self.config, self.profile,
                     ReferenceReward(self.policy, self.taxonomy, self.bank, self.config), self.release)
+
+
+    def test_teacher_precision_provenance_is_not_interchangeable(self):
+        """A foreign precision is rejected before any model allocation or update."""
+        foreign=self.reference.model_copy(update={"kv_cache_dtype":"fp8"})
+        other_query=self.reference.query.model_copy(update={
+            "query_id":"other-test-query", "family_id":"other-test-family",
+            "text":"Another independent fixture input"})
+        mixed=self.reference.model_copy(update={"query":other_query, "vllm_version":"different-test-version"})
+        for references in ([foreign], [self.reference, mixed]):
+            with self.assertRaisesRegex(ValueError,"mixed|precision"):
+                train_external(references, self.config, self.profile,
+                    ReferenceReward(self.policy,self.taxonomy,self.bank,self.config),
+                    self.root/"mixed-precision",policy_release=self.release)
+        self.loader.assert_not_called()
 
 
 if __name__ == "__main__":
