@@ -302,6 +302,14 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
     metrics["second_pass_rate"] = len(second_pass) / len(gold)
     metrics["second_pass_disagreement_rate"] = (sum(bool(r.get("second_pass_disagreement")) for r in second_pass)
                                                 / len(second_pass) if second_pass else None)
+    # Invalid attempts are unresolved cases, not comparable semantic judgments.
+    valid_pairs = [row for row in second_pass
+                   if all("error" in attempt and attempt["error"] is None
+                          for attempt in row["attempts"])]
+    metrics["second_pass_valid_judgment_disagreement_rate"] = (
+        sum(bool(row.get("second_pass_disagreement")) for row in valid_pairs) / len(valid_pairs)
+        if valid_pairs else None)
+    denominators.update(second_pass=len(second_pass), second_pass_both_valid=len(valid_pairs))
     metrics["truncation_rate"] = sum(bool(row.get("truncated")) for row in ordered) / len(gold)
     strata_results = {}
     if strata is not None:
@@ -318,6 +326,8 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
                 and not policy.is_fixture and not taxonomy.is_fixture and all(not row["is_mock"] for row in ordered))
     from collections import Counter
     result = {"metrics": metrics, "strata": strata_results,
+              "second_pass_metric_note": ("Legacy second_pass_disagreement_rate includes invalid attempts; "
+                  "second_pass_valid_judgment_disagreement_rate uses only two validated judgments."),
               "strata_hash": digest(strata) if strata is not None else None, "denominators": denominators, "measured": measured,
               "label_source_counts": dict(Counter(r.label_source for r in gold)),
               "annotation_audit_subset_count": sum(r.audit_subset is True for r in gold),
