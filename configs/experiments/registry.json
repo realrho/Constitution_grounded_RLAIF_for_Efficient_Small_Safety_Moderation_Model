@@ -56,7 +56,7 @@
     },
     {
       "id": "B5",
-      "method": "qualified_teacher_benchmark",
+      "method": "teacher_benchmark",
       "priority": 1
     },
     {
@@ -71,14 +71,24 @@
       "method": "rl",
       "reward": "structured",
       "rubric_source_required": "manual",
-      "priority": 2
+      "priority": 2,
+      "initialization": "same_B2_checkpoint"
     },
     {
       "id": "C3",
       "method": "rl",
       "reward": "structured",
       "weighting": "uniform_on_same_rrd_criteria",
-      "priority": 3
+      "priority": 3,
+      "initialization": "same_B2_checkpoint"
+    },
+    {
+      "id": "B4_no_dynamic",
+      "method": "rl",
+      "reward": "structured",
+      "dynamic_sampling": false,
+      "initialization": "same_B2_checkpoint",
+      "rubric_source_required": "rrd"
     }
   ],
   "ablations": {
@@ -86,14 +96,40 @@
       false,
       true
     ],
-    "group_size": [
-      4,
-      8
-    ],
+    "group_size": {
+      "values": [
+        4,
+        8
+      ],
+      "status": "exploratory_if_budget_allows"
+    },
     "initialization": [
       "B2",
       "base"
-    ]
+    ],
+    "student_scale": {
+      "values": [
+        "4B",
+        "8B"
+      ],
+      "status": "exploratory_if_budget_allows"
+    }
   },
-  "note": "Arm registry; use per-arm ExperimentConfig files with train-external. External GPU execution and compute matching remain TBU."
+  "note": "Fixed Teacher; no qualification or Teacher-size selection. Campaign skeletons require owner-resolved numeric values. Existing 10-step profiles remain smoke tests.",
+  "comparisons": {
+    "confirmatory": [
+      "B3_vs_B2",
+      "B3_vs_C1",
+      "B4_vs_B3p",
+      "B4_vs_B4_no_dynamic_cost_efficiency"
+    ],
+    "exploratory": [
+      "B4_vs_C2",
+      "B4_vs_C3",
+      "B0_vs_B2",
+      "B1_vs_B4",
+      "B4_vs_B5"
+    ],
+    "status": "recommended_unapproved"
+  }
 }
