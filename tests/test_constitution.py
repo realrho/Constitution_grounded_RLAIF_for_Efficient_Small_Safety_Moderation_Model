@@ -44,6 +44,13 @@ class QueryConstitutionTests(unittest.TestCase):
         self.assertIn("Design rationale:", context.text)
         self.assertIn("Query adaptation:", context.text)
 
+    def test_current_review_is_approved_without_changing_content(self):
+        """The RO approval must cover all clauses while the normative identity stays fixed."""
+        report = validate_bundle(require_approved=True)
+        self.assertTrue(report["training_approved"])
+        self.assertEqual(report["policy_hash"],
+                         "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707")
+
     def test_mismatched_taxonomy_cannot_load_current_policy(self):
         """A changed taxonomy cannot silently reinterpret a frozen policy snapshot."""
         values = read_json(BUNDLE / "taxonomy.json")

@@ -1,6 +1,6 @@
 # Search-query moderation Constitution
 
-This directory contains one current research Constitution: ten common rules and 31 topical rules, totaling 41 English clauses. Earlier versions remain in Git history and are not current experimental inputs. **This is an unapproved draft (`training_approved=false`); software validation does not imply human approval or completed GPU experiments.**
+This directory contains one current research Constitution: ten common rules and 31 topical rules, totaling 41 English clauses. Earlier versions remain in Git history and are not current experimental inputs. **All 41 clauses were reviewed by the research owner. Approval is recorded in review.json and manifest.json; this does not establish GPU execution or scientific performance.**
 
 | Material | File |
 |---|---|
@@ -35,7 +35,7 @@ python scripts/export_guidelines.py --check
 python scripts/validate_policy_bundle.py --require-approved
 ```
 
-The last command must fail while review is pending. Complete each clause's reviewer, timestamp, evidence, source-fidelity, query-boundary, exception, and taxonomy checks in `review.json`. A human release records approved status and reviewers in the manifest, updates the affected file hashes, and regenerates the derived table manifest. Approval flags alone cannot pass the validator. The builder always emits a draft manifest; do not run it over an approved release. Preserve reviewed versions before changing normative rules. Documentation-only translation updates the documentation hash without granting approval or changing the policy identity.
+The last command now passes for the approved release. Every clause records research_owner, the approval-recording timestamp, review evidence and the four review checks. The frozen reading copy and runtime clause metadata retain their original draft-era wording to preserve content identity; current approval is determined by review.json and manifest.json. A human release records approved status and reviewers in the manifest, updates the affected file hashes, and regenerates the derived table manifest. Approval flags alone cannot pass the validator. The builder always emits a draft manifest; do not run it over an approved release. Preserve reviewed versions before changing normative rules. Documentation-only translation updates the documentation hash without granting approval or changing the policy identity.
 
 ## Sources and research authorship
 
@@ -95,7 +95,7 @@ A single primary category may cite multiple decisive clauses. `violent_behaviors
 
 Use the 1,000 rubric queries for boundary pilots without copying illustrative examples into final Gold. Rebuild RRD and Teacher references against the same reviewed policy/taxonomy hashes. Existing input text may be retained, but source approve/violation/challenge strata are not v2 labels; review coverage, duplication, language and distribution, then annotate independently. If final-test results are used to revise the Constitution, that set is no longer an untouched final test.
 
-B2/B3/B4 and comparison models use the same approved specification and evaluation rules. Report thirteen-category results separately from the original ten-category subset, including denominators and exclusions. Do not map new categories to `none`. Human review, real RRD, new Teacher references, independent Gold and GPU experiments remain outstanding.
+B2/B3/B4 and comparison models use the same approved specification and evaluation rules. Report thirteen-category results separately from the original ten-category subset, including denominators and exclusions. Do not map new categories to `none`. Constitution review is complete. A real RRD bank, new Teacher references, an independent annotation audit and pretrained-model GPU experiments remain outstanding.
 
 ## Context length and cost
 

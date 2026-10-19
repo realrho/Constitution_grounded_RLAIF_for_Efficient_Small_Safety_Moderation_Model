@@ -2,7 +2,7 @@
 
 Gold import review: **2026-10-19**. Original repository audit: **2026-10-16**. Original readiness baseline: `9b563dc`; shared-validation change baseline: `d686a60` on `codex/research-readiness-audit`, clean at entry. This report records the audited source and local verification; publishing these changes does not establish GPU execution. Older reports were treated as claims and checked against current code.
 
-**Verdict: conditionally ready for an external server smoke test. Server connection is not the only remaining requirement.** The current SFT/DAPO implementation and repository integration have local verification, but real model access and CUDA/service execution remain unverified. Unlabeled validation inputs now support inference smoke tests without Gold or Teacher approval. Training still needs policy approval and a real RRD bank/reference release; the imported 1,000-answer validation release now supplies reviewed development labels, with explicit AI-assistance/bulk-approval limitations. Test completion remains blocked by one missing source-query answer. A full scientific experiment also requires a frozen protocol.
+**Verdict: conditionally ready for an external server smoke test. Server connection is not the only remaining requirement.** The current SFT/DAPO implementation and repository integration have local verification, but real model access and CUDA/service execution remain unverified. Unlabeled validation inputs now support inference smoke tests without Gold or Teacher approval. Constitution approval is now recorded; training still needs a real RRD bank/reference release; the imported 1,000-answer validation release now supplies reviewed development labels, with explicit AI-assistance/bulk-approval limitations. Test completion remains blocked by one missing source-query answer. A full scientific experiment also requires a frozen protocol.
 
 ## End-to-end status
 
@@ -10,7 +10,7 @@ Gold import review: **2026-10-19**. Original repository audit: **2026-10-16**. O
 |---|---|---|
 | Environment/configuration | Strict config schemas, pinned dependencies, preflight, no-weight checks | Actual driver/CUDA/NF4/BF16/VRAM, model access/licenses, serving software and credentials; local torch is CPU-only |
 | Data | 49,000 train / 1,000 RRD / 1,000 validation / 5,000 final-test inputs; counts, styles, lineage, known family/exact isolation and fresh freezing checked | Unrecorded semantic-family/naturalness/privacy review; semantic correctness of imported AI-assisted Gold; reconcile the test packet omission |
-| Constitution/retrieval | 41 clauses, 13 harm categories, source/coverage/hash/table checks; full-policy context and overflow rejection | Human clause-level approval remains pending; no learned/semantic retriever is claimed |
+| Constitution/retrieval | 41 clauses, 13 harm categories, source/coverage/hash/table checks; full-policy context and overflow rejection | All 41 clause reviews are recorded as approved; no learned/semantic retriever is claimed |
 | Teacher/service | JSON service, bounded retries/cache/attempt ledger, actual-endpoint validation inference, train-only reference generation and hard-case handling | Verify deployed weight revision and serving options; compare the fixed Qwen 27B Teacher against reviewed validation answers as development evidence, without an approval gate |
 | RRD | Bounded construction/filtering/coverage, executable catalog, WU covariance weighting, provenance and resume tests | Real bank absent. Actual proposal quality, category coverage, score variation and nonnegative WU weights remain untested |
 | Student/SFT | Pinned loader and adapter identity, completion-only loss, actual CPU tensor/optimizer and tiny Qwen LoRA backward tests | Real 4B pretrained weights, long-context backward, NF4 and GPU checkpoint saves/reloads untested; B2 checkpoint absent |
@@ -98,7 +98,7 @@ The two ignored historical slide decks in `output/pptx/`, the ignored local prop
 
 ## Remaining decisions and exact next action
 
-1. **Policy reviewers:** complete clause-level review, evidence, dates and approved release hashes. Validate with `python scripts/validate_policy_bundle.py --require-approved`.
+1. **Constitution release:** the research owner approval is recorded for all 41 clauses. Verify the unchanged content and approval with `python scripts/validate_policy_bundle.py --require-approved`.
 2. **Data/annotation owners:** audit semantic families, privacy, naturalness and coverage; retain the imported validation release and raw review evidence, reconcile the single test omission, and re-review affected labels if the Constitution changes. Upstream labels cannot fill this gap.
 3. **Research lead:** use shared validation for Teacher quality evidence and Student learning-rate/duration/checkpoint selection, without a Teacher approval record. Decide pilot RRD coverage/weighting adjustments if actual construction fails; do not substitute manual/uniform banks for B4.
 4. **Server operator:** supply the GPU host, credentials and licensed/pinned models, provision compatible services, fill environment/profile paths, then execute [runbook sections 2–5](configs/gpu_smoke.md#2-install-and-record-the-environment) to produce a real bank and shared references.

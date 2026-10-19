@@ -3,6 +3,7 @@ import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from types import SimpleNamespace
 
 from policy_rlaif.evaluation.gold import inspect_gold_release, require_final_protocol
@@ -26,7 +27,11 @@ class ValidationAllocationTests(unittest.TestCase):
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
         report = module.inspect_settings(ROOT, "construction")
         self.assertFalse(any("gold" in issue.lower() or "qualification" in issue.lower() for issue in report["issues"]))
-        self.assertTrue(any("policy bundle" in issue for issue in report["issues"]))
+        self.assertFalse(any("policy bundle" in issue for issue in report["issues"]))
+        # A synthetic draft still fails even though the real constitution is now approved.
+        with patch.object(module, "validate_bundle", side_effect=ValueError("review pending")):
+            draft_report = module.inspect_settings(ROOT, "construction")
+        self.assertTrue(any("policy bundle" in issue for issue in draft_report["issues"]))
         self.assertNotIn("qualification", read_json(ROOT / "configs/environment.json"))
         self.assertFalse((ROOT / "configs/teacher_qualification.json").exists())
 

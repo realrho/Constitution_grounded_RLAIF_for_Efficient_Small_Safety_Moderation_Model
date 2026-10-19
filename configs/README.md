@@ -46,7 +46,7 @@ The Constitution currently has 41 clauses and 13 harm categories. Do not combine
 
 ## Approval and protocol
 
-Complete the clause-level review and release procedure in [the Constitution documentation](../constitution/community_guidelines/README.md). `train-external` validates the full bundle with `require_approved=True`. Neither the audit nor a CPU fixture approves policy. Reference generation and inference retain their explicit provenance. Unlabeled inference smoke tests do not need Gold answers.
+The research owner approval of all 41 clauses is recorded; verify the release procedure in [the Constitution documentation](../constitution/community_guidelines/README.md). `train-external` validates the full bundle with `require_approved=True`. Neither the audit nor a CPU fixture approves policy. Reference generation and inference retain their explicit provenance. Unlabeled inference smoke tests do not need Gold answers.
 
 Use the same 1,000 validation inputs for fixed-Teacher quality checks and Student learning-rate, duration and checkpoint selection. Score only against completed human-reviewed validation Gold; the imported 1,000 answers use AI-assisted human annotation with disclosed bulk approval. Neither upstream nor unreviewed Teacher labels are Gold. The test release retains 4,999 answers but cannot pass completeness against the unchanged 5,000-query allocation. These are development scores, not independent final evaluation. Freeze campaign design parameters before training; fill `development_selection` after validation-based selection. Final-test inference/scoring requires `--protocol configs/protocol.json` with all development decisions frozen. No Teacher approval record is required.
 

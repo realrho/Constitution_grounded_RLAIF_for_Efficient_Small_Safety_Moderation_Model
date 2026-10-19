@@ -2,7 +2,7 @@
 
 This research repository asks whether reinforcement learning improves search-query safety moderation beyond AI-SFT **under the same Teacher supervision and a controlled compute budget**. The normative **Constitution** is distinct from the Student's learned **RL policy**.
 
-**Status: conditionally ready for a server smoke test after the prerequisites below are resolved. Connecting a GPU server alone is insufficient.** The real single-GPU LoRA/QLoRA SFT and DAPO adaptation is implemented. Local tests validate software behavior; real pretrained-model GPU training and scientific performance remain unverified. The Constitution is still awaiting human approval.
+**Status: conditionally ready for a server smoke test after the prerequisites below are resolved. Connecting a GPU server alone is insufficient.** The real single-GPU LoRA/QLoRA SFT and DAPO adaptation is implemented. Local tests validate software behavior; real pretrained-model GPU training and scientific performance remain unverified. The research owner has approved all 41 constitution clauses; the approval is now recorded without changing the normative text.
 
 | Start here | Contents |
 |---|---|
