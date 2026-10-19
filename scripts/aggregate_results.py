@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 
 from policy_rlaif.evaluation.statistics import summarize_seeds
-from policy_rlaif.io import read_json, write_json
+from policy_rlaif.io import read_json, read_jsonl, write_json
+from policy_rlaif.evaluation.costs import aggregate_costs
 
 
 def main() -> None:
@@ -31,6 +32,14 @@ def main() -> None:
         if set(row["seed"] for row in runs) != set(protocol["training_seeds"]):
             raise ValueError("run seeds do not match the frozen protocol")
         report = summarize_seeds(runs, arm=manifest["arm"], protocol_hash=protocol_hash)
+        costs = {}
+        for row in manifest["runs"]:
+            if "costs" in row:
+                spec = row["costs"]
+                datasets = [read_jsonl(args.runs.parent / spec[key]) if spec.get(key) else []
+                            for key in ("training_path", "teacher_calls_path", "predictions_path")]
+                costs[str(row["seed"])] = aggregate_costs(*datasets, accounting=spec.get("accounting"))
+        report["costs_by_seed"] = costs
         write_json(args.out, report)
     except (ValueError, OSError, KeyError, TypeError) as error:
         parser.exit(2, f"error: {error}\n")
