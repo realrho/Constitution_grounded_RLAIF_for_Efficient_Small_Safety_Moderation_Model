@@ -52,6 +52,10 @@ data/queries/**/queries.jsonl
 !data/queries/validation/queries.jsonl
 data/golden/**/labels.jsonl
 data/golden/**/queries.jsonl
+!data/golden/validation/queries.jsonl
+!data/golden/validation/labels.jsonl
+!data/golden/test/queries.jsonl
+!data/golden/test/labels.jsonl
 data/golden/**/annotations/
 data/golden/**/adjudication.jsonl
 data/queries/**/labels.jsonl

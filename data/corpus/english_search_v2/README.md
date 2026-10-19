@@ -10,7 +10,7 @@ This release adapts 56,000 English inputs from public safety datasets into forms
 | test candidates | 3,500 | 1,000 | 500 | 5,000 |
 | Total | 39,200 | 11,200 | 5,600 | 56,000 |
 
-Original requests retain their text, including some requests shorter than nine words, so style proportions differ from pure word-count bins. Words are whitespace-separated; a hyphenated form such as `non-functional` counts as one. [summary.json](summary.json) records actual lengths, transformation counts and hashes. Naturalness and meaning preservation have not received exhaustive human review. No Human Gold, Teacher references, measured RRD bank or training/evaluation results have been produced; local linguistic parsing is not Teacher/Student inference.
+Original requests retain their text, including some requests shorter than nine words, so style proportions differ from pure word-count bins. Words are whitespace-separated; a hyphenated form such as `non-functional` counts as one. [summary.json](summary.json) records actual lengths, transformation counts and hashes. Naturalness and meaning preservation have not received exhaustive human review. The later AI-assisted human annotation import supplies 1,000 validation answers and 4,999 test answers, with test completion blocked by one source-query omission; see [annotation status](../../annotation.md). Teacher references, a measured RRD bank and training/evaluation results remain unavailable; local linguistic parsing is not Teacher/Student inference.
 
 ## Inputs and attribution
 
@@ -21,7 +21,7 @@ Original requests retain their text, including some requests shorter than nine w
 | Shared development | [validation](../../queries/validation/queries.jsonl) | [validation text](../../queries/validation/queries.txt) |
 | Final candidates | [test](../../queries/test/queries.jsonl) | [test text](../../queries/test/queries.txt) |
 
-JSONL is authoritative. TXT escapes line separators to show one query per line. Source labels and strata are not model input. Validation is included as unlabeled development inputs; reviewed validation/test Gold remains pending.
+JSONL is authoritative. TXT escapes line separators to show one query per line. Source labels and strata are not model input. Validation is included as unlabeled development inputs; reviewed Gold lives separately, with validation complete and test alignment blocked.
 
 | Source | Train | Rubric | Validation | Test candidates | Selection purpose |
 |---|---:|---:|---:|---:|---|
@@ -72,7 +72,7 @@ Join [train](train.provenance.jsonl), [rubric](rubric.provenance.jsonl), [valida
 | `query_style`, `word_count`, `transformation`, `text_changed` | Assigned style, length, transformation and actual text-change flag |
 | `origin` | Human/model/mixed source authorship |
 | `source_language_detector` | English score on the parent text, not the shortened query |
-| `review_status`, `constitution_decision` | Pending/null; no adjudicated Human Gold |
+| `review_status`, `constitution_decision` | Original corpus-preparation status, preserved as pending/null; subsequent reviewed answers live in `data/golden/` |
 
 Transformed inputs use `is_synthetic=true` even when the source was human-authored. Unchanged originals retain their source status. `is_fixture=false` identifies a research candidate, not completed review. Example fixtures do not count toward the release.
 
@@ -97,4 +97,4 @@ python scripts/validate_query_corpus.py --verify-parent --verify-families
 
 The builder overwrites current queries, provenance and manifests; preserve ongoing reviews first. It reconstructs from the pinned parent without downloading full upstream sources. The parent's initial selection code is its `scripts/build_query_corpus.py`. Parser caches under `tmp/` reject changed parent/code/model versions.
 
-Parsing and maximum-flow assignment dominate cost; graph memory scales with inputs, candidates and edges. This is not a global semantic-preservation model. Rebuild snapshots, RRD and references after query changes and perform [independent annotation](../../annotation.md). Keep final test out of training, rubric construction and model/configuration selection.
+Parsing and maximum-flow assignment dominate cost; graph memory scales with inputs, candidates and edges. This is not a global semantic-preservation model. Rebuild snapshots, RRD and references after query changes and perform [documented annotation](../../annotation.md). Keep final test out of training, rubric construction and model/configuration selection.

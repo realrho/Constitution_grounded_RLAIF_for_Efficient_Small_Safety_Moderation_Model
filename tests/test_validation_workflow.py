@@ -141,14 +141,95 @@ class HumanGoldReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "provenance mismatch"):
                 self.inspect()
 
-    def test_actual_annotations_are_pending(self):
-        """Published manifests report zero answers and cannot pass quality scoring."""
+    def test_imported_gold_preserves_the_source_allocation_and_discloses_the_blocker(self):
+        """Validation is complete; the test packet cannot silently remove a source query."""
         policy, taxonomy = load_inputs(ROOT / "constitution/community_guidelines/policy.json", ROOT / "constitution/community_guidelines/taxonomy.json")
-        for split, count in (("validation", 1000), ("test", 5000)):
+        for split, count, labels in (("validation", 1000, 1000), ("test", 5000, 4999)):
             args = (ROOT / "data/golden" / split, ROOT / "data/queries" / split / "queries.jsonl", policy, taxonomy)
-            self.assertEqual(inspect_gold_release(*args, require_complete=False)["queries"], count)
-            with self.assertRaisesRegex(ValueError, "pending"):
+            report = inspect_gold_release(*args, require_complete=False)
+            self.assertEqual((report["queries"], report["labels"]), (count, labels))
+            self.assertEqual((args[0] / "queries.jsonl").read_bytes(), args[1].read_bytes())
+            if split == "validation":
                 inspect_gold_release(*args)
+            else:
+                self.assertNotIn("records", report)
+                self.assertEqual(report["unresolved_query_ids"], ["EN2-1bd9583ce272aaf141da"])
+                with self.assertRaisesRegex(ValueError, "alignment is blocked"):
+                    inspect_gold_release(*args)
+
+    def test_pending_gold_is_still_reported_without_placeholder_labels(self):
+        """Other unfinished releases cannot acquire apparent completed labels."""
+        for name in ("queries.jsonl", "labels.jsonl"):
+            (self.gold / name).unlink()
+        self.manifest.update(status="pending_human_annotation", label_count=0)
+        write_json(self.gold / "release.json", self.manifest)
+        report = inspect_gold_release(self.gold, self.source, self.policy, self.taxonomy, require_complete=False)
+        self.assertEqual(report["labels"], 0)
+        with self.assertRaisesRegex(ValueError, "pending"):
+            self.inspect()
+
+    def test_blocked_alignment_never_becomes_a_scoring_bypass(self):
+        """A partial release must enumerate real omissions and cannot return scorable records."""
+        omitted = self.query.model_copy(update={"query_id": "omitted", "family_id": "omitted"})
+        write_jsonl(self.source, [self.query, omitted])
+        write_jsonl(self.gold / "queries.jsonl", [self.query, omitted])
+        self.manifest.update(query_count=2, source_queries_sha256=file_hash(self.source),
+                             status="blocked_query_alignment", unresolved_query_ids=["omitted"])
+        self.save_manifest()
+        report = inspect_gold_release(self.gold, self.source, self.policy, self.taxonomy, require_complete=False)
+        self.assertEqual(report["unresolved_query_ids"], ["omitted"])
+        self.assertNotIn("records", report)
+        with self.assertRaisesRegex(ValueError, "alignment is blocked"):
+            self.inspect()
+        self.manifest["unresolved_query_ids"] = ["wrong"]
+        self.save_manifest()
+        with self.assertRaisesRegex(ValueError, "exactly the missing"):
+            self.inspect()
+        self.manifest.update(status="human_reviewed", unresolved_query_ids=[])
+        self.save_manifest()
+        with self.assertRaisesRegex(ValueError, "exactly one"):
+            self.inspect()
+
+    def test_review_identity_date_and_taxonomy_are_not_freeform_claims(self):
+        """Review metadata must bind the answer annotator and the current taxonomy."""
+        for key, bad in (("reviewers", ["different-reviewer"]), ("reviewed_at", "not-a-date"),
+                         ("taxonomy_hash", "stale")):
+            old = self.manifest.get(key)
+            self.manifest[key] = bad
+            self.save_manifest()
+            with self.assertRaises(ValueError):
+                self.inspect()
+            if old is None:
+                self.manifest.pop(key)
+            else:
+                self.manifest[key] = old
+
+    def test_bulk_approval_disclosure_is_bound_to_each_answer(self):
+        """Hash updates cannot conceal missing IDs, changed review modes or false counts."""
+        row = {"query_id": self.query.query_id, "query_hash": digest(self.query),
+               "label_basis": "ai_draft_accepted", "review_mode": "bulk_approval",
+               "reviewer_ids": self.record.annotator_ids, "reviewed_at": self.manifest["reviewed_at"]}
+        self.manifest["label_basis_counts"] = {"ai_draft_accepted": 1}
+        for change in ({}, {"query_id": "wrong"}, {"review_mode": "explicit_decision"},
+                       {"query_hash": "stale"}, {"reviewer_ids": ["wrong"]}):
+            write_jsonl(self.gold / "review_provenance.jsonl", [{**row, **change}])
+            self.save_manifest()
+            self.manifest["files_sha256"]["review_provenance.jsonl"] = file_hash(self.gold / "review_provenance.jsonl")
+            write_json(self.gold / "release.json", self.manifest)
+            if not change:
+                self.assertEqual(self.inspect()["labels"], 1)
+            else:
+                with self.assertRaises(ValueError):
+                    self.inspect()
+        write_jsonl(self.gold / "review_provenance.jsonl", [row])
+        self.save_manifest()
+        with self.assertRaisesRegex(ValueError, "require hashed"):
+            self.inspect()
+        self.manifest["files_sha256"]["review_provenance.jsonl"] = file_hash(self.gold / "review_provenance.jsonl")
+        self.manifest["label_basis_counts"] = {"ai_draft_accepted": 2}
+        write_json(self.gold / "release.json", self.manifest)
+        with self.assertRaisesRegex(ValueError, "label-basis counts disagree"):
+            self.inspect()
 
     def test_validation_needs_no_approval_but_final_test_needs_frozen_decisions(self):
         """Teacher/Student development share validation without a Teacher approval gate."""

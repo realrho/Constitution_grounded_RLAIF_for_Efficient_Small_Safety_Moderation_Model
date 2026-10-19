@@ -1,4 +1,4 @@
-"""Check query/Gold alignment; pending annotations are reported without creating records."""
+"""Check query/Gold alignment; pending or blocked releases cannot pass completeness checks."""
 import argparse
 import json
 from pathlib import Path
@@ -8,7 +8,7 @@ from policy_rlaif.experiment import load_inputs
 
 
 def main() -> None:
-    """Print release counts; --require-complete fails when human answers are unavailable."""
+    """Print release counts; --require-complete rejects missing answers or source alignment."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=["validation", "test"], required=True)
     parser.add_argument("--require-complete", action="store_true")
@@ -18,7 +18,7 @@ def main() -> None:
     try:
         report = inspect_gold_release(root / "data/golden" / args.split,
             root / "data/queries" / args.split / "queries.jsonl", policy, taxonomy, require_complete=args.require_complete)
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, KeyError, TypeError) as error:
         parser.exit(2, str(error) + "\n")
     print(json.dumps({key: value for key, value in report.items() if key != "records"}, indent=2))
 
