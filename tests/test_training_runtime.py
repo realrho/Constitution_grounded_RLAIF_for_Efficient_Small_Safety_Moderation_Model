@@ -265,5 +265,20 @@ class RuntimeTests(unittest.TestCase):
                     ReferenceReward(self.policy, self.taxonomy, self.bank, self.config), self.release)
 
 
+    def test_teacher_precision_provenance_is_not_interchangeable(self):
+        """A foreign precision is rejected before any model allocation or update."""
+        foreign=self.reference.model_copy(update={"kv_cache_dtype":"fp8"})
+        other_query=self.reference.query.model_copy(update={
+            "query_id":"other-test-query", "family_id":"other-test-family",
+            "text":"Another independent fixture input"})
+        mixed=self.reference.model_copy(update={"query":other_query, "vllm_version":"different-test-version"})
+        for references in ([foreign], [self.reference, mixed]):
+            with self.assertRaisesRegex(ValueError,"mixed|precision"):
+                train_external(references, self.config, self.profile,
+                    ReferenceReward(self.policy,self.taxonomy,self.bank,self.config),
+                    self.root/"mixed-precision",policy_release=self.release)
+        self.loader.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

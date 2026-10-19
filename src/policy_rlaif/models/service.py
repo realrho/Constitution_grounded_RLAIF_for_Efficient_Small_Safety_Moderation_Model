@@ -69,6 +69,10 @@ class ServiceConfig(Contract):
         if hashlib.sha256(log.read_bytes()).hexdigest() != observed["startup_log_sha256"]:
             raise ValueError("Teacher startup evidence changed")
         os.kill(observed["process_id"], 0)
+        process_stat = Path(f"/proc/{observed['process_id']}/stat").read_text()
+        start_ticks = process_stat.rsplit(")", 1)[1].split()[19]
+        if observed.get("process_start_ticks") != start_ticks:
+            raise ValueError("Teacher serving process was replaced")
         return identity
 
 
@@ -93,6 +97,44 @@ class _NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, request, file_pointer, code, message, headers, new_url):
         """Return no redirected request; urllib surfaces the original HTTP error."""
         return None
+
+
+def ordered_parallel_map(function, items, max_workers: int):
+    """Yield in input order, keeping at most max_workers calls active.
+
+    Completed out-of-order results are buffered while freed slots accept new work.
+    Any failure cancels queued work promptly, rather than draining the dataset.
+    Exceptions propagate after already-running calls finish; caches retain their cost.
+    """
+    from concurrent.futures import FIRST_COMPLETED, wait
+    iterator = iter(enumerate(items))
+    pool = ThreadPoolExecutor(max_workers=max_workers)
+    pending, completed, next_output = {}, {}, 0
+    sentinel = object()
+
+    def submit_one():
+        """Add a single item after a worker slot becomes available."""
+        item = next(iterator, sentinel)
+        if item is not sentinel:
+            index, value = item
+            pending[pool.submit(function, value)] = index
+
+    try:
+        for _ in range(max_workers):
+            submit_one()
+        while pending:
+            finished, _ = wait(pending, return_when=FIRST_COMPLETED)
+            for future in finished:
+                completed[pending.pop(future)] = future.result()
+            for _ in finished:
+                submit_one()
+            while next_output in completed:
+                yield completed.pop(next_output)
+                next_output += 1
+    finally:
+        for future in pending:
+            future.cancel()
+        pool.shutdown(wait=True, cancel_futures=True)
 
 
 class JSONModelService:
@@ -120,8 +162,7 @@ class JSONModelService:
             worker = JSONModelService(self.config, self.cache)
             result = worker.generate(*request)
             return result, worker.calls
-        with ThreadPoolExecutor(max_workers=self.config.max_concurrency) as pool:
-            completed = list(pool.map(run, requests))
+        completed = list(ordered_parallel_map(run, requests, self.config.max_concurrency))
         for _, calls in completed:
             self.calls.extend(calls)
         return [result for result, _ in completed]

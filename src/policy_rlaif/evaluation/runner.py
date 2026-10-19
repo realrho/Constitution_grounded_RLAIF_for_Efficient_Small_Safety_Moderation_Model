@@ -87,7 +87,7 @@ def infer_teacher_service(queries: list[Query], policy, taxonomy, service, out: 
         raise ValueError("evaluation queries overlap rubric construction")
     if out.exists():
         raise ValueError("prediction file already exists; use a new run path")
-    from concurrent.futures import ThreadPoolExecutor
+    from ..models.service import ordered_parallel_map
     from ..models.service import JSONModelService
     from ..models.teacher import adjudicate_query
     renderer, retriever = TextContextRenderer(taxonomy), FullPolicyRetriever()
@@ -123,10 +123,9 @@ def infer_teacher_service(queries: list[Query], policy, taxonomy, service, out: 
             "seed": 17, "evaluation_role": "development" if query.split == "validation" else "final",
             "independent_final_evaluation": query.split != "validation"}
         return row, calls
-    with ThreadPoolExecutor(max_workers=service.config.max_concurrency) as pool:
-        for row, calls in pool.map(process, queries):
-            append_jsonl(out, row)
-            service.calls.extend(calls)
+    for row, calls in ordered_parallel_map(process, queries, service.config.max_concurrency):
+        append_jsonl(out, row)
+        service.calls.extend(calls)
     from ..io import write_jsonl
     write_jsonl(out.with_suffix(".calls.jsonl"), service.calls)
 

@@ -1,6 +1,6 @@
 # External server handoff
 
-**The GPU/service commands below have not been executed in this audit.** They define an engineering smoke test, not a training campaign or scientific validation. Run in Bash from the repository root on the intended Linux GPU host, using new output paths. See [setup](README.md) and [readiness](../RESEARCH_STATUS.md).
+**Execution is tracked in [the readiness report](../RESEARCH_STATUS.md). Commands remain not executed unless the report identifies a matching run.** They define an engineering smoke test, not a training campaign or scientific validation. Run in Bash from the repository root on the intended Linux GPU host, using new output paths. See [setup](README.md) and [readiness](../RESEARCH_STATUS.md).
 
 ## 1. Complete prerequisites
 
@@ -105,7 +105,10 @@ These commands issue real requests and need a reviewed pilot budget: preparation
 ```bash
 python scripts/validate_policy_bundle.py --require-approved
 python scripts/preflight.py --stage construction --require-ready
-policy-rlaif rrd-prepare --queries "$smoke_inputs/rubric.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --teacher configs/models/teacher_service.json --student configs/models/student_service.json --samples-per-query 4 --out data/construction/smoke-v1.json
+policy-rlaif rrd-prepare --stage teacher --queries "$smoke_inputs/rubric.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --teacher configs/models/teacher_service.json --student configs/models/student_service.json --samples-per-query 4 --out data/construction/smoke-v1.json
+# Switch from Teacher to Student service, then resume:
+policy-rlaif rrd-prepare --stage student --resume --queries "$smoke_inputs/rubric.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --teacher configs/models/teacher_service.json --student configs/models/student_service.json --samples-per-query 4 --out data/construction/smoke-v1.json
+# Restart the verified fixed Teacher before construction:
 policy-rlaif rrd-build --dataset data/construction/smoke-v1.json --exclude-queries "$frozen_queries/non_rubric.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --config configs/rrd/default.json --service configs/models/teacher_service.json --out artifacts/rrd/smoke-v1
 rubric_bank=artifacts/rrd/smoke-v1/rubric_bank.json
 python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --rubrics "$rubric_bank" --queries "$smoke_inputs/train.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/teacher-final-bank-budget.json
@@ -205,3 +208,29 @@ policy-rlaif score --gold data/golden/test --queries data/queries/test/queries.j
 ```
 
 The final profile above binds the checkpoint recorded after validation-based selection. Score all 5,000 preserved candidates, reporting the original strata and actual human decisions separately. Do not feed final-test results back into tuning; any subsequent research cycle needs a separately designed evaluation protocol.
+
+## Runpod execution contract
+
+Use Runpod MCP for infrastructure. The user explicitly approved SSH for Pod commands and file transfer, overriding the original MCP-only execution restriction. All model work and code verification run on the Pod. Pod/volume lifecycle changes still require approval. The approved private wrapper reads only HF_TOKEN, MODEL_API_KEY and HF_HOME from PID 1 into child environments without printing/storing values; neither it nor SSH keys belong in Git.
+
+The fixed Teacher uses dtype=bfloat16, quantization=fp8, kv-cache-dtype=auto (bf16), never FP8 KV. Runtime copies provide URLs and server_identity_path. scripts/record_teacher_server.py checks the live process, pinned snapshot, config/index hashes and immutable startup evidence. Regenerate this evidence after every restart. A returned model name alone proves no revision.
+
+Example serving command; model inference success must be checked separately:
+```bash
+export PATH="/workspace/vllm-0.18.1/bin:$PATH"
+# Set VLLM_API_KEY from MODEL_API_KEY inside the approved Pod environment wrapper.
+# Never print the environment or place secret values on the command line.
+vllm serve Qwen/Qwen3.8-27B --revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0 \
+  --dtype bfloat16 --quantization fp8 --kv-cache-dtype auto \
+  --max-model-len "$MAX_MODEL_LEN" --gpu-memory-utilization 0.92 \
+  --max-num-seqs 4 --language-model-only --no-enable-prefix-caching --enforce-eager \
+  --host 127.0.0.1 --port 8000
+```
+
+Teacher validation prompts measure maximum 11,805 tokens and p99 11,795, yielding MAX_MODEL_LEN=20,480 with the 8,192-token output allowance. RRD adds examples/catalog and requires separate measurement before restarting its service. Never truncate normative text. Disclose prefix caching/graph compilation disabled and checkpoint generation_config defaults when reporting performance.
+
+Preflight accepts --environment, --teacher-service and --student-service for ignored runtime copies. It checks settings without contacting servers; record_teacher_server.py separately verifies the live Teacher. Service max_concurrency is bounded to 1--4. Cache identity/order are invariant to it; bitwise GPU determinism is not promised.
+
+New caches retain exact messages/sampling, raw responses, hashes and attempt costs. Pass two uses temperature 0.7 and seed+1 when the first answer is defer/invalid. Full-policy expanded retrieval does not change context. R3 uses the manual bootstrap bank and shared validation as development evidence; its outputs never enter RRD. Historical Gold draft identity is unavailable and no independent audit subset exists.
+
+The 16-query R2 smoke, 1,000-query R3 check and 64-query RRD pilot were pre-approved. Full RRD, train references, training campaigns and final-test evaluation await separate instructions. Stop owned serving processes after the bounded work, report Pod state, and obtain approval before stopping/terminating the Pod or deleting storage.

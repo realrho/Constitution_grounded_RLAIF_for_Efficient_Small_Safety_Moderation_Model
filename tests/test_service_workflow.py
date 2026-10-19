@@ -90,3 +90,16 @@ class ServiceWorkflowTests(unittest.TestCase):
         self.assertEqual(configured.teacher_identity()["vllm_version"], "0.18.1")
         with self.assertRaisesRegex(ValueError, "identity file"):
             configured.verify_teacher_server()
+
+
+    def test_transport_failure_does_not_drain_the_remaining_dataset(self):
+        """Only bounded in-flight work can remain when an earlier request fails."""
+        from policy_rlaif.models.service import ordered_parallel_map
+        seen=[]
+        def fail(item):
+            """Record the attempted item and simulate a dead service."""
+            seen.append(item)
+            raise RuntimeError("service stopped")
+        with self.assertRaisesRegex(RuntimeError, "service stopped"):
+            list(ordered_parallel_map(fail, range(1000), 1))
+        self.assertEqual(seen,[0])

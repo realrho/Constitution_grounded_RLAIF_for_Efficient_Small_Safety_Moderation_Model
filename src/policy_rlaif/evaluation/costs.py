@@ -1,6 +1,5 @@
 """Measured cost accounting for proposal Table 5 and equations 41--47."""
 import math
-from statistics import mean
 import numpy as np
 
 
