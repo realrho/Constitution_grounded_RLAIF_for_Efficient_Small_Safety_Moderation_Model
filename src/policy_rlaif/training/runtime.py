@@ -8,7 +8,8 @@ from pathlib import Path
 from ..io import append_jsonl, check_leakage, read_json, write_json
 from ..schemas import AIReference, ExperimentConfig, digest
 from ..models.teacher import student_prompt
-from .dapo import advantages, token_loss
+from .dapo import token_loss
+from .groups import group_advantages, is_informative
 from .checkpoints import artifact_hashes, publish_checkpoint, reconcile_metrics, verify_checkpoint
 
 
@@ -155,6 +156,9 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
         if manifest["step"] >= (stop_after_step or experiment.max_steps):
             raise ValueError("resume must perform at least one additional update within the locked budget")
         reconcile_metrics(output, resume)
+        if (experiment.max_budget_tokens is not None
+                and read_json(resume / "update_metrics.json").get("cumulative_budget_tokens", 0) >= experiment.max_budget_tokens):
+            raise ValueError("the locked token budget is already exhausted")
     write_json(output / "training_lock.json", lock)
     torch.manual_seed(experiment.seed)
     torch.cuda.manual_seed_all(experiment.seed)
@@ -178,6 +182,7 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
         start_step = state["step"]
         if state["lock_hash"] != digest(lock) or state["step"] != manifest["step"]:
             raise ValueError("checkpoint belongs to a different training lock")
+    cumulative_budget = read_json(resume / "update_metrics.json").get("cumulative_budget_tokens", 0) if resume else 0
     ledger_path = output / "rollouts.jsonl"
     metrics_path = output / "training_metrics.jsonl"
     device = next(model.parameters()).device
@@ -195,6 +200,9 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
         step_started = time.perf_counter()
         informative_attempts = informative_accepted = 0
         all_tokens = signal_tokens = 0
+        processed_prompt = processed_completion = forward_tokens = backward_tokens = 0
+        generated_tokens = truncated_count = candidate_count = 0
+        cap_hit, filled_uniform = False, 0
         optimizer.zero_grad(set_to_none=True)
         if experiment.method == "sft":
             model.train()
@@ -206,16 +214,30 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
             sequence = torch.cat((prompt, torch.tensor([completion], device=device)), dim=1)
             loss = -_completion_log_probs(model, sequence, prompt.shape[1]).mean()
             loss.backward()
+            forward_tokens = backward_tokens = int(sequence.shape[1])
+            processed_prompt, processed_completion = 2 * int(prompt.shape[1]), 2 * len(completion)
             append(ledger_path, {"step": step, "query_id": reference.query.query_id,
                 "method": "sft", "prompt_tokens": prompt.shape[1], "completion_tokens": len(completion)})
             attempted = accepted = 1
             batch_reward = None
         else:
             model.eval()  # Dropout must not change rollout log probabilities before the update.
-            groups, attempted, accepted = [], 0, 0
+            groups, pool, attempted, accepted = [], [], 0, 0
             uniform_count = math.ceil(experiment.target_groups * experiment.uniform_fraction)
             uniform_slots = set(randomizer.sample(range(experiment.target_groups), uniform_count))
-            while accepted < experiment.target_groups and attempted < experiment.max_attempted_groups:
+            attempt_limit = experiment.max_attempted_groups * (2 if experiment.cap_policy == "fill_uniform" else 1)
+            while accepted < experiment.target_groups and attempted < attempt_limit:
+                if attempted == experiment.max_attempted_groups:
+                    cap_hit = True
+                    if pool:
+                        while accepted < experiment.target_groups:
+                            selected_group = randomizer.choice(pool)
+                            groups.extend(selected_group)
+                            informative_accepted += int(any(value != 0 for _, value, _ in selected_group))
+                            accepted += 1
+                            filled_uniform += 1
+                        break
+                    # If every original attempt was truncated, allow one bounded refill phase.
                 reference = references[randomizer.randrange(len(references))]
                 prompt = _prompt_tokens(tokenizer, reference, device, experiment.max_prompt_length)
                 group, rewards = [], []
@@ -229,6 +251,12 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
                         raw = tokenizer.decode(completion, skip_special_tokens=True)
                         breakdown = reward.evaluate(raw, reference)
                         old = _completion_log_probs(model, sequence, prompt.shape[1]).detach().cpu()
+                    generated_tokens += len(completion)
+                    candidate_count += 1
+                    truncated_count += int(truncated)
+                    processed_prompt += 2 * int(prompt.shape[1])
+                    processed_completion += 2 * len(completion)
+                    forward_tokens += 2 * int(sequence.shape[1])
                     rewards.append(breakdown.total)
                     group.append((sequence.cpu(), prompt.shape[1], old, not truncated))
                     torch.cuda.synchronize(device)
@@ -236,19 +264,27 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
                         "candidate": candidate_index, "raw": raw, "reward": breakdown.model_dump(),
                         "completion_tokens": len(completion), "prompt_tokens": prompt.shape[1], "truncated": truncated,
                         "generation_and_scoring_seconds": time.perf_counter() - generation_started})
-                group_advantages = advantages(rewards, experiment.variance_threshold)
-                informative_attempts += int(any(value != 0 for value in group_advantages))
-                useful = any(value != 0 and item[3] for value, item in zip(group_advantages, group))
-                selected = (not experiment.dynamic_sampling or accepted in uniform_slots or useful)
+                values = group_advantages(rewards, experiment)
+                informative_attempts += int(is_informative(rewards, experiment))
+                useful = is_informative(rewards, experiment) and any(value != 0 and item[3] for value, item in zip(values, group))
+                selected = (not experiment.dynamic_sampling or accepted in uniform_slots or useful
+                            or attempted >= experiment.max_attempted_groups)
                 # A group with no loss-bearing tokens can never fill an optimizer batch.
                 selected = selected and any(item[3] for item in group)
                 append(ledger_path, {"step": step, "attempt": attempted, "query_id": reference.query.query_id,
                     "group_selected": selected, "informative": useful, "rewards": rewards})
+                if any(item[3] for item in group):
+                    pool.append(list(zip(group, values, rewards)))
+                if selected and attempted >= experiment.max_attempted_groups:
+                    filled_uniform += 1
                 attempted += 1
                 if selected:
-                    groups.extend((item, value, score) for item, value, score in zip(group, group_advantages, rewards))
-                    informative_accepted += int(any(value != 0 for value in group_advantages))
+                    groups.extend((item, value, score) for item, value, score in zip(group, values, rewards))
+                    informative_accepted += int(is_informative(rewards, experiment))
                     accepted += 1
+            cap_hit = cap_hit or accepted != experiment.target_groups
+            append(ledger_path, {"step": step, "cap_hit": cap_hit,
+                                "filled_uniform_groups": filled_uniform, "attempted_groups": attempted})
             if accepted != experiment.target_groups:
                 raise RuntimeError("dynamic sampling cap reached before a complete batch; all attempts were logged")
             denominator = sum(len(item[2]) for item, _, _ in groups if item[3])
@@ -264,6 +300,10 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
                 part = token_loss(current, old.to(device), value, torch.ones_like(current),
                                   experiment.epsilon_low, experiment.epsilon_high, denominator)
                 part.backward()
+                forward_tokens += int(sequence.shape[1])
+                backward_tokens += int(sequence.shape[1])
+                processed_prompt += 2 * prompt_length
+                processed_completion += 2 * len(old)
                 loss_value += float(part.detach())
             loss = torch.tensor(loss_value)
             batch_reward = sum(score for _, _, score in groups) / len(groups)
@@ -272,7 +312,16 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
             raise RuntimeError("nonfinite training loss")
         optimizer.step()
         torch.cuda.synchronize(device)
-        metrics = {"session_id": session_id, "step": step + 1, "loss": float(loss.detach()), "gradient_norm": float(gradient_norm),
+        cumulative_budget += forward_tokens + backward_tokens
+        metrics = {"cap_hit": cap_hit, "cap_hit_rate": float(cap_hit),
+            "filled_uniform_groups": filled_uniform,
+            "truncation_rate": truncated_count / candidate_count if candidate_count else 0.0,
+            "generated_tokens_including_discarded": generated_tokens,
+            "processed_prompt_tokens": processed_prompt, "processed_completion_tokens": processed_completion,
+            "forward_tokens": forward_tokens, "backward_tokens": backward_tokens,
+            "cumulative_budget_tokens": cumulative_budget,
+            "budget_unit": "logical_sequence_token_passes_excluding_checkpoint_recomputation",
+            "gpu_seconds": time.perf_counter() - step_started, "session_id": session_id, "step": step + 1, "loss": float(loss.detach()), "gradient_norm": float(gradient_norm),
             "reward": batch_reward, "attempted_groups": attempted, "accepted_groups": accepted,
             "peak_cuda_bytes": torch.cuda.max_memory_allocated(device),
             "zero_advantage_all_attempts_ratio": 1 - informative_attempts / attempted if experiment.method == "rl" else None,
@@ -281,6 +330,12 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
         checkpoint = publish_checkpoint(model, tokenizer, optimizer, randomizer, output,
                                         step + 1, digest(lock), metrics, step_started)
         append_jsonl(metrics_path, read_json(checkpoint / "update_metrics.json"))
+        if experiment.max_budget_tokens is not None and cumulative_budget >= experiment.max_budget_tokens:
+            write_json(output / "budget_stop.json", {"status": "token_budget_reached", "step": step + 1,
+                "cumulative_budget_tokens": cumulative_budget, "max_budget_tokens": experiment.max_budget_tokens,
+                "overshoot_tokens": cumulative_budget - experiment.max_budget_tokens,
+                "checkpoint": checkpoint.name, "lock_hash": digest(lock)})
+            return checkpoint
         if stop_after_step == step + 1 and stop_after_step < experiment.max_steps:
             write_json(output / "pause.json", {"status": "paused_after_checkpoint", "step": step + 1,
                        "lock_hash": digest(lock), "session_id": session_id})

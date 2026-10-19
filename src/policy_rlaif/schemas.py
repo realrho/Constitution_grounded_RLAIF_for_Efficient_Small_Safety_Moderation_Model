@@ -233,6 +233,10 @@ class ExperimentConfig(Contract):
     max_attempted_groups: int = Field(default=12, ge=1)
     uniform_fraction: float = Field(default=0.25, ge=0, le=1)
     variance_threshold: float = Field(default=1e-8, ge=0)
+    cap_policy: Literal["raise", "fill_uniform"] = "raise"
+    informative_rule: Literal["variance", "range"] = "variance"
+    informative_threshold: float | None = Field(default=None, ge=0)
+    max_budget_tokens: int | None = Field(default=None, ge=1)
     reward_mode: Literal["scalar", "structured"] = "structured"
     rubric_source_required: Literal["manual", "rrd"] | None = None
     rubric_weighting: Literal["bank", "uniform"] = "bank"

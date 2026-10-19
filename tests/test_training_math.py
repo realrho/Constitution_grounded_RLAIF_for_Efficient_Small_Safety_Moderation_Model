@@ -46,6 +46,20 @@ class TrainingMathTest(unittest.TestCase):
         optimizer.step()
         self.assertGreater(float(logits[0].detach()), float(logits[1].detach()))
 
+    def test_informative_range_boundary_and_uniform_fill(self):
+        """The threshold is strict, and equal-reward batches fill without claimed signal."""
+        from policy_rlaif.schemas import ExperimentConfig
+        from policy_rlaif.training.groups import is_informative, select_groups
+        config = ExperimentConfig(informative_rule="range", informative_threshold=0.5,
+            dynamic_sampling=True, uniform_fraction=0, cap_policy="fill_uniform")
+        self.assertFalse(is_informative([0, 0.5], config))
+        self.assertTrue(is_informative([0, 0.5001], config))
+        for value in (-1, 1):
+            groups, stats = select_groups(lambda i: {"query_id": str(i), "rewards": [value] * 4}, config)
+            self.assertEqual(len(groups), config.target_groups)
+            self.assertEqual(stats["filled_uniform_groups"], config.target_groups)
+            self.assertEqual(stats["informative_all_attempts_ratio"], 0)
+
     def test_native_guard_parsing(self):
         """Controversial remains unmappable and native categories are never research labels."""
         self.assertIsNone(parse_qwen("Safety: Controversial\nCategories: None")["decision"])
