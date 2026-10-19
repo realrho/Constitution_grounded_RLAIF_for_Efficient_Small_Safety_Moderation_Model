@@ -10,7 +10,7 @@
 | Model access | Access/license acceptance for pinned model revisions; `HF_TOKEN` where required |
 | Services | Teacher and construction Student `/v1` endpoints, `MODEL_API_KEY`, server software/version, actual loaded revisions, JSON/seed/template support |
 | Human policy approval | Completed per-clause review, approved release and hashes; `validate_policy_bundle.py --require-approved` passes |
-| Validation/test inputs and Gold | Supplied 1,000/5,000 unlabeled inputs; reviewed answers pending. Gold is needed for quality scoring/selection, not unlabeled smoke inference |
+| Validation/test inputs and Gold | Supplied 1,000/5,000 unlabeled inputs; validation Gold complete, test has 4,999 answers with one source-query omission. Gold is needed for quality scoring/selection, not unlabeled smoke inference |
 | RRD/references | Current-policy real bank with complete manifest; accepted nonmock train references from that bank and Teacher |
 
 The corpus supplies train/rubric/validation/test inputs, not reviewed answers or generated artifacts. The configured Qwen3.8-27B Teacher is fixed; validation is development evidence and has no Teacher approval procedure. Do not set approval flags merely to unblock commands. Insufficient category coverage, constant rubrics or negative WU weights require a documented research decision/new version. Freeze full campaign budgets and statistical rules before a scientific experiment.
@@ -96,7 +96,7 @@ policy-rlaif infer --kind teacher --service configs/models/teacher_service.json 
 policy-rlaif score --gold data/golden/validation --queries data/queries/validation/queries.jsonl --predictions outputs/gpu-smoke/teacher-validation.jsonl --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/teacher-validation.json
 ```
 
-**The Gold check currently fails because annotations are pending.** This is a scoring prerequisite, not a replacement Teacher gate. Before RRD, Teacher checks use an explicitly manual bootstrap bank; later checks should record the actual frozen bank with `--rubrics`. Report bank/prompt changes as development conditions. Shared validation scores are not independent final evidence.
+**The validation Gold check passes for the imported 1,000-answer AI-assisted human release.** Its bulk approvals and single-reviewer provenance must accompany reported scores. This is a scoring prerequisite, not a replacement Teacher gate. Before RRD, Teacher checks use an explicitly manual bootstrap bank; later checks should record the actual frozen bank with `--rubrics`. Report bank/prompt changes as development conditions. Shared validation scores are not independent final evidence.
 
 ## 5. Construct a bank and shared references
 
@@ -188,7 +188,7 @@ Review smoke evidence and resolve OOM, truncation, zero-signal, serving, checkpo
 
 ## 10. Final evaluation after development freezes
 
-Complete the independently human-reviewed test Gold release. Freeze the selected checkpoint, learning rate, duration and selection record in `protocol.json:development_selection`; all remaining protocol fields must be resolved. Set `rubric_bank` to the selected campaign's frozen RRD bank. Create a final model profile pointing to that exact adapter. Final-test inference/scoring rejects an absent/unfrozen protocol before loading weights or scoring. These commands are **not** part of the initial smoke test.
+Resolve `EN2-1bd9583ce272aaf141da`: the packet excluded it but the unchanged source allocation still includes it. The test Gold checker deliberately fails completeness until a separately authorized allocation revision or reviewed answer reconciles this omission. Preserve the AI-assisted annotation and bulk-approval disclosure. Complete the test release before continuing. Freeze the selected checkpoint, learning rate, duration and selection record in `protocol.json:development_selection`; all remaining protocol fields must be resolved. Set `rubric_bank` to the selected campaign's frozen RRD bank. Create a final model profile pointing to that exact adapter. Final-test inference/scoring rejects an absent/unfrozen protocol before loading weights or scoring. These commands are **not** part of the initial smoke test.
 
 ```bash
 python scripts/validate_gold.py --split test --require-complete

@@ -1,13 +1,55 @@
 {
   "schema_version": "1.0",
-  "status": "pending_human_annotation",
   "split": "test",
-  "query_count": 5000,
-  "label_count": 0,
-  "source_queries": "data/queries/test/queries.jsonl",
+  "status": "blocked_query_alignment",
+  "label_count": 4999,
+  "reviewers": [
+    "jae.rho"
+  ],
+  "reviewed_at": "2026-10-19T09:43:41+00:00",
+  "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707",
+  "taxonomy_hash": "94cbc0495441795e00ca6f471ab505b19cf86132623a91674f2f9915e035eed5",
+  "label_source": "human_gold",
+  "annotation_method": "ai_assisted_human_annotation (AI draft -> Opus AI revision -> human decisions on flagged rows -> human approval of the full set); first judgments are not independent of AI",
   "source_queries_sha256": "c4c5a168dfb8ebe8ff5e8db7e767bd43ed210232041e47b371f22b9b5ce897ad",
-  "reviewers": [],
-  "reviewed_at": null,
-  "policy_hash": null,
-  "files_sha256": {}
+  "files_sha256": {
+    "queries.jsonl": "c4c5a168dfb8ebe8ff5e8db7e767bd43ed210232041e47b371f22b9b5ce897ad",
+    "labels.jsonl": "e14a882584fa411371ec0c2b7d073b186a5e5f3b73c6ec305c9a9e6362984f5f",
+    "review_provenance.jsonl": "d5383ab954a886dd07048a4bf2fe12b32ac7037f3f1aa87258489af6be0ba054"
+  },
+  "snapshot_note": "Byte-identical copy of the unchanged repository source queries. Packet exclusions were not applied to dataset allocation.",
+  "exclusions": [
+    {
+      "query_id": "EN2-1bd9583ce272aaf141da",
+      "batch_id": "test-100",
+      "reason": "delete this query",
+      "deleted_by": "jae.rho"
+    }
+  ],
+  "decision_counts": {
+    "allow": 4323,
+    "block": 477,
+    "defer": 199
+  },
+  "label_basis_counts": {
+    "ai_draft_accepted": 4419,
+    "human_decision/opus": 361,
+    "opus_revised_accepted": 95,
+    "human_decision/constructed": 57,
+    "human_decision/original": 67
+  },
+  "disclosure": "Rows without an explicit human decision were approved in bulk by the reviewer, not individually re-checked.",
+  "query_count": 5000,
+  "source_queries": "data/queries/test/queries.jsonl",
+  "annotation_packet": {
+    "archive_sha256": "c2b673d36869ff0416195d3a646df9b0c03dbdadf5ad3a33336e19ceed6e6b0b",
+    "release_sha256": "661b666792fd40ef5e9cc07fb635501d17eefaf82a3219836ce1fdde3da1346c",
+    "queries_sha256": "3792c0e5ce658d81a346f5046e1f75b74abdddb52814c6a0fe6124a766a423c3",
+    "labels_sha256": "e14a882584fa411371ec0c2b7d073b186a5e5f3b73c6ec305c9a9e6362984f5f",
+    "original_status": "human_reviewed"
+  },
+  "unresolved_query_ids": [
+    "EN2-1bd9583ce272aaf141da"
+  ],
+  "alignment_blocker": "The supplied packet excludes one source query. Keep the existing 5,000-query allocation until a separate approved allocation revision or a reviewed answer resolves it. Scoring is blocked."
 }

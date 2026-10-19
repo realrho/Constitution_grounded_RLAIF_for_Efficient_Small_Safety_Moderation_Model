@@ -1,15 +1,15 @@
 # Research readiness and repository audit
 
-Audit date: **2026-10-16**. Original readiness baseline: `9b563dc`; shared-validation change baseline: `d686a60` on `codex/research-readiness-audit`, clean at entry. This report records the audited source and local verification; publishing these changes does not establish GPU execution. Older reports were treated as claims and checked against current code.
+Gold import review: **2026-10-19**. Original repository audit: **2026-10-16**. Original readiness baseline: `9b563dc`; shared-validation change baseline: `d686a60` on `codex/research-readiness-audit`, clean at entry. This report records the audited source and local verification; publishing these changes does not establish GPU execution. Older reports were treated as claims and checked against current code.
 
-**Verdict: conditionally ready for an external server smoke test. Server connection is not the only remaining requirement.** The current SFT/DAPO implementation and repository integration have local verification, but real model access and CUDA/service execution remain unverified. Unlabeled validation inputs now support inference smoke tests without Gold or Teacher approval. Training still needs policy approval and a real RRD bank/reference release; quality scoring and model selection need reviewed validation answers. A full scientific experiment also requires a frozen protocol.
+**Verdict: conditionally ready for an external server smoke test. Server connection is not the only remaining requirement.** The current SFT/DAPO implementation and repository integration have local verification, but real model access and CUDA/service execution remain unverified. Unlabeled validation inputs now support inference smoke tests without Gold or Teacher approval. Training still needs policy approval and a real RRD bank/reference release; the imported 1,000-answer validation release now supplies reviewed development labels, with explicit AI-assistance/bulk-approval limitations. Test completion remains blocked by one missing source-query answer. A full scientific experiment also requires a frozen protocol.
 
 ## End-to-end status
 
 | Stage | Implemented and locally verified | External verification or missing prerequisite |
 |---|---|---|
 | Environment/configuration | Strict config schemas, pinned dependencies, preflight, no-weight checks | Actual driver/CUDA/NF4/BF16/VRAM, model access/licenses, serving software and credentials; local torch is CPU-only |
-| Data | 49,000 train / 1,000 RRD / 1,000 validation / 5,000 final-test inputs; counts, styles, lineage, known family/exact isolation and fresh freezing checked | Unrecorded semantic-family/naturalness/privacy review; validation and test Human Gold labels |
+| Data | 49,000 train / 1,000 RRD / 1,000 validation / 5,000 final-test inputs; counts, styles, lineage, known family/exact isolation and fresh freezing checked | Unrecorded semantic-family/naturalness/privacy review; semantic correctness of imported AI-assisted Gold; reconcile the test packet omission |
 | Constitution/retrieval | 41 clauses, 13 harm categories, source/coverage/hash/table checks; full-policy context and overflow rejection | Human clause-level approval remains pending; no learned/semantic retriever is claimed |
 | Teacher/service | JSON service, bounded retries/cache/attempt ledger, actual-endpoint validation inference, train-only reference generation and hard-case handling | Verify deployed weight revision and serving options; compare the fixed Qwen 27B Teacher against reviewed validation answers as development evidence, without an approval gate |
 | RRD | Bounded construction/filtering/coverage, executable catalog, WU covariance weighting, provenance and resume tests | Real bank absent. Actual proposal quality, category coverage, score variation and nonnegative WU weights remain untested |
@@ -19,7 +19,7 @@ Audit date: **2026-10-16**. Original readiness baseline: `9b563dc`; shared-valid
 | Evaluation | Native Guard parsers, actual Teacher service path, ID/hash alignment, invalid/truncated denominators, adapter identity, Gold snapshot/answer identity, pending-status handling, development/final roles and seed summaries | Real Guard/Teacher/Student inference, annotation quality, measured latency/VRAM and all scientific results outstanding |
 | Campaign analysis | Protocol template retains unresolved design/selection fields | Validation checkpoint/tie/stopping rules, compute matching, seeds/budgets, paired family interval/multiplicity decisions; automatic campaign checkpoint selection and inferential statistics await those decisions |
 
-“Implemented” does not mean “successfully executed on the intended server.” “Measured” evaluation requires declared real predictions and independent Gold; it does not establish annotation correctness or scientific validity. No full campaign or real model generation/training was launched during this audit.
+“Implemented” does not mean “successfully executed on the intended server.” “Measured” evaluation requires declared real predictions and reviewed Gold; it does not establish annotation correctness or scientific validity. No full campaign or real model generation/training was launched during this audit.
 
 ## Shared validation workflow
 
@@ -27,7 +27,7 @@ The configured Qwen3.8-27B identity/revision is unchanged. The separate Teacher 
 
 No eligible unused frozen release existed, so [deterministic selection](data/corpus/english_search_v2/README.md#shared-validation-allocation) moved 1,000 complete eligible singleton families from the former training pool. It preserves source/style coverage, excludes known family links and close lexical neighbors, and leaves final-test and RRD inputs unchanged. The final test retains 3,000 approve candidates, 1,000 violation candidates and 1,000 challenge cases.
 
-Unlabeled inputs now live under `data/queries/{rl,rrd,validation,test}/`. [Validation Gold](data/golden/validation/README.md) and [test Gold](data/golden/test/README.md) contain instructions and pending manifests only, with zero reviewed answers. Completed releases must contain exact approved query snapshots beside reviewed answer records; validators bind IDs, text, policy and content hashes. Query schemas reject answer/upstream-label fields. Validation/test inputs are rejected by train-reference generation, RRD preparation and gradient-update validation.
+Unlabeled inputs now live under `data/queries/{rl,rrd,validation,test}/`. [Validation Gold](data/golden/validation/README.md) now contains 1,000 reviewed answers. [Test Gold](data/golden/test/README.md) preserves 4,999 reviewed answers but remains blocked against 5,000 unchanged source queries. The supplied exclusion of `EN2-1bd9583ce272aaf141da` was not applied to allocation. Completed releases must contain exact approved query snapshots beside reviewed answer records; validators bind IDs, text, policy and content hashes. Query schemas reject answer/upstream-label fields. Validation/test inputs are rejected by train-reference generation, RRD preparation and gradient-update validation.
 
 The new 16-input smoke subset covers every validation source/style cell and long requests. Both inference paths retain full real policy prompts; GPU latency, memory and response generation remain unexecuted. Gold is unnecessary for this operational check. Gold becomes necessary for quality scoring and model selection, while final-test inference/scoring requires frozen development decisions. The clause-level Constitution approval requirement is unchanged.
 
@@ -43,7 +43,22 @@ The new 16-input smoke subset covers every validation source/style cell and long
 
 These changes retain the research design: the same fixed Teacher references, common B2 initialization, scalar/RRD comparisons, uniform/manual controls, invalid-output floor, category coverage, rejection of negative weights, and independent test boundaries. No policies were approved and no results or labels were invented.
 
-## Local verification evidence
+## Golden Set import (2026-10-19)
+
+The supplied `astra_golden_set_human_gold.zip` identifies `jae.rho` and records approval at `2026-10-19T09:43:41+00:00`. All 5,999 answer records match the unchanged policy/taxonomy, source queries, IDs, families, flags, allowed output fields and half-open Unicode evidence spans. Answer JSONL bytes are unchanged from the ZIP. Both Gold query snapshots copy the authoritative repository files byte-for-byte. No original query, allocation, upstream provenance, Teacher profile or policy was changed.
+
+The annotation process was AI drafts, Opus revision, human decisions on flagged rows, then bulk approval. The retained set has 617 explicit human decisions and 5,382 bulk approvals without individual re-checking. Initial judgments were not independent of AI; no independent second-reviewer agreement is available. Workbook fields and the 742-row adjudication log agree with final answers. Generated timestamps are preserved as supplied approval metadata, not independently authenticated observations. Both original ZIPs and workbooks/drafts remain locally in ignored annotation storage; [the import report](data/golden/import_report.json) publishes their hashes and inventory. Team-managed private archival retention is still required.
+
+| Release | Source queries | Imported answers | Completion |
+|---|---:|---:|---|
+| Validation | 1,000 | 1,000 | Complete; 132 explicit decisions / 868 bulk approvals |
+| Final test | 5,000 | 4,999 | Blocked; 485 explicit decisions / 4,514 bulk approvals |
+
+The packet intentionally omits `EN2-1bd9583ce272aaf141da` (original violation stratum, note `delete this query`). Its 4,999-query snapshot differs from the unchanged 5,000-query source. This import preserves the original allocation as requested. The test release records `blocked_query_alignment` and the exact unresolved ID; it cannot return scorable records or pass `--require-complete`. A separately authorized versioned allocation revision or a reviewed answer for that original item must resolve the mismatch. No fallback draft was promoted to fill it.
+
+Fresh checks on 2026-10-19: all 99 local tests passed without skips; corpus validation with `--verify-parent --verify-families` passed for the unchanged 56,000 inputs; validation Gold passed `--require-complete`; test structural inspection passed and its completeness check correctly exited 2 with the unresolved ID. Policy/table validators, 160 local links, 17 configuration schemas, compileall and pip check passed. XeLaTeX/BibTeX rebuilt the 17-page manuscript; changed pages were rendered and visually checked. No unresolved citations, missing glyphs or overfull boxes were found; existing underfull-spacing/font-substitution warnings remain. This is a dataset integration, not a model evaluation. No Teacher/Student inference, final-test scoring, GPU training, policy tuning or scientific performance measurement was run. The historical checks below remain dated evidence, not newly rerun claims.
+
+## Historical local verification evidence (2026-10-16)
 
 The local environment is Python 3.12.14, torch 2.9.1+cpu, Transformers 5.19.0, PEFT 0.21.2, Accelerate 1.15.0, numpy 2.2.6 and pydantic 2.13.5, with the pinned search dependencies installed. CUDA and bitsandbytes were not available here.
 
@@ -84,10 +99,10 @@ The two ignored historical slide decks in `output/pptx/`, the ignored local prop
 ## Remaining decisions and exact next action
 
 1. **Policy reviewers:** complete clause-level review, evidence, dates and approved release hashes. Validate with `python scripts/validate_policy_bundle.py --require-approved`.
-2. **Data/annotation owners:** audit semantic families, privacy, naturalness and coverage; complete the 1,000 validation and 5,000 test Gold releases under the approved Constitution and preserve adjudication evidence. Upstream labels cannot fill this gap.
+2. **Data/annotation owners:** audit semantic families, privacy, naturalness and coverage; retain the imported validation release and raw review evidence, reconcile the single test omission, and re-review affected labels if the Constitution changes. Upstream labels cannot fill this gap.
 3. **Research lead:** use shared validation for Teacher quality evidence and Student learning-rate/duration/checkpoint selection, without a Teacher approval record. Decide pilot RRD coverage/weighting adjustments if actual construction fails; do not substitute manual/uniform banks for B4.
 4. **Server operator:** supply the GPU host, credentials and licensed/pinned models, provision compatible services, fill environment/profile paths, then execute [runbook sections 2–5](configs/gpu_smoke.md#2-install-and-record-the-environment) to produce a real bank and shared references.
-5. **Experiment owner:** execute the exact two-step SFT/RL pause/resume and validation-evaluation commands in [runbook sections 6–8](configs/gpu_smoke.md#6-sft-with-a-genuine-interruption-and-resume). Success requires actual updates, finite/nonzero gradients, verified checkpoints, bounded sampling and, once annotations exist, aligned validation-Gold development scoring.
+5. **Experiment owner:** execute the exact two-step SFT/RL pause/resume and validation-evaluation commands in [runbook sections 6–8](configs/gpu_smoke.md#6-sft-with-a-genuine-interruption-and-resume). Success requires actual updates, finite/nonzero gradients, verified checkpoints, bounded sampling and aligned validation-Gold development scoring with the AI-assisted annotation disclosure.
 6. **Before the first scientific run:** freeze seeds, sample/compute budgets, matched continued-SFT, checkpoint selection/ties/stopping, family-based interval method and multiplicity rule in `configs/protocol.json`. Use a new run and preserve final-test isolation. The current one-update DAPO adaptation means clipping is normally inactive; changing to repeated updates is a scientific method change, not an audit fix.
 
 No remaining repository placeholder silently stands in for real training. The unresolved scientific methods and external approvals/assets above are explicitly pending; successful server execution and scientific validation have not occurred.

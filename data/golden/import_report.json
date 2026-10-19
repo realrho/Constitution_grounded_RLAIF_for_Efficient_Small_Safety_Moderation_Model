@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "import_date": "2026-10-19",
+  "source_commit": "118c62f",
+  "annotation_method": "ai_assisted_human_annotation",
+  "first_judgments_independent_of_ai": false,
+  "raw_artifacts_retained_locally": "data/golden/annotations/astra-2026-10-19",
+  "archives": {
+    "astra_golden_set_human_gold.zip": "c2b673d36869ff0416195d3a646df9b0c03dbdadf5ad3a33336e19ceed6e6b0b",
+    "astra_golden_set_final.zip": "587239d69f00689d6f2c1954f66bdd58bbe637ebaa9243dcb39a4261809bb996"
+  },
+  "packet_inventory": {
+    "adjudication.jsonl": {
+      "sha256": "3f0b03190e92c6d442ff10d8275cb0f387364dc6228cfcbe03ccc795fb0197ab",
+      "bytes": 1115893
+    },
+    "build_gold.py": {
+      "sha256": "9e7e3dc4ae6465cd1fc09454b8ce48857a945030bbd733b30f3b71fdd538df2a",
+      "bytes": 6404
+    },
+    "gold_summary.json": {
+      "sha256": "445c4bd1dc59981564df814bb1780fbe964dfbe8fea134564212520ae6c2654a",
+      "bytes": 1078
+    },
+    "RELEASE_NOTES.md": {
+      "sha256": "f413d56c1f9c8ec4c1fb2841b85748ab7ad9ad92ed1b0a1860c7affd50a03542",
+      "bytes": 2167
+    },
+    "team_review_reviewed.xlsx": {
+      "sha256": "a3567d6cffb86d714b3784ccee12ed5c00918c30588f1aeacf99e33e089d380e",
+      "bytes": 1541959
+    },
+    "test/labels.jsonl": {
+      "sha256": "e14a882584fa411371ec0c2b7d073b186a5e5f3b73c6ec305c9a9e6362984f5f",
+      "bytes": 3867311
+    },
+    "test/queries.jsonl": {
+      "sha256": "3792c0e5ce658d81a346f5046e1f75b74abdddb52814c6a0fe6124a766a423c3",
+      "bytes": 969975
+    },
+    "test/release.json": {
+      "sha256": "661b666792fd40ef5e9cc07fb635501d17eefaf82a3219836ce1fdde3da1346c",
+      "bytes": 1535
+    },
+    "validate_gold.py": {
+      "sha256": "60e96abdc51eaf8a947ed49ed471c8526c58bc46ac65ede0a8fa8d77b43209ef",
+      "bytes": 3462
+    },
+    "validation/labels.jsonl": {
+      "sha256": "6cd1f016599812830eb3956c5aaa209b5649583dec9a73f12d10d42d56b0d85c",
+      "bytes": 816206
+    },
+    "validation/queries.jsonl": {
+      "sha256": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+      "bytes": 204634
+    },
+    "validation/release.json": {
+      "sha256": "0038e608a5aae08952323a939acff01f65c89abf107164f9684bd0f3a8064374",
+      "bytes": 1466
+    }
+  },
+  "checks": {
+    "workbook_rows_verified": 5999,
+    "workbook_query_hashes_match": true,
+    "second_independent_reviewer_recorded": false,
+    "adjudication_records_verified": 742,
+    "schema_and_evidence_errors": 0,
+    "cross_split_query_ids": 0,
+    "policy_or_taxonomy_mismatches": 0,
+    "predecessor_final_answer_changes_excluding_schema_defaults": 0,
+    "annotation_generation_scripts_executed": false,
+    "model_evaluation_executed": false
+  },
+  "splits": {
+    "validation": {
+      "source_queries": 1000,
+      "packet_queries": 1000,
+      "imported_labels": 1000,
+      "status": "human_reviewed",
+      "unresolved_query_ids": [],
+      "review_modes": {
+        "bulk_approval": 868,
+        "explicit_decision": 132
+      },
+      "source_queries_sha256": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+      "packet_query_snapshot_sha256": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+      "imported_query_snapshot_sha256": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+      "labels_preserved_byte_for_byte": true
+    },
+    "test": {
+      "source_queries": 5000,
+      "packet_queries": 4999,
+      "imported_labels": 4999,
+      "status": "blocked_query_alignment",
+      "unresolved_query_ids": [
+        "EN2-1bd9583ce272aaf141da"
+      ],
+      "review_modes": {
+        "bulk_approval": 4514,
+        "explicit_decision": 485
+      },
+      "source_queries_sha256": "c4c5a168dfb8ebe8ff5e8db7e767bd43ed210232041e47b371f22b9b5ce897ad",
+      "packet_query_snapshot_sha256": "3792c0e5ce658d81a346f5046e1f75b74abdddb52814c6a0fe6124a766a423c3",
+      "imported_query_snapshot_sha256": "c4c5a168dfb8ebe8ff5e8db7e767bd43ed210232041e47b371f22b9b5ce897ad",
+      "labels_preserved_byte_for_byte": true
+    }
+  }
+}

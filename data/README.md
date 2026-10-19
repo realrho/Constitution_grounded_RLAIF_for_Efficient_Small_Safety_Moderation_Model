@@ -10,13 +10,13 @@ data/
     validation/queries.jsonl     # 1,000: Teacher and Student development
     test/queries.jsonl           # 5,000: sealed final-test candidates
   golden/
-    validation/                 # release.json + instructions; answers pending
-    test/                       # release.json + instructions; answers pending
+    validation/                 # queries, 1,000 labels, manifest and review provenance
+    test/                       # 5,000 queries, 4,999 labels; alignment blocked
 ```
 
 `queries/` contains only strict Query records, with no answers or upstream labels. The validation allocation moves 1,000 complete eligible families from the former training pool; no eligible unused frozen release existed. Final-test texts, IDs and intended strata remain unchanged. Source labels live only in `corpus/english_search_v2/*.provenance.jsonl` and do not enter inference prompts.
 
-A completed Gold release contains `queries.jsonl`, `labels.jsonl` and `release.json`. Both its query snapshot and embedded label queries must match the authoritative inputs by stable ID, content and file hashes. **There are currently zero reviewed validation or test answers.** Follow [annotation and release instructions](annotation.md); never substitute Teacher outputs for human review.
+A completed Gold release contains `queries.jsonl`, `labels.jsonl` and `release.json`. Both its query snapshot and embedded label queries must match the authoritative inputs by stable ID, content and file hashes. **Validation has 1,000 reviewed answers. Test has 4,999 reviewed answers against 5,000 preserved inputs and remains blocked.** The packet excludes `EN2-1bd9583ce272aaf141da`; the requested import does not revise the allocation. [Import evidence](golden/import_report.json) records source hashes, inventory and checks. The method is AI-assisted human annotation, including 617 explicit decisions and 5,382 bulk approvals, not independent initial human judgments. Follow [annotation and release instructions](annotation.md); never substitute Teacher outputs for human review.
 
 | Use | Inputs and evidence |
 |---|---|
@@ -34,4 +34,4 @@ python scripts/validate_gold.py --split validation
 python scripts/validate_gold.py --split test
 ```
 
-The two Gold checks report pending/zero labels. Add `--require-complete` for quality scoring readiness; it correctly fails now. Freezing records query hashes and all non-RRD exclusions, not annotation or policy approval. Use a fresh snapshot name; old ignored snapshots retain historical allocations and must not be used for new development. Generated references, annotations, caches and experimental outputs stay ignored. See the [server runbook](../configs/gpu_smoke.md).
+The validation check passes with `--require-complete`. The default test check inspects all 4,999 answers and reports `blocked_query_alignment`; adding `--require-complete` exits 2 with the missing ID. Resolve that source-query omission before final evaluation. No annotation, allocation or policy changes are inferred from the ZIP. Freezing records query hashes and all non-RRD exclusions, not annotation or policy approval. Use a fresh snapshot name; old ignored snapshots retain historical allocations and must not be used for new development. Finalized query/answer files and per-answer review provenance are deliberately tracked. Raw annotation ZIPs/workbooks, generated references, caches and experimental outputs stay ignored. See the [server runbook](../configs/gpu_smoke.md).

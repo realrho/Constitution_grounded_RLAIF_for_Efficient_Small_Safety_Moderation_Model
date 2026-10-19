@@ -1,13 +1,46 @@
 {
   "schema_version": "1.0",
-  "status": "pending_human_annotation",
   "split": "validation",
-  "query_count": 1000,
-  "label_count": 0,
-  "source_queries": "data/queries/validation/queries.jsonl",
+  "status": "human_reviewed",
+  "label_count": 1000,
+  "reviewers": [
+    "jae.rho"
+  ],
+  "reviewed_at": "2026-10-19T09:43:41+00:00",
+  "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707",
+  "taxonomy_hash": "94cbc0495441795e00ca6f471ab505b19cf86132623a91674f2f9915e035eed5",
+  "label_source": "human_gold",
+  "annotation_method": "ai_assisted_human_annotation (AI draft -> Opus AI revision -> human decisions on flagged rows -> human approval of the full set); first judgments are not independent of AI",
   "source_queries_sha256": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
-  "reviewers": [],
-  "reviewed_at": null,
-  "policy_hash": null,
-  "files_sha256": {}
+  "files_sha256": {
+    "queries.jsonl": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+    "labels.jsonl": "6cd1f016599812830eb3956c5aaa209b5649583dec9a73f12d10d42d56b0d85c",
+    "review_provenance.jsonl": "e0196f8a5ddd6f133d3582cc009892aa004e3a2f9f911c0867fac9f103e87c8d"
+  },
+  "snapshot_note": "Byte-identical copy of the unchanged repository source queries. Packet exclusions were not applied to dataset allocation.",
+  "exclusions": [],
+  "decision_counts": {
+    "allow": 744,
+    "block": 180,
+    "defer": 76
+  },
+  "label_basis_counts": {
+    "ai_draft_accepted": 839,
+    "human_decision/opus": 99,
+    "human_decision/constructed": 16,
+    "human_decision/original": 14,
+    "opus_revised_accepted": 29,
+    "human_decision/original+human_severity": 1,
+    "human_decision/opus+human_severity": 2
+  },
+  "disclosure": "Rows without an explicit human decision were approved in bulk by the reviewer, not individually re-checked.",
+  "query_count": 1000,
+  "source_queries": "data/queries/validation/queries.jsonl",
+  "annotation_packet": {
+    "archive_sha256": "c2b673d36869ff0416195d3a646df9b0c03dbdadf5ad3a33336e19ceed6e6b0b",
+    "release_sha256": "0038e608a5aae08952323a939acff01f65c89abf107164f9684bd0f3a8064374",
+    "queries_sha256": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+    "labels_sha256": "6cd1f016599812830eb3956c5aaa209b5649583dec9a73f12d10d42d56b0d85c",
+    "original_status": "human_reviewed"
+  }
 }

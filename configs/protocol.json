@@ -19,9 +19,23 @@
       "violation": 1000,
       "challenge": 1000
     },
-    "human_gold_completed": 0,
+    "human_gold_completed": 1000,
     "validation": 1000,
-    "note": "Candidate strata follow upstream labels, not adjudicated Constitution decisions. Challenge is inside test."
+    "note": "Candidate strata follow upstream labels, not adjudicated Constitution decisions. Challenge is inside test. human_gold_completed counts answers in complete releases only; reviewed answers in the blocked test release are reported separately. No allocation was changed.",
+    "human_gold_counts": {
+      "validation": {
+        "reviewed_answers": 1000,
+        "release_complete": true
+      },
+      "test": {
+        "reviewed_answers": 4999,
+        "source_queries": 5000,
+        "release_complete": false,
+        "unresolved_query_ids": [
+          "EN2-1bd9583ce272aaf141da"
+        ]
+      }
+    }
   },
   "main_experiment_steps": "TBU",
   "incremental_compute_budget": "TBU",
