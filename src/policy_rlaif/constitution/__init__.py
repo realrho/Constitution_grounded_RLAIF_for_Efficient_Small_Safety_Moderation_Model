@@ -47,7 +47,7 @@ class FullPolicyRetriever:
     """Complete-policy baseline for the small research constitution; no semantic retrieval claim."""
 
     def retrieve(self, query: Query, policy: PolicySnapshot, *, expanded: bool = False) -> tuple[list[str], dict]:
-        """Return all source clause IDs; model prompt limits are checked separately without truncation."""
+        """Return all clauses without truncation; expanded changes metadata only, not context."""
         return [clause.clause_id for clause in policy.clauses], {
             "adapter": "full-policy-v1", "expanded": expanded, "selected": len(policy.clauses)}
 

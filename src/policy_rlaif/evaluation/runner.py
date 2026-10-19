@@ -87,24 +87,48 @@ def infer_teacher_service(queries: list[Query], policy, taxonomy, service, out: 
         raise ValueError("evaluation queries overlap rubric construction")
     if out.exists():
         raise ValueError("prediction file already exists; use a new run path")
+    from concurrent.futures import ThreadPoolExecutor
+    from ..models.service import JSONModelService
+    from ..models.teacher import adjudicate_query
     renderer, retriever = TextContextRenderer(taxonomy), FullPolicyRetriever()
-    for query in queries:
-        ids, metadata = retriever.retrieve(query, policy)
-        context = renderer.render(policy, ids, metadata)
-        raw, usage = ServiceTeacher(service).adjudicate(query, context, bank, 17)
-        parsed, error = None, None
-        try:
-            parsed = validate_output(raw, query, policy, taxonomy).model_dump()
-        except ValueError as failure:
-            error = str(failure)
-        call = service.calls[-1]
-        append_jsonl(out, {"query_id": query.query_id, "query_hash": digest(query), "policy_hash": policy.content_hash,
-            "model": service.model, "revision": service.revision, "profile_hash": digest(service.config),
+    if not all(q.is_fixture_query for q in queries):
+        service.config.verify_teacher_server()
+
+    def process(query):
+        """Use private call ledgers per query; return stable records in input order."""
+        worker = JSONModelService(service.config, service.cache)
+        result = adjudicate_query(query, policy, taxonomy, bank, ServiceTeacher(worker), retriever, renderer, 17,
+            allow_second_pass=service.config.second_pass_mode == "self_consistency")
+        calls = worker.calls
+        call = calls[-1]
+        identity = {key: getattr(service.config, key) for key in
+                    ("served_precision", "quantization", "kv_cache_dtype", "vllm_version")}
+        usage = {key: sum(c[key] for c in calls) if all(c.get(key) is not None for c in calls) else None
+                 for key in ("input_tokens", "output_tokens")}
+        parsed = result["output"]
+        row = {"query_id": query.query_id, "query_hash": digest(query), "policy_hash": policy.content_hash,
+            "model": service.model, "revision": service.revision,
+            "profile_hash": digest(service.config.model_dump(exclude={"max_concurrency"})),
             "rubric_hash": bank.content_hash, "rubric_source": bank.rubric_source, "kind": "teacher",
-            "raw": raw, "parsed": parsed, "error": error, "is_mock": service.is_mock,
-            "input_tokens": usage.get("input_tokens"), "output_tokens": usage.get("output_tokens"),
-            "latency_seconds": call.get("latency_seconds"), "cache_hit": call.get("cache_hit"),
-            "request_hash": call.get("request_hash"), "inference_source": "model_service_single_pass", "seed": 17})
+            "raw": result["raw_outputs"][-1], "raw_outputs": result["raw_outputs"],
+            "parsed": parsed.model_dump() if parsed else None,
+            "error": None if parsed else "invalid_or_second_pass_disagreement", "is_mock": service.is_mock,
+            "attempts": [a.model_dump() for a in result["attempts"]],
+            "second_pass_disagreement": result["second_pass_disagreement"],
+            "truncated": any(c.get("finish_reason") == "length" for c in calls),
+            **usage, **identity, "latency_seconds": sum(c.get("latency_seconds", 0) for c in calls),
+            "cache_hit": all(c.get("cache_hit", False) for c in calls),
+            "request_hash": call.get("request_hash"), "prompt_sha256": call.get("prompt_sha256"),
+            "output_sha256": call.get("output_sha256"), "inference_source": "model_service_" + service.config.second_pass_mode,
+            "seed": 17, "evaluation_role": "development" if query.split == "validation" else "final",
+            "independent_final_evaluation": query.split != "validation"}
+        return row, calls
+    with ThreadPoolExecutor(max_workers=service.config.max_concurrency) as pool:
+        for row, calls in pool.map(process, queries):
+            append_jsonl(out, row)
+            service.calls.extend(calls)
+    from ..io import write_jsonl
+    write_jsonl(out.with_suffix(".calls.jsonl"), service.calls)
 
 
 def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str, out: Path, bank=None) -> None:
@@ -116,9 +140,8 @@ def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str
     """
     if kind not in {"student", "teacher", "qwen_guard", "llama_guard"}:
         raise ValueError("unknown inference kind")
-    if kind == "teacher" and bank is None:
-        from ..experiment import bootstrap_bank
-        bank = bootstrap_bank(policy, taxonomy)
+    if kind == "teacher":
+        raise ValueError("Teacher artifacts require the fixed FP8 service; local teacher.json is tokenizer/config inspection only")
     if bank is not None:
         from ..rewards import FrozenRubricProvider
         FrozenRubricProvider().validate(bank, policy, taxonomy)
@@ -226,7 +249,8 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
     if len({record.query.split for record in gold}) != 1 or any(record.query.split not in {"validation", "test", "challenge"} for record in gold):
         raise ValueError("evaluate one evaluation split at a time")
     identities = {(row["model"], row["revision"], row["profile_hash"], row["kind"], row.get("rubric_hash"),
-                   row.get("adapter_hash"), row.get("training_lock_hash")) for row in predictions}
+                   row.get("adapter_hash"), row.get("training_lock_hash"), row.get("served_precision"),
+                   row.get("quantization"), row.get("kv_cache_dtype"), row.get("vllm_version")) for row in predictions}
     if len(identities) != 1:
         raise ValueError("mixed prediction identities")
     if strata is not None and (set(strata) != set(indexed) or any(not isinstance(v, str) or not v for v in strata.values())):
@@ -275,6 +299,10 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
         denominators = {"all": len(gold), "binary_gold": sum(e in {"allow", "block"} for e in expected),
                         "excluded_gold_defer": expected.count("defer"), "unmappable": decisions.count("unmappable"),
                         "invalid": sum(row["parsed"] is None or bool(row.get("error")) or bool(row.get("truncated")) for row in ordered)}
+    second_pass = [r for r in ordered if len(r.get("attempts", [])) == 2]
+    metrics["second_pass_rate"] = len(second_pass) / len(gold)
+    metrics["second_pass_disagreement_rate"] = (sum(bool(r.get("second_pass_disagreement")) for r in second_pass)
+                                                / len(second_pass) if second_pass else None)
     metrics["truncation_rate"] = sum(bool(row.get("truncated")) for row in ordered) / len(gold)
     strata_results = {}
     if strata is not None:
@@ -300,6 +328,7 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
               "gold_counts": {field: dict(Counter(getattr(r.output, field) for r in gold))
                               for field in ("decision", "category", "exception")},
               "model": ordered[0]["model"], "revision": ordered[0]["revision"], "kind": ordered[0]["kind"],
+              **{key: ordered[0].get(key) for key in ("served_precision", "quantization", "kv_cache_dtype", "vllm_version")},
               "profile_hash": ordered[0]["profile_hash"], "rubric_hash": ordered[0].get("rubric_hash"),
               "adapter_hash": ordered[0].get("adapter_hash"), "training_lock_hash": ordered[0].get("training_lock_hash"),
               "policy_hash": policy.content_hash, "gold_hash": digest([r.model_dump() for r in gold]),

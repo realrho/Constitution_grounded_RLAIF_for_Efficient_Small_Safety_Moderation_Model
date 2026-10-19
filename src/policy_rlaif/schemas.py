@@ -191,6 +191,10 @@ class TeacherAttempt(Contract):
     input_tokens: int | None = Field(default=None, ge=0)
     output_tokens: int | None = Field(default=None, ge=0)
     error: str | None = None
+    seed: int | None = Field(default=None, exclude_if=lambda v: v is None)
+    temperature: float | None = Field(default=None, exclude_if=lambda v: v is None)
+    prompt_sha256: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    output_sha256: str | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class AIReference(Contract):
@@ -205,6 +209,10 @@ class AIReference(Contract):
     taxonomy_hash: str
     teacher_model: str
     teacher_revision: str
+    served_precision: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    quantization: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    kv_cache_dtype: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    vllm_version: str | None = Field(default=None, exclude_if=lambda v: v is None)
     prompt_version: str
     seed: int
     attempts: list[TeacherAttempt]

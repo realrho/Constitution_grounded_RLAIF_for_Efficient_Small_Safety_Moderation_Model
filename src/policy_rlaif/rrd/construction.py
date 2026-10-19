@@ -42,6 +42,7 @@ class ConstructionDataset(Contract):
     response_model: str
     response_revision: str
     is_fixture: bool
+    teacher_identity: dict | None = Field(default=None, exclude_if=lambda value: value is None)
     samples: list[ConstructionSample] = Field(min_length=2)
 
 
@@ -138,6 +139,10 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
 
     excluded = excluded or []
     validate_dataset(dataset, policy, taxonomy, excluded)
+    if not dataset.is_fixture:
+        identity = service.config.verify_teacher_server()
+        if dataset.teacher_identity != identity or (dataset.reference_model, dataset.reference_revision) != (service.model, service.revision):
+            raise ValueError("construction Teacher model/precision provenance mismatch")
     catalog = evaluator_catalog(policy, taxonomy)
     if config.corrected_set_evaluators:
         catalog = {key: value for key, value in catalog.items()
@@ -152,7 +157,8 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
             "taxonomy_hash": digest(taxonomy), "config": config.model_dump(),
             "excluded_hash": digest([q.model_dump() for q in excluded]),
             "service_config": service.config.model_dump() if hasattr(service, "config") else None,
-            "model": service.model, "revision": service.revision, "prompt_version": PROMPT_VERSION}
+            "model": service.model, "revision": service.revision, "prompt_version": PROMPT_VERSION,
+            "teacher_identity": dataset.teacher_identity}
     output.mkdir(parents=True, exist_ok=True)
     lock_path = output / "construction_lock.json"
     if lock_path.exists():
@@ -335,7 +341,7 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
             provenance={"algorithm": "global_reference_agreement_rrd_v1", "prompt_version": PROMPT_VERSION,
                         "construction_lock_hash": digest(lock), "dataset_hash": digest(dataset),
                         "model": service.model, "revision": service.revision, "is_mock": service.is_mock,
-                        "construction_query_ids": [sample.query.query_id for sample in dataset.samples],
+                        "teacher_identity": dataset.teacher_identity, "construction_query_ids": [sample.query.query_id for sample in dataset.samples],
                         "construction_text_hashes": [digest(sample.query.text) for sample in dataset.samples],
                         "weight_adjustments": weighted["weight_adjustments"],
                         "weighting_method": weighted["method"], "weighting_config": config.weighting.model_dump(),
@@ -356,7 +362,7 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
         files = ["construction_lock.json", "construction_input.json", "candidate_log.jsonl", "filter_log.jsonl",
                  "score_matrix.json", "covariance.json", "weights.json", "rubric_bank.json", "model_calls.jsonl", "progress.json"]
         write_json(output / "construction_manifest.json", {"status": "complete", "is_fixture": fixture,
-                   "lock_hash": digest(lock), "bank_hash": bank.content_hash, "stop_reason": stop_reason,
+                   "lock_hash": digest(lock), "teacher_identity": dataset.teacher_identity, "bank_hash": bank.content_hash, "stop_reason": stop_reason,
                    "weight_adjustments": weighted["weight_adjustments"],
                    "files_sha256": {name: hashlib.sha256((output / name).read_bytes()).hexdigest() for name in files}})
         return bank

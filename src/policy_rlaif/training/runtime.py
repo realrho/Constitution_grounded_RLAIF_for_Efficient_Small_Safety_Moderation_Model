@@ -76,13 +76,18 @@ def validate_training_request(references: list[AIReference], experiment: Experim
     if any(r.query.family_id in families or digest(r.query.text) in texts for r in references):
         raise ValueError("training overlaps RRD construction data")
     identities = {(r.dataset_hash, r.policy_hash, r.rubric_hash, r.taxonomy_hash,
-                   r.teacher_model, r.teacher_revision, r.prompt_version) for r in references}
+                   r.teacher_model, r.teacher_revision, r.prompt_version,
+                   r.served_precision, r.quantization, r.kv_cache_dtype, r.vllm_version) for r in references}
     if len(identities) != 1:
         raise ValueError("mixed reference provenance")
     import re
     from ..constitution import TextContextRenderer
     renderer = TextContextRenderer(reward.taxonomy)
     for reference in references:
+        if ((reference.served_precision, reference.quantization, reference.kv_cache_dtype)
+                != ("fp8_dynamic_w8", "fp8", "bf16") or not reference.vllm_version
+                or reference.vllm_version in {"TBU", "TBD"}):
+            raise ValueError("references require fixed Teacher precision and actual vLLM identity")
         if not re.fullmatch(r"[0-9a-f]{40}", reference.teacher_revision):
             raise ValueError("references require an immutable Teacher revision")
         if reference.context != renderer.render(reward.policy, reference.context.clause_ids,

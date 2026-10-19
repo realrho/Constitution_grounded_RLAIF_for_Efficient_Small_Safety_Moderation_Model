@@ -3,7 +3,7 @@ from ...contracts import PolicyContextRenderer, PolicyRetriever, TeacherClient
 from ...schemas import (AIReference, ModerationOutput, PolicyContext, PolicySnapshot, Query,
                       RubricBank, Taxonomy, TeacherAttempt, digest, utc_now, validate_output)
 
-PROMPT_VERSION = "moderation-json-v1"
+PROMPT_VERSION = "moderation-json-v2-self-consistency"
 
 
 def student_prompt(query: Query, context: PolicyContext) -> str:
@@ -31,53 +31,87 @@ def judgment_key(output: ModerationOutput) -> dict:
     return data
 
 
+def adjudicate_query(query, policy, taxonomy, bank, teacher, retriever, renderer, seed,
+                     *, allow_second_pass=True) -> dict:
+    """Return judgments, contexts and audit attempts without changing any human label.
+
+    A full-constitution retriever ignores expanded retrieval. In self_consistency mode
+    pass two changes temperature and seed; legacy mode remains available. Invalid
+    first judgments and disagreements remain hard cases even when pass two parses.
+    Transport/authentication failures propagate; bounded malformed model responses
+    remain invalid observations with their original raw output and measured cost.
+    """
+    outputs, contexts, raws, attempts = [], [], [], []
+    service = getattr(teacher, "service", None)
+    config = getattr(service, "config", None)
+    for pass_index in (1, 2):
+        clause_ids, metadata = retriever.retrieve(query, policy, expanded=pass_index == 2)
+        temperature = (config.second_pass_temperature if config and pass_index == 2
+                       and config.second_pass_mode == "self_consistency"
+                       else config.temperature if config else None)
+        metadata = {**metadata, "pass_index": pass_index, "seed": seed + pass_index - 1,
+                    "temperature": temperature}
+        context = renderer.render(policy, clause_ids, metadata)
+        try:
+            raw, usage = teacher.adjudicate(query, context, bank, seed + pass_index - 1)
+        except RuntimeError:
+            call = service.calls[-1] if service and service.calls else {}
+            if "raw" not in call:
+                raise
+            raw = call["raw"]
+            usage = {k: call.get(k) for k in ("input_tokens", "output_tokens")}
+        error, output = None, None
+        call = service.calls[-1] if service and service.calls else {}
+        try:
+            if call.get("finish_reason") not in (None, "stop", "eos"):
+                raise ValueError("truncated or unfinished response")
+            output = validate_output(raw, query, policy, taxonomy)
+        except ValueError as failure:
+            error = str(failure)
+        outputs.append(output); contexts.append(context); raws.append(raw)
+        attempts.append(TeacherAttempt(pass_index=pass_index, context_hash=digest(context),
+            input_tokens=usage.get("input_tokens"), output_tokens=usage.get("output_tokens"), error=error,
+            seed=seed + pass_index - 1, temperature=temperature,
+            prompt_sha256=call.get("prompt_sha256"), output_sha256=call.get("output_sha256")))
+        if pass_index == 1 and (not allow_second_pass or output is not None and output.decision != "defer"):
+            break
+    agreed = outputs[0] is not None and (len(outputs) == 1 or outputs[1] is not None
+              and judgment_key(outputs[0]) == judgment_key(outputs[1]))
+    return {"output": outputs[-1] if agreed else None, "outputs": outputs,
+            "contexts": contexts, "raw_outputs": raws, "attempts": attempts,
+            "second_pass_disagreement": len(outputs) == 2 and not agreed}
+
+
 def build_references(queries: list[Query], policy: PolicySnapshot, taxonomy: Taxonomy,
                      bank: RubricBank, teacher: TeacherClient, retriever: PolicyRetriever,
                      renderer: PolicyContextRenderer, seed: int) -> tuple[list[AIReference], list[dict]]:
-    """Generate silver and hard cases with at most two calls/query; return both lists.
+    """Generate train silver and hard cases with at most two logical calls per query.
 
-    Second pass is requested for defer or malformed first output and uses expanded retrieval.
-    A malformed first pass has no corroborating judgment, so it remains a hard case even if repaired.
-    External service/contract errors propagate; original usage and retry context hashes are retained.
+    Full context is unchanged by expanded retrieval; the configured self-consistency
+    re-call changes temperature/seed. Frozen precision identity accompanies all real
+    records. Invalid first judgments and disagreements never enter gradient updates.
     """
     references, hard_cases = [], []
     if not teacher.is_mock and any(query.split != "train" for query in queries):
         raise ValueError("real silver generation accepts train only; validation/final evaluation are separate")
+    identity = teacher.service.config.teacher_identity() if not teacher.is_mock else {}
     dataset_hash = digest(queries_as_dicts(queries))
     for query in queries:
-        attempts, outputs, contexts, raw_outputs = [], [], [], []
-        for pass_index in (1, 2):
-            clause_ids, metadata = retriever.retrieve(query, policy, expanded=pass_index == 2)
-            context = renderer.render(policy, clause_ids, metadata)
-            raw, usage = teacher.adjudicate(query, context, bank, seed + pass_index - 1)
-            raw_outputs.append(raw)
-            contexts.append(context)
-            error = None
-            try:
-                output = validate_output(raw, query, policy, taxonomy)
-            except ValueError as failure:
-                output, error = None, str(failure)
-            outputs.append(output)
-            attempts.append(TeacherAttempt(pass_index=pass_index, context_hash=digest(context),
-                                           input_tokens=usage.get("input_tokens"), output_tokens=usage.get("output_tokens"), error=error))
-            if pass_index == 1 and output is not None and output.decision != "defer":
-                break
-        agreed = outputs[0] is not None and (len(outputs) == 1 or
-                 outputs[1] is not None and judgment_key(outputs[0]) == judgment_key(outputs[1]))
-        if not agreed:
+        result = adjudicate_query(query, policy, taxonomy, bank, teacher, retriever, renderer, seed)
+        if result["output"] is None:
             hard_cases.append({"query": query.model_dump(), "reason": "invalid_or_second_pass_disagreement",
-                               "raw_outputs": raw_outputs, "attempts": [a.model_dump() for a in attempts],
-                               "policy_hash": policy.content_hash, "rubric_hash": bank.content_hash,
-                               "teacher_model": teacher.model, "teacher_revision": teacher.revision,
-                               "prompt_version": PROMPT_VERSION, "seed": seed, "dataset_hash": dataset_hash,
-                               "is_mock": teacher.is_mock, "is_fixture": bank.is_fixture, "generated_at": utc_now()})
+                "raw_outputs": result["raw_outputs"], "attempts": [a.model_dump() for a in result["attempts"]],
+                "policy_hash": policy.content_hash, "rubric_hash": bank.content_hash,
+                "teacher_model": teacher.model, "teacher_revision": teacher.revision,
+                "prompt_version": PROMPT_VERSION, "seed": seed, "dataset_hash": dataset_hash, **identity,
+                "is_mock": teacher.is_mock, "is_fixture": bank.is_fixture, "generated_at": utc_now()})
             continue
-        references.append(AIReference(query=query, context=contexts[-1], output=outputs[-1],
-                                      policy_version=policy.version, policy_hash=policy.content_hash,
-                                      rubric_version=bank.version, rubric_hash=bank.content_hash, taxonomy_hash=digest(taxonomy),
-                                      teacher_model=teacher.model, teacher_revision=teacher.revision,
-                                      prompt_version=PROMPT_VERSION, seed=seed, attempts=attempts,
-                                      generated_at=utc_now(), dataset_hash=dataset_hash, is_mock=teacher.is_mock))
+        references.append(AIReference(query=query, context=result["contexts"][-1], output=result["output"],
+            policy_version=policy.version, policy_hash=policy.content_hash,
+            rubric_version=bank.version, rubric_hash=bank.content_hash, taxonomy_hash=digest(taxonomy),
+            teacher_model=teacher.model, teacher_revision=teacher.revision, **identity,
+            prompt_version=PROMPT_VERSION, seed=seed, attempts=result["attempts"],
+            generated_at=utc_now(), dataset_hash=dataset_hash, is_mock=teacher.is_mock))
     return references, hard_cases
 
 

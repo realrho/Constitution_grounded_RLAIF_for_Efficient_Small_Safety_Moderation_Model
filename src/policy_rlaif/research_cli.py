@@ -52,6 +52,8 @@ def add_commands(subparsers) -> None:
             if name == "rrd-prepare":
                 parser.add_argument("--student", type=Path, required=True)
                 parser.add_argument("--samples-per-query", type=int, default=8)
+                parser.add_argument("--stage", choices=["teacher", "student", "all"], default="all")
+                parser.add_argument("--resume", action="store_true")
             else:
                 parser.add_argument("--rubrics", type=Path, required=True)
 
@@ -95,7 +97,7 @@ def run_command(args) -> bool:
         score_predictions(gold, read_jsonl(args.predictions), policy, taxonomy, args.out, strata=strata)
     elif args.command == "rrd-prepare":
         prepare_construction(load_queries(args.queries), policy, taxonomy, service(args.teacher, "teacher"),
-            service(args.student, "student"), args.samples_per_query, args.seed, args.out)
+            service(args.student, "student"), args.samples_per_query, args.seed, args.out, stage=args.stage, resume=args.resume)
     elif args.command == "rrd-build":
         construct_bank(ConstructionDataset.model_validate(read_json(args.dataset)), policy, taxonomy,
             ConstructionConfig.model_validate(read_json(args.config)), service(args.service, "rrd"),

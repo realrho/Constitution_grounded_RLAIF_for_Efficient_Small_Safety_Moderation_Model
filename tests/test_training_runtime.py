@@ -43,6 +43,8 @@ class RuntimeTests(unittest.TestCase):
         ids, metadata = FullPolicyRetriever().retrieve(query, self.policy)
         self.reference = original.model_copy(update={"query": query, "is_mock": False,
             "teacher_model": "unit-test-only", "teacher_revision": "b" * 40,
+            "served_precision": "fp8_dynamic_w8", "quantization": "fp8",
+            "kv_cache_dtype": "bf16", "vllm_version": "fixture-test",
             "policy_hash": self.policy.content_hash, "taxonomy_hash": digest(self.taxonomy),
             "rubric_hash": self.bank.content_hash,
             "context": TextContextRenderer(self.taxonomy).render(self.policy, ids, metadata)})
