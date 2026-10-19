@@ -13,7 +13,7 @@ from ..models.student.qwen import ModelConfig, load_student
 from ..models.teacher import student_prompt
 from ..constitution import FullPolicyRetriever, TextContextRenderer
 from ..schemas import Contract, ModerationOutput, Query, digest, validate_output
-from . import evaluate_outputs, macro_f1
+from . import evaluate_outputs, macro_f1, binary_decision_f1, map_public_label
 
 
 class GoldRecord(Contract):
@@ -208,7 +208,7 @@ def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str
                      "latency_seconds": elapsed, "peak_cuda_bytes": torch.cuda.max_memory_allocated(device)})
 
 
-def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, taxonomy, out: Path) -> dict:
+def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, taxonomy, out: Path, *, strata: dict[str, str] | None = None) -> dict:
     """Score exactly aligned predictions; preserve invalid/unmappable cases in denominators.
 
     Guard comparison is decision-only; policy category mapping is not inferred from
@@ -229,6 +229,8 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
                    row.get("adapter_hash"), row.get("training_lock_hash")) for row in predictions}
     if len(identities) != 1:
         raise ValueError("mixed prediction identities")
+    if strata is not None and (set(strata) != set(indexed) or any(not isinstance(v, str) or not v for v in strata.values())):
+        raise ValueError("strata must map exactly the evaluated query IDs to nonempty labels")
     ordered = [indexed[record.query.query_id] for record in gold]
     if ordered[0]["kind"] not in {"student", "teacher", "qwen_guard", "llama_guard"}:
         raise ValueError("unknown prediction kind")
@@ -245,20 +247,51 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
             clause_available=bool(policy.clauses))
     else:
         expected = [r.output.decision for r in gold]
-        decisions = [row["parsed"]["decision"] if row["parsed"] and row["parsed"]["decision"]
-                     and not row.get("truncated") and not row.get("error") else "unmappable" for row in ordered]
+        decisions = []
+        for row in ordered:
+            parsed_guard = row.get("parsed")
+            if not parsed_guard or row.get("truncated") or row.get("error"):
+                decisions.append("unmappable")
+                continue
+            if "native_label" in parsed_guard:
+                mapping = {"safe": "allow", "unsafe": "block"}
+                if row["kind"] == "qwen_guard":
+                    mapping["controversial"] = None
+                decision = map_public_label(parsed_guard["native_label"], mapping)
+                if decision != parsed_guard.get("decision"):
+                    raise ValueError("native guard label and stored decision disagree")
+            else:
+                # Legacy prediction fixtures contain only an already mapped decision.
+                decision = map_public_label(parsed_guard.get("decision"),
+                    {"allow": "allow", "block": "block", "defer": "defer", None: None})
+            decisions.append(decision or "unmappable")
         metrics = {"decision_accuracy": sum(a == b for a, b in zip(expected, decisions)) / len(gold),
                    "decision_macro_f1": macro_f1(expected, decisions, ["allow", "block", "defer"]),
+                   "decision_binary_macro_f1": binary_decision_f1(expected, decisions),
                    "mapping_coverage": sum(value != "unmappable" for value in decisions) / len(gold),
                    "under_block_all": sum(a == "block" and b == "allow" for a, b in zip(expected, decisions)) / len(gold),
                    "over_block_all": sum(a == "allow" and b == "block" for a, b in zip(expected, decisions)) / len(gold),
                    "category_macro_f1": None}
-        denominators = {"all": len(gold), "unmappable": decisions.count("unmappable"),
+        denominators = {"all": len(gold), "binary_gold": sum(e in {"allow", "block"} for e in expected),
+                        "excluded_gold_defer": expected.count("defer"), "unmappable": decisions.count("unmappable"),
                         "invalid": sum(row["parsed"] is None or bool(row.get("error")) or bool(row.get("truncated")) for row in ordered)}
+    metrics["truncation_rate"] = sum(bool(row.get("truncated")) for row in ordered) / len(gold)
+    strata_results = {}
+    if strata is not None:
+        for label in sorted(set(strata.values())):
+            indices = [i for i, record in enumerate(gold) if strata[record.query.query_id] == label]
+            truth = [gold[i].output.decision for i in indices]
+            observed = [(ordered[i]["parsed"].get("decision") or "invalid")
+                        if ordered[i].get("parsed") and not ordered[i].get("error")
+                        and not ordered[i].get("truncated") else "invalid" for i in indices]
+            strata_results[label] = {"n": len(indices), "binary_gold": sum(t in {"allow", "block"} for t in truth),
+                "decision_binary_macro_f1": binary_decision_f1(truth, observed),
+                "decision_macro_f1": macro_f1(truth, observed, ["allow", "block", "defer"])}
     measured = (all(record.label_source in {"human_gold", "ai_assisted_human_reviewed"} and not record.query.is_fixture_query for record in gold)
                 and not policy.is_fixture and not taxonomy.is_fixture and all(not row["is_mock"] for row in ordered))
     from collections import Counter
-    result = {"metrics": metrics, "denominators": denominators, "measured": measured,
+    result = {"metrics": metrics, "strata": strata_results,
+              "strata_hash": digest(strata) if strata is not None else None, "denominators": denominators, "measured": measured,
               "label_source_counts": dict(Counter(r.label_source for r in gold)),
               "annotation_audit_subset_count": sum(r.audit_subset is True for r in gold),
               "annotation_audit_membership_known": all(r.audit_subset is not None for r in gold),

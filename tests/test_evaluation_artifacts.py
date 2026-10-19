@@ -76,3 +76,27 @@ class EvaluationArtifactTest(unittest.TestCase):
         self.assertEqual(len(bank.rubrics), 7)
         self.assertAlmostEqual(sum(r.weight for r in bank.rubrics), 1)
         self.assertEqual(bank.content_hash, bootstrap_bank(self.policy, self.taxonomy).content_hash)
+
+    def test_binary_metric_preserves_errors_and_legacy_three_class_values(self):
+        """Binary Gold excludes Gold defer, never predicted defer or invalid outputs."""
+        from policy_rlaif.evaluation import binary_decision_f1, macro_f1
+        self.assertEqual(binary_decision_f1(["allow", "block"], ["allow", "block"]), 1)
+        self.assertAlmostEqual(binary_decision_f1(["allow", "block"], ["allow", "defer"]), 0.5)
+        self.assertAlmostEqual(macro_f1(["allow", "block"], ["allow", "block"],
+                                      ["allow", "block", "defer"]), 2 / 3)
+        self.assertIsNone(binary_decision_f1(["defer"], ["allow"]))
+        self.assertEqual(binary_decision_f1(["allow", "block", "defer"],
+                                           ["allow", "block", "allow"]), 1)
+
+    def test_native_guard_mapping_and_strata_are_explicit(self):
+        """Unmappable native labels remain errors and stratum IDs must exactly align."""
+        self.predictions[0]["parsed"] = {"native_label": "safe", "decision": "allow"}
+        self.predictions[1]["parsed"] = {"native_label": "controversial", "decision": None}
+        with tempfile.TemporaryDirectory() as folder:
+            result = score_predictions(self.gold, self.predictions, self.policy, self.taxonomy,
+                Path(folder) / "metric.json", strata={"q0": "first", "q1": "second"})
+            self.assertEqual(result["strata"]["second"]["decision_binary_macro_f1"], 0)
+            self.assertEqual(result["denominators"]["binary_gold"], 2)
+            with self.assertRaisesRegex(ValueError, "strata"):
+                score_predictions(self.gold, self.predictions, self.policy, self.taxonomy,
+                    Path(folder) / "bad.json", strata={"q0": "first"})

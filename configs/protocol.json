@@ -42,10 +42,12 @@
   "hardware_and_precision": "TBU",
   "checkpoint_selection": {
     "split": "validation",
-    "primary_metric": "decision_macro_f1",
+    "primary_metric": "decision_binary_macro_f1",
     "tie_break_rule": "TBU",
     "evaluation_interval": "TBU",
-    "early_stopping_rule": "TBU"
+    "early_stopping_rule": "TBU",
+    "metric_decision_status": "recommended_unapproved",
+    "metric_note": "Binary Gold allow/block only; predicted defer/invalid count as errors. Legacy three-class decision_macro_f1 remains secondary."
   },
   "comparisons": [
     "B3_vs_B2",
@@ -67,7 +69,9 @@
     "invalid_rate",
     "clause_agreement",
     "evidence_agreement",
-    "exception_agreement"
+    "exception_agreement",
+    "decision_binary_macro_f1",
+    "truncation_rate"
   ],
   "cost_accounting": [
     "teacher_calls_and_tokens",

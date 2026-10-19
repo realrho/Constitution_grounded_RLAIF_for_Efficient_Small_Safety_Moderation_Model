@@ -30,6 +30,7 @@ def add_commands(subparsers) -> None:
             parser.add_argument("--queries", type=Path, required=True, help="Authoritative unlabeled query snapshot")
             parser.add_argument("--protocol", type=Path)
             parser.add_argument("--predictions", type=Path, required=True)
+            parser.add_argument("--strata", type=Path, help="Query-ID/stratum JSONL for descriptive scoring only")
         elif name == "rrd-build":
             for option in ("config", "dataset", "service"):
                 parser.add_argument("--" + option, type=Path, required=True)
@@ -85,8 +86,13 @@ def run_command(args) -> bool:
         from .evaluation.gold import inspect_gold_release, require_final_protocol
         require_final_protocol(load_queries(args.queries), read_json(args.protocol) if args.protocol else None)
         gold = inspect_gold_release(args.gold, args.queries, policy, taxonomy)["records"]
-        score_predictions(gold,
-                          read_jsonl(args.predictions), policy, taxonomy, args.out)
+        strata = None
+        if args.strata:
+            rows = read_jsonl(args.strata)
+            strata = {row["query_id"]: row["stratum"] for row in rows}
+            if len(strata) != len(rows):
+                raise ValueError("duplicate stratum query ID")
+        score_predictions(gold, read_jsonl(args.predictions), policy, taxonomy, args.out, strata=strata)
     elif args.command == "rrd-prepare":
         prepare_construction(load_queries(args.queries), policy, taxonomy, service(args.teacher, "teacher"),
             service(args.student, "student"), args.samples_per_query, args.seed, args.out)
