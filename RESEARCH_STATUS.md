@@ -106,3 +106,33 @@ The two ignored historical slide decks in `output/pptx/`, the ignored local prop
 6. **Before the first scientific run:** freeze seeds, sample/compute budgets, matched continued-SFT, checkpoint selection/ties/stopping, family-based interval method and multiplicity rule in `configs/protocol.json`. Use a new run and preserve final-test isolation. The current one-update DAPO adaptation means clipping is normally inactive; changing to repeated updates is a scientific method change, not an audit fix.
 
 No remaining repository placeholder silently stands in for real training. The unresolved scientific methods and external approvals/assets above are explicitly pending; successful server execution and scientific validation have not occurred.
+
+## RunPod review baseline (2026-10-20 KST)
+
+Baseline: 36b61d5b070bd3463da0ebd8f65fdf5933c75f92, branch fix/review-v1.
+Execution uses Runpod MCP for infrastructure and explicitly authorized SSH for Pod commands.
+The repository, caches and logs are on the persistent AP-JP-1 network volume; no repository tests or model downloads run on the desktop.
+The H100 reports 81,559 MiB VRAM; Python 3.11, torch 2.9.1+cu128, CUDA 12.8 and the CUDA device are detected. This is not pretrained-model execution.
+
+Fresh baseline checks: Ran 99 tests in 88.218s; ; OK. Corpus lineage/known-family isolation, the existing 1,000-answer validation Gold release, draft constitution validation and repository checks all passed.
+Logs are retained privately under outputs/runpod-v1/logs/; they contain no credentials.
+The pinned Teacher configuration is accessible and reports 64 layers: 16 full attention and 48 linear attention. No weights were downloaded for that check.
+
+| Finding | Confirmed baseline location | Baseline status |
+|---|---|---|
+| F1 | training/runtime.py | DS cap raises instead of filling the batch |
+| F2 | models/teacher/__init__.py | Full context is unchanged on pass two; temperature remains zero |
+| F3 | evaluation/runner.py, evaluation/gold.py | Legacy labels cannot encode per-record draft identity |
+| F5 | evaluation/__init__.py | Decision macro-F1 uses three classes only |
+| F4/D6 | training/runtime.py | No token-budget stopping or compute-matched C1 |
+| D3 | rrd/construction.py, rrd/weighting.py | Rare criteria/parent retention and negative-weight abort remain |
+| D4 | training/groups.py | Fixed variance threshold; no range rule |
+| D5 | rewards/__init__.py | Scalar reward has no penalty option |
+| D7 | rrd/catalog.py | Empty prediction precision incorrectly receives one |
+| F6-ops | experiment.py | RRD preparation alternates Teacher and Student |
+| Concurrency | models/service.py | Requests are serial |
+| P1 | constitution/community_guidelines/review.json | Approval had not been recorded |
+| P2 | configs/models/teacher_service.json | Fixed serving precision identity is absent |
+
+All locations above are relative to src/policy_rlaif/ unless they start with configs/ or constitution/.
+The 5,000 final-test inputs and existing test Gold are sealed without inference, scoring or answer inspection. The previously documented missing answer remains unresolved.
