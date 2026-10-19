@@ -76,7 +76,8 @@ def inspect(root: Path = ROOT) -> dict:
                 errors.append(f"{relative}: missing anchor: {target}")
     profiles = [(p, ExperimentConfig) for p in (root / "configs/experiments").glob("*.json") if p.name != "registry.json"]
     profiles += [(p, ServiceConfig if p.stem.endswith("_service") else ModelConfig) for p in (root / "configs/models").glob("*.json")]
-    profiles += [(root / "configs/rrd/default.json", ConstructionConfig), (root / "configs/mock.json", ExperimentConfig)]
+    profiles += [(p, ConstructionConfig) for p in (root / "configs/rrd").glob("*.json")]
+    profiles += [(root / "configs/mock.json", ExperimentConfig)]
     for path, schema in profiles:
         try:
             schema.model_validate_json(path.read_text(encoding="utf-8"))

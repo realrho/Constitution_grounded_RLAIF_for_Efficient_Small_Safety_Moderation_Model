@@ -238,6 +238,7 @@ class ExperimentConfig(Contract):
     informative_threshold: float | None = Field(default=None, ge=0)
     max_budget_tokens: int | None = Field(default=None, ge=1)
     reward_mode: Literal["scalar", "structured"] = "structured"
+    scalar_penalties: bool = False
     rubric_source_required: Literal["manual", "rrd"] | None = None
     rubric_weighting: Literal["bank", "uniform"] = "bank"
     reference_rubric_hash: str | None = None

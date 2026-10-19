@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "rrd-v1",
+  "version": "rrd-v2",
   "seed": 17,
   "max_depth": 3,
   "max_proposals": 64,
@@ -26,6 +26,12 @@
     "schema_version": "1.0",
     "ridge": 1e-06,
     "ddof": 1,
-    "tolerance": 1e-10
-  }
+    "tolerance": 1e-10,
+    "covariance_shrinkage": 0.1,
+    "negative_weight_rule": "drop_correlated",
+    "max_weight": null
+  },
+  "min_discrimination": 0.0,
+  "drop_covered_parent": true,
+  "corrected_set_evaluators": true
 }

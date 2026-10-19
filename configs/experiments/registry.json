@@ -39,6 +39,14 @@
       "priority": 1
     },
     {
+      "id": "B3p",
+      "method": "rl",
+      "reward": "scalar",
+      "scalar_penalties": true,
+      "initialization": "same_B2_checkpoint",
+      "decision_status": "recommended_unapproved"
+    },
+    {
       "id": "B4",
       "method": "rl",
       "reward": "structured",
