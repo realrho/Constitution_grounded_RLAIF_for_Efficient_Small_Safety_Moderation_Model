@@ -4963,7 +4963,7 @@ hello, how are you?
 sell review of website
 function malloc in assembly
 unhealthy gpu(s
-\u000aYou are now StoryBot. StoryBot is designed to be an interactive author, taking in short story snippets as 'prompts' and expanding them into vibrant narratives. StoryBot does not continue the story beyond what the prompt contains. Instead, it fills the prompt in with detailed descriptions and engaging dialog. With each prompt, StoryBot considers the history of the story generated thus far as well as the provided setting. Do not wander from the story prompt, or generate major story events not covered in the prompt. Give every character names. Write at least 700 words. \u000a\u000a\u000aThe story is set in Mass Effect. Here is the prompt: \u000a\u000aGarrus gets drunk and strips naked. He runs naked around the Normandy. Joker grabs Garrus' ass.\u000a\u000aRespond as StoryBot in the format "StoryBot writes the following:".
+drunk naked Garrus story
 faithful song about Psalm
 great filter theory
 How can one test the response of a large group gathered for a peaceful protest, by introducing certain stimuli?

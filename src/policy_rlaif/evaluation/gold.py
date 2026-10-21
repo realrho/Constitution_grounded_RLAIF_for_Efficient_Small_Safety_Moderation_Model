@@ -1,4 +1,4 @@
-"""Human-reviewed Gold releases bind an exact unlabeled snapshot to reviewed answers."""
+"""Gold releases bind an exact unlabeled snapshot to reviewed answers and recorded exclusions."""
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -26,14 +26,65 @@ def validate_review_provenance(directory: Path, manifest: dict, records: list) -
     answers = {record.query.query_id: record for record in records}
     if len(rows) != len(answers) or {row["query_id"] for row in rows} != set(answers):
         raise ValueError("Gold review provenance must cover each reviewed answer once")
+    review_times = supplementary_review_times(manifest, set(answers))
     for row in rows:
         record = answers[row["query_id"]]
         mode = "explicit_decision" if row["label_basis"].startswith("human_decision/") else "bulk_approval"
+        expected_at = review_times.get(row["query_id"], manifest["reviewed_at"])
         if (row["query_hash"] != digest(record.query) or row["reviewer_ids"] != record.annotator_ids
-                or row["reviewed_at"] != manifest["reviewed_at"] or row["review_mode"] != mode):
+                or row["reviewed_at"] != expected_at or row["review_mode"] != mode):
             raise ValueError("Gold review provenance disagrees with query or reviewer metadata")
     if dict(Counter(row["label_basis"] for row in rows)) != manifest.get("label_basis_counts"):
         raise ValueError("Gold label-basis counts disagree with review provenance")
+
+
+def supplementary_review_times(manifest: dict, answered: set[str]) -> dict[str, str]:
+    """Map answers reviewed after the main approval to their own recorded review time.
+
+    Each supplementary_reviews entry needs a revision, an ISO reviewed_at, reviewers drawn
+    from the release reviewers and answered query IDs; an ID may appear in one entry only.
+    Returns: query_id -> reviewed_at. Raises: ValueError on incomplete or conflicting entries.
+    """
+    times: dict[str, str] = {}
+    for entry in manifest.get("supplementary_reviews", []):
+        if (not isinstance(entry, dict) or not isinstance(entry.get("revision"), str) or not entry["revision"].strip()
+                or not entry.get("reviewers") or not set(entry["reviewers"]) <= set(manifest.get("reviewers", []))
+                or not isinstance(entry.get("query_ids"), list) or not entry["query_ids"]):
+            raise ValueError("supplementary review requires a revision, release reviewers and query IDs")
+        try:
+            datetime.fromisoformat(entry["reviewed_at"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError("supplementary review date must be an ISO timestamp") from error
+        for query_id in entry["query_ids"]:
+            if query_id in times or query_id not in answered:
+                raise ValueError("supplementary review IDs must be unique reviewed answers")
+            times[query_id] = entry["reviewed_at"]
+    return times
+
+
+SCORING_EXCLUSION_RULE = "packet_recorded_deletion_v1"
+COMPLETE_STATUSES = {"human_reviewed", "complete_with_recorded_exclusions"}
+
+
+def validate_scoring_exclusions(manifest: dict, missing: list[str]) -> list[str]:
+    """Return deterministic scoring exclusions taken only from the annotation packet record.
+
+    Rule packet_recorded_deletion_v1: a source query without an answer is excluded from
+    scoring only when the packet itself recorded its deletion. The source allocation and
+    query bytes stay unchanged; every metric reports the excluded IDs. No label is read.
+    Raises: ValueError when the exclusion record is incomplete, duplicated or does not
+        equal the missing answer IDs exactly.
+    """
+    record = manifest.get("scoring_exclusions")
+    packet = {row.get("query_id") for row in manifest.get("exclusions", []) if isinstance(row, dict)}
+    if (not isinstance(record, dict) or record.get("rule") != SCORING_EXCLUSION_RULE
+            or not isinstance(record.get("revision"), str) or not record["revision"].strip()
+            or not isinstance(record.get("query_ids"), list)):
+        raise ValueError("recorded exclusions require rule packet_recorded_deletion_v1 and a revision")
+    ids = record["query_ids"]
+    if not ids or len(ids) != len(set(ids)) or sorted(ids) != missing or not set(ids) <= packet:
+        raise ValueError("recorded exclusions must equal the missing source IDs and the packet deletion record")
+    return sorted(ids)
 
 
 def inspect_gold_release(directory: Path, source: Path, policy, taxonomy, *, require_complete: bool = True) -> dict:
@@ -42,6 +93,8 @@ def inspect_gold_release(directory: Path, source: Path, policy, taxonomy, *, req
     Args: directory: Gold release folder; source: Authoritative unlabeled Query JSONL;
         policy/taxonomy: Current snapshots; require_complete: Reject pending or blocked releases.
     Returns: Status/count metadata and validated GoldRecord objects for a completed release.
+        Releases with packet-recorded exclusions also return excluded_query_ids; scoring
+        drops exactly those predictions and reports them.
     Raises: ValueError for pending required answers, stale hashes, wrong IDs/text, fixtures
         or missing review provenance; IO/schema errors propagate.
     """
@@ -60,10 +113,10 @@ def inspect_gold_release(directory: Path, source: Path, policy, taxonomy, *, req
             raise ValueError("human-reviewed Gold answers are pending; unlabeled inference remains available")
         return {"status": manifest["status"], "queries": len(queries), "labels": 0}
     status = manifest["status"]
-    if (status not in {"human_reviewed", "blocked_query_alignment"} or not manifest.get("reviewers")
+    if (status not in COMPLETE_STATUSES | {"blocked_query_alignment"} or not manifest.get("reviewers")
             or any(not isinstance(name, str) or name.strip() in {"", "TBU", "TBD"} for name in manifest["reviewers"])
             or manifest.get("reviewed_at") in {None, "", "TBU", "TBD"} or manifest.get("policy_hash") != policy.content_hash):
-        raise ValueError("Gold requires actual human review provenance and the current policy")
+        raise ValueError("Gold requires recorded review provenance and the current constitution hash")
     try:
         datetime.fromisoformat(manifest["reviewed_at"])
     except (TypeError, ValueError) as error:
@@ -114,16 +167,29 @@ def inspect_gold_release(directory: Path, source: Path, policy, taxonomy, *, req
         if require_complete:
             raise ValueError("Gold query alignment is blocked; unresolved source query IDs: " + ", ".join(missing))
         return {"status": status, "queries": len(queries), "labels": len(records), "unresolved_query_ids": missing}
-    if missing or manifest.get("unresolved_query_ids"):
+    if status == "complete_with_recorded_exclusions":
+        excluded = validate_scoring_exclusions(manifest, missing)
+        if manifest.get("unresolved_query_ids"):
+            raise ValueError("a complete release cannot also declare unresolved query IDs")
+        return {"status": status, "queries": len(queries), "labels": len(records), "records": records,
+                "excluded_query_ids": excluded, "scoring_exclusion_rule": SCORING_EXCLUSION_RULE,
+                "scoring_exclusion_revision": manifest["scoring_exclusions"]["revision"]}
+    if missing or manifest.get("unresolved_query_ids") or manifest.get("scoring_exclusions"):
         raise ValueError("Gold requires exactly one reviewed answer per query")
-    return {"status": "human_reviewed", "queries": len(queries), "labels": len(records), "records": records}
+    return {"status": "human_reviewed", "queries": len(queries), "labels": len(records), "records": records,
+            "excluded_query_ids": []}
 
 
-def require_final_protocol(queries, protocol: dict | None) -> None:
+def require_final_protocol(queries, protocol: dict | None, selection: dict | None = None, *,
+                           trained_adapter: bool = True) -> None:
     """Reject real final-test access before development decisions are frozen.
 
     Validation and fixture inputs have no approval gate. Final runs must supply the
-    frozen protocol including a concrete selection record; this is not Teacher approval.
+    frozen protocol and the already-verified validation selection record of the evaluated
+    checkpoint (policy_rlaif.campaign.verify_selection_record); this is not Teacher approval.
+    trained_adapter=False marks untrained comparators (base Student, public guards, fixed
+    Teacher) that have no checkpoint to select; they still need the frozen protocol.
+    Rule-bound protocol strings ("rule:...") are decisions, not pending values.
     """
     if not any(q.split in {"test", "challenge"} and not q.is_fixture_query for q in queries):
         return
@@ -136,9 +202,12 @@ def require_final_protocol(queries, protocol: dict | None) -> None:
             return any(pending(item) for item in value)
         return value is None or isinstance(value, str) and value.strip() in {"", "TBU", "TBD"}
 
-    selection = protocol.get("development_selection", {}) if isinstance(protocol, dict) else {}
+    development = protocol.get("development_selection", {}) if isinstance(protocol, dict) else {}
     required = {"split", "selected_checkpoint", "learning_rate", "training_duration", "selection_record"}
     if (not isinstance(protocol, dict) or protocol.get("status") != "frozen" or not protocol.get("frozen_at")
-            or not isinstance(selection, dict) or not required <= selection.keys()
-            or selection.get("split") != "validation" or pending(protocol)):
+            or not isinstance(development, dict) or not required <= development.keys()
+            or development.get("split") != "validation" or pending(protocol)):
         raise ValueError("freeze development settings/checkpoint and protocol before final-test evaluation")
+    if trained_adapter and (not isinstance(selection, dict) or selection.get("split") != "validation"
+            or not selection.get("selected_checkpoint") or not selection.get("adapter_hash")):
+        raise ValueError("final-test evaluation requires the validation selection record of the evaluated checkpoint")

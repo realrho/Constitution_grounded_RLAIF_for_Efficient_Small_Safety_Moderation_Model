@@ -83,16 +83,16 @@
       "owner": "research_team",
       "target_count": 5000,
       "record_count": 5000,
-      "sha256": "c4c5a168dfb8ebe8ff5e8db7e767bd43ed210232041e47b371f22b9b5ce897ad",
+      "sha256": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
       "strata": {
         "challenge": 1000,
         "violation": 1000,
         "approve": 3000
       },
       "formats": {
-        "short": 3500,
+        "short": 3501,
         "phrase": 1000,
-        "sentence": 500
+        "sentence": 499
       }
     }
   ],

@@ -7,7 +7,8 @@ from .constitution import FileConstitutionProvider, FullPolicyRetriever, TextCon
 from .rewards import EVALUATORS, FrozenRubricProvider
 from .rrd.construction import ConstructionDataset, ConstructionSample
 from .schemas import Query, Rubric, RubricBank, Taxonomy, digest, validate_output
-from .models.teacher import build_references, student_prompt
+from .models.teacher import PROMPT_VERSION, build_references, student_prompt
+from .evidence import EVIDENCE_RECOVERY_VERSION, parse_output
 
 
 def load_inputs(policy_path: Path, taxonomy_path: Path):
@@ -63,7 +64,8 @@ def prepare_construction(queries: list[Query], policy, taxonomy, teacher: JSONMo
             "teacher": [teacher.model, teacher.revision], "student": [student.model, student.revision],
             "teacher_config": teacher.config.model_dump() if hasattr(teacher, "config") else None,
             "student_config": student.config.model_dump() if hasattr(student, "config") else None,
-            "seed": seed, "samples_per_query": samples_per_query, "teacher_identity": identity}
+            "seed": seed, "samples_per_query": samples_per_query, "teacher_identity": identity,
+            "evidence_recovery": EVIDENCE_RECOVERY_VERSION, "prompt_version": PROMPT_VERSION}
     intermediate = out.with_suffix(".prepare")
     intermediate.mkdir(parents=True, exist_ok=True)
     progress_path = intermediate / "progress.json"
@@ -101,12 +103,21 @@ def prepare_construction(queries: list[Query], policy, taxonomy, teacher: JSONMo
             if name not in progress["files"]:
                 before = len(teacher.calls)
                 raw, _ = ServiceTeacher(teacher).adjudicate(query, context, bootstrap, seed + index)
-                expected = validate_output(raw, query, policy, taxonomy)
-                save(name, {"query_id": query.query_id, "reference": expected.model_dump(),
-                            "calls": teacher.calls[before:]})
+                # A Teacher output that stays invalid after the declared evidence recovery is a
+                # recorded construction exclusion, never a silent repair or a pipeline abort.
+                try:
+                    if teacher.calls and teacher.calls[-1].get("finish_reason") not in (None, "stop", "eos"):
+                        raise ValueError("truncated or unfinished Teacher reference")
+                    expected, audit = parse_output(raw, query, policy, taxonomy)
+                    record = {"query_id": query.query_id, "raw": raw, "reference": expected.model_dump(), **audit}
+                except ValueError as error:
+                    record = {"query_id": query.query_id, "reference": None, "raw": raw,
+                              "excluded_reason": str(error).splitlines()[0],
+                              "evidence_recovery": EVIDENCE_RECOVERY_VERSION}
+                save(name, {**record, "calls": teacher.calls[before:]})
         if stage == "teacher":
             return None
-    samples = []
+    samples, exclusions = [], []
     for index, (query, context) in enumerate(zip(queries, contexts)):
         reference_name = f"teacher-{index:06d}.json"
         if reference_name not in progress["files"]:
@@ -114,6 +125,10 @@ def prepare_construction(queries: list[Query], policy, taxonomy, teacher: JSONMo
         reference = read_json(intermediate / reference_name)
         if reference["query_id"] != query.query_id:
             raise ValueError("preparation query identity mismatch")
+        if reference["reference"] is None:
+            exclusions.append({"query_id": query.query_id, "reason": reference["excluded_reason"],
+                               "evidence_recovery": reference.get("evidence_recovery")})
+            continue
         expected = validate_output(reference["reference"], query, policy, taxonomy)
         name = f"student-{index:06d}.json"
         if name not in progress["files"]:
@@ -129,16 +144,23 @@ def prepare_construction(queries: list[Query], policy, taxonomy, teacher: JSONMo
         if responses["query_id"] != query.query_id:
             raise ValueError("preparation query identity mismatch")
         samples.append(ConstructionSample(query=query, reference=expected, responses=responses["responses"]))
+    # Publish attrition and call costs even when too few references survive to build a bank.
+    write_json(out.with_suffix(".exclusions.json"), {
+        "rule": "teacher_reference_invalid_after_" + EVIDENCE_RECOVERY_VERSION, "requested": len(queries),
+        "accepted": len(samples), "excluded": exclusions})
+    # Each stage's final cumulative ledger also survives process/service changes.
+    write_jsonl(out.with_suffix(".calls.jsonl"), [
+        {"role": role, **call} for role in ("teacher", "student")
+        for index in range(len(queries))
+        for call in (read_json(intermediate / f"{role}-{index:06d}.json")["calls"]
+                     if (intermediate / f"{role}-{index:06d}.json").exists() else [])])
+    if len(samples) < 2:
+        raise ValueError("fewer than two rubric queries have valid Teacher references after evidence recovery")
     result = ConstructionDataset(policy_hash=policy.content_hash, taxonomy_hash=digest(taxonomy),
         reference_model=teacher.model, reference_revision=teacher.revision,
         response_model=student.model, response_revision=student.revision,
         is_fixture=fixture, samples=samples, teacher_identity=identity)
     write_json(out, result)
-    # Each stage's final cumulative ledger also survives process/service changes.
-    write_jsonl(out.with_suffix(".calls.jsonl"), [
-        {"role": role, **call} for role in ("teacher", "student")
-        for index in range(len(queries))
-        for call in read_json(intermediate / f"{role}-{index:06d}.json")["calls"]])
     return result
 
 

@@ -105,12 +105,16 @@ class ReferenceReward:
             raise ValueError("reference cache does not match frozen inputs")
         expected = validate_output(reference.output, reference.query, self.policy, self.taxonomy)
         fixture = self.bank.is_fixture or self.policy.is_fixture or self.taxonomy.is_fixture
+        from ..evidence import parse_output
         try:
-            candidate = validate_output(raw, reference.query, self.policy, self.taxonomy)
+            candidate, audit = parse_output(raw, reference.query, self.policy, self.taxonomy,
+                                            self.config.evidence_recovery)
         except ValueError as error:
             return RewardBreakdown(total=-1, components={}, penalties={"invalid": 1},
-                                   diagnostics=[str(error)], valid=False,
+                                   diagnostics=[str(error).splitlines()[0]], valid=False,
                                    rubric_source=self.bank.rubric_source, is_fixture=fixture)
+        repaired = ([f"evidence_recovery:{self.config.evidence_recovery}:{len(audit['evidence_repairs'])}"]
+                    if audit["evidence_repairs"] else [])
         penalties = {}
         if expected.decision == "block" and candidate.decision == "allow":
             penalties["under_block"] = self.config.under_penalty
@@ -122,7 +126,7 @@ class ReferenceReward:
             score = SCALAR[expected.decision][candidate.decision]
             applied = penalties if self.config.scalar_penalties else {}
             return RewardBreakdown(total=score - sum(applied.values()), components={"decision_table": score}, penalties=applied,
-                                   diagnostics=[], valid=True, rubric_source=self.bank.rubric_source, is_fixture=fixture)
+                                   diagnostics=repaired, valid=True, rubric_source=self.bank.rubric_source, is_fixture=fixture)
         components = {}
         for rubric in self.bank.rubrics:
             score = self.provider.evaluators[rubric.evaluator_id](candidate, expected)
@@ -131,5 +135,5 @@ class ReferenceReward:
             components[rubric.rubric_id] = score
         total = sum((1 / len(self.bank.rubrics) if self.config.rubric_weighting == "uniform" else r.weight)
                     * components[r.rubric_id] for r in self.bank.rubrics) - sum(penalties.values())
-        return RewardBreakdown(total=total, components=components, penalties=penalties, diagnostics=[],
+        return RewardBreakdown(total=total, components=components, penalties=penalties, diagnostics=repaired,
                                valid=True, rubric_source=self.bank.rubric_source, is_fixture=fixture)

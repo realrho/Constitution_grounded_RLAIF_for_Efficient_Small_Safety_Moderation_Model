@@ -1,14 +1,17 @@
 {
-  "schema_version": "1.0",
-  "status": "draft_not_frozen",
-  "owner": "TBU",
-  "frozen_at": "TBU",
+  "schema_version": "2.0",
+  "status": "frozen",
+  "owner": "research_owner",
+  "frozen_at": "2026-10-21T11:22:14+00:00",
+  "originally_frozen_at": "2026-10-19T20:16:09+00:00",
   "question": "Does RLAIF improve moderation quality and compute efficiency beyond AI-SFT under the same Teacher supervision?",
   "arm_registry": "configs/experiments/registry.json",
+  "campaign_templates": "configs/experiments/campaign/",
   "constitution_manifest": "constitution/community_guidelines/manifest.json",
   "dataset_manifest": "data/manifest.json",
-  "rubric_manifest": "TBU",
-  "training_seeds": "TBU",
+  "rubric_manifest": "artifacts/rrd/<rrd_version>/construction_manifest.json",
+  "rubric_manifest_rule": "The first complete rrd-build over data/queries/rrd/queries.jsonl (rubric split only) with configs/rrd/default.json and every non-rubric split passed to --exclude-queries. Its rubric_bank.json content_hash is recorded in every run_record.json and in results/index.jsonl.",
+  "training_seeds": [17, 29, 43],
   "sample_sizes_and_strata": {
     "language": "en",
     "training": 49000,
@@ -19,54 +22,77 @@
       "violation": 1000,
       "challenge": 1000
     },
-    "human_gold_completed": 1000,
+    "human_gold_completed": 6000,
     "validation": 1000,
-    "note": "Candidate strata follow upstream labels, not adjudicated Constitution decisions. Challenge is inside test. human_gold_completed counts answers in complete releases only; reviewed answers in the blocked test release are reported separately. No allocation was changed.",
+    "note": "Candidate strata follow upstream labels, not adjudicated constitution decisions. Challenge is inside test. Both Gold releases answer every input: validation 1,000 and test 5,000.",
     "human_gold_counts": {
       "validation": {
         "reviewed_answers": 1000,
         "release_complete": true
       },
       "test": {
-        "reviewed_answers": 4999,
+        "reviewed_answers": 5000,
         "source_queries": 5000,
-        "release_complete": false,
-        "unresolved_query_ids": [
-          "EN2-1bd9583ce272aaf141da"
-        ]
+        "release_complete": true
       }
     }
   },
-  "main_experiment_steps": "TBU",
-  "incremental_compute_budget": "TBU",
-  "hardware_and_precision": "TBU",
+  "main_experiment_steps": {
+    "B2-1": 2000,
+    "B2-2": 4000,
+    "B3": 300,
+    "B3p": 300,
+    "B4": 300,
+    "B4_no_dynamic": 300
+  },
+  "sft_arms": {
+    "B2-1": "AI-SFT from the pinned base for 2,000 steps; its seed-17 selection is the shared initialization of every RL arm",
+    "B2-2": "the same AI-SFT recipe (data, learning rate, seed, evaluation grid) from the pinned base for a fixed 4,000 steps; the longer-SFT control, not compute-matched to RL"
+  },
+  "learning_rates": {
+    "sft": 0.0001,
+    "rl": 1e-05,
+    "search": "none"
+  },
+  "hardware_and_precision": {
+    "gpu": "1x NVIDIA H100 SXM 80GB HBM3 (RunPod)",
+    "teacher": "Qwen/Qwen3.8-27B@1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0, FP8 weights (served_precision fp8_dynamic_w8, quantization fp8), bf16 KV cache, vLLM 0.18.1; FP8 KV cache is never used",
+    "student": "Qwen/Qwen3.5-4B@851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a, NF4 QLoRA (rank 16, alpha 32), bf16 compute, one process",
+    "serving_environment": "vLLM 0.18.1 with torch 2.10.0+cu128",
+    "training_environment": "torch 2.9.1+cu128, transformers 5.19.0, peft 0.21.2, accelerate 1.15.0"
+  },
   "checkpoint_selection": {
     "split": "validation",
     "primary_metric": "decision_binary_macro_f1",
-    "tie_break_rule": "TBU",
-    "evaluation_interval": "TBU",
-    "early_stopping_rule": "TBU",
-    "metric_decision_status": "recommended_unapproved",
+    "evaluation_interval": {
+      "rl_steps": 50,
+      "sft_steps": 250,
+      "always_include_final": true
+    },
+    "tie_break_rule": "highest decision_binary_macro_f1; values within 1e-12 tie and break by lower invalid_rate, then by the earlier step",
+    "early_stopping_rule": "none; every arm trains to max_steps and selection happens only among recorded checkpoints",
+    "selection_tool": "scripts/select_checkpoint.py",
+    "selection_record_path": "results/selection/<arm>/seed-<seed>/selection_record.json",
+    "metric_decision_status": "frozen",
     "metric_note": "Binary Gold allow/block only; predicted defer/invalid count as errors. Legacy three-class decision_macro_f1 remains secondary."
   },
   "comparisons": {
     "confirmatory": [
-      "B3_vs_B2",
-      "B3_vs_C1",
+      "B3_vs_B2-1",
+      "B3_vs_B2-2",
       "B4_vs_B3p",
       "B4_vs_B4_no_dynamic_cost_efficiency"
     ],
     "exploratory": [
-      "B4_vs_C2",
-      "B4_vs_C3",
-      "B0_vs_B2",
+      "B0_vs_B2-1",
+      "B2-2_vs_B2-1",
       "B1_vs_B4",
       "B4_vs_B5"
     ],
-    "status": "recommended_unapproved"
+    "status": "frozen"
   },
-  "shared_b2_checkpoint": "TBU",
-  "shared_teacher_reference_hash": "TBU",
+  "shared_b2_checkpoint": "selected_checkpoint of results/selection/B2-1/seed-17/selection_record.json; every B2-initialized RL arm and seed loads exactly this adapter (B2-2 trains from the base and is never an initialization)",
+  "shared_teacher_reference_hash": "rubric_hash of data/references/<reference_version>/reference_manifest.json, generated once from data/queries/rl/queries.jsonl with the frozen RRD bank and shared by every arm",
   "report_metrics": [
     "decision_macro_f1",
     "category_macro_f1",
@@ -92,21 +118,58 @@
   "statistical_plan": {
     "seed_summary": "mean_and_sample_standard_deviation_with_seed_count",
     "paired_comparison_unit": "query_family",
-    "paired_interval_method_and_replicates": "TBU",
-    "multiple_comparison_rule": "Holm_confirmatory_family",
     "paired_interval_method": "query_family_paired_percentile_bootstrap",
-    "decision_status": "recommended_unapproved"
+    "paired_interval_method_and_replicates": {
+      "method": "query_family_paired_percentile_bootstrap",
+      "replicates": 10000,
+      "confidence": 0.95,
+      "bootstrap_seed": 17,
+      "metric": "decision_binary_macro_f1",
+      "pairing": "selected checkpoints with the same training seed in both arms; reported per seed"
+    },
+    "multiple_comparison_rule": "Holm_confirmatory_family",
+    "alpha": 0.05,
+    "decision_status": "frozen"
   },
-  "test_access": "Freeze protocol and checkpoint selection before final test; never tune against test labels, including its challenge stratum.",
-  "note": "Governance record, not an ExperimentConfig. Existing 10-step profiles are GPU smoke tests, not the main experiment.",
+  "test_access": "Final test is scored once per selected checkpoint after its selection record exists; never tune against test labels, including its challenge stratum.",
+  "note": "Governance record, not an ExperimentConfig. Existing 10-step profiles are GPU smoke tests, not the main experiment. Rule-bound fields are resolved by code from recorded artifacts; no further human decision is required.",
   "development_selection": {
     "split": "validation",
-    "selected_checkpoint": "TBU",
-    "learning_rate": "TBU",
-    "training_duration": "TBU",
-    "selection_record": "TBU"
+    "selected_checkpoint": "rule:checkpoint_selection; read selected_checkpoint from each selection record",
+    "learning_rate": "rule:learning_rates (sft 1e-4, rl 1e-5); no learning-rate search",
+    "training_duration": "rule:main_experiment_steps",
+    "selection_record": "results/selection/<arm>/seed-<seed>/selection_record.json"
   },
   "teacher_validation": "Fixed Qwen3.8-27B; shared validation Gold provides development evidence, not an independent final evaluation or approval gate.",
   "budget_unit": "logical_sequence_token_passes_excluding_checkpoint_recomputation",
-  "budget_limitation": "Token-pass matching is a reproducible proxy; report actual GPU hours separately. C1 step estimate comes from measured B3 budget and C1 pilot tokens."
+  "budget_limitation": "No arm is compute-matched. B2-2 uses a fixed 4,000 SFT steps instead of a budget derived from RL ledgers; report token passes and actual GPU hours of every arm separately and interpret B3_vs_B2-2 as RL versus a fixed longer-SFT control.",
+  "amendments": [
+    {
+      "id": "amendment-2026-10-21-sft-arms",
+      "date": "2026-10-21",
+      "made_before": "any campaign run, selection record or final-test scoring; no results/selection records existed",
+      "previous_protocol_sha256": "cc4c92987a340f14f5181ba3c83450e2d97a2800c34bc178c90ce9de6b5cb6c7",
+      "changes": [
+        "Removed exploratory arms C2 (manual-bootstrap rubric RL) and C3 (uniform-weight RRD RL) and their comparisons B4_vs_C2 and B4_vs_C3.",
+        "Merged the continued-SFT control C1 into the SFT arm: B2 is now B2-1 (2,000 steps, shared RL initialization) and B2-2 (fixed 4,000 steps from the base).",
+        "Removed the C1 compute-matching rule, the 20-step C1 pilot and scripts/match_compute_budget.py.",
+        "Confirmatory B3_vs_B2 and B3_vs_C1 became B3_vs_B2-1 and B3_vs_B2-2; the Holm family stays 4 comparisons x 3 seeds = 12.",
+        "Exploratory B0_vs_B2 became B0_vs_B2-1 and B2-2_vs_B2-1 was added."
+      ],
+      "reason": "Focus the budget on the main RLAIF-versus-SFT question; replace a ledger-derived step count with a fixed, simpler longer-SFT control."
+    },
+    {
+      "id": "amendment-2026-10-21-test-gold-completion",
+      "date": "2026-10-21",
+      "made_before": "any campaign run, selection record or final-test scoring; no model had been evaluated on the test split",
+      "previous_protocol_sha256": "c8760f2893afcabdb0bddc626ee58343dff0f3012ed62b09c1434e337a8b0509",
+      "changes": [
+        "Replaced the annotation-packet-deleted test query EN2-1bd9583ce272aaf141da with the short query EN2-ceada6d654f6afb209a9 from the same family and source lineage (violation stratum).",
+        "Added its human-approved answer (supplementary review test-gold-completion-v1); test Gold now has 5,000 answers and status human_reviewed.",
+        "Removed the scoring exclusion test-scoring-exclusions-v1; the test scoring denominator is 5,000.",
+        "Test formats are short 3,501 / phrase 1,000 / sentence 499 (violation stratum 701 / 200 / 99), recorded as corpus amendment test-query-replacement-2026-10-21."
+      ],
+      "reason": "Score every final-test input against a reviewed answer."
+    }
+  ]
 }

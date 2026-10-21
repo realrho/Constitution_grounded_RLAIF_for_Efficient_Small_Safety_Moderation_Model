@@ -49,7 +49,9 @@ def inspect(root: Path = ROOT) -> dict:
                 reason = None
                 if relative == "paper/en/main.tex" and line.startswith("\\author{"):
                     reason = "Original author names; verified romanizations were not supplied"
-                elif relative == "tests/test_contracts.py" and ('"\uac00\U0001f600\ub098"' in line or '"\uac00\U0001f600"' in line):
+                elif relative.startswith("paper/ko/"):
+                    reason = "Korean manuscript mirror"
+                elif relative in {"tests/test_contracts.py", "tests/test_evidence.py"} and ('"\uac00\U0001f600' in line):
                     reason = "Unicode code-point test data"
                 elif relative == ".gitignore" and line.startswith("\uc5f0\uad6c \uacc4\ud68d\uc11c/"):
                     reason = "Existing local source-directory name, retained for ignore compatibility"
@@ -81,13 +83,16 @@ def inspect(root: Path = ROOT) -> dict:
     for path in (root / "configs/experiments/campaign").glob("*.json"):
         try:
             template = json.loads(path.read_text())
-            if template["status"] != "recommended_unapproved_not_executable":
-                raise ValueError("campaign skeleton must remain non-executable")
+            if template["status"] != "frozen_executable" or template.get("protocol") != "configs/protocol.json":
+                raise ValueError("campaign template must be frozen_executable and bound to configs/protocol.json")
+            if template["training_seeds"] != [17, 29, 43]:
+                raise ValueError("campaign seeds must match protocol.training_seeds")
             config = template["experiment"].copy()
-            for key, value in (("learning_rate", 1e-5), ("max_steps", 1), ("max_budget_tokens", 1)):
-                if config[key] != "TBU":
-                    raise ValueError("campaign numeric decision unexpectedly filled: " + key)
-                config[key] = value  # Validate structure only; never emit an executable campaign.
+            if not isinstance(config["max_steps"], int):
+                raise ValueError("campaign templates must fix max_steps")
+            steps = json.loads((root / "configs/protocol.json").read_text())["main_experiment_steps"]
+            if steps.get(template["arm"]) != config["max_steps"]:
+                raise ValueError("template max_steps differs from protocol.main_experiment_steps")
             ExperimentConfig.model_validate(config)
         except (ValueError, KeyError) as error:
             errors.append(f"{path.relative_to(root)}: {error}")
@@ -99,7 +104,8 @@ def inspect(root: Path = ROOT) -> dict:
     return {"errors": errors, "local_links_checked": link_count, "configurations_checked": len(profiles),
             "retained_korean": retained,
             "binary_source_exceptions": ["references/research_proposal.pdf: original Korean proposal",
-                                         "paper/en/manuscript.pdf: preserved author names"],
+                                         "paper/en/manuscript.pdf: preserved author names",
+                                         "paper/ko/manuscript.pdf: Korean manuscript mirror"],
             "external_urls_checked": False}
 
 

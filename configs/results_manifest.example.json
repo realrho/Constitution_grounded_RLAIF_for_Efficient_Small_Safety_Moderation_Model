@@ -1,11 +1,20 @@
 {
   "schema_version": "1.0",
   "arm": "B4",
-  "protocol_hash": "TBU",
+  "protocol_hash": "<sha256 of configs/protocol.json bytes>",
   "runs": [
-    {"seed": 17, "metrics_path": "TBU"},
-    {"seed": 29, "metrics_path": "TBU"},
-    {"seed": 43, "metrics_path": "TBU"}
+    {
+      "seed": 17,
+      "metrics_path": "B4/seed-17/test_score.json"
+    },
+    {
+      "seed": 29,
+      "metrics_path": "B4/seed-29/test_score.json"
+    },
+    {
+      "seed": 43,
+      "metrics_path": "B4/seed-43/test_score.json"
+    }
   ],
-  "note": "Format example only. Choose and freeze actual training seeds in protocol before running. metrics_path is relative to the run manifest."
+  "note": "Legacy format for scripts/aggregate_results.py --runs. Seeds are the frozen protocol training_seeds. Prefer scripts/record_run.py plus scripts/aggregate_results.py --registry --arm B4, which read byte-verified results/runs records instead of a hand-written manifest."
 }

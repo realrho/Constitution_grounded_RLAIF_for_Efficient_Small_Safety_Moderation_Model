@@ -147,6 +147,18 @@ class RuntimeTests(unittest.TestCase):
             self.assertTrue(all(m["gradient_norm"] > 0 for m in metrics))
             self.assertEqual(read_jsonl(resumed.parent / "sessions.jsonl")[-1]["start_step"], 1)
 
+    def test_checkpoint_retention_keeps_grid_and_latest(self):
+        """Non-grid checkpoints are logged then pruned only after a newer checkpoint exists."""
+        config = self.config.model_copy(update={"max_steps": 3, "checkpoint_retention_interval": 2})
+        checkpoint = self.run_training("retention", config, stop=1)
+        self.assertTrue(checkpoint.is_dir())
+        final = self.run_training("retention", config, resume=checkpoint)
+        run = final.parent
+        self.assertEqual(sorted(p.name for p in run.glob("checkpoint-*")), ["checkpoint-2", "checkpoint-3"])
+        self.assertEqual([row["step"] for row in read_jsonl(run / "checkpoint_pruning.jsonl")], [1])
+        self.assertEqual([row["step"] for row in read_jsonl(run / "training_metrics.jsonl")], [1, 2, 3])
+        verify_checkpoint(run / "checkpoint-2")
+
     def test_tampering_changed_inputs_and_noop_resume_fail(self):
         """Resume cannot accept changed state, changed budgets, or an already finished run."""
         checkpoint = self.run_training("tamper", stop=1)
@@ -228,10 +240,10 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "metrics conflict"):
             self.run_training("metric-conflict", resume=checkpoint)
 
-    def test_continued_sft_requires_b2_and_filters_are_disabled(self):
-        """The SFT control needs B2; rollout sampling explicitly matches the RL softmax."""
+    def test_b2_initialization_requires_adapter_and_filters_are_disabled(self):
+        """B2 initialization needs the shared B2-1 adapter; rollout sampling matches the RL softmax."""
         config = self.config.model_copy(update={"initialization": "B2"})
-        with self.assertRaisesRegex(ValueError, "continued-SFT"):
+        with self.assertRaisesRegex(ValueError, "shared B2-1 adapter_path"):
             validate_training_request([self.reference], config, self.profile,
                 ReferenceReward(self.policy, self.taxonomy, self.bank, config), self.release)
         generation = rollout_generation_config(self.tokenizer, 16)

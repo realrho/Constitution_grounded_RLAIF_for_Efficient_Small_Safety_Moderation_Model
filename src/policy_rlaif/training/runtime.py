@@ -22,7 +22,7 @@ def _prompt_tokens(tokenizer, reference: AIReference, device, limit: int):
         tokenize=True, add_generation_prompt=True, enable_thinking=False,
         return_tensors="pt", return_dict=False).to(device)
     if tokens.shape[1] > limit:
-        raise ValueError("policy prompt exceeds max_prompt_length; select context explicitly")
+        raise ValueError("Student prompt (constitution context) exceeds max_prompt_length; select context explicitly")
     return tokens
 
 
@@ -42,16 +42,16 @@ def validate_training_request(references: list[AIReference], experiment: Experim
     """Validate training artifacts without importing torch or allocating model weights.
 
     Args: references: Frozen train silver; experiment/model_config: Execution profiles;
-        reward: Bound evaluator; policy_release: Manifest from a human-reviewed bundle.
+        reward: Bound evaluator; policy_release: Manifest of the approved_frozen constitution bundle.
     Raises: ValueError for incompatible identities, fixtures, leakage or unsupported modes.
-        The CLI additionally validates every clause's human review and bundle hashes.
+        The CLI additionally validates the constitution bundle hashes and approval status.
     """
     import os
     model_config.validate_ready()
     if (not policy_release or policy_release.get("policy_hash") != reward.policy.content_hash
             or policy_release.get("training_approved") is not True or not policy_release.get("reviewers")
             or policy_release.get("status") != "approved_frozen"):
-        raise ValueError("policy review is TBU: supply an approved release matching this policy")
+        raise ValueError("constitution release must be approved_frozen, training_approved and match this constitution hash")
     if experiment.backend != "torch" or experiment.model != model_config.model or experiment.model_revision != model_config.revision:
         raise ValueError("experiment and model profile identities must match (backend=torch)")
     if int(os.environ.get("WORLD_SIZE", "1")) != 1 or experiment.beta != 0:
@@ -63,7 +63,7 @@ def validate_training_request(references: list[AIReference], experiment: Experim
     if reward.config != experiment:
         raise ValueError("reward and training configuration mismatch")
     if experiment.initialization == "B2" and not model_config.adapter_path:
-        raise ValueError("B2 initialization requires the shared B2 adapter_path, including continued-SFT")
+        raise ValueError("B2 initialization requires the shared B2-1 adapter_path")
     if experiment.initialization == "base" and model_config.adapter_path:
         raise ValueError("base initialization cannot load a B2 adapter")
     if not model_config.use_lora:
@@ -108,6 +108,24 @@ def rollout_generation_config(tokenizer, max_tokens: int):
         min_p=0.0, typical_p=1.0, repetition_penalty=1.0, max_new_tokens=max_tokens,
         eos_token_id=tokenizer.eos_token_id, pad_token_id=tokenizer.pad_token_id,
         bos_token_id=tokenizer.bos_token_id, use_cache=True)
+
+
+def _prune_previous_checkpoint(output: Path, previous_step: int, interval: int | None, lock_hash: str) -> None:
+    """Remove the prior checkpoint unless it is on the retention grid; log its manifest first.
+
+    Called only after a newer checkpoint is published, so the latest resumable state always
+    remains. Retained checkpoints are the validation-selection candidates of the protocol.
+    """
+    if interval is None or previous_step < 1 or previous_step % interval == 0:
+        return
+    import shutil
+    previous = output / f"checkpoint-{previous_step}"
+    if not previous.is_dir():
+        return
+    manifest = verify_checkpoint(previous, lock_hash)
+    append_jsonl(output / "checkpoint_pruning.jsonl", {"step": previous_step, "lock_hash": lock_hash,
+                 "retention_interval": interval, "files_sha256": manifest["files_sha256"]})
+    shutil.rmtree(previous)
 
 
 def train_external(references: list[AIReference], experiment: ExperimentConfig,
@@ -335,6 +353,7 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
         checkpoint = publish_checkpoint(model, tokenizer, optimizer, randomizer, output,
                                         step + 1, digest(lock), metrics, step_started)
         append_jsonl(metrics_path, read_json(checkpoint / "update_metrics.json"))
+        _prune_previous_checkpoint(output, step, experiment.checkpoint_retention_interval, digest(lock))
         if experiment.max_budget_tokens is not None and cumulative_budget >= experiment.max_budget_tokens:
             write_json(output / "budget_stop.json", {"status": "token_budget_reached", "step": step + 1,
                 "cumulative_budget_tokens": cumulative_budget, "max_budget_tokens": experiment.max_budget_tokens,

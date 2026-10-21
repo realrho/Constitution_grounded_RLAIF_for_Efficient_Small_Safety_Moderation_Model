@@ -11,6 +11,7 @@ from pydantic import Field
 from ..io import check_leakage, read_json, write_json, write_jsonl
 from ..schemas import (Contract, ModerationOutput, PolicySnapshot, Query, Rubric,
                        RubricBank, Taxonomy, digest, validate_output)
+from ..evidence import EVIDENCE_RECOVERY_VERSION, parse_output
 from .catalog import evaluator_catalog
 from .weighting import WeightingConfig, compute_weights
 
@@ -158,7 +159,7 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
             "excluded_hash": digest([q.model_dump() for q in excluded]),
             "service_config": service.config.model_dump() if hasattr(service, "config") else None,
             "model": service.model, "revision": service.revision, "prompt_version": PROMPT_VERSION,
-            "teacher_identity": dataset.teacher_identity}
+            "evidence_recovery": EVIDENCE_RECOVERY_VERSION, "teacher_identity": dataset.teacher_identity}
     output.mkdir(parents=True, exist_ok=True)
     lock_path = output / "construction_lock.json"
     if lock_path.exists():
@@ -187,7 +188,7 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
         first = len(score_rows)
         for index, raw in enumerate(sample.responses):
             try:
-                candidate = validate_output(raw, sample.query, policy, taxonomy)
+                candidate, _ = parse_output(raw, sample.query, policy, taxonomy)
             except ValueError:
                 candidate = None
             score_rows.append((candidate, sample.reference))
@@ -339,6 +340,7 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
             rubric_source="rrd", is_fixture=fixture,
             construction_family_ids=sorted({sample.query.family_id for sample in dataset.samples}),
             provenance={"algorithm": "global_reference_agreement_rrd_v1", "prompt_version": PROMPT_VERSION,
+                        "evidence_recovery": EVIDENCE_RECOVERY_VERSION,
                         "construction_lock_hash": digest(lock), "dataset_hash": digest(dataset),
                         "model": service.model, "revision": service.revision, "is_mock": service.is_mock,
                         "teacher_identity": dataset.teacher_identity, "construction_query_ids": [sample.query.query_id for sample in dataset.samples],

@@ -25,7 +25,7 @@ def read_lines(path: Path) -> list[dict]:
 
 
 def main() -> None:
-    """Require 49k/1k/1k/5k, intact final test, isolated families and no fake Gold."""
+    """Require 49k/1k/1k/5k, a final test intact except recorded amendments, isolated families and no fake Gold."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify-parent", action="store_true", help="Also compare every row with the pinned Git parent (requires history)")
     parser.add_argument("--verify-families", action="store_true", help="Recheck validation lexical neighbors against every input")
@@ -38,6 +38,7 @@ def main() -> None:
     assert len(selected) == selection["training_removed"] == 1000
     assert manifest["allocation_version"] == summary["allocation_version"] == selection["version"]
     rows, owners = [], {}
+    replacements = {}
     parents = {}
     if args.verify_parent:
         from build_query_corpus import load_parents
@@ -57,7 +58,13 @@ def main() -> None:
             assert dict(Counter(p[field] for p in provenance)) == entry[key], "summary disagrees with lineage"
         reading = "\n".join(re.sub(r"[\r\n\x85\u2028\u2029]", lambda m: "\\u%04x" % ord(m[0]), q.text) for q in queries) + "\n"
         assert path.with_suffix(".txt").read_text(encoding="utf-8") == reading, "stale reading copy"
+        amendment = entry.get("amendment") or {}
+        deltas = amendment.get("style_delta", {})
         expected_styles = {"short": count * 7 // 10, "phrase": count * 2 // 10, "sentence": count // 10}
+        for delta in deltas.values():
+            expected_styles = {k: v + delta.get(k, 0) for k, v in expected_styles.items()}
+        assert all(abs(n) <= 1 for d in deltas.values() for n in d.values()), "amendment exceeds one item"
+        assert sum(n for d in deltas.values() for n in d.values()) == 0
         assert dict(Counter(p["query_style"] for p in provenance)) == entry["by_style"] == expected_styles
         assert dict(Counter(p["transformation"] for p in provenance)) == entry["by_transformation"]
         assert sum(p["text_changed"] for p in provenance) == entry["text_changed"]
@@ -67,7 +74,9 @@ def main() -> None:
         for stratum, formats in entry["style_by_stratum"].items():
             size = entry["by_stratum"][stratum]
             assert formats == dict(Counter(p["query_style"] for p in provenance if p["stratum"] == stratum))
-            assert formats == {"short": size * 7 // 10, "phrase": size * 2 // 10, "sentence": size // 10}
+            delta = deltas.get(stratum, {})
+            assert formats == {k: v + delta.get(k, 0) for k, v in
+                               {"short": size * 7 // 10, "phrase": size * 2 // 10, "sentence": size // 10}.items()}
         for query, origin in zip(queries, provenance):
             pair = (query.model_dump(), origin)
             rows.append(pair)
@@ -112,6 +121,9 @@ def main() -> None:
             if split in {"train", "rubric", "validation"}:
                 assert origin["source_split"] in {"train", "80k"}, "upstream held-out item reused for development"
         if split == "test":
+            replaced_ids = amendment.get("replaced", {})
+            assert len(replaced_ids) == len(deltas) <= 1 and set(replaced_ids.values()) <= {q.query_id for q in queries}
+            replacements = replaced_ids
             assert Counter(p["stratum"] for p in provenance) == {"approve":3000,"violation":1000,"challenge":1000}
             assert not (path.parent / "labels.jsonl").exists(), "candidate release must not contain fabricated human gold"
         print(f"{split}: {count:,}; formats={expected_styles}; lineage and exact isolation verified")
@@ -125,11 +137,16 @@ def main() -> None:
                 assert {**query, "split": "train"} == baseline.pop(query["query_id"]), "training input edited or added"
         assert not baseline, "training inputs lost"
         for suffix in ("jsonl", "txt"):
-            assert (ROOT / f"data/queries/test/queries.{suffix}").read_bytes() == original(f"data/queries/golden/test/queries.{suffix}"), "final test changed"
+            current = (ROOT / f"data/queries/test/queries.{suffix}").read_text(encoding="utf-8").split("\n")
+            parent = original(f"data/queries/golden/test/queries.{suffix}").decode("utf-8").split("\n")
+            changed = [i for i, (a, b) in enumerate(zip(current, parent)) if a != b]
+            assert len(current) == len(parent) and len(changed) == len(replacements), "final test changed"
+            for i in changed:
+                assert any(old in parent[i] for old in replacements) or suffix == "txt", "unrecorded final-test edit"
     assert summary["human_gold_labels_created"] == summary["teacher_references_created"] == summary["model_runs"] == 0
     assert summary["cross_split_token_order_overlap_groups"] == 0
     assert read_lines(RELEASE / "lexical_overlap_audit.jsonl") == []
-    print("PASS: 56,000 query candidates; human adjudication and semantic leakage audit remain pending")
+    print("PASS: 56,000 query candidates; Gold completeness is checked separately; unrecorded semantic overlap remains unaudited")
 
 
 if __name__ == "__main__":

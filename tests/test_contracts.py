@@ -268,11 +268,11 @@ class ContractsTest(unittest.TestCase):
             map_public_label("new", {"safe": "allow"})
 
     def test_training_gates(self) -> None:
-        """Policy approval and synthetic train gates fail without loading a model."""
+        """Constitution approval and synthetic train gates fail without loading a model."""
         config = ExperimentConfig(backend="torch", model="candidate", model_revision="a" * 40, dynamic_sampling=True)
         model = ModelConfig(model="candidate", revision="a" * 40)
         reward = ReferenceReward(self.policy, self.taxonomy, self.bank, config)
-        with self.assertRaisesRegex(ValueError, "policy review"):
+        with self.assertRaisesRegex(ValueError, "constitution release must be approved_frozen"):
             validate_training_request(self.references, config, model, reward, None)
         with self.assertRaisesRegex(ValueError, "non-mock"):
             validate_training_request(self.references, config, model, reward,
