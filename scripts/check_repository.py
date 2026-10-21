@@ -42,8 +42,11 @@ def inspect(root: Path = ROOT) -> dict:
     for path in files:
         if path.suffix not in {".md", ".py", ".tex", ".json", ".jsonl", ".txt", ".toml", ".yml", ".yaml", ".bib", ".csv", ".ipynb"} and path.name != ".gitignore":
             continue
-        text = path.read_text(encoding="utf-8")
         relative = path.relative_to(root).as_posix()
+        # Answer releases are research data; only the dedicated Gold validator may inspect them.
+        if relative.startswith("data/golden/") and path.name == "labels.jsonl":
+            continue
+        text = path.read_text(encoding="utf-8")
         for number, line in enumerate(text.splitlines(), 1):
             if KOREAN.search(line):
                 reason = None
