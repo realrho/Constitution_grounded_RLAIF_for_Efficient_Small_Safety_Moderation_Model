@@ -2,6 +2,8 @@
 
 **Execution is tracked in [the readiness report](../RESEARCH_STATUS.md). Commands remain not executed unless the report identifies a matching run.** They define an engineering smoke test, not a training campaign or scientific validation. Run in Bash from the repository root on the intended Linux GPU host, using new output paths. See [setup](README.md) and [readiness](../RESEARCH_STATUS.md).
 
+Latest execution, `prep-20261022-v1` (2026-10-22 KST): server baseline and the 64-query Teacher preparation passed at `18c6ecd`, using measured input maximum 11,844 tokens and `MAX_MODEL_LEN=20480`. The preserved path is `data/construction/prep-20261022-v1/r5b.prepare/`; runtime profiles, stage commands, identities and logs are under `outputs/prep-20261022-v1/`. Only 7/14 reference categories were present, so Student preparation and `rrd-build` were not attempted. G1 is blocked; weights are unmeasured. See the [execution summary](../results/public/runpod-prep-v1/summary.json) and [private-artifact hash list](../results/public/runpod-prep-v1/artifact_hashes.json). Do not reuse these paths for a new run or treat the Teacher prompt budget as an RRD-construction measurement. Any enlargement of the pilot requires a new recorded version and approval under the current task's gates.
+
 ## 1. Complete prerequisites
 
 | Requirement | Evidence required before training |

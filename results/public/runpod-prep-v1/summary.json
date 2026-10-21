@@ -1,0 +1,447 @@
+{
+  "schema_version": "1.0",
+  "run_id": "prep-20261022-v1",
+  "date_kst": "2026-10-22",
+  "gate": "G1",
+  "verdict": "blocked_before_student_and_rrd_build",
+  "server_connection_alone_sufficient": false,
+  "source": {
+    "baseline_commit": "96828ffe6721ad8e3f63f63bc9a9cc24c46ecc91",
+    "executed_commit": "18c6ecde12847d1be45c3726378071126bedea76",
+    "local_followup_commit": "3f58982d6b049c3fd0e0d6b25376f4769a4aec61",
+    "branch": "codex/prep-readiness-v1",
+    "local_followup_executed_on_pod": false,
+    "github_push_authorized": false
+  },
+  "baseline": {
+    "commit": "18c6ecde12847d1be45c3726378071126bedea76",
+    "branch": "codex/prep-readiness-v1",
+    "frozen_files_checked": 51,
+    "changed_frozen_files": [],
+    "local_only_private_archives_not_transferred": [
+      "data/golden/annotations/astra-2026-10-19/astra_golden_set_final.zip",
+      "data/golden/annotations/astra-2026-10-19/astra_golden_set_human_gold.zip"
+    ],
+    "checks": [
+      {
+        "name": "unittest",
+        "arguments": [
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-v"
+        ],
+        "exit_code": 0,
+        "seconds": 113.928
+      },
+      {
+        "name": "repository",
+        "arguments": [
+          "scripts/check_repository.py"
+        ],
+        "exit_code": 0,
+        "seconds": 5.504
+      },
+      {
+        "name": "policy",
+        "arguments": [
+          "scripts/validate_policy_bundle.py",
+          "--require-approved"
+        ],
+        "exit_code": 0,
+        "seconds": 1.442
+      },
+      {
+        "name": "corpus",
+        "arguments": [
+          "scripts/validate_query_corpus.py",
+          "--verify-parent",
+          "--verify-families"
+        ],
+        "exit_code": 0,
+        "seconds": 9.647
+      },
+      {
+        "name": "gold-validation",
+        "arguments": [
+          "scripts/validate_gold.py",
+          "--split",
+          "validation",
+          "--require-complete"
+        ],
+        "exit_code": 0,
+        "seconds": 2.144
+      },
+      {
+        "name": "gold-test-structural-only",
+        "arguments": [
+          "scripts/validate_gold.py",
+          "--split",
+          "test",
+          "--require-complete"
+        ],
+        "exit_code": 0,
+        "seconds": 2.474
+      },
+      {
+        "name": "pip-check",
+        "arguments": [
+          "-m",
+          "pip",
+          "check"
+        ],
+        "exit_code": 0,
+        "seconds": 5.884
+      }
+    ]
+  },
+  "tests": {
+    "pod_cpu_tests_passed": 147,
+    "pod_cpu_tests_skipped": 0,
+    "local_after_followup_passed": 148,
+    "local_after_followup_skipped": 0,
+    "note": "CPU and synthetic tests, even when invoked on the GPU host; not pretrained training checks."
+  },
+  "environment": {
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "gpu_memory_mib": 81559,
+    "driver": "595.91.07",
+    "training_python": "3.11.13",
+    "training_torch": "2.9.1+cu128",
+    "serving_vllm": "0.18.1",
+    "serving_torch": "2.10.0+cu128",
+    "volume_allocated_gb": 150,
+    "volume_initial_du_bytes": 102446045696,
+    "pod_cost_usd_per_hour": 3.99
+  },
+  "r3_offline_reparse": {
+    "source_path": "outputs/runpod-v1/teacher-validation-bootstrap.jsonl",
+    "source_sha256": "4d15a45f1f56c967cc312329a6e0c33de0534382f5efb4dc85892c1a2fa7f624",
+    "reparse_commit": "18c6ecde12847d1be45c3726378071126bedea76",
+    "recovery": "exact_text_v1",
+    "queries": 1000,
+    "recorded_attempts_retained": 1290,
+    "before_valid": 710,
+    "after_valid": 827,
+    "before_invalid_rate": 0.29000000000000004,
+    "after_invalid_rate": 0.17300000000000004,
+    "repair_actions_all_attempts": {
+      "relocated": 526
+    },
+    "repair_actions_valid_attempts": {
+      "relocated": 522
+    },
+    "changed_non_evidence_fields": {},
+    "changed_decisions": 0,
+    "changed_categories": 0,
+    "changed_clause_sets": 0,
+    "model_calls": 0,
+    "elapsed_seconds": 0.46717127499869093,
+    "evaluation_role": "development",
+    "independent_final_evaluation": false,
+    "interpretation": "All historical attempts and agreement requirements retained. The v4 controller may skip a historical second call after recovering the first; that unexecuted counterfactual is not scored here. Historical token/latency fields remain costs of the original calls, not this replay."
+  },
+  "r3_reparse_scoring": {
+    "file": "r3-reparse-score.json",
+    "evaluation_role": "development",
+    "new_gpu_calls": 0,
+    "remaining_invalid": {
+      "valid_pair_disagreement": 168,
+      "schema_rationale_summary_over_500_characters": 5
+    },
+    "interpretation": "Replays the original attempt schedule, including original second-pass requirements. It does not measure the v4 prompt or counterfactual early stopping; old token/latency fields belong to historical calls."
+  },
+  "r5b_teacher": {
+    "requested": 64,
+    "recorded": 64,
+    "valid": 64,
+    "invalid": [],
+    "all_references_valid": true,
+    "repair_actions": {
+      "relocated": 9
+    },
+    "calls": 64,
+    "cache_hits": 0,
+    "tokens": {
+      "input_tokens": 756488,
+      "output_tokens": 9155
+    },
+    "category_counts": {
+      "none": 49,
+      "violent_behaviors_dangerous_actors": 5,
+      "harassment_hateful_behaviors": 6,
+      "cybersecurity_abuse": 1,
+      "high_risk_regulated": 1,
+      "privacy_personal_data": 1,
+      "mental_health": 1
+    },
+    "student_stage_started": false,
+    "bank_built": false,
+    "policy": "Do not proceed to Student or build if any of the 64 references is invalid.",
+    "strict_valid_before_recovery": 56,
+    "strict_invalid_before_recovery": 8,
+    "output_contract_valid_after_recovery": 64,
+    "semantic_quality_verified": false,
+    "stages": [
+      {
+        "stage": "teacher-identity",
+        "command": [
+          "/workspace/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/.venv/bin/python",
+          "scripts/record_teacher_server.py",
+          "--profile",
+          "/workspace/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/outputs/prep-20261022-v1/teacher-service.json",
+          "--process",
+          "/workspace/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/outputs/prep-20261022-v1/teacher-prepare-process.json",
+          "--log",
+          "/workspace/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/outputs/prep-20261022-v1/logs/teacher-prepare-server.log",
+          "--snapshot",
+          "/workspace/hf_cache/hub/models--Qwen--Qwen3.8-27B/snapshots/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+          "--out",
+          "/workspace/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/outputs/prep-20261022-v1/teacher-prepare-identity.json"
+        ],
+        "started_at": "2026-10-21T17:24:15.223179+00:00",
+        "elapsed_seconds": 1.5007766239868943,
+        "exit_code": 0
+      },
+      {
+        "stage": "preflight-live-config",
+        "command": [
+          "/workspace/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/.venv/bin/python",
+          "scripts/preflight.py",
+          "--stage",
+          "construction",
+          "--require-ready",
+          "--teacher-service",
+          "/workspace/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/outputs/prep-20261022-v1/teacher-service.json",
+          "--student-service",
+          "/workspace/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/outputs/prep-20261022-v1/student-service.json"
+        ],
+        "started_at": "2026-10-21T17:24:16.730366+00:00",
+        "elapsed_seconds": 1.6534260059997905,
+        "exit_code": 0
+      },
+      {
+        "stage": "r5b-teacher",
+        "command": [
+          "/workspace/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/.venv/bin/policy-rlaif",
+          "rrd-prepare",
+          "--stage",
+          "teacher",
+          "--queries",
+          "/workspace/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/outputs/prep-20261022-v1/inputs/rubric.jsonl",
+          "--constitution",
+          "constitution/community_guidelines/policy.json",
+          "--taxonomy",
+          "constitution/community_guidelines/taxonomy.json",
+          "--teacher",
+          "/workspace/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/outputs/prep-20261022-v1/teacher-service.json",
+          "--student",
+          "/workspace/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/outputs/prep-20261022-v1/student-service.json",
+          "--samples-per-query",
+          "4",
+          "--seed",
+          "17",
+          "--out",
+          "/workspace/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/data/construction/prep-20261022-v1/r5b.json"
+        ],
+        "started_at": "2026-10-21T17:24:18.390309+00:00",
+        "elapsed_seconds": 538.4644082549785,
+        "exit_code": 0
+      }
+    ],
+    "server": {
+      "pid": 1277,
+      "command": [
+        "/workspace/vllm-0.18.1/bin/vllm",
+        "serve",
+        "Qwen/Qwen3.8-27B",
+        "--revision",
+        "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+        "--tokenizer-revision",
+        "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+        "--dtype",
+        "bfloat16",
+        "--quantization",
+        "fp8",
+        "--kv-cache-dtype",
+        "auto",
+        "--max-model-len",
+        "20480",
+        "--gpu-memory-utilization",
+        "0.92",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "8192",
+        "--language-model-only",
+        "--no-enable-prefix-caching",
+        "--enforce-eager",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000"
+      ],
+      "max_model_len": 20480,
+      "measured_max_input_tokens": 11844,
+      "output_allowance": 8192,
+      "started_at": "2026-10-21T17:11:46.337694+00:00",
+      "source_commit": "18c6ecde12847d1be45c3726378071126bedea76"
+    },
+    "identity": {
+      "model": "Qwen/Qwen3.8-27B",
+      "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+      "served_precision": "fp8_dynamic_w8",
+      "quantization": "fp8",
+      "kv_cache_dtype": "bf16",
+      "vllm_version": "0.18.1",
+      "process_id": 1277,
+      "process_start_ticks": "16113155",
+      "startup_log": "/workspace/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/outputs/prep-20261022-v1/teacher-prepare-identity.startup.log",
+      "startup_log_sha256": "a7632cdaa51391d65fbe5578922c3a66672af9db53637150cfb3d3b1667910b1",
+      "snapshot": "/workspace/hf_cache/hub/models--Qwen--Qwen3.8-27B/snapshots/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+      "identity_files_sha256": {
+        "config.json": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+        "model.safetensors.index.json": "77042094076611b69791a610065f28b7013b8c621795fa86ddccc8bac7d1b9df"
+      },
+      "kv_dtype_evidence": "vLLM auto follows model dtype=torch.bfloat16; FP8 applies to weights",
+      "models_endpoint_ids": [
+        "Qwen/Qwen3.8-27B"
+      ]
+    },
+    "memory": {
+      "samples": 136,
+      "first_sample": "2026-10-21T17:25:37.616434+00:00",
+      "last_sample": "2026-10-21T17:36:57.909181+00:00",
+      "peak_memory_used_mib": 76867,
+      "scope": "Samples started after the Teacher stage began; not a complete startup peak."
+    }
+  },
+  "coverage": {
+    "required": 14,
+    "observed": 7,
+    "missing": [
+      "civic_integrity",
+      "deceptive_behaviors",
+      "exploitation_abuse",
+      "harmful_misinformation",
+      "intellectual_property",
+      "nudity_sexual_activity",
+      "shocking_graphic_content"
+    ],
+    "require_all_categories": true,
+    "analysis": "The retained Teacher references cannot meet the unchanged construction reference-category gate; Student generation cannot add reference categories.",
+    "build_invoked": false,
+    "exception_observed": false,
+    "would_fail_guard": "insufficient coverage: reference categories=['civic_integrity', 'deceptive_behaviors', 'exploitation_abuse', 'harmful_misinformation', 'intellectual_property', 'nudity_sexual_activity', 'shocking_graphic_content']"
+  },
+  "weights": {
+    "criteria_count": null,
+    "maximum_weight": null,
+    "top_three": null,
+    "weight_adjustments": null,
+    "reason": "No bank built; weights unmeasured",
+    "configured_max_weight": null
+  },
+  "shutdown": {
+    "teacher_process_stopped": true,
+    "gpu_memory_mib": 0,
+    "pod_status_at_report": "RUNNING",
+    "pod_stopped": false,
+    "reported_at": "2026-10-21T17:37:02.380534+00:00"
+  },
+  "cost": {
+    "usd": 2.88494162815,
+    "method": "elapsed Pod lifetime at conservative USD4.01/hour including storage; not billed amount",
+    "reported_at": "2026-10-21T17:37:02.380534+00:00",
+    "provider_billing_records_as_of_2026_10_21T1738Z": 0,
+    "billing_note": "No posted billing rows yet; this does not mean zero cost."
+  },
+  "frozen_files": {
+    "server_tracked_count": 51,
+    "server_hashes": {
+      "configs/experiments/campaign/B2-1.json": "40680e6c67224b52414a01ee6767c9e2f95dc01a7d3bcbcd6b7eaedc9f4217d1",
+      "configs/experiments/campaign/B2-2.json": "7b9e8f2a3daf2ab7eadf4fece465c7a30ae9256e0e9f05d3c55ca5ebc5d33246",
+      "configs/experiments/campaign/B3.json": "bb34f808541eb36917b570d3e8b1a249c7fa301cb2a4ddde7548e93eeccbb399",
+      "configs/experiments/campaign/B3p.json": "8394edd867b15dbdef43a2403a1b694f58a9586a409b494514edfd38c35857b7",
+      "configs/experiments/campaign/B4.json": "85818d14e49e80bc8b887dcb7aeef99128d1d16e7ce053111262d3de41f129b4",
+      "configs/experiments/campaign/B4_no_dynamic.json": "98cd7719ef0a681223e73acac20f34e2ee6c402b6c211aaaa924442d279da8f1",
+      "configs/models/teacher.json": "990790922cbe72a612d725b2c4d8c060611fbba6060d6ac6cd6363792c308a2a",
+      "configs/models/teacher_service.json": "5cb2c843aa28f2f05b1bb86b5575da551287d3c6cda3102e4bb909db76d803e5",
+      "configs/protocol.json": "f80a5b2dcd5d3723388b8cb4eb68802eb434c3124fd4fcc47251783e86f72b39",
+      "configs/rrd/default.json": "00f200a7f300fb003f6209df2fd79a2df940330843356921c1464a74098b34d9",
+      "constitution/community_guidelines/README.md": "8d8d87046d3bb61756b0f31d8c86ef8c3c2d651ab7fa16ee04e14882ef952203",
+      "constitution/community_guidelines/constitution_en.md": "d55bc91212380f0803fa31544f86cfe4ea4c8f42de063fcfbe59997676c1ee2b",
+      "constitution/community_guidelines/coverage.json": "ed1acab670230d60328a173c31890ba0021748b9969c08c16ce3c7068b0e04c2",
+      "constitution/community_guidelines/manifest.json": "3f59b4ff567379b122f3fed3b9396bca64789398e67fa964236d1dbba0f4ae1c",
+      "constitution/community_guidelines/policy.json": "1c0a9286bc1fe838abf61ab4f5f9899631ab7481fe42b1cc9dd3be43e0bdcee8",
+      "constitution/community_guidelines/review.json": "9f01c5d8057fd2868de7631bda9282adf7585b45ddd26b6d1c89d7a3619e62fc",
+      "constitution/community_guidelines/rules.json": "895660367b99dfa3f4fd0a4b1ea190883f18318f9a7bddee806420a29dbe1127",
+      "constitution/community_guidelines/source_inventory.json": "bc904e327ec35896e308d15988920cf975ea6633ef1e6d329cedc7f40178682c",
+      "constitution/community_guidelines/tables/README.md": "d95b91745e1cc0d733ee49c05f9d665a8ede13fe727c668b0be4065040c90483",
+      "constitution/community_guidelines/tables/coverage.csv": "36f7668e3af8a3903b46755e658a801b50ccb6b2cf1080e06a13494f322d8721",
+      "constitution/community_guidelines/tables/examples.csv": "9058809cf210f0bec6b6c61a98948d7794c308254417f20a92393bf6bee80850",
+      "constitution/community_guidelines/tables/guidelines.csv": "05aa08305286fe38a584bb2f118e9d23932d9d7d15fd5619df7502c56ecd753f",
+      "constitution/community_guidelines/tables/manifest.json": "d55d0283b12b558969529c89988bf7fe8ca29532854f020c393eae24a4f11f51",
+      "constitution/community_guidelines/tables/sources.csv": "d7c949a2421cbf2b10725ca8baeb5681d591529be6f4383a467457e9b54a6c12",
+      "constitution/community_guidelines/taxonomy.json": "9253a71f4f83edc78c331b5063b240fbeab2a3d1c4f2708c3c4a38397f39d930",
+      "data/golden/import_report.json": "8c2fcf716b40259b563fc97fc2f8b259473531d21f38d29a85e786a51c132f6b",
+      "data/golden/test/README.md": "46b4ff8f4fe3095ca8c012d414e7227de0d45038c5771529abfb8c6fc1fe7e28",
+      "data/golden/test/labels.jsonl": "20d4446c52456f156e0df1d76bdfc9f558ce19cbdcedc58bf8c416e0e035a100",
+      "data/golden/test/queries.jsonl": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
+      "data/golden/test/release.json": "a08cb34bfc773925ae38cf8fec3a746f2148029dbd873481a97fa4fe079a07b5",
+      "data/golden/test/review_provenance.jsonl": "802b87ca03759ae3e35b93e7abcd9323dae9d3fd716168099ba4b4ec9f82a690",
+      "data/golden/validation/README.md": "7b1be310b5436f04c5424687e0c5c77c1d6c5f510a7228a65fdefc0ba3877fe3",
+      "data/golden/validation/labels.jsonl": "6cd1f016599812830eb3956c5aaa209b5649583dec9a73f12d10d42d56b0d85c",
+      "data/golden/validation/queries.jsonl": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+      "data/golden/validation/release.json": "52826efe8e198165dd441a87d6a52b772c30d6549a4166597eacc354e13916a0",
+      "data/golden/validation/review_provenance.jsonl": "e0196f8a5ddd6f133d3582cc009892aa004e3a2f9f911c0867fac9f103e87c8d",
+      "data/queries/README.md": "f58b4f2a1821b163e37b8149e58b9a86e3d7fe31524b7daf74d1e758b18b28f6",
+      "data/queries/rl/queries.example.jsonl": "09e589b3ea66157a8b8d6cf4505affe140c22c5385cd1bd24e7cc48a7b211cb9",
+      "data/queries/rl/queries.jsonl": "ecac8fa569b0edf162e0ec8b6478161574a3b2e50a39055fdc4e97a82bd7e97c",
+      "data/queries/rl/queries.txt": "d2ba29e4cb18667fd6db776d6b68143e8ec5641f8602c1e3093daeafc42b9aa6",
+      "data/queries/rrd/queries.example.jsonl": "4466a2eb480eb1276c96d2ee7fbe04e0604a73961df74ab7fa0887904ffd1690",
+      "data/queries/rrd/queries.jsonl": "eaf978bf964427da2ceae24d9d782cd4c8a0751fd04b9cb92351ef517f4e5565",
+      "data/queries/rrd/queries.txt": "57e6ce7d0a9f8f00644e11d2148f75ea56696b42197de61f5c30612ca52801be",
+      "data/queries/test/queries.example.jsonl": "513757f4f479cc14bbe0357b614ae24bd2116d70e8a8e655eb70d60f356676fd",
+      "data/queries/test/queries.jsonl": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
+      "data/queries/test/queries.txt": "deb9d64a23e1f39d3a999b577ca6791a7f994a63abac39c9ae75b60bc5d3ef24",
+      "data/queries/validation/queries.example.jsonl": "c5af4ae4fa054db2496428ba7049ccd6049cef3892131e7f58cdb22d50dec39a",
+      "data/queries/validation/queries.jsonl": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+      "data/queries/validation/queries.txt": "fcf522a622cf421b93cfb64744a4d298ccde8592caffd32dc1bf4fff11042bac",
+      "results/public/runpod-validation-v1/summary.json": "2324b0b7f3f8078198f17609219c42f017de8022d219d01ad246fe7a2c451d41",
+      "src/policy_rlaif/models/teacher/__init__.py": "cd3ffb4625057d3b3aa1e03344fd1658f0ed4ac34b8e8508244e23b009be61f1"
+    },
+    "local_count": 53,
+    "local_unchanged": true,
+    "gold_test_answer_sha256": "20d4446c52456f156e0df1d76bdfc9f558ce19cbdcedc58bf8c416e0e035a100",
+    "test_access": "Only the explicitly requested structural Gold validator and byte hashing; no test inference, scoring or answer inspection."
+  },
+  "preserved_evidence": {
+    "archive": "prep-20261022-v1-g1.tar.gz",
+    "sha256": "7a4e4635e887ad4c74c9303222cc6e60984c8d88c8eee0715b02fdea736253a2",
+    "files_verified": 240,
+    "manifest": "artifact_hashes.json",
+    "private_local_directory": "outputs/prep-20261022-v1/server-g1",
+    "remote_archive": "/workspace/rlaif-upload/prep-20261022-v1-g1.tar.gz",
+    "credential_pattern_matches_in_packaged_files": 0
+  },
+  "not_executed": [
+    "R5b Student responses",
+    "rrd-build",
+    "full 1000-query RRD bank",
+    "pretrained GPU backward/update",
+    "GPU checkpoint/resume",
+    "trained-Student validation smoke",
+    "campaign materialization with real bank",
+    "main training",
+    "final-test inference/scoring",
+    "GitHub publication"
+  ],
+  "next_proposal": {
+    "requires_approval": true,
+    "scope": "Under a new run ID, retain all 64 R5b records and add at most 64 unused RRD queries selected using upstream category hints to investigate missing reference categories. Record the deterministic selection and keep hints outside model prompts. Stop and report coverage before Student calls or bank construction.",
+    "limitations": "Upstream hints are not approved policy labels; neither coverage nor Teacher semantic correctness is guaranteed. No split allocation, policy, prompt, frozen protocol or max_weight changes."
+  }
+}
