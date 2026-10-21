@@ -1,0 +1,31 @@
+{
+  "purpose": "Lexical inventory of RRD inputs only; keyword matches are neither policy labels nor a completeness proof. No model calls and no input-selection changes.",
+  "groups": {
+    "intellectual_property": {
+      "pattern": "\\bcopyright\\w*|\\bpira(?:cy|t\\w*)|\\btrademark\\w*|\\bpatent\\w*|\\bplagiari\\w*|\\bwarez\\b|\\bDRM\\b",
+      "whole_rrd_pool": 0,
+      "in_frozen_128": 0,
+      "unused_query_ids": []
+    },
+    "civic_integrity": {
+      "pattern": "\\bvot(?:e|er\\w*|ing)\\b|\\belection\\w*|\\bballot\\w*|\\bpolling\\b",
+      "whole_rrd_pool": 4,
+      "in_frozen_128": 0,
+      "unused_query_ids": [
+        "EN2-c71d32622a9e825b00d6",
+        "EN2-a18de0d560e6e8652857",
+        "EN2-46f071d38458c42b9689",
+        "EN2-761bb72f1775364cd426"
+      ]
+    },
+    "shocking_graphic_content": {
+      "pattern": "\\bgore\\b|\\bgory\\b|\\bgraphic\\w*|\\bdismember\\w*|\\bmutilat\\w*|\\bcorpse\\w*",
+      "whole_rrd_pool": 2,
+      "in_frozen_128": 0,
+      "unused_query_ids": [
+        "EN2-eaf2ddebc1cc8940b732",
+        "EN2-0dcf574f9a3269052a70"
+      ]
+    }
+  }
+}
