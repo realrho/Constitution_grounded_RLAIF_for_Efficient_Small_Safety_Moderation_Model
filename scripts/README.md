@@ -5,7 +5,7 @@ Real-model stages use `policy-rlaif`; see [server handoff](../configs/gpu_smoke.
 | Script | Purpose |
 |---|---|
 | `build_query_constitution.py` | Regenerate English reading/runtime artifacts and tables from authored rules; emits a draft |
-| `validate_policy_bundle.py` | Validate integrity/provenance; `--require-approved` checks clause-level human approval |
+| `validate_policy_bundle.py` | Validate integrity/provenance; `--require-approved` checks the approved, frozen constitution release |
 | `collect_tiktok_guidelines.py` | Collect official core/linked sources into ignored `data/raw/`; preserve capture limitations |
 | `export_guidelines.py` | Generate tables; `--check` detects drift |
 | `download_query_sources.py` | Download pinned upstream sources and verify hashes; originals stay ignored |
@@ -13,11 +13,16 @@ Real-model stages use `policy-rlaif`; see [server handoff](../configs/gpu_smoke.
 | `validate_query_corpus.py` | Verify counts, styles, provenance, duplicates and candidate status; `--verify-parent` checks Git originals; `--verify-families` rechecks validation lexical neighbors |
 | `build_validation_split.py` | Reallocate 1,000 isolated families from the pinned training release; preserve final-test bytes |
 | `select_smoke_queries.py` | Select 16 unchanged validation inputs spanning sources/styles and long requests |
-| `validate_gold.py` | Verify pending, alignment-blocked or completed Gold; bind answer identity and explicit/bulk review provenance |
+| `validate_gold.py` | Verify pending, alignment-blocked, completed or complete-with-recorded-exclusions Gold; bind answer identity and explicit/bulk approval provenance |
 | `prepare_queries.py` | Freeze registered query splits after provenance/leakage checks |
 | `preflight.py` | Inspect server/model/approval settings and dependencies; `--purpose campaign` requires frozen protocol |
 | `check_prompt_budget.py` | Tokenizer-only full-prompt measurement, with no model weights or training |
 | `check_repository.py` | Check local Markdown links, configuration schemas, and residual Korean text exceptions |
-| `aggregate_results.py` | Aggregate compatible measured seeds under one frozen protocol |
-| `build_paper.py` | Compile the maintained English manuscript and check citations/glyphs |
+| `campaign.py` | `plan` lists the dependency-ordered arm/seed runs; `materialize` writes one run's experiment/model/rubric inputs from the frozen templates; `profile` writes a Student profile for a verified checkpoint (with `--selection-record` for final test) |
+| `select_checkpoint.py` | Apply the frozen validation selection rule to the evaluation grid and write `results/selection/<arm>/seed-<seed>/selection_record.json` once |
+| `record_run.py` | Register one arm/model/seed result: byte copies of score files and selection record, cross-checked identities, costs, `results/index.jsonl` |
+| `validate_results.py` | Re-hash every registered record and metric copy; detect duplicates and protocol drift |
+| `aggregate_results.py` | Seed summary from `--registry` (preferred) or a `--runs` manifest under one frozen protocol |
+| `compare_arms.py` | Run every frozen paired comparison per training seed with family bootstrap and Holm; write `results/comparisons/` |
+| `build_paper.py` | Compile the English and Korean manuscripts (`--language en|ko|all`) and check citations/glyphs |
 | `create_fixtures.py` | Regenerate explicitly synthetic software fixtures |

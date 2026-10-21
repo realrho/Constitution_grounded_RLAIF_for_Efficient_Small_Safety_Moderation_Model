@@ -1,13 +1,13 @@
 # Manuscript
 
-The maintained manuscript is [English source](en/main.tex) with a [compiled PDF](en/manuscript.pdf). Its opening sections translate the final [original Korean proposal](../references/research_proposal.pdf). The duplicate Korean manuscript was removed during English consolidation; its history remains in Git, and the original proposal remains unchanged. Author names retain their original spelling because verified romanizations were not supplied.
+The manuscript is maintained in [English](en/main.tex) and [Korean](ko/main.tex) with the same section files and the shared preamble/bibliography in `shared/`. The Korean edition mirrors the English content section by section. The opening sections follow the [original Korean proposal](../references/research_proposal.pdf), which remains unchanged. Author names retain their original spelling because verified romanizations were not supplied. The committed `en/manuscript.pdf` predates this revision until it is rebuilt.
 
-Methods describe the current implementation and its deviations from the cited work. `dataset.tex` documents source allocations, selection, licensing, provenance and limitations. `corpus_counts.tex` supplies counts; corpus preparation is not model execution. The 5,000 final candidates are not completed Human Gold. Results and empirical conclusions remain TBD; unresolved prerequisites remain TBU.
+Methods describe the current implementation and its deviations from the cited work. `dataset.tex` documents source allocations, selection, licensing, provenance and limitations. `corpus_counts.tex` supplies counts; corpus preparation is not model execution. Measured development results (Teacher validation, Student smoke, RRD pilot) are reported with their provenance. Final campaign results remain `\TBD` until registered by `scripts/record_run.py`.
 
 The policy section records the change from ten to thirteen harm categories as a protocol revision, not an original-proposal claim. New-policy RRD, references and labels must match the new hashes. `shared/references.bib` preserves citations, including historical references.
 
 ```bash
-python scripts/build_paper.py
+python scripts/build_paper.py --language all
 ```
 
 The existing multi-file build uses XeLaTeX, BibTeX, kotex and Korean fonts for the preserved author names. Linux uses Noto Serif CJK KR; Windows uses Malgun Gothic. Intermediate files stay ignored. Compiling a draft does not validate its scientific claims.

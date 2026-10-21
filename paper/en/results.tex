@@ -1,16 +1,43 @@
 \section{Results}
+\subsection{Development measurements}\label{sec:dev-results}
+All measurements in this subsection are development evidence on one RunPod NVIDIA H100 80GB HBM3. The validation set is shared by Teacher checks and Student selection, so these numbers are not an independent final evaluation.
+
+\paragraph{Fixed Teacher on validation.} Qwen3.8-27B (revision \texttt{1d4bf0f}), served with FP8 weights and a bf16 KV cache (vLLM 0.18.1, context 20,480 tokens; 27.55\,GiB weights, 43.68\,GiB KV pool), was scored on all 1,000 validation inputs against validation Gold (Table~\ref{tab:teacher-validation}). Of 1,000 outputs, 710 were valid and 290 invalid; invalid outputs remain in every denominator. Most rejected attempts violated the evidence contract (491 of 1,290 attempts): 367 spans quoted text that occurs in the query but at different offsets, and 159 spans used out-of-bounds or empty offsets. Block recall was 0.10 (18 of 180 Gold block items) and over-blocking of Gold allow items was 0.27\%. The run took 3,654\,s (0.269 queries/s; p50/p95 latency 9.98/31.42\,s), used 15.08\,M Teacher tokens and cost about \$4.05 of occupied GPU time.
+
 \begin{table}[ht]\centering\small
-\begin{tabular}{lccccc}\toprule Arm & Macro-F1 & Under-block & Over-block & Grounding & GPU hours\\\midrule
+\begin{tabular}{lr}\toprule Metric (validation, $n=1{,}000$) & Value\\\midrule
+Binary decision macro-F1 (primary) & 0.537\\
+Three-class decision macro-F1 & 0.352\\
+Decision accuracy & 0.647\\
+Category macro-F1 & 0.183\\
+Invalid rate / coverage & 0.290 / 0.710\\
+Under-block (all) / over-block (all) & 0.033 / 0.002\\
+Block precision / recall & 0.783 / 0.100\\
+Clause / evidence agreement & 0.363 / 0.103\\\bottomrule\end{tabular}
+\caption{Fixed-Teacher development scores on validation Gold (AI-assisted human annotation with disclosed bulk approval).}\label{tab:teacher-validation}\end{table}
+
+\paragraph{Student smoke inference.} The untrained Qwen3.5-4B Student (NF4, greedy, 1,024 new tokens) produced 0 valid outputs on 16 unlabeled queries, mostly because of evidence text not matching the query (13) and one truncation; peak allocated memory was 5.96\,GiB and the run took 313.67\,s including loading. No gradient update was performed in this smoke check.
+
+\paragraph{RRD pilot.} A bounded 64-query pilot on the rubric split, isolated from the 55,000 non-rubric inputs by ID, family and text hash, stopped after 8 Teacher references on invalid evidence offsets; no Student construction, rubric proposal, weighting or bank was produced. In response, Teacher and Student outputs now pass through the recorded evidence recovery \texttt{exact\_text\_v1}: an exactly quoted span whose offsets are wrong is moved to the nearest exact occurrence in the unchanged query, an unlocatable span is dropped, and the decision, category and clauses are never changed. Every repair is recorded. A new bounded pilot with this recovery precedes the full RRD build.
+
+The reported GPU measurements predate \texttt{exact\_text\_v1}; no real-model rerun of that recovery is claimed. Strict raw-output validity and recovery rates must accompany future recovered scores.
+
+\subsection{Campaign results}
+Final-test results are entered only from registered result records; Table~\ref{tab:campaign} remains \TBD{} until those records exist.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{lccccc}\toprule Arm & Binary macro-F1 & Under-block & Over-block & Grounding & GPU hours\\\midrule
 B0 Base Student &\TBD&\TBD&\TBD&\TBD&\TBD\\
-B1 Public Guard &\TBD&\TBD&\TBD&\TBD&\TBD\\
-B2 AI-SFT &\TBD&\TBD&\TBD&\TBD&\TBD\\
+B1 Public Guard &\TBD&\TBD&\TBD&N/A&\TBD\\
+B2-1 AI-SFT (2,000 steps) &\TBD&\TBD&\TBD&\TBD&\TBD\\
+B2-2 AI-SFT (4,000 steps) &\TBD&\TBD&\TBD&\TBD&\TBD\\
 B3 Scalar RLAIF &\TBD&\TBD&\TBD&\TBD&\TBD\\
 B4 RRD RLAIF &\TBD&\TBD&\TBD&\TBD&\TBD\\
 B5 Teacher &\TBD&\TBD&\TBD&\TBD&\TBD\\\bottomrule\end{tabular}
-\caption{Unmeasured results. Unsupported guard fields will be marked N/A after the comparison protocol is frozen.}\end{table}
-\subsection{Learning effectiveness and policy alignment}\TBD
+\caption{Final-test results (mean $\pm$ sample s.d.\ over seeds 17/29/43 for trained arms). Guard models emit no constitution clauses, so grounding is N/A.}\label{tab:campaign}\end{table}
+\subsection{Learning effectiveness and constitution alignment}\TBD
 \subsection{RRD and Dynamic Sampling ablations}\TBD
 \subsection{Compute cost and inference efficiency}\TBD
 \section{Discussion and Limitations}
-Empirical analysis of teacher bias, reference errors, reward exploitation, policy/guard taxonomy differences, and sampling distribution shifts: \TBD.
+The development measurements show that the fixed Teacher's main weakness on validation is contract compliance rather than over-blocking: invalid evidence offsets account for most failures, and block recall is low. The evaluation Gold is AI-assisted human annotation with bulk approval and no independent second annotator, so its semantic correctness is not independently audited. Validation is shared by Teacher development checks and checkpoint selection. Empirical analysis of teacher bias, reference errors, reward exploitation, constitution/guard taxonomy differences, and sampling distribution shifts: \TBD.
 \section{Conclusion}\TBD

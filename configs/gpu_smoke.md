@@ -9,11 +9,11 @@
 | GPU host | Compatible NVIDIA driver/CUDA torch wheel, BF16/NF4 support, measured VRAM headroom for the 4B Student with long prompts, checkpoint disk space |
 | Model access | Access/license acceptance for pinned model revisions; `HF_TOKEN` where required |
 | Services | Teacher and construction Student `/v1` endpoints, `MODEL_API_KEY`, server software/version, actual loaded revisions, JSON/seed/template support |
-| Human policy approval | Completed per-clause review, approved release and hashes; `validate_policy_bundle.py --require-approved` passes |
-| Validation/test inputs and Gold | Supplied 1,000/5,000 unlabeled inputs; validation Gold complete, test has 4,999 answers with one source-query omission. Gold is needed for quality scoring/selection, not unlabeled smoke inference |
-| RRD/references | Current-policy real bank with complete manifest; accepted nonmock train references from that bank and Teacher |
+| Constitution release | The approved, frozen constitution release (`approved_frozen`); `validate_policy_bundle.py --require-approved` passes and the constitution hash matches `protocol.json` |
+| Validation/test inputs and Gold | Supplied 1,000/5,000 unlabeled inputs; validation Gold complete; test Gold complete (5,000 answers). Gold is needed for quality scoring/selection, not unlabeled smoke inference |
+| RRD/references | A real RRD bank built from the rubric split under the current constitution with complete manifest; accepted nonmock train references from that bank and Teacher |
 
-The corpus supplies train/rubric/validation/test inputs, not reviewed answers or generated artifacts. The configured Qwen3.8-27B Teacher is fixed; validation is development evidence and has no Teacher approval procedure. Do not set approval flags merely to unblock commands. Insufficient category coverage, constant rubrics or negative WU weights require a documented research decision/new version. Freeze full campaign budgets and statistical rules before a scientific experiment.
+The corpus supplies train/rubric/validation/test inputs, not Gold answers or generated artifacts. The configured Qwen3.8-27B Teacher is fixed; validation is development evidence and has no Teacher approval procedure. Insufficient category coverage, constant rubrics or negative WU weights fail the build; the fix is a new RRD version with its own recorded configuration, never a disabled check. Campaign budgets, seeds, checkpoint selection and statistical rules are already frozen in `configs/protocol.json`.
 
 ## 2. Install and record the environment
 
@@ -39,7 +39,7 @@ Use the appropriate CUDA wheel for **torch 2.9.1**; a CPU wheel cannot train her
 
 ## 3. Freeze data and prepare bounded smoke inputs
 
-Freeze the current 49,000/1,000/1,000/5,000 allocation. Do not reuse snapshots from the former training allocation. Unlabeled inference below may run before Gold annotation. Human policy approval remains required before training/construction preflight.
+Freeze the current 49,000/1,000/1,000/5,000 allocation. Do not reuse snapshots from the former training allocation. Unlabeled inference below may run before Gold annotation. Training and construction preflight check the approved constitution release automatically.
 
 ```bash
 python scripts/validate_query_corpus.py --verify-parent --verify-families
@@ -69,7 +69,7 @@ smoke_inputs=outputs/gpu-smoke/inputs
 frozen_queries=data/frozen/server-v1
 ```
 
-Keep the full `non_rubric.jsonl` exclusion set. A random 64-query rubric pilot may lack category coverage or yield unusable scores. Preserve failures and review/expand the independent rubric subset before issuing a new version; do not disable coverage. Alternatively reuse a reviewed real bank matching the current policy, with its locked provenance. These subsets are for software execution checks only.
+Keep the full `non_rubric.jsonl` exclusion set. A random 64-query rubric pilot may lack category coverage or yield unusable scores. Preserve failures and enlarge the rubric-split subset under a new recorded version; do not disable coverage. Alternatively reuse an existing real bank built under the current constitution, with its locked provenance. These subsets are for software execution checks only.
 
 ## 4. Run unlabeled GPU inference smoke tests
 
@@ -88,7 +88,7 @@ Expected: 16 prediction records per path with original query identities, raw res
 
 The Teacher service reserves up to 8,192 output tokens, while the local Teacher profile defaults to 1,024. Check host context capacity including that allowance. RRD prompts add examples and criteria; its 300,000-character cap is not a token/VRAM guarantee. Never truncate normative rules.
 
-When reviewed validation answers are available, compare fixed-Teacher outputs on all 1,000 inputs:
+With the complete validation Gold release, score fixed-Teacher outputs on all 1,000 inputs:
 
 ```bash
 python scripts/validate_gold.py --split validation --require-complete
@@ -96,11 +96,11 @@ policy-rlaif infer --kind teacher --service configs/models/teacher_service.json 
 policy-rlaif score --gold data/golden/validation --queries data/queries/validation/queries.jsonl --predictions outputs/gpu-smoke/teacher-validation.jsonl --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/teacher-validation.json
 ```
 
-**The validation Gold check passes for the imported 1,000-answer AI-assisted human release.** Its bulk approvals and single-reviewer provenance must accompany reported scores. This is a scoring prerequisite, not a replacement Teacher gate. Before RRD, Teacher checks use an explicitly manual bootstrap bank; later checks should record the actual frozen bank with `--rubrics`. Report bank/prompt changes as development conditions. Shared validation scores are not independent final evidence.
+**The validation Gold check passes for the imported 1,000-answer AI-assisted human release.** Its recorded annotation provenance (AI-assisted drafting, bulk approval) is disclosed with every reported score. This is a scoring prerequisite, not a replacement Teacher gate. Before RRD, Teacher checks use an explicitly manual bootstrap bank; later checks should record the actual frozen bank with `--rubrics`. Report bank/prompt changes as development conditions. Shared validation scores are not independent final evidence.
 
 ## 5. Construct a bank and shared references
 
-These commands issue real requests and need a reviewed pilot budget: preparation requests 64 Teacher judgments and 256 Student responses, followed by at most 200 logical RRD calls; HTTP retries have a separate maximum of three attempts per call. Stop and retain diagnostics on schema, coverage or numerical failures.
+These commands issue real requests within the recorded pilot budget: preparation requests 64 Teacher judgments and 256 Student responses, followed by at most 200 logical RRD calls; HTTP retries have a separate maximum of three attempts per call. Stop and retain diagnostics on schema, coverage or numerical failures.
 
 ```bash
 python scripts/validate_policy_bundle.py --require-approved
@@ -109,7 +109,7 @@ policy-rlaif rrd-prepare --stage teacher --queries "$smoke_inputs/rubric.jsonl" 
 # Switch from Teacher to Student service, then resume:
 policy-rlaif rrd-prepare --stage student --resume --queries "$smoke_inputs/rubric.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --teacher configs/models/teacher_service.json --student configs/models/student_service.json --samples-per-query 4 --out data/construction/smoke-v1.json
 # Restart the verified fixed Teacher before construction:
-policy-rlaif rrd-build --dataset data/construction/smoke-v1.json --exclude-queries "$frozen_queries/non_rubric.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --config configs/rrd/default.json --service configs/models/teacher_service.json --out artifacts/rrd/smoke-v1
+policy-rlaif rrd-build --dataset data/construction/smoke-v1.json --exclude-queries data/queries/rl/queries.jsonl data/queries/validation/queries.jsonl data/queries/test/queries.jsonl --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --config configs/rrd/default.json --service configs/models/teacher_service.json --out artifacts/rrd/smoke-v1
 rubric_bank=artifacts/rrd/smoke-v1/rubric_bank.json
 python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --rubrics "$rubric_bank" --queries "$smoke_inputs/train.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/teacher-final-bank-budget.json
 policy-rlaif reference-generate --queries "$smoke_inputs/train.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --rubrics "$rubric_bank" --teacher configs/models/teacher_service.json --out data/references/smoke-v1
@@ -129,16 +129,10 @@ policy-rlaif train-external --config "$smoke_inputs/B2_sft.json" --model configs
 
 After stopping: checkpoint-1 has a complete manifest, model/tokenizer, optimizer/RNG and `update_metrics.json`; `pause.json` exists and `completion.json` does not. After resume: `sessions.jsonl` records `start_step=1`, metrics contain steps 1 and 2 with finite loss/nonzero gradients, CUDA peak allocation and wall time; checkpoint-2, final adapter and completion record exist. A missing last metrics-log record is recoverable from the checkpoint; conflicting records must fail. Changed inputs/source/libraries or checkpoint bytes must fail. Do not modify `max_steps` to simulate resume. Timing boundaries and hard-crash limitations are documented in the [architecture](../src/policy_rlaif/README.md#reward-and-training-semantics).
 
-## 7. Scalar/RRD RL from the same B2
+## 7. Scalar/RRD RL from the same SFT smoke adapter
 
 ```bash
-python - <<'PY'
-from pathlib import Path
-from policy_rlaif.io import read_json, write_json
-profile = read_json(Path('configs/models/student_b2.json'))
-profile['adapter_path'] = str(Path('outputs/gpu-smoke/B2/final').resolve())
-write_json('outputs/gpu-smoke/inputs/student_b2.json', profile)
-PY
+python scripts/campaign.py profile --checkpoint outputs/gpu-smoke/B2/final --out "$smoke_inputs/student_b2.json"
 for arm in B3_scalar B4_rrd B4_no_dynamic; do
   policy-rlaif train-external --config "$smoke_inputs/$arm.json" --model "$smoke_inputs/student_b2.json" --references "$references_file" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --rubrics "$rubric_bank" --out "outputs/gpu-smoke/$arm" --stop-after-step 1 || exit 1
   policy-rlaif train-external --config "$smoke_inputs/$arm.json" --model "$smoke_inputs/student_b2.json" --references "$references_file" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --rubrics "$rubric_bank" --out "outputs/gpu-smoke/$arm" --resume "outputs/gpu-smoke/$arm/checkpoint-1" || exit 1
@@ -168,50 +162,77 @@ PY
 
 For a stronger server resume test, run the same two-step configuration uninterrupted in another directory and compare final adapter tensors and chosen query/token sequences. Exact agreement was tested locally only on CPU substitutes; quantify GPU differences with recorded deterministic-kernel settings. A no-op reload of a finished run does not count as resume verification.
 
-## 8. Select Student settings and checkpoints with shared validation Gold
+## 8. Smoke-check validation scoring of a checkpoint
 
 ```bash
-python - <<'PY'
-from pathlib import Path
-from policy_rlaif.io import read_json, write_json
-profile = read_json(Path('outputs/gpu-smoke/inputs/student_b2.json'))
-profile['adapter_path'] = str(Path('outputs/gpu-smoke/B4_rrd/final').resolve())
-write_json('outputs/gpu-smoke/inputs/student_b4_eval.json', profile)
-PY
+python scripts/campaign.py profile --checkpoint outputs/gpu-smoke/B4_rrd/final --out "$smoke_inputs/student_b4_eval.json"
 policy-rlaif infer --kind student --model "$smoke_inputs/student_b4_eval.json" --rubrics "$rubric_bank" --queries "$frozen_queries/validation.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out outputs/gpu-smoke/B4-validation.jsonl
 python scripts/validate_gold.py --split validation --require-complete
 policy-rlaif score --gold data/golden/validation --queries data/queries/validation/queries.jsonl --predictions outputs/gpu-smoke/B4-validation.jsonl --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/B4-validation.json
 ```
 
-Expected: all prediction IDs/hashes align with Gold; adapter-content and training-lock identities are recorded; invalid/truncated cases remain in denominators; per-query latency/tokens are present. `measured=true` records the declared real-prediction/Human-Gold boundary, not annotation correctness or support for hypotheses. Repeat with B2/B3 and public Guard profiles. These scores use the same development set as Teacher checks and are explicitly labeled `evaluation_role=development`, `independent_final_evaluation=false`. Compare candidate learning rates, training durations and checkpoint adapters using identical validation inputs and retain every selection result. Checkpoint selection is explicit in `protocol.json`; no automatic search/early-stopping controller is claimed. Validation never enters references or gradient updates.
+Expected: strict raw-output validity, evidence recovery rate and their audit denominator are reported alongside recovered scores; all prediction IDs/hashes align with Gold; adapter-content and training-lock identities are recorded; invalid/truncated cases remain in denominators; per-query latency/tokens are present. `measured=true` records the declared real-prediction/Human-Gold boundary, not annotation correctness or support for hypotheses. Validation scores share the set used for Teacher development checks and are labeled `evaluation_role=development`, `independent_final_evaluation=false`. Validation never enters RRD, references or gradient updates.
 
-## 9. Start the first scientific experiment
+## 9. Campaign runbook (frozen protocol)
 
-Review smoke evidence and resolve OOM, truncation, zero-signal, serving, checkpoint and metric failures. Freeze campaign seeds, sizes/budgets, compute-matched continued-SFT steps, validation-based checkpoint selection, paired family interval method and multiplicity rule in `protocol.json`. Fill the campaign B2 profile and run `preflight.py --stage rl --purpose campaign --require-ready`. Generate the full approved bank/reference release as needed, use new output directories and preregistered budgets, then execute B2, B3/B4 and controls. Keep preparation and discarded-rollout costs. Final test remains untouched until selection is frozen. Implementation readiness, successful execution and scientific validation are separate milestones.
+Smoke evidence must show no unresolved OOM, truncation, zero-signal, serving, checkpoint or metric failure. Every campaign value is already frozen: seeds 17/29/43, B2-1 2,000 and B2-2 4,000 SFT steps, RL arms 300 steps, learning rates (SFT 1e-4, RL 1e-5), evaluation grid (RL every 50, SFT every 250, plus the final update), checkpoint tie-break rule, no early stopping, paired family bootstrap and Holm adjustment. The supplied protocol fixes these choices. Operational failures still require investigation; scientific changes require a recorded protocol amendment.
 
-## 10. Final evaluation after development freezes
+```bash
+# Not executed: run only after the bounded checks and campaign resource authorization.
+# Set these to the new full RRD/reference releases, never to the smoke subset.
+: "${RRD_BANK:?Set RRD_BANK to the full real bank's rubric_bank.json}"
+: "${REFERENCE_MANIFEST:?Set REFERENCE_MANIFEST to its shared train reference_manifest.json}"
+bank="$RRD_BANK"
+refs="$REFERENCE_MANIFEST"
+python scripts/campaign.py plan
+python scripts/preflight.py --stage sft --purpose campaign --require-ready
+# Choose one run from the dependency-ordered plan; finish B2-1 seed 17 selection before RL.
+: "${arm:?Set arm from the printed plan}"
+: "${seed:?Set seed from the printed plan}"
+run="outputs/campaign/$arm/seed-$seed"
+python scripts/campaign.py materialize --arm "$arm" --seed "$seed" --references-manifest "$refs" --rubrics "$bank" --out "$run/inputs"
+policy-rlaif train-external --config "$run/inputs/experiment.json" --model "$run/inputs/model.json" --references "${refs%/*}/references.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --rubrics "$run/inputs/rubric_bank.json" --out "$run/run"
+# Derive the entire validation grid from the frozen template, not a hand-selected subset.
+steps=$(python -c 'import json,sys; from policy_rlaif.campaign import candidate_steps; c=json.load(open("configs/experiments/campaign/"+sys.argv[1]+".json")); print(*candidate_steps(c["experiment"]["max_steps"], c["evaluation_interval_steps"]))' "$arm")
+score_args=()
+for step in $steps; do
+  evaluation="$run/eval/step-$step"
+  python scripts/campaign.py profile --checkpoint "$run/run/checkpoint-$step" --out "$evaluation/model.json"
+  policy-rlaif infer --kind student --model "$evaluation/model.json" --rubrics "$run/inputs/rubric_bank.json" --queries data/queries/validation/queries.jsonl --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out "$evaluation/validation_predictions.jsonl"
+  policy-rlaif score --gold data/golden/validation --queries data/queries/validation/queries.jsonl --predictions "$evaluation/validation_predictions.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out "$evaluation/validation_score.json"
+  score_args+=(--score "$step=$evaluation/validation_score.json")
+done
+python scripts/select_checkpoint.py --arm "$arm" --seed "$seed" --run "$run/run" "${score_args[@]}"
+```
 
-Resolve `EN2-1bd9583ce272aaf141da`: the packet excluded it but the unchanged source allocation still includes it. The test Gold checker deliberately fails completeness until a separately authorized allocation revision or reviewed answer reconciles this omission. Preserve the AI-assisted annotation and bulk-approval disclosure. Complete the test release before continuing. Freeze the selected checkpoint, learning rate, duration and selection record in `protocol.json:development_selection`; all remaining protocol fields must be resolved. Set `rubric_bank` to the selected campaign's frozen RRD bank. Create a final model profile pointing to that exact adapter. Final-test inference/scoring rejects an absent/unfrozen protocol before loading weights or scoring. These commands are **not** part of the initial smoke test.
+Keep at least the retained checkpoint grid plus optimizer state; measure free volume space before training. Checkpoints are written every update, so retention reduces storage but not write traffic. Account for Teacher preparation separately from per-run training costs.
+
+Every arm uses the same `--rubrics` RRD bank; B2-1 and B2-2 train from the base and have no dependency. Materialization refuses missing, unfinished or inconsistent inputs; `select_checkpoint.py` refuses a missing grid point, a test score or a changed protocol and writes `results/selection/<arm>/seed-<seed>/selection_record.json` once. RL arms read their adapter from the B2-1 seed-17 selection record. Keep preparation and discarded-rollout costs. Final test stays sealed until every selection record of the compared arms exists.
+
+## 10. Final test and result registration
+
+The test release is `human_reviewed` with 5,000 answers; every input is scored. Final-test inference and scoring require `--protocol configs/protocol.json` and the selection record; they refuse any checkpoint other than the selected one before loading weights or scoring.
 
 ```bash
 python scripts/validate_gold.py --split test --require-complete
-python - <<'PY'
-from pathlib import Path
-from policy_rlaif.io import read_json, write_json
-protocol = read_json(Path('configs/protocol.json'))
-profile = read_json(Path('configs/models/student_b2.json'))
-profile['adapter_path'] = str(Path(protocol['development_selection']['selected_checkpoint']).resolve())
-write_json('outputs/final/selected_student.json', profile)
-PY
-policy-rlaif infer --kind student --model outputs/final/selected_student.json --rubrics "$rubric_bank" --queries data/queries/test/queries.jsonl --protocol configs/protocol.json --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out outputs/final/B4-test.jsonl
-policy-rlaif score --gold data/golden/test --queries data/queries/test/queries.jsonl --protocol configs/protocol.json --predictions outputs/final/B4-test.jsonl --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/final/B4-test.json
+run="outputs/campaign/$arm/seed-$seed"
+sel="results/selection/$arm/seed-$seed/selection_record.json"
+selected_step=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["selected_step"])' "$sel")
+python scripts/campaign.py profile --checkpoint "$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['selected_checkpoint'])" "$sel")" --selection-record "$sel" --out "$run/final_model.json"
+policy-rlaif infer --kind student --model "$run/final_model.json" --rubrics "$run/inputs/rubric_bank.json" --queries data/queries/test/queries.jsonl --protocol configs/protocol.json --selection-record "$sel" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out "$run/test_predictions.jsonl"
+policy-rlaif score --gold data/golden/test --queries data/queries/test/queries.jsonl --protocol configs/protocol.json --selection-record "$sel" --predictions "$run/test_predictions.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out "$run/test_score.json"
+python scripts/record_run.py --arm "$arm" --seed "$seed" --score validation="$run/eval/step-$selected_step/validation_score.json" --score test="$run/test_score.json" --predictions test="$run/test_predictions.jsonl" --run "$run/run" --inputs "$run/inputs" --selection-record "$sel"
+# Evaluation-only arms (B0, B1, B5) are recorded once without --seed/--run/--selection-record.
+python scripts/validate_results.py
+python scripts/aggregate_results.py --registry --arm "$arm" --split test --out "results/summaries/$arm-test.json"
+python scripts/compare_arms.py --split test
 ```
 
-The final profile above binds the checkpoint recorded after validation-based selection. Score all 5,000 preserved candidates, reporting the original strata and actual human decisions separately. Do not feed final-test results back into tuning; any subsequent research cycle needs a separately designed evaluation protocol.
+`record_run.py` writes `results/runs/<arm>/<model>@<revision12>/seed-<seed>/` (or `fixed/`) with `run_record.json`, byte copies of `metrics/<split>.json` and `selection_record.json`, and appends `results/index.jsonl`. It cross-checks the training lock, materialization, selection record, adapter hash, validation score used for selection and prediction hash; records are write-once. `compare_arms.py` runs every frozen comparison per training seed, recomputes binary macro-F1 from the registered predictions, applies Holm to the confirmatory family and lists comparisons whose arms are not yet registered. Report original strata and actual human decisions separately. Do not feed final-test results back into tuning; a later research cycle needs a separately designed evaluation protocol.
 
 ## Runpod execution contract
 
-Use Runpod MCP for infrastructure. The user explicitly approved SSH for Pod commands and file transfer, overriding the original MCP-only execution restriction. All model work and code verification run on the Pod. Pod/volume lifecycle changes still require approval. The approved private wrapper reads only HF_TOKEN, MODEL_API_KEY and HF_HOME from PID 1 into child environments without printing/storing values; neither it nor SSH keys belong in Git.
+Use Runpod MCP for infrastructure. The user explicitly approved SSH for Pod commands and file transfer, overriding the original MCP-only execution restriction. Model work runs on the Pod; the v4 integration audit also runs local CPU checks, which do not establish GPU execution. Pod/volume lifecycle changes still require approval. The approved private wrapper reads only HF_TOKEN, MODEL_API_KEY and HF_HOME from PID 1 into child environments without printing/storing values; neither it nor SSH keys belong in Git.
 
 The fixed Teacher uses dtype=bfloat16, quantization=fp8, kv-cache-dtype=auto (bf16), never FP8 KV. Runtime copies provide URLs and server_identity_path. scripts/record_teacher_server.py checks the live process, pinned snapshot, config/index hashes and immutable startup evidence. Regenerate this evidence after every restart. A returned model name alone proves no revision.
 
