@@ -178,3 +178,19 @@ class RRDTest(unittest.TestCase):
             ServiceConfig(model="model", revision="TBU").validate_ready()
         with self.assertRaisesRegex(ValueError, "HTTPS"):
             ServiceConfig(model="model", revision="a" * 40, base_url="http://remote.example/v1").validate_ready()
+
+    def test_missing_categories_fail_before_model_calls(self):
+        """Keep the coverage requirement and failure artifacts without paying for doomed proposals."""
+        service = ScriptedService()
+        config = self.config.model_copy(update={"require_all_categories": True})
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            with self.assertRaisesRegex(ValueError, "reference categories=.*fixture_risk"):
+                construct_bank(self.dataset, self.policy, self.taxonomy, config, service, output)
+            self.assertEqual(service.calls, [])
+            progress = read_json(output / "progress.json")
+            self.assertEqual((progress["status"], progress["calls"]), ("failed", 0))
+            self.assertTrue((output / "construction_lock.json").is_file())
+            self.assertTrue((output / "construction_input.json").is_file())
+            self.assertFalse((output / "construction_manifest.json").exists())
+            self.assertFalse((output / "rubric_bank.json").exists())
