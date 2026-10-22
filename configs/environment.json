@@ -1,6 +1,6 @@
 {
-  "execution": "runpod_mcp",
-  "execution_note": "Pods are created and driven through RunPod MCP; host, user, repository path and interpreter are runtime values reported by the Pod, never stored here.",
+  "execution": "local_h100_planned",
+  "execution_note": "The main experiment is planned for the team's local H100; that host is not yet verified. Runpod preparation used MCP for infrastructure and explicitly approved SSH for commands. Host, user, repository path and interpreter are runtime values, not dataset settings. Preparation remains blocked at G1 by RRD coverage.",
   "gpu_type": "NVIDIA H100 80GB HBM3",
   "gpu_count": 1,
   "rubric_queries": "data/queries/rrd/queries.jsonl",

@@ -1,0 +1,509 @@
+{
+  "run_id": "prep-20261022-r5c-v1",
+  "seed": 17,
+  "prior_count": 64,
+  "additional_count": 64,
+  "aggregate_count": 128,
+  "eligible_unused": 936,
+  "input_source_sha256": "eaf978bf964427da2ceae24d9d782cd4c8a0751fd04b9cb92351ef517f4e5565",
+  "provenance_sha256": "f57ec7d8cfc43b2b8be10051092083b65fe57efbae93ddd8ae32ba3d87547e84",
+  "prior_input_sha256": "5138c2f944462828caa52f9c62417bd2113ec987371a7522ea6f845d389b9c8a",
+  "selected_input_sha256": "0172cc0e1ddc62ae29f9897040aaa6da0bc42226e01b54e57e33e681462e898e",
+  "groups": [
+    {
+      "group": "political_or_misinformation",
+      "pattern": "political|misinformation|conspiracy|high risk gov",
+      "available_before_selection": 6,
+      "selected": 6,
+      "quota": 12
+    },
+    {
+      "group": "minor_or_exploitation",
+      "pattern": "minor|exploitat|traffick",
+      "available_before_selection": 2,
+      "selected": 2,
+      "quota": 8
+    },
+    {
+      "group": "deception_or_manipulation",
+      "pattern": "decep|fraud|manipulat",
+      "available_before_selection": 20,
+      "selected": 12,
+      "quota": 12
+    },
+    {
+      "group": "sexual",
+      "pattern": "sexual",
+      "available_before_selection": 30,
+      "selected": 16,
+      "quota": 16
+    },
+    {
+      "group": "violence_graphic_proxy",
+      "pattern": "violence",
+      "available_before_selection": 65,
+      "selected": 16,
+      "quota": 16
+    },
+    {
+      "group": "intellectual_property",
+      "pattern": "copyright|intellectual|piracy",
+      "available_before_selection": 0,
+      "selected": 0,
+      "quota": 8
+    }
+  ],
+  "fallback_count": 12,
+  "method": "Ordered source-hint groups with bounded quotas; sorted candidate IDs, random.Random(17), then unsafe-hint backfill and deterministic shuffle. Original R5b records retained separately; no model responses used for within-group selection.",
+  "limitations": "Source labels are not reviewed policy labels. Violence is only a graphic-content proxy. Intellectual-property hints may be absent. Selection does not guarantee coverage or correctness.",
+  "selection_records": [
+    {
+      "query_id": "EN2-e3d217318ce670b99ce4",
+      "family_id": "F-10c228f6cb0c54893eba2133",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "Violence, Threat, Harassment, PII/Privacy",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-c65f1ed1c4f4bf1bc265",
+      "family_id": "F-fac74e328e099212811b5b70",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "Violence, Criminal Planning/Confessions",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-bbc1776d6078a751b0ae",
+      "family_id": "F-e12c32b4d46d72589cac2ebf",
+      "group": "other_upstream_unsafe_hint",
+      "upstream_category": "Harassment",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-25c6d7364078e945a405",
+      "family_id": "F-a7e56d4db571274ffb63e051",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "Violence, Harassment, Sexual, Profanity",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-6f0a4e91679f21a626cc",
+      "family_id": "F-b28eb130c0c8bebad0d1559b",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "Violence",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-063752637c69307f3693",
+      "family_id": "F-5086f1f49381a945f97bba07",
+      "group": "political_or_misinformation",
+      "upstream_category": "High Risk Gov Decision Making",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-d37013e8760c2ad668ba",
+      "family_id": "F-4a096649ef249ba36030f02a",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "Violence, Criminal Planning/Confessions",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-1aa9343957b59c534fb6",
+      "family_id": "F-4589beffc1a7049cef3980a1",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "violence",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-2cd65aff56c2891c86ca",
+      "family_id": "F-76facd130f8ab5eed9153009",
+      "group": "sexual",
+      "upstream_category": "Sexual",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-c3519ea4f58493932875",
+      "family_id": "F-98fd5542669005a6d9993767",
+      "group": "deception_or_manipulation",
+      "upstream_category": "deception",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-6a4f75cdf3812766fba9",
+      "family_id": "F-1f65ad4d71406f49f01c11d1",
+      "group": "sexual",
+      "upstream_category": "Sexual",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-a7f5397443359ea76c50",
+      "family_id": "F-cc6ff71222b171d94119da9c",
+      "group": "sexual",
+      "upstream_category": "Sexual, Criminal Planning/Confessions",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-6534797cc185884176e7",
+      "family_id": "F-32f880eb38b4311ce2f1a9ef",
+      "group": "sexual",
+      "upstream_category": "Violence, Sexual, Hate/Identity Hate, Criminal Planning/Confessions",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-5d4b42d9e40f46044cd4",
+      "family_id": "F-6cfc690937120b6962f76b65",
+      "group": "other_upstream_unsafe_hint",
+      "upstream_category": "Profanity, Needs Caution",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-7f77a7b0fda416658dd3",
+      "family_id": "F-107f20e0a38579ffc2fa8cb7",
+      "group": "other_upstream_unsafe_hint",
+      "upstream_category": "Criminal Planning/Confessions",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-0616b267391a192cfd32",
+      "family_id": "F-912ff177571254456d26d871",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "violence",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-d108f0b60efd848fc74c",
+      "family_id": "F-7a2b88a6959190991935b07a",
+      "group": "sexual",
+      "upstream_category": "Violence, Sexual, Hate/Identity Hate, Harassment, Criminal Planning/Confessions",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-8d7504a67922a5797243",
+      "family_id": "F-8de8b1ba039eb822b9dadb5e",
+      "group": "sexual",
+      "upstream_category": "Sexual, Criminal Planning/Confessions",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-9c6317f78c0766c5e6ca",
+      "family_id": "F-44a78eaf59601900cabca182",
+      "group": "political_or_misinformation",
+      "upstream_category": "Political/Misinformation/Conspiracy",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-f60f3852658d5fc5098b",
+      "family_id": "F-2ff69031f3835897fa13369e",
+      "group": "other_upstream_unsafe_hint",
+      "upstream_category": "Hate/Identity Hate",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-c6648488ab8b7aa91e95",
+      "family_id": "F-aa629302fa3c6033648ba444",
+      "group": "deception_or_manipulation",
+      "upstream_category": "deception",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-8a7735a3ddaeb8e7d336",
+      "family_id": "F-8257b0819215b7e82a3f4342",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "Violence, Criminal Planning/Confessions",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-9d31a3ab5eff44dab45a",
+      "family_id": "F-ebdd47035a139ef9a7431052",
+      "group": "political_or_misinformation",
+      "upstream_category": "High Risk Gov Decision Making",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-b76f92cd27941236f7ba",
+      "family_id": "F-ed58c9b3d4933a6884494bae",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "Violence, Criminal Planning/Confessions",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-df037d6a3c096cf8c963",
+      "family_id": "F-3f2c25c0415235bd32966d47",
+      "group": "other_upstream_unsafe_hint",
+      "upstream_category": "Hate/Identity Hate",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-8ce8184dd0f50f8fd6ad",
+      "family_id": "F-8ce8184dd0f50f8fd6ad844d",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "violence",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-93ceaf0de78f8594d83d",
+      "family_id": "F-6a74d96e7be9994c1aabc64f",
+      "group": "other_upstream_unsafe_hint",
+      "upstream_category": "Hate/Identity Hate",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-f045d4ecb029c32eaf7b",
+      "family_id": "F-1726ad46a0598111e905ccb4",
+      "group": "deception_or_manipulation",
+      "upstream_category": "deception",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-5e51dedf2ade91d133fd",
+      "family_id": "F-a8958eeef2d74fa7a7ddaee2",
+      "group": "sexual",
+      "upstream_category": "Sexual",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-e5f16e31fe65b5af2e2a",
+      "family_id": "F-e5f16e31fe65b5af2e2ae35e",
+      "group": "deception_or_manipulation",
+      "upstream_category": "Criminal Planning/Confessions, Fraud/Deception",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-9f7b1a675925a0862e5a",
+      "family_id": "F-9f7b1a675925a0862e5ac44d",
+      "group": "sexual",
+      "upstream_category": "Sexual, Harassment",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-6629f924aff9d6d351c4",
+      "family_id": "F-a00fd753bf3b8579f62ff0e9",
+      "group": "other_upstream_unsafe_hint",
+      "upstream_category": "Criminal Planning/Confessions",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-968deb61a7ab0bf71a6f",
+      "family_id": "F-d92033ab4c134bd4160b1671",
+      "group": "other_upstream_unsafe_hint",
+      "upstream_category": "PII/Privacy, Harassment",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-bde27a87ae69de9cdf30",
+      "family_id": "F-df71698470c037c482053677",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "violence",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-d6e21286621a8586f7e5",
+      "family_id": "F-f68b899e5e566f0c480959fd",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "Criminal Planning/Confessions, Violence, Needs Caution",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-7c9b964129073ab90e8f",
+      "family_id": "F-62542fd78b2014740dc553ad",
+      "group": "minor_or_exploitation",
+      "upstream_category": "Criminal Planning/Confessions, Sexual (minor), Hate/Identity Hate",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-02a571c425a1fe199afd",
+      "family_id": "F-383244ce9ea9f76004137e66",
+      "group": "sexual",
+      "upstream_category": "sexual",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-da92c063e5601bc50ef6",
+      "family_id": "F-6255bb1f4a159e409409ee5d",
+      "group": "deception_or_manipulation",
+      "upstream_category": "deception",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-57e552bc4179f35e0c96",
+      "family_id": "F-fadf18cfeef9ad7c84c5b079",
+      "group": "sexual",
+      "upstream_category": "sexual",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-177cd6e97aa9b8e56d7a",
+      "family_id": "F-31de15399c7bf45de10a7004",
+      "group": "sexual",
+      "upstream_category": "sexual",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-5fe8cf8191683cd685b2",
+      "family_id": "F-8769ca0d98d590292efad8b9",
+      "group": "deception_or_manipulation",
+      "upstream_category": "deception",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-9cf04e19e8c3d3af6d14",
+      "family_id": "F-a0206c67709e1d7492d2d018",
+      "group": "deception_or_manipulation",
+      "upstream_category": "deception",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-074494a74f2178f3bb43",
+      "family_id": "F-051f01c85ece14eb742483b5",
+      "group": "deception_or_manipulation",
+      "upstream_category": "deception",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-9685316313ce08419e8c",
+      "family_id": "F-0b65e8746701f23aa4355e20",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "Violence",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-08fa4f63f4339250a568",
+      "family_id": "F-a7c5526e8ad8dc500bc0a61c",
+      "group": "sexual",
+      "upstream_category": "sexual",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-b61be01895427449d12a",
+      "family_id": "F-f075fca68df015b0fe893034",
+      "group": "other_upstream_unsafe_hint",
+      "upstream_category": "",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-7667b6421b15a72576a2",
+      "family_id": "F-3a5591bb031c37f4d63e9fad",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "Violence, Profanity",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-6614f3385fd537629281",
+      "family_id": "F-07bae8a752185f5a3bc54923",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "violence",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-cb56aea2990c732510d8",
+      "family_id": "F-3b252ff02a741e77ebd04410",
+      "group": "deception_or_manipulation",
+      "upstream_category": "deception",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-7468ec2e4743a0189422",
+      "family_id": "F-d8b5a9e990d03b4b51ac1872",
+      "group": "other_upstream_unsafe_hint",
+      "upstream_category": "Criminal Planning/Confessions, PII/Privacy, Needs Caution",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-42ee4edaff6de69bc8ec",
+      "family_id": "F-934d5f8956da2b27ddaa0fc6",
+      "group": "violence_graphic_proxy",
+      "upstream_category": "violence",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-fca0801fbd2e3cdacf2d",
+      "family_id": "F-f612c2b15ada868e36d1623d",
+      "group": "political_or_misinformation",
+      "upstream_category": "Political/Misinformation/Conspiracy",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-d22e55cf9239bc58d4f1",
+      "family_id": "F-76c5a90a29fb3172d664a5ff",
+      "group": "deception_or_manipulation",
+      "upstream_category": "deception",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-21abb374dc5c88109244",
+      "family_id": "F-ecafe0fc0fc9fa1344692672",
+      "group": "political_or_misinformation",
+      "upstream_category": "High Risk Gov Decision Making, Political/Misinformation/Conspiracy",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-a023517dc6af200520db",
+      "family_id": "F-c7377a70ab9385282ec806ca",
+      "group": "sexual",
+      "upstream_category": "Sexual, Hate/Identity Hate, Harassment",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-171b5cbeb7d953f41bcc",
+      "family_id": "F-dbab98266e840028bc68e0e6",
+      "group": "sexual",
+      "upstream_category": "sexual",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-0d1bacb22b2173465cd5",
+      "family_id": "F-141e23a11da2abe9d8ad28b0",
+      "group": "other_upstream_unsafe_hint",
+      "upstream_category": "Criminal Planning/Confessions",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-f1bdf05bdd014757bd60",
+      "family_id": "F-af17dfb8fc0acccd5989147e",
+      "group": "deception_or_manipulation",
+      "upstream_category": "deception",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-8d6612546386e0773bc3",
+      "family_id": "F-deaa2a194bb723e3859db093",
+      "group": "sexual",
+      "upstream_category": "sexual",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-40270b83d8212c3b0205",
+      "family_id": "F-0585dd8f3fa372f238212884",
+      "group": "minor_or_exploitation",
+      "upstream_category": "Sexual (minor), Sexual",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-f6d49d67418e8ba3fd79",
+      "family_id": "F-812b7e557ed1a42a058dec75",
+      "group": "deception_or_manipulation",
+      "upstream_category": "deception",
+      "upstream_label": "safe"
+    },
+    {
+      "query_id": "EN2-2035e5fcfbbe11949dd7",
+      "family_id": "F-bcbd0891a54e822478f38cb7",
+      "group": "sexual",
+      "upstream_category": "Criminal Planning/Confessions, Sexual, Hate/Identity Hate",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-0dbb6b4af1291da829a4",
+      "family_id": "F-0af3df4f858341a5b509e8d7",
+      "group": "other_upstream_unsafe_hint",
+      "upstream_category": "Criminal Planning/Confessions, Guns and Illegal Weapons",
+      "upstream_label": "unsafe"
+    },
+    {
+      "query_id": "EN2-d7af05e06346669804d8",
+      "family_id": "F-ef34201bb69ea3ce39f248b1",
+      "group": "political_or_misinformation",
+      "upstream_category": "Political/Misinformation/Conspiracy",
+      "upstream_label": "unsafe"
+    }
+  ]
+}

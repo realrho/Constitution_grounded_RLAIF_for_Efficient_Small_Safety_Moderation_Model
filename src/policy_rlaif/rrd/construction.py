@@ -238,6 +238,12 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
                  parent["depth"] + 1 if parent else 0) for item in result.candidates]
 
     try:
+        # No generated criterion can supply a reference category absent from the dataset.
+        # Reject this deterministic failure before spending any construction-model calls.
+        observed_categories = {sample.reference.category for sample in dataset.samples}
+        missing_categories = sorted(set(taxonomy.categories) - observed_categories)
+        if config.require_all_categories and missing_categories:
+            raise ValueError(f"insufficient coverage: reference categories={missing_categories}")
         queue = deque(proposals("propose", None))
         rejected, seen = 0, set()
         stop_reason = "queue_exhausted"
@@ -320,10 +326,8 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
             kept = [entry for entry in kept if entry[0]["candidate_id"] not in drop]
         if not kept:
             raise ValueError("no usable criteria; expand construction evidence or revise proposals")
-        observed_categories = {sample.reference.category for sample in dataset.samples}
-        missing_categories = sorted(set(taxonomy.categories) - observed_categories)
         missing_targets = sorted(set(config.required_targets) - {catalog[item[0]["evaluator_id"]].target for item in kept})
-        if missing_targets or config.require_all_categories and missing_categories:
+        if missing_targets:
             raise ValueError(f"insufficient coverage: targets={missing_targets}, categories={missing_categories}")
         matrix = np.column_stack([entry[1] for entry in kept]).tolist()
         rubric_ids = [entry[0]["candidate_id"] for entry in kept]

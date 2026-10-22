@@ -4,6 +4,8 @@ Use [the server runbook](gpu_smoke.md) for ordered commands and observable succe
 
 ## Environment
 
+The main campaign is intended for the team's local H100. Runpod was used for bounded preparation through G1, using MCP for infrastructure and approved SSH for commands. `environment.json` records this distinction; its execution label does not provision or connect a server. The local H100, full RRD bank, GPU backward/resume and trained-Student validation remain unverified. Resolve the [current coverage blocker](../RESEARCH_STATUS.md) before further model calls.
+
 Python 3.11/3.12 and Linux with a compatible NVIDIA driver are the intended server environment. Training is single-process and single-GPU; choose sufficient VRAM for a 4B NF4 Student, optimizer, and at least 16,384 prompt tokens. The fixed 27B Teacher uses FP8 dynamic weights with bf16 KV at the same pinned checkpoint. No minimum VRAM claim has been benchmarked. Teacher generation and Student training can run sequentially after references are frozen.
 
 ```bash
@@ -17,7 +19,7 @@ python -m pip freeze > outputs/server-packages.txt
 
 Create `outputs/` first if using a new checkout. The `train` extra pins torch, Transformers, Accelerate, PEFT, and bitsandbytes. Select the torch CUDA wheel appropriate to the server using official PyTorch installation instructions while preserving the pinned version; a CPU wheel cannot run these experiments. Preserve the package freeze, driver/GPU identity, source commit and diff with every run. `requirements-cpu.lock` is a minimal CPU contract environment, not the GPU dependency lock.
 
-Supply `HF_TOKEN` for gated models when needed and `MODEL_API_KEY` for the model service through the server's secret environment. Do not put tokens in JSON, command history, URLs, or Git. Fill `environment.json` with actual server and artifact locations. This file is an inspection record, not an SSH client.
+Supply `HF_TOKEN` for gated models when needed and `MODEL_API_KEY` for the model service through the server's secret environment. Do not put tokens in JSON, command history, URLs, or Git. Keep the tracked `environment.json` dataset locations stable and pass host-specific artifact paths and service URLs through ignored runtime configuration copies. This file is an inspection record, not an SSH client.
 
 ## Model profiles
 

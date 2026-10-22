@@ -1,0 +1,21 @@
+{
+  "verified_at_utc": "2026-10-22T11:07:44Z",
+  "observation_method": "Runpod MCP get_pod and get_network_volume; local automation configuration read",
+  "pod_id": "db2aozc080bkaf",
+  "pod_status": "EXITED",
+  "stop_authorization": "The user explicitly approved stopping this Pod and retaining its network volume after R5c.",
+  "exact_stop_time": null,
+  "network_volume": {
+    "id": "gupaz3e8lb",
+    "size_gb": 150,
+    "data_center": "AP-JP-1",
+    "retained": true
+  },
+  "budget_guard": {
+    "id": "runpod-40",
+    "status": "PAUSED"
+  },
+  "scope": "Read-only follow-up verification; no resource mutation, model execution or final-test evaluation.",
+  "cost_note": "The earlier G1 cost estimates and posted billing rows are historical observations, not a final bill. Retained storage remains billable.",
+  "historical_reports_unchanged": ["summary.json", "r5c-summary.json"]
+}

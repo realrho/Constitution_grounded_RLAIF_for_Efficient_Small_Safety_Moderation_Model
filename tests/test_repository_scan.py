@@ -1,0 +1,35 @@
+"""Keep documentation checks outside the sealed answer-release boundary."""
+import importlib.util
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class RepositoryScanTests(unittest.TestCase):
+    """Verify that general text scans never open human answer releases."""
+
+    def test_documentation_scan_does_not_read_gold_answers(self):
+        """Run the real scanner with answer reads forbidden, including the final test.
+
+        The patched reader raises AssertionError on a Gold-label read; all other
+        reads retain their normal behavior, so documentation/config checks still run.
+        """
+        spec = importlib.util.spec_from_file_location("repository_check", ROOT / "scripts/check_repository.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        original_read_text = Path.read_text
+
+        def guarded_read_text(path, *args, **kwargs):
+            """Return ordinary text, raising AssertionError for any Gold answer file."""
+            if path.name == "labels.jsonl" and (ROOT / "data/golden") in path.parents:
+                raise AssertionError("Documentation scan must not read Gold answers")
+            return original_read_text(path, *args, **kwargs)
+
+        with patch.object(Path, "read_text", guarded_read_text):
+            report = module.inspect(ROOT)
+        self.assertEqual(report["errors"], [])
+        self.assertGreater(report["local_links_checked"], 0)
+        self.assertGreater(report["configurations_checked"], 0)
