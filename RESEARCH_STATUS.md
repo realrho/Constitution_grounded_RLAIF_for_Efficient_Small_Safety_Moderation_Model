@@ -14,7 +14,7 @@ The final documentation check passed **197 local links / 16 configuration schema
 
 Infrastructure closure was rechecked at 2026-10-22 11:07:44 UTC: Pod `db2aozc080bkaf` is **EXITED**, network volume `gupaz3e8lb` remains **150 GB**, and the $40 guard is **PAUSED**. See the [operations observation](results/public/runpod-prep-v1/operations.json). Earlier reports correctly describe a running Pod at their report times; their cost estimates are not a final bill. Retained storage remains billable.
 
-GitHub inspection found open PR #14 at `96828ffe6721ad8e3f63f63bc9a9cc24c46ecc91` (v4 integration), with remote main at `6de1f3833f7aca8ac973ec49464a1a0892dfe679`. The preparation branch `codex/prep-readiness-v1` has no remote branch/upstream. Its code guards, G1 evidence and this reflection audit are therefore **local, not published**. The adopted preparation prompt requires a final report and explicit G2 approval before push/PR; no GitHub publication is claimed by this audit.
+At the initial audit, PR #14 still covered only v4 and the five preparation commits through `cd0bdb2` were local. The owner subsequently merged PR #14 into main at `9027e468f4b6f127617413a8e94b13ddd1ca16ee` and explicitly approved publishing the remaining changes on 2026-10-22. The preparation branch `codex/prep-readiness-v1` is submitted separately against main; the earlier summaries retain their historical pending-publication status. This approval covers GitHub publication only, not PR merging, additional GPU work or removal of the G1 coverage blocker.
 
 ## Runpod preparation through G1 (2026-10-22 KST)
 
