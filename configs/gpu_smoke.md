@@ -6,6 +6,8 @@ Latest execution (2026-10-22 KST): `prep-20261022-v1` passed the server baseline
 
 ## 1. Complete prerequisites
 
+After the user's shutdown approval, the preparation Pod was verified EXITED and its 150 GB volume retained; the budget guard is paused. The [dated operations record](../results/public/runpod-prep-v1/operations.json) supersedes the running-Pod snapshots in the G1 reports. No restart is implied by the commands below.
+
 | Requirement | Evidence required before training |
 |---|---|
 | GPU host | Compatible NVIDIA driver/CUDA torch wheel, BF16/NF4 support, measured VRAM headroom for the 4B Student with long prompts, checkpoint disk space |
@@ -259,7 +261,7 @@ vllm serve Qwen/Qwen3.8-27B --revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0 
   --host 127.0.0.1 --port 8000
 ```
 
-Teacher validation prompts measure maximum 11,805 tokens and p99 11,795, yielding MAX_MODEL_LEN=20,480 with the 8,192-token output allowance. RRD adds examples/catalog and requires separate measurement before restarting its service. Never truncate normative text. Disclose prefix caching/graph compilation disabled and checkpoint generation_config defaults when reporting performance.
+Historical R3 Teacher validation prompts measured maximum 11,805 tokens and p99 11,795, yielding MAX_MODEL_LEN=20,480 with the 8,192-token output allowance. RRD adds examples/catalog and requires separate measurement before restarting its service. Never truncate normative text. Disclose prefix caching/graph compilation disabled and checkpoint generation_config defaults when reporting performance.
 
 Preflight accepts --environment, --teacher-service and --student-service for ignored runtime copies. It checks settings without contacting servers; record_teacher_server.py separately verifies the live Teacher. Service max_concurrency is bounded to 1--4. Cache identity/order are invariant to it; bitwise GPU determinism is not promised.
 
@@ -267,6 +269,6 @@ New caches retain exact messages/sampling, raw responses, hashes and attempt cos
 
 The 16-query R2 smoke, 1,000-query R3 check and 64-query RRD pilot were pre-approved. Full RRD, train references, training campaigns and final-test evaluation await separate instructions. Stop owned serving processes after the bounded work, report Pod state, and obtain approval before stopping/terminating the Pod or deleting storage.
 
-The [measured run](../RESEARCH_STATUS.md#measured-development-results) completed Teacher R3, but R5a stopped after 8/64 references on invalid evidence offsets; no bank or training release exists. Student R2 generated 16 outputs with zero contract-valid answers and one truncation. Successful process exits do not establish usable labels or training readiness. The Student environment uses slower PyTorch reference kernels because causal_conv1d and flash-linear-attention are absent; evaluate a separately recorded compatible optimized environment before claiming training throughput. Do not install dependencies or change prompts during a measured run.
+The [historical strict-output run](../RESEARCH_STATUS.md#measured-development-results) completed Teacher R3, but R5a stopped after 8/64 references on invalid evidence offsets; no bank or training release was produced in that run. The later R5b/R5c results at the top of this runbook supersede its reference-generation status, but still do not provide a bank. Student R2 generated 16 outputs with zero contract-valid answers and one truncation. Successful process exits do not establish usable labels or training readiness. The Student environment uses slower PyTorch reference kernels because causal_conv1d and flash-linear-attention are absent; evaluate a separately recorded compatible optimized environment before claiming training throughput. Do not install dependencies or change prompts during a measured run.
 
 After pinned model/config/tokenizer files are downloaded and their identities recorded, HF_HUB_OFFLINE=1 avoids remote metadata checks. Keep failed attempts: an additional online tokenizer-budget check timed out at 50 seconds, while the offline 64-query check passed. For this network volume, compare measured directory usage with allocated Runpod size; df alone reports backend cluster capacity.

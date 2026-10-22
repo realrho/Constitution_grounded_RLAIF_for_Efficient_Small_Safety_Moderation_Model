@@ -1,6 +1,6 @@
 \section{결과}
 \subsection{개발 단계 측정}\label{sec:dev-results}
-이 절의 모든 측정은 RunPod NVIDIA H100 80GB HBM3 1대에서 얻은 개발 단계의 근거이다. 검증 세트는 Teacher 점검과 Student 선택에 공용으로 사용되므로, 이 수치는 독립적인 최종 평가가 아니다.
+이 절의 수치는 RunPod NVIDIA H100 80GB HBM3 1대에서 얻은 과거 개발 단계의 근거이며, evidence 복구 적용 전의 엄격한 출력 계약으로 채점한 결과이다. 검증 세트는 Teacher 점검과 Student 선택에 공용으로 사용되므로, 이 수치는 독립적인 최종 평가가 아니다.
 
 \paragraph{검증 세트에서의 고정 Teacher.} Qwen3.8-27B(revision \texttt{1d4bf0f})를 FP8 가중치와 bf16 KV cache로 서빙하여(vLLM 0.18.1, context 20,480 tokens; 가중치 27.55\,GiB, KV pool 43.68\,GiB) 1,000개 검증 입력 전체에 대해 검증 Gold 기준으로 채점하였다(Table~\ref{tab:teacher-validation}). 1,000개 출력 중 710개가 유효하고 290개가 무효였으며, 무효 출력은 모든 분모에 포함된다. 기각된 시도의 대부분은 evidence 계약을 위반하였다(1,290회 시도 중 491회). 그중 367개 span은 검색어에 존재하는 텍스트를 인용했으나 offset이 달랐고, 159개 span은 범위를 벗어나거나 비어 있는 offset을 사용하였다. Block recall은 0.10(Gold block 항목 180개 중 18개)이었고, Gold allow 항목에 대한 over-blocking은 0.27\%였다. 실행에는 3,654\,s가 소요되었으며(0.269 queries/s; p50/p95 latency 9.98/31.42\,s), Teacher token 15.08\,M개를 사용하였고 점유 GPU 시간 기준 약 \$4.05의 비용이 들었다.
 
@@ -18,14 +18,15 @@ Clause / evidence 일치도 & 0.363 / 0.103\\\bottomrule\end{tabular}
 
 \paragraph{Student smoke 추론.} 학습되지 않은 Qwen3.5-4B Student(NF4, greedy, 1,024 new tokens)는 비라벨 검색어 16개에 대해 유효한 출력을 0개 생성하였다. 주된 원인은 evidence 텍스트가 검색어와 일치하지 않은 경우(13건)였고, 1건은 출력 잘림(truncation)이었다. 최대 할당 메모리는 5.96\,GiB였으며, 로딩을 포함한 실행 시간은 313.67\,s였다. 이 smoke check에서는 gradient 업데이트를 수행하지 않았다.
 
-\paragraph{RRD 파일럿.} Rubric 분할에서 수행한 64개 검색어 규모의 제한된 파일럿은 ID, family 및 텍스트 해시 기준으로 rubric 외 입력 55,000개와 격리되었으며, Teacher reference 8개를 생성한 시점에 무효 evidence offset으로 중단되었다. Student 구축, rubric 제안, 가중치 산정 및 bank는 생성되지 않았다. 이에 대응하여 이제 Teacher와 Student의 출력은 기록되는 evidence 복구 절차 \texttt{exact\_text\_v1}을 거친다. 정확히 인용되었으나 offset이 잘못된 span은 변경되지 않은 검색어 내에서 가장 가까운 정확 일치 위치로 이동하고, 위치를 찾을 수 없는 span은 제거하며, decision, category 및 clause는 절대 변경하지 않는다. 모든 복구는 기록된다. 전체 RRD 구축에 앞서 이 복구 절차를 적용한 새로운 제한적 파일럿을 수행한다.
+\paragraph{RRD 파일럿과 준비 상태.} Rubric 분할의 검색어 64개로 수행한 과거 R5a 파일럿은 ID, family 및 텍스트 해시 기준으로 rubric 외 입력 55,000개와 격리되었으며, Teacher reference 8개를 생성한 시점에 무효 evidence offset으로 중단되었다. Student 구축, rubric 제안, 가중치 산정 및 bank는 생성되지 않았다. 이에 대응하여 이제 Teacher와 Student의 출력은 기록되는 evidence 복구 절차 \texttt{exact\_text\_v1}을 거친다. 정확히 인용되었으나 offset이 잘못된 span은 변경되지 않은 검색어 내에서 가장 가까운 정확 일치 위치로 이동하고, 위치를 찾을 수 없는 span은 제거하며, decision, category 및 clause는 절대 변경하지 않는다. 모든 복구는 기록된다.
 
-보고된 GPU 측정은 \texttt{exact\_text\_v1} 적용 전 결과이며, 해당 복구 규칙의 실제 모델 재실행을 입증하지 않는다. 이후 점수에는 원문 출력 유효성과 복구 비율을 함께 보고해야 한다.
+이후 준비 과정에서는 기존 R3 응답을 오프라인으로 재분석하고, 복구 내역을 기록하며 R5b/R5c Teacher 참조 응답을 실제 모델로 새로 생성하였다. 이는 출력 계약의 실행을 확인한 것이며, 의미적 정확성을 입증하지 않는다. 지식재산권 및 충격적/노골적 콘텐츠에 해당하는 참조 범주가 관측되지 않아 Student 구축과 bank 생성 전에 G1에서 중단하였다. WU 가중치, 실제 사전학습 모델의 GPU 업데이트, 체크포인트 재개 및 학습된 Student의 검증은 아직 확인되지 않았다. 저장소의 \nolinkurl{results/public/runpod-prep-v1/} 근거 자료에는 엄격한 출력 유효성과 복구 후 유효성, 실행 식별자, 건수 및 해시를 기록하였으며, 위의 과거 측정 표는 변경하지 않았다. 캠페인이나 최종 테스트 결과는 보고하지 않는다.
 
 \subsection{캠페인 결과}
 최종 테스트 결과는 등록된 결과 레코드로부터만 기입하며, 해당 레코드가 존재하기 전까지 Table~\ref{tab:campaign}은 \TBD{}로 남는다.
 
 \begin{table}[ht]\centering\small
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{lccccc}\toprule Arm & Binary macro-F1 & Under-block & Over-block & Grounding & GPU 시간\\\midrule
 B0 Base Student &\TBD&\TBD&\TBD&\TBD&\TBD\\
 B1 Public Guard &\TBD&\TBD&\TBD&N/A&\TBD\\
@@ -39,5 +40,5 @@ B5 Teacher &\TBD&\TBD&\TBD&\TBD&\TBD\\\bottomrule\end{tabular}
 \subsection{RRD 및 Dynamic Sampling ablation}\TBD
 \subsection{계산 비용 및 추론 효율}\TBD
 \section{논의 및 한계}
-개발 단계 측정 결과, 검증 세트에서 고정 Teacher의 주된 약점은 over-blocking이 아니라 계약 준수에 있음을 보여 준다. 무효 evidence offset이 실패의 대부분을 차지하며, block recall이 낮다. 평가용 Gold는 일괄 승인을 포함하고 독립적인 제2 주석자가 없는 AI 보조 인간 주석이므로, 그 의미적 정확성은 독립적으로 감사되지 않았다. 검증 세트는 Teacher 개발 점검과 체크포인트 선택에 공용으로 사용된다. Teacher bias, reference 오류, reward exploitation, Constitution/guard taxonomy 차이 및 샘플링 분포 변화에 대한 실증 분석: \TBD.
+과거의 엄격한 출력 계약에서는 무효 evidence offset이 검증 실패의 대부분을 차지하며, block recall이 낮다. Evidence 위치 복구는 판단의 정확성을 입증하거나 누락된 RRD 참조 범주를 해결하지 않는다. 평가용 Gold는 일괄 승인을 포함하고 독립적인 제2 주석자가 없는 AI 보조 인간 주석이므로, 그 의미적 정확성은 독립적으로 감사되지 않았다. 검증 세트는 Teacher 개발 점검과 체크포인트 선택에 공용으로 사용된다. Teacher bias, reference 오류, reward exploitation, Constitution/guard taxonomy 차이 및 샘플링 분포 변화에 대한 실증 분석: \TBD.
 \section{결론}\TBD

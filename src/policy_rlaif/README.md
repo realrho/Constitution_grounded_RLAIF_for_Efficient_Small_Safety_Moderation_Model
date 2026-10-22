@@ -1,5 +1,7 @@
 # Implementation architecture
 
+Execution evidence is tracked separately from implemented interfaces. R5b/R5c exercised real Teacher reference generation and evidence recovery; missing reference categories stopped preparation before Student responses or a bank. GPU training, checkpoint/resume and full RRD construction remain unverified; see the [current readiness report](../../RESEARCH_STATUS.md).
+
 The executable entry point is `policy-rlaif` (`cli.py` and `research_cli.py`). Real experiments use `train-external`; the unused legacy TRL backend and `train` command were removed because they did not support the current sampling design or enforce the same constitution-release checks. Historical implementations remain in Git. All configured experiment arms use the torch backend.
 
 | Stage | Implementation and output | Boundary |
@@ -31,7 +33,7 @@ RRD samples and train references have separate identities. Frozen references bin
 
 ## RRD semantics
 
-`rrd-prepare --stage teacher|student|all` requires at least two rubric queries and two responses per query. Teacher references finish before Student responses. Resume verifies the intermediate lock and file hashes; student stage works with the Teacher offline. The all/staged fixture datasets have identical hashes. The default construction profile additionally requires every canonical category, including `none`, and all seven target fields. A tiny arbitrary sample may fail coverage or produce constant scores; failure is diagnostic, not permission to weaken these conditions.
+`rrd-prepare --stage teacher|student|all` requires at least two rubric queries and two responses per query. Teacher references finish before Student responses. Resume verifies the intermediate lock and file hashes; student stage works with the Teacher offline. The all/staged fixture datasets have identical hashes. The default construction profile additionally requires every canonical category, including `none`, and all seven target fields. Bank construction rejects missing reference categories before any proposal-model call and retains its failure artifacts. This guard is inside `rrd-build`; operators must inspect Teacher reference coverage before starting the earlier Student preparation stage. A tiny arbitrary sample may fail coverage or produce constant scores; failure is diagnostic, not permission to weaken these conditions.
 
 The generator selects only catalog evaluators. Field agreement measures agreement with the reference, not independent truth. Label-presence agreement includes both-absent cases. Corrected v3 clause/evidence precision and recall give zero for empty predictions against nonempty references, and one when both are empty; frozen v2 behavior remains registered. Rationale semantics are unscored. The optional parent filter checks direct-child clause coverage and all observed parent failures, not semantic completeness. Discrimination is one minus modal score frequency; duplicate and constant columns remain invalid.
 

@@ -26,7 +26,7 @@ def inspect_settings(root: Path, stage: str, *, purpose: str = "smoke", environm
     """
     issues = []
     environment = json.loads((environment_path or root / "configs/environment.json").read_text(encoding="utf-8"))
-    # Host/user/interpreter are runtime RunPod MCP values and are deliberately not stored.
+    # Host/user/interpreter belong to the selected host's runtime, not dataset configuration.
     paths = ["rubric_queries", "other_split_queries"] if stage == "construction" else ["train_queries"]
     for key in ["gpu_type", "gpu_count", *paths]:
         if unresolved(environment.get(key)):

@@ -16,8 +16,8 @@ Real-model stages use `policy-rlaif`; see [server handoff](../configs/gpu_smoke.
 | `validate_gold.py` | Verify pending, alignment-blocked, completed or complete-with-recorded-exclusions Gold; bind answer identity and explicit/bulk approval provenance |
 | `prepare_queries.py` | Freeze registered query splits after provenance/leakage checks |
 | `preflight.py` | Inspect server/model/approval settings and dependencies; `--purpose campaign` requires frozen protocol |
-| `check_prompt_budget.py` | Tokenizer-only full-prompt measurement, with no model weights or training |
-| `check_repository.py` | Check local Markdown links, configuration schemas, and residual Korean text exceptions |
+| `check_prompt_budget.py` | Tokenizer-only Teacher/Student moderation-prompt measurement, with no model weights or training; RRD proposal/filter payloads still need separate measurement |
+| `check_repository.py` | Check local Markdown links, configuration schemas, and residual Korean text exceptions; skip Gold answer files before opening them |
 | `campaign.py` | `plan` lists the dependency-ordered arm/seed runs; `materialize` writes one run's experiment/model/rubric inputs from the frozen templates; `profile` writes a Student profile for a verified checkpoint (with `--selection-record` for final test) |
 | `select_checkpoint.py` | Apply the frozen validation selection rule to the evaluation grid and write `results/selection/<arm>/seed-<seed>/selection_record.json` once |
 | `record_run.py` | Register one arm/model/seed result: byte copies of score files and selection record, cross-checked identities, costs, `results/index.jsonl` |
