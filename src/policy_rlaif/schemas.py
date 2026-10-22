@@ -195,6 +195,9 @@ class TeacherAttempt(Contract):
     temperature: float | None = Field(default=None, exclude_if=lambda v: v is None)
     prompt_sha256: str | None = Field(default=None, exclude_if=lambda v: v is None)
     output_sha256: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    # Deterministic evidence-offset recovery audit (evidence.EVIDENCE_RECOVERY_VERSION).
+    strict_error: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    evidence_repairs: list[dict] | None = Field(default=None, exclude_if=lambda v: not v)
 
 
 class AIReference(Contract):
@@ -255,7 +258,7 @@ class ExperimentConfig(Contract):
     method: Literal["sft", "rl"] = "rl"
     model: str | None = None
     model_revision: str | None = None
-    initialization: Literal["base", "B2"] = "B2"
+    initialization: Literal["base", "B2"] = "B2"  # "B2" = the shared B2-1 seed-17 selected adapter
     epsilon_low: float = Field(default=0.20, gt=0, lt=1)
     epsilon_high: float = Field(default=0.28, gt=0, lt=1)
     beta: float = Field(default=0.0, ge=0)
@@ -266,6 +269,11 @@ class ExperimentConfig(Contract):
     under_penalty: float = Field(default=0.5, ge=0, le=1)
     over_penalty: float = Field(default=0.25, ge=0, le=1)
     defer_penalty: float = Field(default=0.1, ge=0, le=1)
+    # Same deterministic rule as evaluation; None restores strict offset validation.
+    evidence_recovery: Literal["exact_text_v1"] | None = "exact_text_v1"
+    # None keeps every checkpoint (smoke/legacy). N keeps multiples of N plus the latest/final
+    # checkpoint; earlier non-retained checkpoints are removed only after a newer one is published.
+    checkpoint_retention_interval: int | None = Field(default=None, ge=1)
 
     @model_validator(mode="after")
     def check(self) -> Self:

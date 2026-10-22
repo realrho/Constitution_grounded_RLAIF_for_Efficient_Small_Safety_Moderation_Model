@@ -7,11 +7,11 @@ BUNDLE = Path(__file__).resolve().parents[3] / "constitution/community_guideline
 
 
 def validate_bundle(directory: Path = BUNDLE, *, require_approved: bool = False) -> dict:
-    """Check the current bundle's content, provenance, coverage and review state.
+    """Check the current bundle's content, provenance, coverage and approval status.
 
     Args:
         directory: Constitution directory, or an isolated copy for validation.
-        require_approved: Require complete human review before an experiment release.
+        require_approved: Require the approved_frozen release status before experiments.
     Returns:
         Reconciled counts, policy identity and approval status.
     Raises:

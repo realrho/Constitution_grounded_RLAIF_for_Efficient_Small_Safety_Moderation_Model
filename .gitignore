@@ -37,6 +37,16 @@ results/**
 !results/README.md
 !results/public/
 !results/public/**
+# Rule-bound selection records, per-arm/model/seed run records, metric copies and the index.
+!results/selection/
+!results/selection/**
+!results/runs/
+!results/runs/**
+!results/comparisons/
+!results/comparisons/**
+!results/summaries/
+!results/summaries/**
+!results/index.jsonl
 artifacts/rrd/**
 !artifacts/rrd/README.md
 !artifacts/rrd/releases/
@@ -67,5 +77,5 @@ data/queries/**/adjudication.jsonl
 연구 계획서/*.zip
 
 # Published analysis sources must not expose generated Python bytecode.
-results/public/**/__pycache__/
-results/public/**/*.py[cod]
+results/**/__pycache__/
+results/**/*.py[cod]

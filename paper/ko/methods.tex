@@ -1,0 +1,42 @@
+\input{policy}
+\section{방법 및 실행 가능한 구현}
+\subsection{연구계획서와의 관계}
+앞선 절들은 연구 질문을 변경하지 않고 최종 연구계획서를 옮긴 것이다. 구현은 예시로 제시된 출력 schema를 엄격한 JSON 계약으로 만든다. Evidence는 원래 검색어에 대한 반개구간(half-open) Unicode code-point offset을 사용하며, 조항 ID와 category/exception 어휘는 버전이 지정된 스냅샷에서 가져온다. 현재 맥락 baseline은 v2 Constitution 조항 41개 전체를 명시적으로 제공한다. 과도하게 긴 prompt는 Constitution 조항을 암묵적으로 잘라내지 않고 실패 처리된다. 이 baseline을 retriever로 대체하는 것은 별도로 기록되는 조건이 된다.
+
+\subsection{Rubric 구성과 실행 가능한 결속}
+Rubric 구성 split은 challenge 층을 포함하여 학습, 검증, 최종 테스트와 분리된 상태로 유지되어야 한다. English Search v2 release는 적응된 입력에 대해 완전 일치 및 token 순서 기준의 격리를 검증한다. 공유된 1,000개 검색어 검증 할당은 알려진 family 연결과 어휘적으로 가까운 이웃도 제외하며, 기록되지 않은 의미적 family는 명시된 한계로 남는다. Teacher가 구성용 reference를 생성하고 Student가 응답을 샘플링한다. 이 초기 reference는 수동으로 작성한 균등 가중 초기(bootstrap) bank를 사용하며 학습용 silver로 재사용되지 않는다. 제안된 영문 기준은 상위 기준 식별자, Constitution 조항, 긍정/부정 사례, evaluator ID, 근거를 기록한다.
+
+Evaluator 카탈로그는 decision, category, exception, escalation에 대한 필드 일치도 및 label 존재 일치도, 서열형 severity 일치도, 조항 집합/evidence 위치의 F1, precision, recall을 제공한다. Label 존재 일치도는 양쪽 모두 부재한 경우를 포함한다. Alignment filtering은 실행 가능한 점수 정의보다 더 강한 의미적 판단을 암시하는 기준 설명을 기각한다. Rationale의 의미는 문자열 일치로 평가하지 않는다.
+
+모델 기반 policy alignment 필터와 의미적 redundancy 필터는 경험적 분산 검사 및 중복 열 검사와 결합된다. 한 검색어 group 내에서 충분히 많은 응답이 충족하는 기준은 더 세분화된 제안을 촉발한다. 유효한 상위 기준은 계속 사용 가능하며, 점수 벡터가 동일한 하위 기준은 기각된다. 깊이, 제안 수, 기각 수, 모델 호출 수에는 상한이 있다. 원 논문의 prompt별 LLM 채점 기반 개방형 설정\citep{shen2026}과 달리, 본 구현은 reference 일치 evaluator로 이루어진 task 전체 단위의 고정 bank 하나를 구성한다. 이는 정확한 재현이 아니라 명시적으로 밝힌 변형이다.
+
+\subsection{가중치와 reward}
+구성 점수 $S\in[0,1]^{N\times K}$에 대해 다음을 계산한다.
+\begin{equation}
+\Sigma=\operatorname{Cov}(S),\quad a=(\Sigma+\lambda I)^{-1/2}\mathbf{1},\quad w_k=\frac{a_k}{\sum_j a_j}.
+\end{equation}
+초기 수치 프로파일은 ddof=1과 ridge $\lambda=10^{-6}$을 사용하며, 설정과 고유값 진단 결과를 저장한다. 상수/중복 열, 유한하지 않은 점수, 양수가 아닌 정규화 합, 음의 가중치는 명시적 실패를 발생시킨다. 음의 가중치를 clip하지 않으며 균등 가중치로 암묵적으로 대체하지도 않는다. 다른 수치 규약을 사용하려면 새 버전과 통제된 비교가 필요하다.
+
+Bank가 고정된 후 Teacher는 학습용 reference를 독립적으로 생성한다. Student candidate는 업데이트마다 Teacher에게 다시 전송되지 않는다. Structured reward는 $R=\sum_k w_k g_k-P$이며, under-block, over-block, 불필요한 defer에 대한 penalty는 상호 배타적이다. 유효하지 않은 출력은 $-1$을 받는다. Scalar baseline은 decision 일치를 사용한다. Uniform-weight reward와 수동 bank reward는 구현되어 있으나 campaign arm으로 사용하지 않는다.
+
+\subsection{SFT 및 DAPO 학습}
+설정된 Student 후보는 Qwen3.5-4B이고 고정 Teacher는 Qwen3.8-27B이다. 공개 guard는 Qwen3Guard-Gen 4B/8B와 Llama Guard 4 12B이다. 모델 ID와 변경 불가능한 revision을 기록한다. 계획된 캠페인은 RunPod NVIDIA H100 SXM 80GB 한 대를 대상으로 하며, 현재까지 실행한 것은 보고된 개발 단계 추론뿐이다. Teacher는 vLLM 0.18.1에서 FP8 가중치와 bf16 KV cache로 serving되며, Student는 bf16 연산과 함께 NF4 QLoRA(rank 16, alpha 32)를 사용한다. 수집된 검색어 경로와 할당은 English Search v2 데이터셋 절에 기록되어 있다. 고정 Teacher는 Student의 learning rate, 학습 기간, checkpoint 선택에 사용되는 것과 동일한 검증 Gold로 점검된다. 이 점검은 개발 단계의 근거이며 Teacher 자격 게이트는 없다. Preflight는 학습 전에 고정된 Constitution release를 별도로 검증한다.
+
+AI-SFT는 reference completion token에만 loss를 적용한다. B3/B4는 동일한 B2-1 LoRA checkpoint에서 시작한다. 구현은 단일 GPU, LoRA/QLoRA, rollout batch당 1회의 RL 정책 업데이트, $\beta=0$을 지원한다. 본 구현의 DAPO 변형은 모집단 기준으로 표준화한(population-standardized) group advantage, token-level loss, 비대칭 clipping $(0.20,0.28)$, 실제 reward 계산 이후에 적용하는 상한이 있는 Dynamic Sampling을 사용한다. Rollout은 온도 1에서 필터링하지 않은 softmax를 사용하여 loss에 쓰이는 확률과 일치시킨다. 균등 slot은 reward를 관찰하기 전에 선택된다. 잘린(truncated) completion에는 gradient가 없으며, EOS는 포함된 상태로 유지된다. Rollout batch당 1회만 업데이트하므로 loss 계산 시점에 이전 파라미터와 현재 파라미터가 일치하고, 따라서 clipping은 통상 작동하지 않는다. 이는 반복적인 PPO 업데이트, 분산 DAPO, 또는 그 긴 응답용 overlong shaping과의 동등성을 주장하지 않는다. 시도되었다가 폐기된 모든 rollout token이 기록되며, 상한에 도달하기 전에 전체 batch를 구성하지 못하면 명시적으로 실패 처리된다. Checkpoint 해시, optimizer 상태, 난수 상태는 동일한 고정 입력과 구현으로 학습을 재개할 수 있게 한다.
+
+\section{실험 설계}
+B0는 task 정렬 이전의 Student, B1은 공개 guard, B2-1과 B2-2는 AI-SFT, B3는 scalar RLAIF-DAPO, B4는 RRD structured RLAIF-DAPO, B5는 고정 Teacher이다. 통제 조건에는 더 오래 학습한 SFT arm, scalar penalty(B3p), Dynamic Sampling off/on이 포함된다. Constitution, Teacher reference, Student 초기화, 평가 split은 통제된다. 학습 길이는 고정되어 있다. B2-1은 base에서 SFT 2,000 step, B2-2는 같은 방식으로 base에서 고정 4,000 step을 학습하며, 모든 RL arm은 300회 업데이트를 수행한다. B2-2는 RL과 계산량을 맞추지 않으므로 모든 arm의 token pass와 GPU 시간을 함께 보고한다. 2026년 10월 21일 protocol 수정(어떤 campaign 실행보다도 먼저 기록)으로 수동 reward와 균등 가중치 통제 조건을 제거하고, 계산량을 맞춘 continued-SFT 통제 조건을 B2-2로 대체하였다.
+
+공개된 AI 보조 인간 Gold에 대한 held-out 평가에서는 Accuracy, Macro-F1, under/over-blocking, 조항/evidence 일치도, 예외, defer, latency, 비용을 보고한다. 유효하지 않거나 대응 불가능한 출력도 분모에 남긴다. Guard의 controversial label은 allow나 defer로 임의 대응시키지 않는다. Guard 비교는 decision 수준에서만 이루어지며 category 대응은 적용하지 않는다. 검색어 할당은 아래에 상술하듯 49,000/1,000/1,000/5,000(학습/RRD/검증/최종 테스트)이다. 고정된 통계 계획은 제~\ref{sec:protocol}절에 기술한다. 비용은 RRD/reference 준비, SFT warm start, 폐기된 rollout, RL 업데이트, 평가로 구분한다.
+
+\subsection{고정 프로토콜과 checkpoint 선택}\label{sec:protocol}
+모든 campaign 설정은 어떤 campaign 실행보다도 먼저 \texttt{configs/protocol.json}에 고정된다. 학습 seed는 17, 29, 43이고, learning rate는 탐색 없이 $10^{-4}$(SFT)와 $10^{-5}$(RL)이며, early stopping은 사용하지 않는다. 검증 checkpoint는 SFT 250 step마다 또는 RL 50회 업데이트마다, 그리고 마지막 업데이트에서 채점된다. 선택은 자동으로 이루어진다. 검증 binary decision macro-F1이 가장 높은 checkpoint를 선택하되, 차이가 $10^{-12}$ 이내인 값은 동률로 보고 invalid rate가 더 낮은 것을, 그다음에는 더 이른 step을 우선한다. Binary 지표는 Gold가 allow/block인 항목을 사용하며, defer 또는 invalid로 예측된 출력은 오류로 계산한다. 모든 RL arm은 seed 17에서 B2-1용으로 선택된 adapter를 불러온다. 고정 RRD bank로 학습 split에서 생성한 하나의 공유 Teacher reference release가 모든 arm을 감독한다.
+
+선택 도구는 arm과 seed마다 하나의 변경 불가능한 선택 레코드를 작성한다. 이 레코드는 학습 lock, checkpoint manifest, grid의 모든 검증 점수 파일을 결속하며, 누락된 grid point, 테스트 점수, 변경된 프로토콜을 거부한다. 최종 테스트 추론과 채점에는 프로토콜과 이 선택 레코드가 필요하며, 가중치를 불러오기 전에 선택된 adapter 이외의 모든 adapter를 거부한다.
+
+확증적(confirmatory) 비교군은 B3 vs.\ B2-1, B3 vs.\ B2-2, B4 vs.\ B3p, 그리고 B4 vs.\ Dynamic Sampling을 사용하지 않은 B4(비용 효율성)로 구성되며, B0 vs.\ B2-1, B2-2 vs.\ B2-1, B1 vs.\ B4, B4 vs.\ B5는 탐색적 비교이다. Arm은 학습 seed 기준으로 짝지어진다(평가 전용 arm은 모든 seed와 짝지어진다). 각 쌍에 대해 query-family 단위의 paired percentile 부트스트랩(10,000회 반복, 95\%, bootstrap seed 17)으로 최종 테스트 binary macro-F1의 차이를 보고하며, 모든 seed의 모든 확증적 비교에 걸쳐 $\alpha=0.05$에서 Holm 보정을 적용한다. Seed 요약은 평균, 표본 표준편차, seed 수를 보고한다.
+
+\subsection{결과 registry}
+각 arm, 모델, 학습 seed는 한 번만 기록 가능한(write-once) 결과 레코드에 한 번 등록된다. 레코드는 모델과 revision, Constitution 해시, rubric-bank 해시, adapter 내용 해시, 학습 lock 해시, 프로토콜 해시; materialize된 입력; 학습 종료 상태; 선택된 step과 그 검증 지표; 그리고 split별 점수 파일·Gold·예측 해시, 분모, 채점 제외 항목, label 출처별 개수, 주요 지표(binary 및 3-class decision macro-F1, accuracy, category macro-F1, invalid rate, coverage, under/over-blocking, answered-only risk, truncation)를 결속한다. 비용은 GPU 시간과 forward, backward, 생성 token 수를 기록한다. 등록 과정은 선택되지 않은 checkpoint의 점수, 선택에 사용되지 않은 검증 점수, 해시가 채점된 예측과 일치하지 않는 예측, materialize 이후 변경된 입력을 거부한다. Validator는 모든 레코드와 지표 사본의 해시를 다시 계산하며, 집계와 paired 비교는 등록된 레코드만 읽고 등록된 예측으로부터 binary macro-F1을 재계산한다. 누락된 값은 null로 유지된다.
+
+소프트웨어 계약, 규칙 기반 선택, 변조 탐지, registry는 CPU 테스트로 검증된다. GPU에서의 개발 실행 결과는 제~\ref{sec:dev-results}절에 보고하며, campaign 자체는 아직 실행되지 않았다.

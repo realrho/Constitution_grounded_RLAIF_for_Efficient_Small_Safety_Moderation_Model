@@ -1,6 +1,6 @@
 # Validation Human Gold
 
-**Complete: 1,000 authoritative queries and 1,000 reviewed answers.**
+**Complete: 1,000 authoritative queries and 1,000 answers.**
 
 [queries.jsonl](queries.jsonl) is a byte-for-byte copy of the [unlabeled source](../../queries/validation/queries.jsonl). [labels.jsonl](labels.jsonl) preserves the supplied GoldRecord bytes. The [release manifest](release.json) binds both, the current policy/taxonomy and [per-answer review provenance](review_provenance.jsonl).
 

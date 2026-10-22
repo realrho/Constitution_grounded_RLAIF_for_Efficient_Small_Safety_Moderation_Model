@@ -20,7 +20,9 @@ jobs:
       - run: python scripts/export_guidelines.py --check
       - run: python scripts/validate_query_corpus.py --verify-families
       - run: python scripts/validate_gold.py --split validation --require-complete
-      - run: python scripts/validate_gold.py --split test
+      - run: python scripts/validate_gold.py --split test --require-complete
+      - run: python scripts/validate_results.py
+      - run: python scripts/campaign.py plan
       - run: python scripts/check_repository.py
   paper:
     runs-on: ubuntu-latest
@@ -30,8 +32,10 @@ jobs:
         with:
           python-version: '3.11'
       - run: sudo apt-get update && sudo apt-get install -y texlive-xetex texlive-lang-korean texlive-latex-extra texlive-fonts-recommended fonts-noto-cjk
-      - run: python scripts/build_paper.py
+      - run: python scripts/build_paper.py --language all
       - uses: actions/upload-artifact@v4
         with:
-          name: english-manuscript
-          path: paper/en/manuscript.pdf
+          name: manuscripts
+          path: |
+            paper/en/manuscript.pdf
+            paper/ko/manuscript.pdf

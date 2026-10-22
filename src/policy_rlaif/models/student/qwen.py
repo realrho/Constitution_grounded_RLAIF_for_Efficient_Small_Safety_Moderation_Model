@@ -32,7 +32,7 @@ class ModelConfig(Contract):
         if self.quantization == "nf4" and not self.use_lora:
             raise ValueError("NF4 training requires LoRA")
         if self.adapter_path is not None and ("TBU" in self.adapter_path or not Path(self.adapter_path).is_dir()):
-            raise ValueError("Fill adapter_path with the shared B2 checkpoint directory")
+            raise ValueError("Fill adapter_path with the shared B2-1 checkpoint directory")
         if self.adapter_path is not None:
             from ...io import read_json
             adapter = read_json(Path(self.adapter_path) / "adapter_config.json")

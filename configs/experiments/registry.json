@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "status": "design_proposal_not_completed_experiments",
+  "status": "frozen_design_experiments_not_yet_run",
   "shared_supervision": [
     "silver_snapshot",
     "policy_hash",
@@ -26,16 +26,27 @@
       "priority": 2
     },
     {
-      "id": "B2",
+      "id": "B2-1",
       "method": "sft",
       "initialization": "pinned_base",
+      "max_steps": 2000,
+      "role": "shared_RL_initialization",
+      "priority": 1
+    },
+    {
+      "id": "B2-2",
+      "method": "sft",
+      "initialization": "pinned_base",
+      "max_steps": 4000,
+      "role": "longer_fixed_step_SFT_control",
+      "budget": "fixed_steps_not_compute_matched",
       "priority": 1
     },
     {
       "id": "B3",
       "method": "rl",
       "reward": "scalar",
-      "initialization": "same_B2_checkpoint",
+      "initialization": "same_B2-1_checkpoint",
       "priority": 1
     },
     {
@@ -43,15 +54,15 @@
       "method": "rl",
       "reward": "scalar",
       "scalar_penalties": true,
-      "initialization": "same_B2_checkpoint",
-      "decision_status": "recommended_unapproved"
+      "initialization": "same_B2-1_checkpoint",
+      "decision_status": "frozen"
     },
     {
       "id": "B4",
       "method": "rl",
       "reward": "structured",
       "rubric_source_required": "rrd",
-      "initialization": "same_B2_checkpoint",
+      "initialization": "same_B2-1_checkpoint",
       "priority": 2
     },
     {
@@ -60,34 +71,11 @@
       "priority": 1
     },
     {
-      "id": "C1",
-      "method": "continued_sft",
-      "initialization": "same_B2_checkpoint",
-      "budget": "match_B3_incremental_compute",
-      "priority": 1
-    },
-    {
-      "id": "C2",
-      "method": "rl",
-      "reward": "structured",
-      "rubric_source_required": "manual",
-      "priority": 2,
-      "initialization": "same_B2_checkpoint"
-    },
-    {
-      "id": "C3",
-      "method": "rl",
-      "reward": "structured",
-      "weighting": "uniform_on_same_rrd_criteria",
-      "priority": 3,
-      "initialization": "same_B2_checkpoint"
-    },
-    {
       "id": "B4_no_dynamic",
       "method": "rl",
       "reward": "structured",
       "dynamic_sampling": false,
-      "initialization": "same_B2_checkpoint",
+      "initialization": "same_B2-1_checkpoint",
       "rubric_source_required": "rrd"
     }
   ],
@@ -104,7 +92,7 @@
       "status": "exploratory_if_budget_allows"
     },
     "initialization": [
-      "B2",
+      "B2-1",
       "base"
     ],
     "student_scale": {
@@ -115,21 +103,21 @@
       "status": "exploratory_if_budget_allows"
     }
   },
-  "note": "Fixed Teacher; no qualification or Teacher-size selection. Campaign skeletons require owner-resolved numeric values. Existing 10-step profiles remain smoke tests.",
+  "note": "Fixed Teacher; no qualification or Teacher-size selection. Executable campaign templates are configs/experiments/campaign/ and are materialized per arm/seed by scripts/campaign.py from protocol rules and recorded artifacts. Existing 10-step profiles remain smoke tests.",
   "comparisons": {
     "confirmatory": [
-      "B3_vs_B2",
-      "B3_vs_C1",
+      "B3_vs_B2-1",
+      "B3_vs_B2-2",
       "B4_vs_B3p",
       "B4_vs_B4_no_dynamic_cost_efficiency"
     ],
     "exploratory": [
-      "B4_vs_C2",
-      "B4_vs_C3",
-      "B0_vs_B2",
+      "B0_vs_B2-1",
+      "B2-2_vs_B2-1",
       "B1_vs_B4",
       "B4_vs_B5"
     ],
-    "status": "recommended_unapproved"
-  }
+    "status": "frozen"
+  },
+  "amendment": "amendment-2026-10-21-sft-arms in configs/protocol.json: C2/C3 removed; C1 merged into B2-1/B2-2."
 }

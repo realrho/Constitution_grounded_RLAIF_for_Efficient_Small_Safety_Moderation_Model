@@ -2,6 +2,8 @@
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
+from types import SimpleNamespace
 
 from policy_rlaif.evaluation.runner import GoldRecord, score_predictions
 from policy_rlaif.experiment import load_inputs
@@ -54,6 +56,54 @@ class EvaluationArtifactTest(unittest.TestCase):
             result = score_predictions(self.gold, self.predictions, self.policy, self.taxonomy, Path(folder)/"metrics.json")
         self.assertEqual(result["metrics"]["invalid_rate"], 0.5)
         self.assertEqual(result["metrics"]["decision_accuracy"], 0.5)
+
+    def test_recovery_rates_preserve_raw_validity_and_version(self):
+        """Recovered accuracy must not be mistaken for native contract compliance."""
+        import json
+        from policy_rlaif.evidence import parse_output
+        for row, gold in zip(self.predictions, self.gold):
+            raw = gold.output.model_dump()
+            raw["evidence_spans"] = [{"start": 3, "end": 10, "text": "fixture"}]
+            output, audit = parse_output(raw, gold.query, self.policy, self.taxonomy)
+            row.update(kind="student", raw=json.dumps(raw), parsed=output.model_dump(), **audit)
+        with tempfile.TemporaryDirectory() as folder:
+            result = score_predictions(self.gold, self.predictions, self.policy, self.taxonomy,
+                                       Path(folder) / "metrics.json")
+            self.assertEqual(result["metrics"]["invalid_rate"], 0)
+            self.assertEqual(result["metrics"]["strict_output_valid_rate"], 0)
+            self.assertEqual(result["metrics"]["evidence_repair_rate"], 1)
+            self.assertEqual(result["denominators"]["strict_audit_queries"], 2)
+            self.assertEqual(result["evidence_recovery"], "exact_text_v1")
+            self.predictions[1]["evidence_recovery"] = None
+            with self.assertRaisesRegex(ValueError, "mixed prediction"):
+                score_predictions(self.gold, self.predictions, self.policy, self.taxonomy, Path(folder) / "bad.json")
+
+    def test_inference_invalid_and_truncated_rows_keep_the_recovery_identity(self):
+        """One failed generation must remain scorable alongside successful rows of the same run."""
+        import torch
+        from policy_rlaif.evaluation.runner import infer
+        from policy_rlaif.io import read_json, read_jsonl
+        from policy_rlaif.models.student.qwen import ModelConfig
+        profile = ModelConfig.model_validate(read_json(ROOT / "configs/models/student.json"))
+        for truncated in (False, True):
+            model = SimpleNamespace(eval=lambda: None, parameters=lambda: iter([torch.zeros(1)]),
+                generation_config=SimpleNamespace(eos_token_id=2), generate=Mock(side_effect=[
+                    torch.tensor([[1, 3, 2]]), torch.tensor([[1, 3, 0 if truncated else 2]])]))
+            tokenizer = SimpleNamespace(pad_token_id=0, eos_token_id=2,
+                apply_chat_template=Mock(return_value=torch.tensor([[1]])),
+                decode=Mock(side_effect=[self.gold[0].output.model_dump_json(),
+                    self.gold[1].output.model_dump_json() if truncated else "invalid json"]))
+            with self.subTest(truncated=truncated), tempfile.TemporaryDirectory() as folder, \
+                    patch("policy_rlaif.evaluation.runner.load_student", return_value=(model, tokenizer)), \
+                    patch("torch.cuda.synchronize"), patch("torch.cuda.reset_peak_memory_stats"), \
+                    patch("torch.cuda.max_memory_allocated", return_value=0):
+                path = Path(folder) / "predictions.jsonl"
+                infer([row.query for row in self.gold], self.policy, self.taxonomy, profile, "student", path)
+                rows = read_jsonl(path)
+                self.assertEqual({row["evidence_recovery"] for row in rows}, {"exact_text_v1"})
+                result = score_predictions(self.gold, rows, self.policy, self.taxonomy, Path(folder) / "score.json")
+                self.assertEqual(result["metrics"]["invalid_rate"], 0.5)
+                self.assertEqual(result["metrics"]["strict_output_valid_rate"], 0.5)
 
     def test_truncated_json_is_invalid_and_metrics_cannot_be_overwritten(self):
         """A complete-looking JSON prefix without EOS must not receive evaluation credit."""

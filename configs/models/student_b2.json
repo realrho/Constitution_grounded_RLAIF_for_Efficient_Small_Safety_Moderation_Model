@@ -5,6 +5,6 @@
   "dtype": "bfloat16",
   "quantization": "nf4",
   "use_lora": true,
-  "adapter_path": "TBU",
+  "adapter_path": null,
   "device": "cuda:0"
 }

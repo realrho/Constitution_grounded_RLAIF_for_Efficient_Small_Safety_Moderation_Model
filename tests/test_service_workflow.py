@@ -91,6 +91,25 @@ class ServiceWorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "identity file"):
             configured.verify_teacher_server()
 
+    def test_failed_construction_keeps_exclusions_and_costs(self):
+        """Invalid references cannot create a bank, but their raw evidence and costs survive."""
+        from policy_rlaif.io import read_json, read_jsonl
+        with tempfile.TemporaryDirectory() as folder, patch("policy_rlaif.models.service.build_opener") as opener:
+            opener.return_value.open.return_value = self.response("{}")
+            root = Path(folder)
+            teacher = JSONModelService(self.config, root / "cache")
+            student = JSONModelService(self.config, root / "cache")
+            with self.assertRaisesRegex(ValueError, "fewer than two"):
+                prepare_construction(self.queries, self.policy, self.taxonomy,
+                                     teacher, student, 2, 17, root / "failed.json")
+            report = read_json(root / "failed.exclusions.json")
+            self.assertEqual((report["requested"], report["accepted"]), (2, 0))
+            self.assertEqual(len(report["excluded"]), 2)
+            self.assertEqual(len(read_jsonl(root / "failed.calls.jsonl")), 2)
+            self.assertEqual(read_json(root / "failed.prepare/teacher-000000.json")["raw"], "{}")
+            self.assertFalse((root / "failed.json").exists())
+            self.assertFalse(student.calls)
+
 
     def test_transport_failure_does_not_drain_the_remaining_dataset(self):
         """Only bounded in-flight work can remain when an earlier request fails."""

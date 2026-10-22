@@ -1,14 +1,14 @@
 # English Search v2
 
-This release adapts 56,000 English inputs from public safety datasets into forms closer to video search: **70% short searches (1–4 words), 20% longer search phrases (5–8), and 10% original requests/questions** within every split and final candidate stratum. These are designed allocations, not measured platform-search frequencies.
+This release adapts 56,000 English inputs from public safety datasets into forms closer to video search: **70% short searches (1–4 words), 20% longer search phrases (5–8), and 10% original requests/questions** within every split and final candidate stratum (test differs by one item; see below). These are designed allocations, not measured platform-search frequencies.
 
 | Role | Short search | Longer phrase | Original request | Total |
 |---|---:|---:|---:|---:|
 | train | 34,300 | 9,800 | 4,900 | 49,000 |
 | validation | 700 | 200 | 100 | 1,000 |
 | rubric | 700 | 200 | 100 | 1,000 |
-| test candidates | 3,500 | 1,000 | 500 | 5,000 |
-| Total | 39,200 | 11,200 | 5,600 | 56,000 |
+| test candidates | 3,501 | 1,000 | 499 | 5,000 |
+| Total | 39,201 | 11,200 | 5,599 | 56,000 |
 
 Original requests retain their text, including some requests shorter than nine words, so style proportions differ from pure word-count bins. Words are whitespace-separated; a hyphenated form such as `non-functional` counts as one. [summary.json](summary.json) records actual lengths, transformation counts and hashes. Naturalness and meaning preservation have not received exhaustive human review. The later AI-assisted human annotation import supplies 1,000 validation answers and 4,999 test answers, with test completion blocked by one source-query omission; see [annotation status](../../annotation.md). Teacher references, a measured RRD bank and training/evaluation results remain unavailable; local linguistic parsing is not Teacher/Student inference.
 
@@ -21,7 +21,7 @@ Original requests retain their text, including some requests shorter than nine w
 | Shared development | [validation](../../queries/validation/queries.jsonl) | [validation text](../../queries/validation/queries.txt) |
 | Final candidates | [test](../../queries/test/queries.jsonl) | [test text](../../queries/test/queries.txt) |
 
-JSONL is authoritative. TXT escapes line separators to show one query per line. Source labels and strata are not model input. Validation is included as unlabeled development inputs; reviewed Gold lives separately, with validation complete and test alignment blocked.
+JSONL is authoritative. TXT escapes line separators to show one query per line. Source labels and strata are not model input. Validation is included as unlabeled development inputs; Gold lives separately in `data/golden/`, with validation (1,000) and test (5,000) complete.
 
 | Source | Train | Rubric | Validation | Test candidates | Selection purpose |
 |---|---:|---:|---:|---:|---|
@@ -33,7 +33,7 @@ JSONL is authoritative. TXT escapes line separators to show one query per line. 
 
 Source rows retain a one-to-one mapping to the parent release; 1,000 complete training families are now assigned to validation. [sources.lock.json](sources.lock.json) fixes source commits/URLs/hashes; [LICENSES.md](LICENSES.md) preserves authors, links, licenses and modification notices. Aegis/OR-Bench/XSTest use CC-BY-4.0; ToxicChat/PKU use CC-BY-NC-4.0. Repository code terms cannot replace these conditions.
 
-Final candidate strata are 3,000 approve, 1,000 violation and 1,000 challenge, each with the 70/20/10 mix. Challenge is neither an additional split nor a decision label. The upstream safe/unsafe totals, 3,887/1,113, are **not** allow/block counts for transformed queries. Train/rubric derive from upstream train/80k inputs; test derives from Aegis test/validation, ToxicChat test, OR-Bench hard and XSTest.
+Final candidate strata are 3,000 approve, 1,000 violation and 1,000 challenge, each with the 70/20/10 mix, except that violation is 701/200/99 after amendment `test-query-replacement-2026-10-21` replaced one packet-deleted original request with a short search from the same family (recorded in [summary.json](summary.json)). Challenge is neither an additional split nor a decision label. The upstream safe/unsafe totals, 3,887/1,113, are **not** allow/block counts for transformed queries. Train/rubric derive from upstream train/80k inputs; test derives from Aegis test/validation, ToxicChat test, OR-Bench hard and XSTest.
 
 ## Transformation and isolation
 
@@ -52,7 +52,7 @@ The parent release used langid 1.1.6 across its full language list with English 
 
 [validation_selection.json](validation_selection.json) records the baseline and every selected ID. The deterministic selector permits only complete singleton families whose family ID, original ID/text hash, source record and known source-family hint are unique across all 56,000 inputs. It additionally excludes any candidate with a token-set Jaccard neighbor of at least 0.8 anywhere in that pool. Source quotas are Aegis 300, PKU 460, ToxicChat 40 and OR-Bench 200, with 70/20/10 styles within each source. SHA-256 ordering and round-robin upstream label/category buckets give reproducible coverage; upstream labels are sampling metadata, never approved answers. Provenance retains `stratum=training` to identify the original allocation, while `split=validation` is the executable role.
 
-All recorded family/lineage keys and exact/token-order contents are isolated across splits. These checks cannot discover every unrecorded paraphrase, translation or shared intent. Human semantic-family, coverage and naturalness review remains pending. Rebuild this allocation alone with `python scripts/build_validation_split.py`; it requires the pinned baseline Git history and no parser/network. Gold manifests bind this allocation and must be reviewed if inputs change.
+All recorded family/lineage keys and exact/token-order contents are isolated across splits. These checks cannot discover every unrecorded paraphrase, translation or shared intent. Semantic-family, coverage and naturalness properties beyond these recorded checks are not claimed. Rebuild this allocation with `python scripts/build_validation_split.py`; it uses pinned baseline Git history and the unlabeled [test amendment](test_query_amendment.json), with no parser/network. The amendment is applied after validation selection and cannot change the selected validation IDs or upstream lineage. Gold manifests bind this allocation; any input change fails their hash checks and requires a new versioned release.
 
 ## Meaning and labels
 
@@ -74,7 +74,7 @@ Join [train](train.provenance.jsonl), [rubric](rubric.provenance.jsonl), [valida
 | `source_language_detector` | English score on the parent text, not the shortened query |
 | `review_status`, `constitution_decision` | Original corpus-preparation status, preserved as pending/null; subsequent reviewed answers live in `data/golden/` |
 
-Transformed inputs use `is_synthetic=true` even when the source was human-authored. Unchanged originals retain their source status. `is_fixture=false` identifies a research candidate, not completed review. Example fixtures do not count toward the release.
+Transformed inputs use `is_synthetic=true` even when the source was human-authored. Unchanged originals retain their source status. `is_fixture=false` identifies a research candidate, not a labeled answer. Example fixtures do not count toward the release.
 
 ## Reproduction
 

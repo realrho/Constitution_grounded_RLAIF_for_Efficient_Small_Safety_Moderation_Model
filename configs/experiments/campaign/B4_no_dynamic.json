@@ -1,10 +1,24 @@
 {
-  "schema_version": "campaign-skeleton-v1",
-  "status": "recommended_unapproved_not_executable",
+  "schema_version": "campaign-v2",
+  "status": "frozen_executable",
   "arm": "B4_no_dynamic",
-  "training_seeds": "TBU",
-  "shared_teacher_reference_hash": "TBU",
-  "shared_b2_checkpoint": "TBU",
+  "protocol": "configs/protocol.json",
+  "training_seeds": [
+    17,
+    29,
+    43
+  ],
+  "shared_teacher_reference_hash": "rule:protocol.shared_teacher_reference_hash",
+  "shared_b2_checkpoint": "rule:protocol.shared_b2_checkpoint",
+  "model_profile": "configs/models/student_b2.json",
+  "reward_bank": "rrd",
+  "evaluation_interval_steps": 50,
+  "runtime_fields": {
+    "seed": "one value from training_seeds per run",
+    "adapter_path": "selected_checkpoint of results/selection/B2-1/seed-17/selection_record.json",
+    "checkpoint_retention_interval": "fixed to evaluation_interval_steps; intermediate checkpoints off this grid are hashed into checkpoint_pruning.jsonl and removed, the latest checkpoint is always kept"
+  },
+  "materialize": "python scripts/campaign.py materialize --arm B4_no_dynamic --seed <seed> --references-manifest data/references/<reference_version>/reference_manifest.json --rubrics artifacts/rrd/<rrd_version>/rubric_bank.json --out outputs/campaign/B4_no_dynamic/seed-<seed>/inputs",
   "experiment": {
     "name": "B4_no_dynamic",
     "backend": "torch",
@@ -18,14 +32,16 @@
     "group_size": 4,
     "target_groups": 4,
     "max_attempted_groups": 16,
-    "max_steps": "TBU",
+    "max_steps": 300,
     "max_prompt_length": 16384,
     "max_completion_length": 512,
-    "learning_rate": "TBU",
-    "max_budget_tokens": "TBU",
+    "learning_rate": 1e-05,
+    "max_budget_tokens": null,
     "cap_policy": "fill_uniform",
     "informative_rule": "variance",
     "informative_threshold": 1e-08,
-    "scalar_penalties": false
+    "scalar_penalties": false,
+    "seed": 17,
+    "checkpoint_retention_interval": 50
   }
 }

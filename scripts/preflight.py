@@ -26,18 +26,16 @@ def inspect_settings(root: Path, stage: str, *, purpose: str = "smoke", environm
     """
     issues = []
     environment = json.loads((environment_path or root / "configs/environment.json").read_text(encoding="utf-8"))
-    required = ["ssh_host", "ssh_user", "remote_repository", "python_executable", "gpu_type", "gpu_count", "policy_review"]
-    required += ["rubric_queries", "other_split_queries"] if stage == "construction" else ["train_queries"]
-    for key in required:
-        value = environment.get(key)
-        if value is None or str(value).strip() in {"", "TBU"}:
-            issues.append(f"configs/environment.json:{key} = TBU")
-    paths = ["policy_review"]
-    paths += ["rubric_queries", "other_split_queries"] if stage == "construction" else ["train_queries"]
+    # Host/user/interpreter are runtime RunPod MCP values and are deliberately not stored.
+    paths = ["rubric_queries", "other_split_queries"] if stage == "construction" else ["train_queries"]
+    for key in ["gpu_type", "gpu_count", *paths]:
+        if unresolved(environment.get(key)):
+            issues.append(f"configs/environment.json:{key} is unset")
     for key in paths:
         value = environment.get(key)
-        if value and value != "TBU" and not (root / value).is_file():
-            issues.append(f"configs/environment.json:{key}: file does not exist: {value}")
+        for item in value if isinstance(value, list) else [value]:
+            if isinstance(item, str) and not unresolved(item) and not (root / item).is_file():
+                issues.append(f"configs/environment.json:{key}: file does not exist: {item}")
     profiles = (["teacher_service", "student_service"] if stage == "construction"
                 else ["student" if stage == "sft" else "student_b2"])
     for name in profiles:
@@ -58,7 +56,7 @@ def inspect_settings(root: Path, stage: str, *, purpose: str = "smoke", environm
             raise ValueError("constitution manifest must stay inside the repository")
         validate_bundle(constitution_manifest.parent, require_approved=True)
     except (ValueError, OSError) as error:
-        issues.append(f"policy bundle: {error}")
+        issues.append(f"constitution bundle: {error}")
     try:
         if purpose == "campaign":
             # The eventual checkpoint is selected during development, after training.

@@ -10,15 +10,15 @@ from .schemas import EvaluationResult, ExperimentConfig, PolicySnapshot, Query, 
 def export_results(result_path: Path, manifest_path: Path, output: Path) -> None:
     """Validate measured result/provenance and emit table, figure, and hash trace; reject fixtures.
 
-    This gate verifies artifact identity and provenance flags, not scientific truth. Human review
-    of evaluation labels, code, and the run remains necessary before interpreting any result.
+    This gate verifies artifact identity and provenance flags, not scientific truth. Gold labels
+    are the released Human Gold (including disclosed AI-assisted, human-reviewed answers).
     """
     result = EvaluationResult.model_validate(read_json(result_path))
     manifest = RunManifest.model_validate(read_json(manifest_path))
     for artifact in (result, manifest):
         if artifact.is_fixture or artifact.is_mock or not artifact.measured:
             raise ValueError("paper export refuses fixture, mock, or unmeasured artifacts")
-    if result.label_source not in {"human_gold", "human_challenge"}:
+    if result.label_source not in {"human_gold", "human_challenge", "ai_assisted_human_reviewed"}:
         raise ValueError("paper export requires independently annotated evaluation labels")
     if (result.run_id, result.config_hash, result.dataset_hash) != (manifest.run_id, manifest.config_hash, manifest.dataset_hash):
         raise ValueError("result/manifest identity mismatch")

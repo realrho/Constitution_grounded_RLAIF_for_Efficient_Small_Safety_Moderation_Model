@@ -13,6 +13,7 @@ from ..models.student.qwen import ModelConfig, load_student
 from ..models.teacher import student_prompt
 from ..constitution import FullPolicyRetriever, TextContextRenderer
 from ..schemas import Contract, ModerationOutput, Query, digest, validate_output
+from ..evidence import EVIDENCE_RECOVERY_VERSION
 from . import evaluate_outputs, macro_f1, binary_decision_f1, map_public_label
 
 
@@ -120,6 +121,9 @@ def infer_teacher_service(queries: list[Query], policy, taxonomy, service, out: 
             "cache_hit": all(c.get("cache_hit", False) for c in calls),
             "request_hash": call.get("request_hash"), "prompt_sha256": call.get("prompt_sha256"),
             "output_sha256": call.get("output_sha256"), "inference_source": "model_service_" + service.config.second_pass_mode,
+            "evidence_recovery": EVIDENCE_RECOVERY_VERSION,
+            "strict_valid_first_pass": bool(result["attempts"]) and result["attempts"][0].error is None
+                                       and result["attempts"][0].strict_error is None,
             "seed": 17, "evaluation_role": "development" if query.split == "validation" else "final",
             "independent_final_evaluation": query.split != "validation"}
         return row, calls
@@ -204,12 +208,14 @@ def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str
         eos_ids = eos_ids if isinstance(eos_ids, list) else [eos_ids]
         truncated = len(completion) == 0 or int(completion[-1]) not in eos_ids
         raw = tokenizer.decode(completion, skip_special_tokens=True)
-        parsed, error = None, None
+        parsed, error, audit = None, None, {}
         try:
             if truncated:
                 raise ValueError("generation reached its cap without EOS")
             if kind in {"student", "teacher"}:
-                parsed = validate_output(raw, query, policy, taxonomy).model_dump()
+                from ..evidence import parse_output as parse_moderation
+                output, audit = parse_moderation(raw, query, policy, taxonomy)
+                parsed = output.model_dump()
             elif kind == "qwen_guard":
                 from ..models.guards.qwen_guard import parse_output
                 parsed = parse_output(raw)
@@ -225,18 +231,32 @@ def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str
                      "rubric_hash": bank.content_hash if bank is not None else None,
                      "rubric_source": bank.rubric_source if bank is not None else None,
                      "kind": kind, "raw": raw, "parsed": parsed, "error": error, "is_mock": False,
+                     # Failed/truncated outputs still belong to the same declared inference method.
+                     "evidence_recovery": EVIDENCE_RECOVERY_VERSION if kind == "student" else None,
+                     "strict_error": audit.get("strict_error"),
+                     "evidence_repairs": audit.get("evidence_repairs", []),
                      "truncated": truncated,
                      "input_tokens": int(inputs["input_ids"].shape[1]), "output_tokens": len(completion),
                      "latency_seconds": elapsed, "peak_cuda_bytes": torch.cuda.max_memory_allocated(device)})
 
 
-def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, taxonomy, out: Path, *, strata: dict[str, str] | None = None) -> dict:
+def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, taxonomy, out: Path, *,
+                      strata: dict[str, str] | None = None, excluded_query_ids: list[str] | None = None) -> dict:
     """Score exactly aligned predictions; preserve invalid/unmappable cases in denominators.
 
-    Guard comparison is decision-only; policy category mapping is not inferred from
-    a label name. Full structured metrics apply only to Student outputs. Human-gold
-    declarations are provenance to audit, not proof that annotation actually happened.
+    Guard comparison is decision-only; constitution category mapping is not inferred from
+    a label name. Full structured metrics apply only to Student outputs. Gold provenance
+    declarations are recorded with every metric file. excluded_query_ids are the
+    release's rule-bound scoring exclusions: their predictions are dropped, never scored,
+    and listed in the result; they cannot overlap Gold answers.
     """
+    excluded = sorted(set(excluded_query_ids or []))
+    if set(excluded) & {record.query.query_id for record in gold}:
+        raise ValueError("scoring exclusions cannot remove answered Gold queries")
+    dropped = sorted(row["query_id"] for row in predictions if row["query_id"] in set(excluded))
+    predictions = [row for row in predictions if row["query_id"] not in set(excluded)]
+    if strata is not None:
+        strata = {key: value for key, value in strata.items() if key not in set(excluded)}
     if not gold or len(gold) != len(predictions):
         raise ValueError("nonempty gold and predictions must have equal lengths")
     if out.exists():
@@ -249,7 +269,8 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
         raise ValueError("evaluate one evaluation split at a time")
     identities = {(row["model"], row["revision"], row["profile_hash"], row["kind"], row.get("rubric_hash"),
                    row.get("adapter_hash"), row.get("training_lock_hash"), row.get("served_precision"),
-                   row.get("quantization"), row.get("kv_cache_dtype"), row.get("vllm_version")) for row in predictions}
+                   row.get("quantization"), row.get("kv_cache_dtype"), row.get("vllm_version"),
+                   row.get("evidence_recovery")) for row in predictions}
     if len(identities) != 1:
         raise ValueError("mixed prediction identities")
     if strata is not None and (set(strata) != set(indexed) or any(not isinstance(v, str) or not v for v in strata.values())):
@@ -311,6 +332,30 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
         if valid_pairs else None)
     denominators.update(second_pass=len(second_pass), second_pass_both_valid=len(valid_pairs))
     metrics["truncation_rate"] = sum(bool(row.get("truncated")) for row in ordered) / len(gold)
+    # Keep unrepaired contract success visible; recovery must not masquerade as native validity.
+    strict_first, strict_final, repaired = [], [], []
+    if ordered[0]["kind"] in {"student", "teacher"}:
+        for record, row in zip(gold, ordered):
+            raw_outputs = row.get("raw_outputs", [row.get("raw")])
+            if not raw_outputs or any(raw is None for raw in raw_outputs):
+                continue  # Legacy fixtures may lack raw text; never infer a strict success.
+            valid = []
+            for raw in raw_outputs:
+                try:
+                    validate_output(raw, record.query, policy, taxonomy)
+                    valid.append(True)
+                except ValueError:
+                    valid.append(False)
+            attempts = row.get("attempts") or []
+            first_finished = not (attempts[0].get("error") if attempts else row.get("truncated"))
+            strict_first.append(valid[0] and first_finished)
+            strict_final.append(all(valid) and not row.get("error") and not row.get("truncated"))
+            repaired.append(bool(row.get("evidence_repairs")) or
+                            any(attempt.get("evidence_repairs") for attempt in attempts))
+    denominators["strict_audit_queries"] = len(strict_first)
+    metrics.update(strict_first_pass_valid_rate=sum(strict_first) / len(strict_first) if strict_first else None,
+                   strict_output_valid_rate=sum(strict_final) / len(strict_final) if strict_final else None,
+                   evidence_repair_rate=sum(repaired) / len(repaired) if repaired else None)
     strata_results = {}
     if strata is not None:
         for label in sorted(set(strata.values())):
@@ -339,8 +384,11 @@ def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, t
               "model": ordered[0]["model"], "revision": ordered[0]["revision"], "kind": ordered[0]["kind"],
               **{key: ordered[0].get(key) for key in ("served_precision", "quantization", "kv_cache_dtype", "vllm_version")},
               "profile_hash": ordered[0]["profile_hash"], "rubric_hash": ordered[0].get("rubric_hash"),
+              "evidence_recovery": ordered[0].get("evidence_recovery"),
               "adapter_hash": ordered[0].get("adapter_hash"), "training_lock_hash": ordered[0].get("training_lock_hash"),
               "policy_hash": policy.content_hash, "gold_hash": digest([r.model_dump() for r in gold]),
-              "predictions_hash": digest(predictions), "split": gold[0].query.split}
+              "predictions_hash": digest(predictions), "split": gold[0].query.split,
+              "scoring_exclusions": {"query_ids": excluded, "dropped_prediction_ids": dropped,
+                                     "scored_n": len(gold)}}
     write_json(out, result)
     return result

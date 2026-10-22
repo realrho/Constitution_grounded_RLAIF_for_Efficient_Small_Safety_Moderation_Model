@@ -8,6 +8,7 @@ import subprocess
 
 from policy_rlaif.validation_split import eligible_singletons, select_validation
 from policy_rlaif.search_queries import word_count
+from policy_rlaif.schemas import digest
 from build_query_corpus import write_rows, write_json, write_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,32 @@ def records(path: str) -> list[dict]:
     return [json.loads(line) for line in original(path).decode().split("\n") if line.strip()]
 
 
+def amend_test(rows: list[tuple[dict, dict]], amendment: dict) -> list[tuple[dict, dict]]:
+    """Apply the supplied one-query amendment to the immutable allocation.
+
+    Args: rows: Original test query/provenance pairs; amendment: Versioned unlabeled record.
+    Returns: A new pair list with the same order, size, family and upstream lineage.
+    Raises: ValueError if the original query hash or protected lineage does not match.
+    """
+    replaced = amendment["metadata"]["replaced"]
+    if len(replaced) != 1:
+        raise ValueError("test amendment must replace exactly one recorded query")
+    old_id, new_id = next(iter(replaced.items()))
+    positions = [i for i, (q, _) in enumerate(rows) if q["query_id"] == old_id]
+    if len(positions) != 1:
+        raise ValueError("test amendment source query is absent or duplicated")
+    index = positions[0]
+    previous, origin = rows[index]
+    query, provenance = amendment["query"], amendment["provenance"]
+    protected = set(origin) - {"query_id", "text_sha256", "query_style", "word_count",
+                               "transformation", "text_changed", "meaning_equivalence"}
+    if (digest(previous) != amendment["previous_query_hash"] or query["query_id"] != new_id
+            or query["family_id"] != previous["family_id"] or query["split"] != "test"
+            or any(provenance.get(key) != origin[key] for key in protected)):
+        raise ValueError("test amendment changes unapproved source identity or lineage")
+    return [*rows[:index], (query, provenance), *rows[index + 1:]]
+
+
 def main() -> None:
     """Publish an exact 49k/1k/1k/5k allocation; never generate or modify Gold answers."""
     manifest = json.loads(original("data/manifest.json"))
@@ -38,6 +65,8 @@ def main() -> None:
     pairs["validation"] = [({**q, "split": "validation"}, {**p, "split": "validation"})
                             for q, p in pairs["train"] if q["query_id"] in selected]
     pairs["train"] = [(q, p) for q, p in pairs["train"] if q["query_id"] not in selected]
+    amendment = json.loads((RELEASE / "test_query_amendment.json").read_text(encoding="utf-8"))
+    pairs["test"] = amend_test(pairs["test"], amendment)
     paths = {"train": "rl", "rubric": "rrd", "validation": "validation", "test": "test"}
     entries = {e["split"]: e for e in manifest["splits"]}
     entries["validation"] = {**entries["train"], "split": "validation",
@@ -45,14 +74,8 @@ def main() -> None:
     for split, rows in pairs.items():
         queries, provenance = map(list, zip(*rows))
         path = ROOT / f"data/queries/{paths[split]}/queries.jsonl"
-        if split == "test":
-            # Preserve every original byte, ID, family and candidate stratum in final test.
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(original(entries[split]["path"]))
-            path.with_suffix(".txt").write_bytes(original(entries[split]["path"].replace(".jsonl", ".txt")))
-        else:
-            write_rows(path, queries)
-            write_text(path.with_suffix(".txt"), "\n".join(re.sub(r"[\r\n\x85\u2028\u2029]", lambda m: "\\u%04x" % ord(m[0]), q["text"]) for q in queries) + "\n")
+        write_rows(path, queries)
+        write_text(path.with_suffix(".txt"), "\n".join(re.sub(r"[\r\n\x85\u2028\u2029]", lambda m: "\\u%04x" % ord(m[0]), q["text"]) for q in queries) + "\n")
         write_rows(RELEASE / f"{split}.provenance.jsonl", provenance)
         report = {**summary["splits"].get(split, summary["splits"]["train"]),
             "count": len(rows), "path": path.relative_to(ROOT).as_posix(),
@@ -66,6 +89,8 @@ def main() -> None:
             report[name] = dict(Counter(p[field] for p in provenance))
         report["style_by_stratum"] = {s: dict(Counter(p["query_style"] for p in provenance if p["stratum"] == s)) for s in report["by_stratum"]}
         summary["splits"][split] = report
+        if split == "test":
+            report["amendment"] = amendment["metadata"]
         entries[split].update(path=report["path"], target_count=len(rows), record_count=len(rows), sha256=report["sha256"],
                              strata=report["by_stratum"], formats=report["by_style"],
                              collection_method="scripts/build_query_corpus.py + scripts/build_validation_split.py")

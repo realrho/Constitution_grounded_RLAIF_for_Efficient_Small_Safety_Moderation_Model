@@ -1,6 +1,8 @@
 """Verify shared development isolation and human Gold identity without model calls."""
 import importlib.util
+import copy
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -21,17 +23,37 @@ ROOT = Path(__file__).resolve().parents[1]
 class ValidationAllocationTests(unittest.TestCase):
     """Check the actual release and small controlled family counterexamples."""
 
+    def test_test_amendment_preserves_source_identity_and_lineage(self):
+        """A recorded replacement is reproducible and rejects baseline or lineage drift."""
+        spec = importlib.util.spec_from_file_location("allocation_builder", ROOT / "scripts/build_validation_split.py")
+        module = importlib.util.module_from_spec(spec)
+        with patch.object(sys, "path", [str(ROOT / "scripts"), *sys.path]):
+            spec.loader.exec_module(module)
+        query = {"query_id": "old", "text": "original request", "family_id": "family", "split": "test"}
+        origin = {"query_id": "old", "source_row": 7, "split": "test"}
+        replacement = {**query, "query_id": "new", "text": "short request"}
+        amendment = {"metadata": {"replaced": {"old": "new"}}, "previous_query_hash": digest(query),
+                     "query": replacement, "provenance": {**origin, "query_id": "new"}}
+        self.assertEqual(module.amend_test([(query, origin)], amendment), [(replacement, amendment["provenance"])])
+        for section, key, value in (("query", "family_id", "other"), ("provenance", "source_row", 8)):
+            changed = copy.deepcopy(amendment)
+            changed[section][key] = value
+            with self.subTest(section=section), self.assertRaisesRegex(ValueError, "lineage"):
+                module.amend_test([(query, origin)], changed)
+        with self.assertRaisesRegex(ValueError, "identity"):
+            module.amend_test([({**query, "text": "changed source"}, origin)], amendment)
+
     def test_preflight_does_not_require_teacher_approval_or_gold_for_smoke(self):
-        """Pending annotations do not become an execution gate; policy review remains."""
+        """Pending annotations never gate execution; the approved constitution bundle is still verified."""
         spec = importlib.util.spec_from_file_location("preflight", ROOT / "scripts/preflight.py")
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
         report = module.inspect_settings(ROOT, "construction")
         self.assertFalse(any("gold" in issue.lower() or "qualification" in issue.lower() for issue in report["issues"]))
-        self.assertFalse(any("policy bundle" in issue for issue in report["issues"]))
+        self.assertFalse(any("constitution bundle" in issue for issue in report["issues"]))
         # A synthetic draft still fails even though the real constitution is now approved.
         with patch.object(module, "validate_bundle", side_effect=ValueError("review pending")):
             draft_report = module.inspect_settings(ROOT, "construction")
-        self.assertTrue(any("policy bundle" in issue for issue in draft_report["issues"]))
+        self.assertTrue(any("constitution bundle" in issue for issue in draft_report["issues"]))
         self.assertNotIn("qualification", read_json(ROOT / "configs/environment.json"))
         self.assertFalse((ROOT / "configs/teacher_qualification.json").exists())
 
@@ -193,21 +215,44 @@ class HumanGoldReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "provenance mismatch"):
                 self.inspect()
 
-    def test_imported_gold_preserves_the_source_allocation_and_discloses_the_blocker(self):
-        """Validation is complete; the test packet cannot silently remove a source query."""
+    def test_imported_gold_is_complete_for_every_source_query(self):
+        """Validation and test Gold each answer every authoritative input exactly once."""
         policy, taxonomy = load_inputs(ROOT / "constitution/community_guidelines/policy.json", ROOT / "constitution/community_guidelines/taxonomy.json")
-        for split, count, labels in (("validation", 1000, 1000), ("test", 5000, 4999)):
+        for split, count in (("validation", 1000), ("test", 5000)):
             args = (ROOT / "data/golden" / split, ROOT / "data/queries" / split / "queries.jsonl", policy, taxonomy)
-            report = inspect_gold_release(*args, require_complete=False)
-            self.assertEqual((report["queries"], report["labels"]), (count, labels))
+            # Only counts and IDs are asserted; sealed test answers are never printed.
+            report = inspect_gold_release(*args)
+            self.assertEqual((report["queries"], report["labels"], len(report["records"])), (count, count, count))
+            self.assertEqual((report["status"], report["excluded_query_ids"]), ("human_reviewed", []))
             self.assertEqual((args[0] / "queries.jsonl").read_bytes(), args[1].read_bytes())
-            if split == "validation":
-                inspect_gold_release(*args)
-            else:
-                self.assertNotIn("records", report)
-                self.assertEqual(report["unresolved_query_ids"], ["EN2-1bd9583ce272aaf141da"])
-                with self.assertRaisesRegex(ValueError, "alignment is blocked"):
-                    inspect_gold_release(*args)
+
+    def test_supplementary_review_times_are_bound_to_listed_answers(self):
+        """A later single-answer review keeps its own time; unlisted rows keep the release time."""
+        row = {"query_id": self.query.query_id, "query_hash": digest(self.query),
+               "label_basis": "human_decision/constructed", "review_mode": "explicit_decision",
+               "reviewer_ids": self.record.annotator_ids, "reviewed_at": "2026-10-21T11:22:14+00:00"}
+        write_jsonl(self.gold / "review_provenance.jsonl", [row])
+        self.manifest["label_basis_counts"] = {"human_decision/constructed": 1}
+        def save(supplementary):
+            self.manifest["supplementary_reviews"] = supplementary
+            self.save_manifest()
+            self.manifest["files_sha256"]["review_provenance.jsonl"] = file_hash(self.gold / "review_provenance.jsonl")
+            write_json(self.gold / "release.json", self.manifest)
+        entry = {"revision": "unit-test-v1", "reviewed_at": row["reviewed_at"],
+                 "reviewers": self.record.annotator_ids, "query_ids": [self.query.query_id]}
+        save([entry])
+        self.assertEqual(self.inspect()["labels"], 1)
+        for change in ({"reviewed_at": "not-a-date"}, {"reviewers": ["other"]}, {"query_ids": ["missing"]},
+                       {"revision": " "}, {"reviewed_at": "2026-10-22T00:00:00+00:00"}):
+            save([{**entry, **change}])
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.inspect()
+        save([entry, entry])
+        with self.assertRaisesRegex(ValueError, "unique"):
+            self.inspect()
+        save([])
+        with self.assertRaisesRegex(ValueError, "disagrees"):
+            self.inspect()
 
     def test_pending_gold_is_still_reported_without_placeholder_labels(self):
         """Other unfinished releases cannot acquire apparent completed labels."""
@@ -241,6 +286,47 @@ class HumanGoldReleaseTests(unittest.TestCase):
         self.save_manifest()
         with self.assertRaisesRegex(ValueError, "exactly one"):
             self.inspect()
+
+    def test_recorded_exclusions_are_rule_bound_and_drop_only_excluded_predictions(self):
+        """Only packet-recorded deletions equal to the missing IDs become scoring exclusions."""
+        omitted = self.query.model_copy(update={"query_id": "omitted", "family_id": "omitted"})
+        write_jsonl(self.source, [self.query, omitted])
+        write_jsonl(self.gold / "queries.jsonl", [self.query, omitted])
+        exclusion = {"rule": "packet_recorded_deletion_v1", "revision": "unit-test-v1", "query_ids": ["omitted"]}
+        self.manifest.update(query_count=2, source_queries_sha256=file_hash(self.source),
+                             status="complete_with_recorded_exclusions", scoring_exclusions=exclusion,
+                             exclusions=[{"query_id": "omitted", "reason": "delete this query"}])
+        self.save_manifest()
+        report = self.inspect()
+        self.assertEqual((report["excluded_query_ids"], len(report["records"])), (["omitted"], 1))
+        for change in ({"rule": "manual_choice"}, {"revision": " "}, {"query_ids": []},
+                       {"query_ids": ["omitted", "omitted"]}, {"query_ids": ["unit-test"]}):
+            self.manifest["scoring_exclusions"] = {**exclusion, **change}
+            self.save_manifest()
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.inspect()
+        self.manifest.update(scoring_exclusions=exclusion, exclusions=[])
+        self.save_manifest()
+        with self.assertRaisesRegex(ValueError, "packet deletion record"):
+            self.inspect()
+        self.manifest.update(exclusions=[{"query_id": "omitted"}], unresolved_query_ids=["omitted"])
+        self.save_manifest()
+        with self.assertRaisesRegex(ValueError, "unresolved"):
+            self.inspect()
+        self.manifest.pop("unresolved_query_ids")
+        self.save_manifest()
+        def prediction(query):
+            return {"query_id": query.query_id, "query_hash": digest(query), "policy_hash": self.policy.content_hash,
+                    "model": "unit-test", "revision": "unit-test", "profile_hash": "unit-test", "kind": "student",
+                    "parsed": self.output.model_dump(), "is_mock": True}
+        result = score_predictions(self.inspect()["records"], [prediction(self.query), prediction(omitted)],
+                                   self.policy, self.taxonomy, self.root / "excluded.json",
+                                   excluded_query_ids=["omitted"])
+        self.assertEqual(result["scoring_exclusions"], {"query_ids": ["omitted"],
+                         "dropped_prediction_ids": ["omitted"], "scored_n": 1})
+        with self.assertRaisesRegex(ValueError, "cannot remove answered"):
+            score_predictions([self.record], [prediction(self.query)], self.policy, self.taxonomy,
+                              self.root / "bad.json", excluded_query_ids=["unit-test"])
 
     def test_review_identity_date_and_taxonomy_are_not_freeform_claims(self):
         """Review metadata must bind the answer annotator and the current taxonomy."""
@@ -292,15 +378,23 @@ class HumanGoldReleaseTests(unittest.TestCase):
         protocol = {"status": "frozen", "frozen_at": "2026-10-16", "development_selection": {
             "split": "validation", "selected_checkpoint": "unit-test-checkpoint", "learning_rate": 1e-5,
             "training_duration": 2, "selection_record": "unit-test-record"}}
-        require_final_protocol([final], protocol)
+        selection = {"split": "validation", "selected_checkpoint": "unit-test-checkpoint", "adapter_hash": "c" * 64}
+        with self.assertRaisesRegex(ValueError, "selection record"):
+            require_final_protocol([final], protocol)
+        require_final_protocol([final], protocol, selection)
+        require_final_protocol([final], protocol, trained_adapter=False)  # Teacher/guard/base comparators
+        with self.assertRaisesRegex(ValueError, "selection record"):
+            require_final_protocol([final], protocol, {**selection, "split": "test"})
+        protocol["development_selection"]["selected_checkpoint"] = "rule:checkpoint_selection"
+        require_final_protocol([final], protocol, selection)
         for pending in ("TBU", " TBU ", None, ""):
             protocol["development_selection"]["selected_checkpoint"] = pending
             with self.assertRaises(ValueError):
-                require_final_protocol([final], protocol)
+                require_final_protocol([final], protocol, selection)
         protocol["development_selection"].pop("training_duration")
         protocol["development_selection"]["selected_checkpoint"] = "unit-test-checkpoint"
         with self.assertRaises(ValueError):
-            require_final_protocol([final], protocol)
+            require_final_protocol([final], protocol, selection)
 
     def test_validation_cannot_generate_training_references_or_construct_rrd(self):
         """Real-service entry points reject development inputs before a model call."""

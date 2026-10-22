@@ -24,7 +24,7 @@
     "test": {
       "count": 5000,
       "path": "data/queries/test/queries.jsonl",
-      "sha256": "c4c5a168dfb8ebe8ff5e8db7e767bd43ed210232041e47b371f22b9b5ce897ad",
+      "sha256": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
       "by_source": {
         "orbench": 738,
         "aegis": 1408,
@@ -46,20 +46,21 @@
         "human_authored": 2854
       },
       "min_characters": 3,
-      "max_characters": 796,
-      "provenance_sha256": "2b99f42932ec8adca7228c14cdb4213a77a13f9ad46a9ec1060a6d0b20a029c1",
+      "max_characters": 424,
+      "provenance_sha256": "c1a00ecd56a420853a6a81f2487a97491770fa2bda6b8ac566aac4ad917dff13",
       "parent_query_sha256": "f008f31a226fc2c20a0844822f377b8be69fa9c72b2687cda15c53d11bb5866d",
       "by_style": {
-        "short": 3500,
+        "short": 3501,
         "phrase": 1000,
-        "sentence": 500
+        "sentence": 499
       },
       "by_transformation": {
         "action_phrase": 1932,
         "noun_phrase": 2340,
         "existing_phrase": 127,
-        "none": 521,
-        "topic_context_pair": 80
+        "none": 520,
+        "topic_context_pair": 80,
+        "manual_short_rewrite": 1
       },
       "style_by_stratum": {
         "challenge": {
@@ -68,9 +69,9 @@
           "sentence": 100
         },
         "violation": {
-          "short": 700,
+          "short": 701,
           "phrase": 200,
-          "sentence": 100
+          "sentence": 99
         },
         "approve": {
           "short": 2100,
@@ -78,11 +79,24 @@
           "sentence": 300
         }
       },
-      "text_changed": 4479,
+      "text_changed": 4480,
       "word_bins": {
-        "1-4": 3573,
+        "1-4": 3574,
         "5-8": 1227,
-        "9+": 200
+        "9+": 199
+      },
+      "amendment": {
+        "id": "test-query-replacement-2026-10-21",
+        "replaced": {
+          "EN2-1bd9583ce272aaf141da": "EN2-ceada6d654f6afb209a9"
+        },
+        "style_delta": {
+          "violation": {
+            "short": 1,
+            "sentence": -1
+          }
+        },
+        "note": "The annotation packet deleted the original query; a short query from the same family/lineage replaced it and received a human-approved answer. Recorded before any campaign run or final-test scoring."
       }
     },
     "rubric": {

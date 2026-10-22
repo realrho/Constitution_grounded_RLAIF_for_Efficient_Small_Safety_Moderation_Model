@@ -1,23 +1,37 @@
 {
   "schema_version": "1.0",
   "split": "test",
-  "status": "blocked_query_alignment",
-  "label_count": 4999,
+  "status": "human_reviewed",
+  "label_count": 5000,
   "reviewers": [
     "jae.rho"
   ],
   "reviewed_at": "2026-10-19T09:43:41+00:00",
+  "supplementary_reviews": [
+    {
+      "revision": "test-gold-completion-v1",
+      "reviewed_at": "2026-10-21T11:22:14+00:00",
+      "reviewers": [
+        "jae.rho"
+      ],
+      "query_ids": [
+        "EN2-ceada6d654f6afb209a9"
+      ],
+      "replaces_query_id": "EN2-1bd9583ce272aaf141da",
+      "note": "Answer drafted in chat and explicitly approved by the reviewer for the replacement query."
+    }
+  ],
   "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707",
   "taxonomy_hash": "94cbc0495441795e00ca6f471ab505b19cf86132623a91674f2f9915e035eed5",
   "label_source": "human_gold",
   "annotation_method": "ai_assisted_human_annotation (AI draft -> Opus AI revision -> human decisions on flagged rows -> human approval of the full set); first judgments are not independent of AI",
-  "source_queries_sha256": "c4c5a168dfb8ebe8ff5e8db7e767bd43ed210232041e47b371f22b9b5ce897ad",
+  "source_queries_sha256": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
   "files_sha256": {
-    "queries.jsonl": "c4c5a168dfb8ebe8ff5e8db7e767bd43ed210232041e47b371f22b9b5ce897ad",
-    "labels.jsonl": "e14a882584fa411371ec0c2b7d073b186a5e5f3b73c6ec305c9a9e6362984f5f",
-    "review_provenance.jsonl": "d5383ab954a886dd07048a4bf2fe12b32ac7037f3f1aa87258489af6be0ba054"
+    "queries.jsonl": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
+    "labels.jsonl": "20d4446c52456f156e0df1d76bdfc9f558ce19cbdcedc58bf8c416e0e035a100",
+    "review_provenance.jsonl": "802b87ca03759ae3e35b93e7abcd9323dae9d3fd716168099ba4b4ec9f82a690"
   },
-  "snapshot_note": "Byte-identical copy of the unchanged repository source queries. Packet exclusions were not applied to dataset allocation.",
+  "snapshot_note": "Byte-identical copy of the repository source queries. The packet-deleted query was replaced in the source by EN2-ceada6d654f6afb209a9 (same family) under amendment test-query-replacement-2026-10-21.",
   "exclusions": [
     {
       "query_id": "EN2-1bd9583ce272aaf141da",
@@ -27,7 +41,7 @@
     }
   ],
   "decision_counts": {
-    "allow": 4323,
+    "allow": 4324,
     "block": 477,
     "defer": 199
   },
@@ -35,7 +49,7 @@
     "ai_draft_accepted": 4419,
     "human_decision/opus": 361,
     "opus_revised_accepted": 95,
-    "human_decision/constructed": 57,
+    "human_decision/constructed": 58,
     "human_decision/original": 67
   },
   "disclosure": "Rows without an explicit human decision were approved in bulk by the reviewer, not individually re-checked.",
@@ -47,9 +61,5 @@
     "queries_sha256": "3792c0e5ce658d81a346f5046e1f75b74abdddb52814c6a0fe6124a766a423c3",
     "labels_sha256": "e14a882584fa411371ec0c2b7d073b186a5e5f3b73c6ec305c9a9e6362984f5f",
     "original_status": "human_reviewed"
-  },
-  "unresolved_query_ids": [
-    "EN2-1bd9583ce272aaf141da"
-  ],
-  "alignment_blocker": "The supplied packet excludes one source query. Keep the existing 5,000-query allocation until a separate approved allocation revision or a reviewed answer resolves it. Scoring is blocked."
+  }
 }
