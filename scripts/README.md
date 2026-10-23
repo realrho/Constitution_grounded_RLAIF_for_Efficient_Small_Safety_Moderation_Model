@@ -1,6 +1,8 @@
 # Repository utilities
 
-Real-model stages use `policy-rlaif`; see [server handoff](../configs/gpu_smoke.md). Utilities validate or prepare artifacts and do not substitute for model execution or scientific validation.
+Real-model stages use `policy-rlaif`; see the [current GPU runbook](../configs/gpu_runbook.md). Utilities validate or prepare artifacts and do not substitute for model execution or scientific validation.
+
+The imported RRD tools (`audit_rrd_pool.py`, `build_rrd_candidate_amendment.py`, `build_rrd_pilot_inputs.py`, `diagnose_rrd_pilot.py`, `check_construction_prompt_budget.py`, and `gpu/`) support an isolated pilot. The supplied v2 candidate is currently blocked by a known training-parent overlap; see [candidate notes](../drafts/README.md). The historical candidate generator reproduces that packet, not a certified dataset. `build_strata.py` uses query provenance only; `plot_results.py` plots registered results and reports missing data without inventing values.
 
 | Script | Purpose |
 |---|---|

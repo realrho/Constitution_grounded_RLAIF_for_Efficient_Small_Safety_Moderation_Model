@@ -1,10 +1,10 @@
 # Setup and experiment configuration
 
-Use [the server runbook](gpu_smoke.md) for ordered commands and observable success criteria. [Architecture](../src/policy_rlaif/README.md) defines algorithms and [readiness](../RESEARCH_STATUS.md) records their validation limits.
+Use [the GPU runbook](gpu_runbook.md) for every GPU command in execution order, including the scripted RRD pilot. [Architecture](../src/policy_rlaif/README.md) defines algorithms and [readiness](../RESEARCH_STATUS.md) records their validation limits.
 
 ## Environment
 
-The main campaign is intended for the team's local H100. Runpod was used for bounded preparation through G1, using MCP for infrastructure and approved SSH for commands. `environment.json` records this distinction; its execution label does not provision or connect a server. The local H100, full RRD bank, GPU backward/resume and trained-Student validation remain unverified. Resolve the [current coverage blocker](../RESEARCH_STATUS.md) before further model calls.
+The main campaign is intended for the team's local H100. Runpod was used for bounded preparation through G1, using MCP for infrastructure and approved SSH for commands. `environment.json` records this distinction; its execution label does not provision or connect a server. The local H100, full RRD bank, GPU backward/resume and trained-Student validation remain unverified. A known candidate/train parent collision blocks the supplied [G1 pilot](gpu_runbook.md#3-rrd-pilot-g1); see the [readiness report](../RESEARCH_STATUS.md).
 
 Python 3.11/3.12 and Linux with a compatible NVIDIA driver are the intended server environment. Training is single-process and single-GPU; choose sufficient VRAM for a 4B NF4 Student, optimizer, and at least 16,384 prompt tokens. The fixed 27B Teacher uses FP8 dynamic weights with bf16 KV at the same pinned checkpoint. No minimum VRAM claim has been benchmarked. Teacher generation and Student training can run sequentially after references are frozen.
 
@@ -62,7 +62,7 @@ Missing settings, files, constitution release, dependencies or CUDA yield exit c
 
 ## Results
 
-Register every arm/model/seed with `scripts/record_run.py`; the layout is documented in [results](../results/README.md).
+Register every arm/model/seed with `scripts/record_run.py`; it writes `results/runs/<arm>/<model>/seed-<seed>/run_record.json` and appends `results/index.jsonl`.
 
 ```bash
 python scripts/validate_results.py
@@ -70,7 +70,7 @@ python scripts/aggregate_results.py --registry --arm B4 --split test --out resul
 python scripts/compare_arms.py --split test
 ```
 
-`results_manifest.example.json` documents the legacy `--runs` input. Aggregation requires the frozen protocol and compatible measured results. Mean and sample SD summarize seed variation; they do not replace query-family paired confidence intervals.
+Aggregation requires the frozen protocol and compatible measured results. Mean and sample SD summarize seed variation; they do not replace query-family paired confidence intervals.
 
 ## Campaign and statistical plan
 
