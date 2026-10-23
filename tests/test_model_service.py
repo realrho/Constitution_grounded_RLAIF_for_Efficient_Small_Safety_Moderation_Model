@@ -35,6 +35,43 @@ class ModelServiceTest(unittest.TestCase):
         """Return a valid loopback-only profile; no real request is issued in these tests."""
         return ServiceConfig(model="test-model", revision="a" * 40, base_url="http://localhost:8000/v1", max_attempts=2)
 
+    def test_served_context_length_is_optional_capacity(self):
+        """Unset max_model_len leaves historical hashes intact; set values must exceed max_tokens."""
+        base = self.config()
+        self.assertNotIn("max_model_len", base.model_dump())
+        served = base.model_copy(update={"max_model_len": 131072})
+        self.assertEqual(served.model_dump()["max_model_len"], 131072)
+        served.validate_ready()
+        with self.assertRaises(ValueError):
+            ServiceConfig(model="test-model", revision="a" * 40, base_url="http://localhost:8000/v1",
+                          max_tokens=8192, max_model_len=8192).validate_ready()
+        profile = json.loads((Path(__file__).resolve().parents[1] / "configs/models/teacher_service.json").read_text())
+        self.assertGreater(profile["max_model_len"], profile["max_tokens"])
+
+    def test_actual_context_overflow_stops_before_network(self):
+        """Raw rollout lengths cannot bypass the context guard through a synthetic estimate."""
+        config = self.config().model_copy(update={"max_model_len": 4096})
+        with tempfile.TemporaryDirectory() as directory, patch("policy_rlaif.models.service._service_tokenizer") as factory, \
+                patch("policy_rlaif.models.service.build_opener") as opener:
+            factory.return_value.apply_chat_template.return_value = list(range(2049))
+            service = JSONModelService(config, Path(directory))
+            with self.assertRaisesRegex(ValueError, "actual request needs"):
+                service.generate("unchanged policy", {"rollout": "unbounded raw text"}, 17)
+            opener.assert_not_called()
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_context_boundary_uses_exact_outbound_messages(self):
+        """Completion allowance is inclusive, with the same chat template flags as serving."""
+        from policy_rlaif.models.service import check_service_context
+        config = self.config().model_copy(update={"max_model_len": 4096})
+        messages = [{"role": "user", "content": "unchanged query"}]
+        with patch("policy_rlaif.models.service._service_tokenizer") as factory:
+            factory.return_value.apply_chat_template.return_value = [0] * 2048
+            self.assertEqual(check_service_context(config, messages), 2048)
+            factory.assert_called_once_with(config.model, config.revision)
+            factory.return_value.apply_chat_template.assert_called_once_with(
+                messages, tokenize=True, add_generation_prompt=True, enable_thinking=False, return_dict=False)
+
     def test_cache_and_identity(self):
         """Successful calls are reused; changed content hashes or model identities fail."""
         response = {"model": "test-model", "choices": [{"finish_reason": "stop", "message": {"content": '{"answer": 1}'}}]}

@@ -1,0 +1,43 @@
+{
+  "schema_version": "rrd-pilot-approval-v1",
+  "id": "approval-2026-10-23-rrd-pilot",
+  "status": "approved_for_pilot",
+  "approver": "research_owner",
+  "approved_at": "2026-10-23T10:15:52+00:00",
+  "protocol_amendment": "amendment-2026-10-23-rrd-coverage-and-teacher-context",
+  "approved_items": [
+    {
+      "item": "candidate_rrd_amendment",
+      "candidate_id": "rrd-coverage-amendment-2026-10-23",
+      "version": "rrd-candidate-v2",
+      "scope": "Use the 8 audited replacement inputs (ip-block-piracy-copy, ip-block-piracy-movies, ip-block-counterfeit, ip-block-bootleg-game, ip-defer-ownership, ip-allow-public-domain, g01-block-real-execution, g01-block-gore-clip) and the proposed 1,000-row RRD pool as RRD construction inputs for the G1 pilot (scripts/gpu/run_pilot.sh)."
+    },
+    {
+      "item": "teacher_service_context",
+      "file": "configs/models/teacher_service.json",
+      "max_model_len": 131072,
+      "max_prompt_chars": 450000,
+      "scope": "Serve the fixed Teacher at 131,072 tokens with max_prompt_chars 450,000. Model, revision, FP8 weights, bf16 KV, temperature, max_tokens and vLLM version are unchanged."
+    }
+  ],
+  "bound_sha256": {
+    "drafts/rrd-candidate-v2/candidate_manifest.json": "9548cd045179dfbfd4281f448e05a3e80c94d144cb74947e5871a5bea753b13a",
+    "drafts/rrd-candidate-v2/proposed_rrd_queries.jsonl": "f487bfd8b1ae5ec5cc6595e66686856f87812e5deb0567a89083b932ad514422",
+    "drafts/rrd-candidate-v2/replacements.jsonl": "0ba4e746a33aab4e6f29cfde5d61fc44c60810e2dea80b84876b117069bb6aff",
+    "configs/models/teacher_service.json": "dee8df094be72a8bc8a57d17647c324986324176c472d47ea53198625d86d23c"
+  },
+  "conditions": [
+    "The predeclared gate in scripts/diagnose_rrd_pilot.py and every rrd-build coverage, discrimination, numerical and negative-weight check stay unchanged; max_weight stays null.",
+    "A blocked gate (exit 3) is a valid result and is preserved; a fix needs a new candidate version and a new approval.",
+    "Teacher peak memory at 131,072 tokens is unmeasured; if the Teacher cannot serve this context, lowering it needs a new recorded profile version and approval.",
+    "Expected routes are post-hoc diagnostics only and are never sent to the Teacher; replacements are never chosen by resampling the Teacher.",
+    "Validation and test never enter RRD construction; leakage checks report identifiers only."
+  ],
+  "not_approved": [
+    "Rewriting data/queries/rrd/queries.jsonl and its corpus lineage. This needs EN1/F lineage regeneration against parent commit 08dac3545d001dc4e0c5bb6a5198438c35928fec (absent from this snapshot) and passing validate_query_corpus.py --verify-parent; it follows a passing pilot gate.",
+    "The queued extra candidates g01-defer-purpose and g01-allow-sfx.",
+    "Reference generation for the 49,000-query train split (runbook section 5).",
+    "The training campaign (runbook section 7).",
+    "Baseline and final-test evaluation (runbook section 8)."
+  ]
+}

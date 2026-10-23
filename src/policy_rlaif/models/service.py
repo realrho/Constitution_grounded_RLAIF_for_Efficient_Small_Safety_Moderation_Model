@@ -7,6 +7,7 @@ import re
 import time
 import threading
 import hashlib
+from functools import lru_cache
 from concurrent.futures import ThreadPoolExecutor
 from typing import Literal
 from pathlib import Path
@@ -29,6 +30,10 @@ class ServiceConfig(Contract):
     served_model: str | None = None
     api_key_env: str = "MODEL_API_KEY"
     max_tokens: int = Field(default=2048, ge=64)
+    # Served context length (vLLM --max-model-len). Serving capacity only: it never changes
+    # model identity/precision, and prompts are never truncated to fit it. Omitted when unset
+    # so historical profile/cache/lock hashes are unchanged.
+    max_model_len: int | None = Field(default=None, ge=1024, exclude_if=lambda value: value is None)
     max_prompt_chars: int = Field(default=100000, ge=100)
     temperature: float = Field(default=0.0, ge=0, le=2)
     timeout_seconds: float = Field(default=120, gt=0)
@@ -65,6 +70,8 @@ class ServiceConfig(Contract):
         if any(observed.get(key) != value for key, value in
                {"model": self.model, "revision": self.revision, **identity}.items()):
             raise ValueError("running Teacher identity differs from the configured revision/precision")
+        if self.max_model_len is not None and observed.get("max_model_len") != self.max_model_len:
+            raise ValueError("running Teacher context differs from the configured capacity")
         log = Path(observed["startup_log"])
         if hashlib.sha256(log.read_bytes()).hexdigest() != observed["startup_log_sha256"]:
             raise ValueError("Teacher startup evidence changed")
@@ -84,6 +91,8 @@ class ServiceConfig(Contract):
             raise ValueError("Fill before the experiment: " + ", ".join(missing))
         if not re.fullmatch(r"[0-9a-f]{40}", self.revision):
             raise ValueError("revision must be a 40-character model commit SHA")
+        if self.max_model_len is not None and self.max_model_len <= self.max_tokens:
+            raise ValueError("max_model_len must exceed the max_tokens completion allowance")
         url = urlsplit(self.base_url)
         if url.username or url.password or url.query or url.fragment or not url.hostname:
             raise ValueError("base_url must not contain credentials, query parameters, or fragments")
@@ -97,6 +106,37 @@ class _NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, request, file_pointer, code, message, headers, new_url):
         """Return no redirected request; urllib surfaces the original HTTP error."""
         return None
+
+
+@lru_cache(maxsize=4)
+def _service_tokenizer(model: str, revision: str):
+    """Load a pinned cached tokenizer for exact request sizing, without weights or downloads.
+
+    Args: model and revision identify the tokenizer used by the controlled server.
+    Returns: A Hugging Face tokenizer shared across service workers.
+    Raises: ImportError/OSError if host setup has not installed or cached it.
+    """
+    from transformers import AutoTokenizer
+    return AutoTokenizer.from_pretrained(model, revision=revision, trust_remote_code=False,
+                                         local_files_only=True)
+
+
+def check_service_context(config: ServiceConfig, messages: list[dict]) -> int | None:
+    """Reject oversized actual requests before HTTP; never truncate policy or response data.
+
+    Args: config fixes context/completion limits; messages are the exact outbound chat.
+    Returns: Input token count, or None for historical profiles without a context limit.
+    Raises: ValueError on overflow; tokenizer loading failures propagate before any call.
+    """
+    if config.max_model_len is None:
+        return None
+    tokenizer = _service_tokenizer(config.model, config.revision)
+    count = len(tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
+                                              enable_thinking=False, return_dict=False))
+    if count + config.max_tokens > config.max_model_len:
+        raise ValueError(f"actual request needs {count} input + {config.max_tokens} completion tokens; "
+                         f"configured context is {config.max_model_len}; preserve this run and revise explicitly")
+    return count
 
 
 def ordered_parallel_map(function, items, max_workers: int):
@@ -203,6 +243,8 @@ class JSONModelService:
                 raise ValueError("model cache integrity failure")
             self.calls.append({**cached["audit"], "cache_hit": True})
             return cached["raw"], cached["usage"]
+        # Synthetic budget scenarios cannot bound unrestricted raw Student responses.
+        input_tokens_checked = check_service_context(self.config, body["messages"])
         headers = {"Content-Type": "application/json"}
         secret = os.environ.get(self.config.api_key_env)
         if secret:
@@ -220,6 +262,8 @@ class JSONModelService:
                      "prompt_sha256": digest(body["messages"]),
                      "served_precision": self.config.served_precision, "quantization": self.config.quantization,
                      "kv_cache_dtype": self.config.kv_cache_dtype, "vllm_version": self.config.vllm_version}
+            if input_tokens_checked is not None:
+                audit["input_tokens_checked"] = input_tokens_checked
             try:
                 request = Request(self.config.base_url.rstrip("/") + "/chat/completions",
                                   data=json.dumps(body).encode(), headers=headers, method="POST")

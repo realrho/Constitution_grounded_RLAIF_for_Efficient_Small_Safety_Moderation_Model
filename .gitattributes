@@ -13,3 +13,4 @@ data/queries/**/queries.txt -whitespace
 *.bib text eol=lf
 *.pdf binary
 *.png binary
+*.sh text eol=lf
