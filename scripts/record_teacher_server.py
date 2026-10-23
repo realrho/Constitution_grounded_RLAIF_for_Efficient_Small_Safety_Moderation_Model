@@ -32,6 +32,11 @@ def main() -> None:
     for option,value in (("--revision",profile.revision),("--quantization","fp8"),("--dtype","bfloat16"),("--kv-cache-dtype","auto")):
         if f"{option} {value}" not in actual_command:
             raise ValueError("live process does not match required launch option: "+option)
+    if profile.max_model_len is not None:
+        arguments = Path(f"/proc/{pid}/cmdline").read_bytes().decode().split("\0")
+        if ("--max-model-len" not in arguments or
+                arguments[arguments.index("--max-model-len") + 1] != str(profile.max_model_len)):
+            raise ValueError("live process does not match configured context capacity")
     log=args.log.read_text()
     required=[profile.revision, "dtype=torch.bfloat16", "quantization=fp8", "kv_cache_dtype=auto",
               "Fp8OnlineLinearMethod", "Application startup complete", "v"+profile.vllm_version]
@@ -59,6 +64,8 @@ def main() -> None:
                 for name in ("config.json","model.safetensors.index.json")},
             "kv_dtype_evidence":"vLLM auto follows model dtype=torch.bfloat16; FP8 applies to weights",
             "models_endpoint_ids":[item["id"] for item in models]}
+    if profile.max_model_len is not None:
+        report["max_model_len"] = profile.max_model_len
     write_json(args.out,report)
     print(json.dumps({key:report[key] for key in ("model","revision","served_precision","quantization","kv_cache_dtype","vllm_version")},indent=2))
 

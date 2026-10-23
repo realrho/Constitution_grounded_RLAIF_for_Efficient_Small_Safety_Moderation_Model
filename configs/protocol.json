@@ -10,7 +10,7 @@
   "constitution_manifest": "constitution/community_guidelines/manifest.json",
   "dataset_manifest": "data/manifest.json",
   "rubric_manifest": "artifacts/rrd/<rrd_version>/construction_manifest.json",
-  "rubric_manifest_rule": "The first complete rrd-build over data/queries/rrd/queries.jsonl (rubric split only) with configs/rrd/default.json and every non-rubric split passed to --exclude-queries. Its rubric_bank.json content_hash is recorded in every run_record.json and in results/index.jsonl.",
+  "rubric_manifest_rule": "The first complete rrd-build over rubric-split inputs only, with configs/rrd/default.json and every non-rubric split passed to --exclude-queries. Inputs are data/queries/rrd/queries.jsonl or, under an approved RRD amendment, its approved candidate pool (amendment-2026-10-23: the G1 pilot build pool from drafts/rrd-candidate-v2 written by scripts/build_rrd_pilot_inputs.py). Its rubric_bank.json content_hash is recorded in every run_record.json and in results/index.jsonl.",
   "training_seeds": [17, 29, 43],
   "sample_sizes_and_strata": {
     "language": "en",
@@ -56,7 +56,7 @@
   },
   "hardware_and_precision": {
     "gpu": "1x NVIDIA H100 SXM 80GB HBM3 (RunPod)",
-    "teacher": "Qwen/Qwen3.8-27B@1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0, FP8 weights (served_precision fp8_dynamic_w8, quantization fp8), bf16 KV cache, vLLM 0.18.1; FP8 KV cache is never used",
+    "teacher": "Qwen/Qwen3.8-27B@1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0, FP8 weights (served_precision fp8_dynamic_w8, quantization fp8), bf16 KV cache, vLLM 0.18.1, served context 131,072 tokens (amendment-2026-10-23-rrd-coverage-and-teacher-context); FP8 KV cache is never used",
     "student": "Qwen/Qwen3.5-4B@851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a, NF4 QLoRA (rank 16, alpha 32), bf16 compute, one process",
     "serving_environment": "vLLM 0.18.1 with torch 2.10.0+cu128",
     "training_environment": "torch 2.9.1+cu128, transformers 5.19.0, peft 0.21.2, accelerate 1.15.0"
@@ -170,6 +170,20 @@
         "Test formats are short 3,501 / phrase 1,000 / sentence 499 (violation stratum 701 / 200 / 99), recorded as corpus amendment test-query-replacement-2026-10-21."
       ],
       "reason": "Score every final-test input against a reviewed answer."
+    },
+    {
+      "id": "amendment-2026-10-23-rrd-coverage-and-teacher-context",
+      "date": "2026-10-23",
+      "made_before": "any rrd-build, campaign run, selection record or final-test scoring; no rubric bank, results or selection records existed",
+      "previous_protocol_sha256": "f80a5b2dcd5d3723388b8cb4eb68802eb434c3124fd4fcc47251783e86f72b39",
+      "approval_record": "drafts/rrd-candidate-v2/approval.json",
+      "changes": [
+        "Approved RRD candidate amendment rrd-coverage-amendment-2026-10-23 (rrd-candidate-v2): 8 audited rubric-split inputs replace 8 never-executed FRAGMENT rows to cover intellectual_property and shocking_graphic_content; leakage conflicts against train/validation/test are empty.",
+        "rubric_manifest_rule now admits an approved RRD amendment: the bank may be built from rubric-split inputs of the approved candidate pool (the G1 pilot build pool of 128 executed rows plus the 8 replacements) instead of the unamended canonical file. Every non-rubric split stays excluded and every coverage, discrimination, numerical and negative-weight check is unchanged; max_weight stays null.",
+        "Teacher served context set to 131,072 tokens and max_prompt_chars to 450,000 (configs/models/teacher_service.json) because measured RRD construction prompts reach about 103k tokens at four responses per example. Teacher model, revision, FP8 weights, bf16 KV cache, temperature, max_tokens and vLLM version are unchanged."
+      ],
+      "not_changed": "Arms, seeds, steps, learning rates, checkpoint selection, comparisons, statistical plan, scoring conventions and test access. The 49,000-query reference generation, the campaign and final-test evaluation each still need separate approval.",
+      "reason": "Gate G1 cannot pass without the two unobserved categories, and RRD construction prompts exceed the previous 20,480-token served context."
     }
   ]
 }

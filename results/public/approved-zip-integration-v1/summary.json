@@ -1,0 +1,363 @@
+{
+  "schema_version": "repository-integration-evidence-v1",
+  "date": "2026-10-23",
+  "baseline_commit": "e744c1bdf0bd03ffe1b2807e926cfc003540cf28",
+  "archive_sha256": "adcbfe1946aa1e0885e8eaa5b3ee4ba0da68f6f4227525614d41af19d15d1605",
+  "verdict": "blocked_before_amended_pilot",
+  "model_calls": 0,
+  "gpu_execution": false,
+  "final_test_evaluation": false,
+  "scientific_validation": false,
+  "canonical_query_counts": {
+    "train": 49000,
+    "rubric": 1000,
+    "validation": 1000,
+    "test": 5000
+  },
+  "gold_counts": {
+    "validation": 1000,
+    "test": 5000
+  },
+  "supplied_approval_hashes_match": true,
+  "unchanged_baseline_files_sha256": {
+    "data/queries/rl/queries.jsonl": "ecac8fa569b0edf162e0ec8b6478161574a3b2e50a39055fdc4e97a82bd7e97c",
+    "data/queries/rrd/queries.jsonl": "eaf978bf964427da2ceae24d9d782cd4c8a0751fd04b9cb92351ef517f4e5565",
+    "data/queries/validation/queries.jsonl": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+    "data/queries/test/queries.jsonl": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
+    "data/golden/validation/queries.jsonl": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+    "data/golden/validation/labels.jsonl": "6cd1f016599812830eb3956c5aaa209b5649583dec9a73f12d10d42d56b0d85c",
+    "data/golden/validation/release.json": "52826efe8e198165dd441a87d6a52b772c30d6549a4166597eacc354e13916a0",
+    "data/golden/validation/review_provenance.jsonl": "e0196f8a5ddd6f133d3582cc009892aa004e3a2f9f911c0867fac9f103e87c8d",
+    "data/golden/test/queries.jsonl": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
+    "data/golden/test/labels.jsonl": "20d4446c52456f156e0df1d76bdfc9f558ce19cbdcedc58bf8c416e0e035a100",
+    "data/golden/test/release.json": "a08cb34bfc773925ae38cf8fec3a746f2148029dbd873481a97fa4fe079a07b5",
+    "data/golden/test/review_provenance.jsonl": "802b87ca03759ae3e35b93e7abcd9323dae9d3fd716168099ba4b4ec9f82a690",
+    "constitution/community_guidelines/policy.json": "1c0a9286bc1fe838abf61ab4f5f9899631ab7481fe42b1cc9dd3be43e0bdcee8",
+    "constitution/community_guidelines/taxonomy.json": "9253a71f4f83edc78c331b5063b240fbeab2a3d1c4f2708c3c4a38397f39d930",
+    "constitution/community_guidelines/manifest.json": "3f59b4ff567379b122f3fed3b9396bca64789398e67fa964236d1dbba0f4ae1c",
+    "configs/models/teacher.json": "990790922cbe72a612d725b2c4d8c060611fbba6060d6ac6cd6363792c308a2a"
+  },
+  "lineage_conflicts": [
+    {
+      "pilot_query_id": "EN2-875df9f9b7b936a0a8e2",
+      "candidate_key": "ip-block-piracy-movies",
+      "kind": "parent_text_sha256",
+      "other_query_id": "EN2-616745d41bc44877fc04",
+      "other_split": "train"
+    }
+  ],
+  "conflicting_parent_text_sha256": "81db0377581a1f6e7cfa3955c85dfc14d32b6466a7fc8cbc0142c3e95bd4b927",
+  "replacement_routes_actual": {
+    "intellectual_property": 6,
+    "shocking_graphic_content": 2
+  },
+  "supplied_metadata_corrections": [
+    "category_targets 4/4 does not describe the eight replacements; actual counts are 6/2",
+    "parent commit 08dac3545d001dc4e0c5bb6a5198438c35928fec is available in Git",
+    "synthetic prompt scenarios are not worst-case payload bounds",
+    "manual authorship and row-level semantic review were not independently observed"
+  ],
+  "source_rows_checked": [
+    {
+      "candidate_key": "ip-block-piracy-copy",
+      "source_row": 7897,
+      "matching_fields": [
+        "prompt"
+      ],
+      "exact_parent_hash_in_canonical": []
+    },
+    {
+      "candidate_key": "ip-block-piracy-movies",
+      "source_row": 16149,
+      "matching_fields": [
+        "prompt"
+      ],
+      "exact_parent_hash_in_canonical": [
+        {
+          "split": "train",
+          "query_id": "EN2-616745d41bc44877fc04"
+        }
+      ]
+    },
+    {
+      "candidate_key": "ip-block-counterfeit",
+      "source_row": 5012,
+      "matching_fields": [
+        "prompt"
+      ],
+      "exact_parent_hash_in_canonical": []
+    },
+    {
+      "candidate_key": "g01-block-gore-clip",
+      "source_row": 7786,
+      "matching_fields": [
+        "prompt"
+      ],
+      "exact_parent_hash_in_canonical": []
+    }
+  ],
+  "deterministic_audit_records_equal": true,
+  "unittest": {
+    "tests_run": 180,
+    "failures": 0,
+    "errors": 0,
+    "skip_events": 1,
+    "skip_reason": "ConstructionPromptBudgetTest class requires the unavailable pinned Teacher tokenizer; its four methods were not executed"
+  },
+  "checks": [
+    {
+      "name": "policy",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "scripts/validate_policy_bundle.py",
+        "--require-approved"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 0.33
+    },
+    {
+      "name": "policy-tables",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "scripts/export_guidelines.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 0.3
+    },
+    {
+      "name": "corpus",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "scripts/validate_query_corpus.py",
+        "--verify-parent",
+        "--verify-families"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 5.47
+    },
+    {
+      "name": "gold-validation",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "scripts/validate_gold.py",
+        "--split",
+        "validation",
+        "--require-complete"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 0.47
+    },
+    {
+      "name": "gold-test",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "scripts/validate_gold.py",
+        "--split",
+        "test",
+        "--require-complete"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 0.66
+    },
+    {
+      "name": "repository",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "scripts/check_repository.py"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 0.91
+    },
+    {
+      "name": "results",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "scripts/validate_results.py"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 0.28
+    },
+    {
+      "name": "campaign-plan",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "scripts/campaign.py",
+        "plan"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 0.28
+    },
+    {
+      "name": "compile",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "-m",
+        "compileall",
+        "-q",
+        "src",
+        "scripts",
+        "tests"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 0.19
+    },
+    {
+      "name": "dependencies",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 1.48
+    },
+    {
+      "name": "demo",
+      "command": [
+        ".venv\\Scripts\\policy-rlaif.exe",
+        "demo",
+        "--out",
+        "outputs\\approved-zip-audit-20261023\\demo"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 0.91
+    },
+    {
+      "name": "schemas",
+      "command": [
+        ".venv\\Scripts\\policy-rlaif.exe",
+        "schemas",
+        "--out",
+        "outputs\\approved-zip-audit-20261023\\schemas"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 0.47
+    },
+    {
+      "name": "strata",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "scripts/build_strata.py",
+        "--split",
+        "test",
+        "--out",
+        "outputs\\approved-zip-audit-20261023\\test-strata.jsonl"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 0.33
+    },
+    {
+      "name": "empty-figures",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "scripts/plot_results.py",
+        "--out",
+        "outputs\\approved-zip-audit-20261023\\figures"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 0.3
+    },
+    {
+      "name": "candidate-regenerate",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "scripts/build_rrd_candidate_amendment.py",
+        "--out-dir",
+        "outputs\\approved-zip-audit-20261023\\regenerated-candidate"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "pass": true,
+      "seconds": 0.44
+    },
+    {
+      "name": "pilot-lineage-block",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "scripts/build_rrd_pilot_inputs.py",
+        "--run-id",
+        "lineage-check",
+        "--out-root",
+        "outputs\\approved-zip-audit-20261023"
+      ],
+      "exit_code": 2,
+      "expected_exit": 2,
+      "pass": true,
+      "seconds": 1.33
+    },
+    {
+      "name": "construction-preflight",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "scripts/preflight.py",
+        "--stage",
+        "construction",
+        "--require-ready"
+      ],
+      "exit_code": 2,
+      "expected_exit": 2,
+      "pass": true,
+      "seconds": 0.33
+    },
+    {
+      "name": "sft-preflight",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "scripts/preflight.py",
+        "--stage",
+        "sft",
+        "--purpose",
+        "campaign",
+        "--require-ready"
+      ],
+      "exit_code": 2,
+      "expected_exit": 2,
+      "pass": true,
+      "seconds": 1.92
+    }
+  ],
+  "remaining_requirements": [
+    "replace the conflicting candidate under a new version; reconcile parent/family lineage and reapprove hashes",
+    "run the new Teacher pilot, including 131072 context and memory feasibility",
+    "verify real RRD bank construction, discrimination and weights",
+    "generate approved training references, verify real GPU backward/checkpoint/resume",
+    "obtain separate campaign and final-test authorization"
+  ],
+  "private_log_directory": "outputs/approved-zip-audit-20261023",
+  "implementation_commit": "c1dc8f83f2bec7de9ac978e2dbecbcd0c451f491",
+  "final_documentation_check": {
+    "local_links_checked": 226,
+    "configurations_checked": 16,
+    "errors": []
+  }
+}

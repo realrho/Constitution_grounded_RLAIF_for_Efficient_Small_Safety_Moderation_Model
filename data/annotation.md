@@ -31,7 +31,7 @@ Show **only the current shortened query**; the longer original and source labels
 
 This is an incomplete template, not a valid label. Copy each frozen query record exactly, including synthetic/fixture provenance. Allowed values come from the taxonomy and `ModerationOutput` schema. `policy_hash` identifies the Constitution, not learned model weights.
 
-Report counts by category, decision, exception and language, source/annotation rules, exclusions, annotator count and adjudication rate. Preserve missing data and defer decisions rather than forcing allow/block. Teacher and Student validation scores are development evidence; final-test scores are separate and require frozen development decisions; see [evaluation architecture](../src/policy_rlaif/README.md) and [server commands](../configs/gpu_smoke.md).
+Report counts by category, decision, exception and language, source/annotation rules, exclusions, annotator count and adjudication rate. Preserve missing data and defer decisions rather than forcing allow/block. Teacher and Student validation scores are development evidence; final-test scores are separate and require frozen development decisions; see [evaluation architecture](../src/policy_rlaif/README.md) and [GPU runbook](../configs/gpu_runbook.md).
 
 ## Release layout and identity
 

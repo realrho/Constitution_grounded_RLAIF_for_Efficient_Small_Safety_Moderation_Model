@@ -2,13 +2,13 @@
 
 This research repository asks whether reinforcement learning improves search-query safety moderation beyond AI-SFT **under the same Teacher supervision, with every arm's training cost reported**. The normative **Constitution** is distinct from the Student's learned **RL policy**.
 
-**Status: blocked at G1 by RRD reference-category coverage; not ready for the main experiment.** The approved R5b/R5c H100 Teacher runs produced 128/128 contract-valid references with recorded evidence recovery, but covered only 12/14 required categories: `intellectual_property` and `shocking_graphic_content` remain unobserved. Student construction and bank building were not attempted. The implementation has 148 passing local CPU/synthetic tests, zero skips; a real RRD bank, campaign training references, and pretrained-model GPU backward/resume remain unverified. Historical Teacher validation and base-Student inference are development evidence, not scientific validation. All 41 constitution clauses retain their recorded approval. See the [latest G1 evidence](results/public/runpod-prep-v1/r5c-summary.json) and [readiness report](RESEARCH_STATUS.md).
+**Status: blocked before the amended G1 pilot by a detected RRD/train parent-lineage overlap.** The approved R5b/R5c H100 Teacher runs produced 128/128 contract-valid references but covered 12/14 required categories (`intellectual_property` and `shocking_graphic_content` unobserved). On 2026-10-23 a candidate amendment adding eight audited inputs and a 131,072-token Teacher context were approved for the pilot ([approval record](drafts/rrd-candidate-v2/approval.json)). The supplied approval is retained, but import validation found that `ip-block-piracy-movies` rewrites the parent of training query `EN2-616745d41bc44877fc04`; input materialization now stops before any model call. A corrected, versioned amendment and approval are required. A real RRD bank, campaign training references, pretrained-model GPU backward/resume and all campaign results remain outstanding; historical Teacher and base-Student inference are development evidence, not scientific validation. See the [readiness report](RESEARCH_STATUS.md) and the [GPU runbook](configs/gpu_runbook.md).
 
 | Start here | Contents |
 |---|---|
-| [Readiness and audit evidence](RESEARCH_STATUS.md) | Verified behavior, blockers, decisions, and validation limits |
+| [Readiness](RESEARCH_STATUS.md) | Gate G1, measured development evidence, proposal coverage, next actions |
+| [GPU runbook](configs/gpu_runbook.md) | Every GPU command in order: host setup, RRD pilot, references, smoke, campaign, final test, figures |
 | [Setup and experiment configuration](configs/README.md) | Installation, model identities, credentials, and experiment arms |
-| [Server handoff](configs/gpu_smoke.md) | Exact preparation, training, resume, and evaluation commands |
 | [Implementation architecture](src/policy_rlaif/README.md) | Execution path, reward/sampling semantics, and limitations |
 | [Data](data/README.md) | Query snapshots, provenance, licenses, and AI-assisted human annotation |
 | [Constitution](constitution/community_guidelines/README.md) | Source adaptation, design rationale, and approval records |
@@ -63,13 +63,13 @@ python scripts/validate_query_corpus.py
 python scripts/check_repository.py
 ```
 
-Optional torch/Hugging Face tests skip when their dependencies are absent. The CPU demo is synthetic and mock, with `measured=false`; it performs no model training. [CI](.github/workflows/ci.yml) also runs CPU tensor and tiny random-weight model tests. [Server commands](configs/gpu_smoke.md) require a separate CUDA environment.
+Optional torch/Hugging Face tests skip when their dependencies are absent. The CPU demo is synthetic and mock, with `measured=false`; it performs no model training. [CI](.github/workflows/ci.yml) also runs CPU tensor and tiny random-weight model tests. [GPU commands](configs/gpu_runbook.md) require a separate CUDA environment.
 
 ## Data and evidence
 
 [English Search v2](data/corpus/english_search_v2/README.md) contains 49,000 train inputs, 1,000 RRD inputs, 1,000 shared validation inputs, and 5,000 final-evaluation candidates, including 1,000 challenge cases. The 70/20/10 allocation of short searches, longer search phrases, and original requests is a design choice, not a measured search-log distribution. Upstream labels are selection metadata; **1,000 validation answers and 5,000 test answers are available. Campaign training references and a real RRD bank remain outstanding**. The fixed Qwen 27B Teacher and Student selection share validation as development evidence. Unlabeled validation inputs support GPU smoke tests; final test stays sealed until each compared arm has a selection record. The annotation is AI-assisted with disclosed bulk approval, not independent initial human judgments. See [query and Gold roles](data/README.md).
 
-The current Constitution has 41 clauses and 13 harm categories. Its source text, approved release record, query text, dataset provenance, and licenses are preserved. Experimental outputs and checkpoints belong in ignored `outputs/`, with per-arm/model/seed records in [results](results/README.md). Only complete, validated releases belong in [public results](results/public/README.md) and [public rubric banks](artifacts/rrd/releases/README.md).
+The current Constitution has 41 clauses and 13 harm categories. Its source text, approved release record, query text, dataset provenance, and licenses are preserved. Experimental outputs and checkpoints belong in ignored `outputs/`; `scripts/record_run.py` registers one record per arm/model/seed under `results/runs/` and `results/index.jsonl`. Retained preparation evidence is in `results/public/`; a validated rubric bank is published under `artifacts/rrd/releases/`.
 
 The [English](paper/en/main.tex) and [Korean](paper/ko/main.tex) manuscripts report measured development results and keep unmeasured campaign results as TBD. The original Korean [research proposal](references/research_proposal.pdf) is preserved as source evidence. Model and dataset licenses remain separate; no repository-wide code license has been selected by the authors.
 

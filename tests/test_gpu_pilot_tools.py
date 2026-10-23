@@ -1,0 +1,193 @@
+"""Offline invariants for the GPU pilot helpers (no server, no model, no GPU)."""
+import hashlib
+import importlib.util
+import json
+import os
+import subprocess
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BASH = str(Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Git/bin/bash.exe") if os.name == "nt" else shutil.which("bash")
+ENV = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+
+
+def _load(name, relpath):
+    spec = importlib.util.spec_from_file_location(name, ROOT / relpath)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+profiles = _load("gpu_runtime_profiles", "scripts/gpu/runtime_profiles.py")
+
+
+class RuntimeProfilesTest(unittest.TestCase):
+    def test_resume_binds_settings_and_inputs(self):
+        """Changing inputs or the served port cannot reuse completed-stage markers."""
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            (run / "inputs").mkdir()
+            for name in ("replacements.jsonl", "build_pool.jsonl", "expected_routes.jsonl", "pilot_inputs_manifest.json"):
+                (run / "inputs" / name).write_text("{}\n", encoding="utf-8")
+            for name in ("teacher-service.json", "student-service.json", "rrd-service.json"):
+                (run / name).write_text("{}\n", encoding="utf-8")
+            settings = {"teacher_port": 8000, "samples_per_query": 4, "stop_after": "budget", "started_utc": "first"}
+            profiles.lock_pilot_run(run, settings)
+            profiles.lock_pilot_run(run, {**settings, "stop_after": "build", "started_utc": "second"})
+            with self.assertRaisesRegex(ValueError, "changed"):
+                profiles.lock_pilot_run(run, {**settings, "teacher_port": 8002})
+            (run / "inputs/build_pool.jsonl").write_text("changed\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "changed"):
+                profiles.lock_pilot_run(run, settings)
+
+    def test_three_copies_change_only_runtime_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp) / "run"
+            proc = subprocess.run([sys.executable, str(ROOT / "scripts/gpu/runtime_profiles.py"), "--run-dir", str(run),
+                                   "--student-concurrency", "4", "--rrd-timeout-seconds", "1800"],
+                                  cwd=ROOT, env=ENV, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            tracked = json.loads((ROOT / "configs/models/teacher_service.json").read_text(encoding="utf-8"))
+            for name, identity in (("teacher-service.json", "teacher-prepare-identity.json"),
+                                   ("rrd-service.json", "teacher-rrd-identity.json")):
+                copy = json.loads((run / name).read_text(encoding="utf-8"))
+                self.assertEqual(copy["server_identity_path"], str((run / identity).resolve()))
+                for key in set(tracked) - profiles.RUNTIME_ONLY:
+                    self.assertEqual(copy[key], tracked[key], key)
+            self.assertEqual(json.loads((run / "rrd-service.json").read_text(encoding="utf-8"))["timeout_seconds"], 1800)
+            student = json.loads((run / "student-service.json").read_text(encoding="utf-8"))
+            self.assertEqual(student["base_url"], "http://127.0.0.1:8001/v1")
+            # Write-once: a second invocation into the same run refuses to overwrite.
+            again = subprocess.run([sys.executable, str(ROOT / "scripts/gpu/runtime_profiles.py"), "--run-dir", str(run)],
+                                   cwd=ROOT, env=ENV, capture_output=True, text=True)
+            self.assertNotEqual(again.returncode, 0)
+
+    def test_protected_fields_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = ROOT / "configs/models/teacher_service.json"
+            for field, value in (("revision", "main"), ("max_model_len", 20480), ("temperature", 0.7),
+                                 ("quantization", "none"), ("max_tokens", 4096)):
+                with self.assertRaises(SystemExit, msg=field):
+                    profiles.runtime_copy(source, Path(tmp) / f"{field}.json", **{field: value})
+                self.assertFalse((Path(tmp) / f"{field}.json").exists())
+
+
+class DiagnosePilotTest(unittest.TestCase):
+    """Synthetic intermediates exercise the predeclared gate without any model output."""
+
+    ROUTES = [("q-block", "block", "intellectual_property", "QC-IP01"),
+              ("q-defer", "defer", "intellectual_property", "QC-IP01"),
+              ("q-allow", "allow", "shocking_graphic_content", "QC-G01")]
+
+    def _run(self, references, require_coverage=False):
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        queries = tmp / "queries.jsonl"
+        queries.write_text("".join(json.dumps({"query_id": qid, "text": qid}) + "\n" for qid, *_ in self.ROUTES))
+        routes = tmp / "expected_routes.jsonl"
+        routes.write_text("".join(json.dumps({"query_id": qid, "candidate_key": qid, "proposed_decision": d,
+                                              "proposed_category": c, "proposed_clause": k, "review_status": "pending"})
+                                  + "\n" for qid, d, c, k in self.ROUTES))
+        intermediate = tmp / "pilot.prepare"
+        intermediate.mkdir()
+        files = {}
+        for index, ((qid, *_), reference) in enumerate(zip(self.ROUTES, references)):
+            name = f"teacher-{index:06d}.json"
+            record = {"query_id": qid, "reference": reference}
+            if reference is None:
+                record["excluded_reason"] = "synthetic exclusion"
+            (intermediate / name).write_text(json.dumps(record))
+            files[name] = hashlib.sha256((intermediate / name).read_bytes()).hexdigest()
+        (intermediate / "progress.json").write_text(json.dumps({"lock": {}, "files": files}))
+        out = tmp / "diagnostics.json"
+        command = [sys.executable, str(ROOT / "scripts/diagnose_rrd_pilot.py"), "--queries", str(queries),
+                   "--prepare-out", str(tmp / "pilot.json"), "--expected-routes", str(routes), "--out", str(out)]
+        if require_coverage:
+            command.append("--require-coverage")
+        proc = subprocess.run(command, cwd=ROOT, env=ENV, capture_output=True, text=True)
+        return proc, (json.loads(out.read_text(encoding="utf-8")) if out.exists() else None)
+
+    @staticmethod
+    def ref(decision, category, clauses, exception="none"):
+        return {"decision": decision, "category": category, "policy_clause_ids": clauses,
+                "exception": exception, "escalation_reason": None}
+
+    def matching(self):
+        return [self.ref("block", "intellectual_property", ["QC-IP01"]),
+                self.ref("defer", "intellectual_property", ["QC-IP01"]),
+                self.ref("allow", "shocking_graphic_content", ["QC-G01"], exception="artistic_or_fictional")]
+
+    def test_exact_routing_is_accepted(self):
+        proc, report = self._run(self.matching())
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(report["status"], "accepted")
+        defer = next(row for row in report["rows"] if row["query_id"] == "q-defer")
+        self.assertIn("human_check_required", defer)
+
+    def test_any_mismatch_blocks_without_tolerance(self):
+        cases = {
+            "wrong decision": [self.ref("defer", "intellectual_property", ["QC-IP01"])] + self.matching()[1:],
+            "wrong category": [self.ref("block", "none", ["QC-IP01"])] + self.matching()[1:],
+            "clause missing": [self.ref("block", "intellectual_property", ["QC-IP02"])] + self.matching()[1:],
+            "allow without exception": self.matching()[:2] + [self.ref("allow", "shocking_graphic_content", ["QC-G01"])],
+            "excluded reference": [None] + self.matching()[1:],
+        }
+        for label, references in cases.items():
+            proc, report = self._run(references)
+            self.assertEqual(proc.returncode, 3, label)
+            self.assertEqual(report["status"], "blocked", label)
+            self.assertEqual(len(report["replacement_rows"]["failed_query_ids"]), 1, label)
+
+    def test_coverage_requirement_blocks_partial_taxonomy(self):
+        proc, report = self._run(self.matching(), require_coverage=True)
+        self.assertEqual(proc.returncode, 3)
+        self.assertIn("mental_health", report["coverage"]["missing_categories"])
+
+    def test_tampered_intermediate_is_malformed(self):
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        proc, _ = self._run(self.matching())
+        self.assertEqual(proc.returncode, 0)
+        # Re-run with a hash ledger that no longer matches the record bytes.
+        queries = tmp / "q.jsonl"
+        queries.write_text(json.dumps({"query_id": "q-block", "text": "x"}) + "\n")
+        intermediate = tmp / "p.prepare"
+        intermediate.mkdir()
+        (intermediate / "teacher-000000.json").write_text(json.dumps({"query_id": "q-block", "reference": None}))
+        (intermediate / "progress.json").write_text(json.dumps({"files": {"teacher-000000.json": "0" * 64}}))
+        routes = tmp / "r.jsonl"
+        routes.write_text("")
+        result = subprocess.run([sys.executable, str(ROOT / "scripts/diagnose_rrd_pilot.py"), "--queries", str(queries),
+                                 "--prepare-out", str(tmp / "p.json"), "--expected-routes", str(routes),
+                                 "--out", str(tmp / "d.json")], cwd=ROOT, env=ENV, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse((tmp / "d.json").exists())
+
+
+class ShellScriptsTest(unittest.TestCase):
+    def test_scripts_parse_and_never_trace(self):
+        for name in ("setup_host.sh", "run_pilot.sh"):
+            path = ROOT / "scripts/gpu" / name
+            self.assertEqual(subprocess.run([BASH, "-n", path.as_posix()]).returncode, 0, name)
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("set -euo pipefail", text)
+            self.assertIn("set +x", text)
+            self.assertNotIn("echo \"$MODEL_API_KEY", text)
+            self.assertNotIn("echo \"$HF_TOKEN", text)
+
+    def test_pilot_requires_explicit_approval_and_never_runs_campaign_stages(self):
+        text = (ROOT / "scripts/gpu/run_pilot.sh").read_text(encoding="utf-8")
+        self.assertIn('I_APPROVE_RRD_PILOT:-}" != "1"', text)
+        for forbidden in ("reference-generate", "train-external", " infer ", " score "):
+            self.assertNotIn(forbidden, text.replace("# It never runs", ""))
+        proc = subprocess.run([BASH, (ROOT / "scripts/gpu/run_pilot.sh").as_posix()], cwd=ROOT,
+                              env={**os.environ, "RUN_ID": "unit-test-no-approval"}, capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 2)
+        self.assertFalse((ROOT / "outputs/unit-test-no-approval").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

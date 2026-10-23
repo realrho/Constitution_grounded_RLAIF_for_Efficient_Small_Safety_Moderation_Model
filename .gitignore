@@ -79,3 +79,6 @@ data/queries/**/adjudication.jsonl
 # Published analysis sources must not expose generated Python bytecode.
 results/**/__pycache__/
 results/**/*.py[cod]
+
+# Human review packets delivered outside the repo (Korean/confidential)
+drafts/local/

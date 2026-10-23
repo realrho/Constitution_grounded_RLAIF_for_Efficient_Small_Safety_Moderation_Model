@@ -1,0 +1,68 @@
+{
+  "model": "Qwen/Qwen3.8-27B",
+  "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+  "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707",
+  "queries_in_pool": 1000,
+  "prompt_examples": 8,
+  "served_max_model_len": 20480,
+  "served_max_tokens": 8192,
+  "available_input_headroom": 12288,
+  "sizing": {
+    "floor": {
+      "propose": {
+        "0": 21076,
+        "16": 22793,
+        "32": 24521,
+        "64": 27977
+      },
+      "decompose": {
+        "0": 21075,
+        "16": 22898,
+        "32": 24626,
+        "64": 28082
+      },
+      "alignment": {
+        "0": 20962,
+        "16": 20963,
+        "32": 20963,
+        "64": 20963
+      },
+      "redundancy": {
+        "0": 20966,
+        "16": 22684,
+        "32": 24412,
+        "64": 27868
+      }
+    },
+    "worst": {
+      "propose": {
+        "0": 25466,
+        "16": 43663,
+        "32": 61871,
+        "64": 98287
+      },
+      "decompose": {
+        "0": 25465,
+        "16": 44798,
+        "32": 63006,
+        "64": 99422
+      },
+      "alignment": {
+        "0": 26382,
+        "16": 26383,
+        "32": 26383,
+        "64": 26383
+      },
+      "redundancy": {
+        "0": 26386,
+        "16": 44584,
+        "32": 62792,
+        "64": 99208
+      }
+    }
+  },
+  "max_input_tokens_observed": 99422,
+  "overflow_vs_headroom": true,
+  "overflow_vs_full_context_plus_completion": true,
+  "interpretation": "floor uses minimal valid references/rollouts and understates real payloads; worst uses schema-maximal fields and grown kept lists. Any stage above the input headroom is a construction-time prompt-budget blocker that must be fixed by an approved design change (e.g. examples/evaluator/kept trimming or larger context), never by silently truncating policy text."
+}

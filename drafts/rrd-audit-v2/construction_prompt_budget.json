@@ -1,0 +1,131 @@
+{
+  "model": "Qwen/Qwen3.8-27B",
+  "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+  "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707",
+  "queries_in_pool": 1000,
+  "queries_path": "data/queries/rrd/queries.jsonl",
+  "prompt_examples": 8,
+  "max_kept_bound": 64,
+  "responses_per_example": 2,
+  "served_max_model_len": 131072,
+  "served_max_model_len_source": "service.max_model_len",
+  "served_max_tokens": 8192,
+  "available_input_headroom": 122880,
+  "historical_max_model_len": 20480,
+  "service_max_prompt_chars": 450000,
+  "sizing": {
+    "floor": {
+      "propose": {
+        "0": 21076,
+        "16": 22793,
+        "32": 24521,
+        "64": 27977
+      },
+      "decompose": {
+        "0": 21075,
+        "16": 22898,
+        "32": 24626,
+        "64": 28082
+      },
+      "alignment": {
+        "0": 20962,
+        "16": 20963,
+        "32": 20963,
+        "64": 20963
+      },
+      "redundancy": {
+        "0": 20966,
+        "16": 22684,
+        "32": 24412,
+        "64": 27868
+      }
+    },
+    "worst": {
+      "propose": {
+        "0": 25466,
+        "16": 43663,
+        "32": 61871,
+        "64": 98287
+      },
+      "decompose": {
+        "0": 25465,
+        "16": 44798,
+        "32": 63006,
+        "64": 99422
+      },
+      "alignment": {
+        "0": 26382,
+        "16": 26383,
+        "32": 26383,
+        "64": 26383
+      },
+      "redundancy": {
+        "0": 26386,
+        "16": 44584,
+        "32": 62792,
+        "64": 99208
+      }
+    }
+  },
+  "request_chars": {
+    "floor": {
+      "propose": {
+        "0": 95516,
+        "16": 101824,
+        "32": 108144,
+        "64": 120784
+      },
+      "decompose": {
+        "0": 95517,
+        "16": 102214,
+        "32": 108534,
+        "64": 121174
+      },
+      "alignment": {
+        "0": 95140,
+        "16": 95141,
+        "32": 95141,
+        "64": 95141
+      },
+      "redundancy": {
+        "0": 95145,
+        "16": 101454,
+        "32": 107774,
+        "64": 120414
+      }
+    },
+    "worst": {
+      "propose": {
+        "0": 116935,
+        "16": 169013,
+        "32": 221093,
+        "64": 325253
+      },
+      "decompose": {
+        "0": 116936,
+        "16": 172263,
+        "32": 224343,
+        "64": 328503
+      },
+      "alignment": {
+        "0": 119420,
+        "16": 119420,
+        "32": 119420,
+        "64": 119420
+      },
+      "redundancy": {
+        "0": 119425,
+        "16": 171503,
+        "32": 223583,
+        "64": 327743
+      }
+    }
+  },
+  "max_input_tokens_observed": 99422,
+  "max_request_chars_observed": 328503,
+  "overflow_vs_max_prompt_chars": false,
+  "overflow_vs_headroom": false,
+  "overflow_vs_full_context_plus_completion": false,
+  "historical_context_would_overflow": true,
+  "interpretation": "floor uses minimal valid references/rollouts and understates real payloads; worst uses schema-maximal fields and grown kept lists (bounded by max_proposals). Any stage above the input headroom is a construction-time prompt-budget blocker; it is fixed by serving a larger context, never by silently truncating policy text."
+}
