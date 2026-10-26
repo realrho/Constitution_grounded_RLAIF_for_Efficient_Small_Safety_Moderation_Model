@@ -10,7 +10,7 @@
   "constitution_manifest": "constitution/community_guidelines/manifest.json",
   "dataset_manifest": "data/manifest.json",
   "rubric_manifest": "artifacts/rrd/<rrd_version>/construction_manifest.json",
-  "rubric_manifest_rule": "The first complete rrd-build over rubric-split inputs only, with configs/rrd/default.json and every non-rubric split passed to --exclude-queries. Inputs are data/queries/rrd/queries.jsonl or, under an approved RRD amendment, its approved candidate pool (amendment-2026-10-23: the G1 pilot build pool from drafts/rrd-candidate-v2 written by scripts/build_rrd_pilot_inputs.py). Its rubric_bank.json content_hash is recorded in every run_record.json and in results/index.jsonl.",
+  "rubric_manifest_rule": "The first complete rrd-build over rubric-split inputs only, with configs/rrd/default.json and every non-rubric split passed to --exclude-queries. Inputs are data/queries/rrd/queries.jsonl or, under an approved RRD amendment, its approved candidate pool (amendment-2026-10-23 named the G1 pilot build pool from drafts/rrd-candidate-v2, which scripts/build_rrd_pilot_inputs.py rejects because of a train parent-lineage overlap; the proposed amendment-2026-10-26 names the pool from drafts/rrd-candidate-v3 written by the same script, effective only once drafts/rrd-candidate-v3/approval.json exists with status approved_for_pilot). Its rubric_bank.json content_hash is recorded in every run_record.json and in results/index.jsonl.",
   "training_seeds": [17, 29, 43],
   "sample_sizes_and_strata": {
     "language": "en",
@@ -184,6 +184,23 @@
       ],
       "not_changed": "Arms, seeds, steps, learning rates, checkpoint selection, comparisons, statistical plan, scoring conventions and test access. The 49,000-query reference generation, the campaign and final-test evaluation each still need separate approval.",
       "reason": "Gate G1 cannot pass without the two unobserved categories, and RRD construction prompts exceed the previous 20,480-token served context."
+    },
+    {
+      "id": "amendment-2026-10-26-rrd-candidate-v3",
+      "date": "2026-10-26",
+      "status": "proposed_pending_approval",
+      "made_before": "any rrd-build, campaign run, selection record or final-test scoring; no rubric bank, results or selection records existed, and the amended G1 pilot had not started because scripts/build_rrd_pilot_inputs.py exits 2 on the v2 packet",
+      "previous_protocol_sha256": "29332969f837fa27adfb6156df05ea5bd293de4644a7c8f3a5f0aa234d739758",
+      "approval_record": null,
+      "candidate_packet": "drafts/rrd-candidate-v3",
+      "changes": [
+        "Proposed RRD candidate amendment rrd-coverage-amendment-2026-10-26 (rrd-candidate-v3) supersedes rrd-candidate-v2: ip-block-piracy-movies (Aegis train.json row 16149, whose parent text is also the parent of training query EN2-616745d41bc44877fc04) is replaced by the authored candidate ip-block-cracked-software; the other 7 replacements, the 8 removed fragment rows, the 8 style-swap texts and the 128 executed Teacher rows are unchanged, and the replacement distribution is 6 intellectual_property (4 block, 1 defer, 1 allow) and 2 shocking_graphic_content (2 block).",
+        "Candidate families follow recorded parents: upstream-derived rows derive EN1 parent and family from the cited upstream text, the declared pool rewrite ip-block-bootleg-game keeps the family, parent and source row of rubric row EN2-d125fe5cab9a0cc7397a, and the 8 style-swap rows keep their original family and parent; authored rows keep provisional text-derived families until canonical promotion. Parent text hashes, parent-derived family prefixes and token-set Jaccard >= 0.8 neighbours are checked against every split before the packet is written.",
+        "rubric_manifest_rule: once this amendment is approved, the G1 pilot build pool is the one written by scripts/build_rrd_pilot_inputs.py from drafts/rrd-candidate-v3 (128 executed rows plus its 8 replacements). Until then no pilot pool is approved."
+      ],
+      "not_changed": "Teacher service profile (131,072-token context, FP8 weights, bf16 KV cache), arms, seeds, steps, learning rates, checkpoint selection, comparisons, statistical plan, scoring conventions, test access, every rrd-build coverage, discrimination, numerical and negative-weight check, and max_weight=null. The 49,000-query reference generation, the campaign and final-test evaluation each still need separate approval.",
+      "takes_effect": "only when drafts/rrd-candidate-v3/approval.json exists with status approved_for_pilot and this entry's approval_record names it; recording this proposal does not approve the pilot or any model call",
+      "reason": "The v2 packet cannot be materialized without disabling the parent-lineage guard; a corrected, versioned packet with its own approval is required."
     }
   ]
 }

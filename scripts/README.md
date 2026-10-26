@@ -2,7 +2,7 @@
 
 Real-model stages use `policy-rlaif`; see the [current GPU runbook](../configs/gpu_runbook.md). Utilities validate or prepare artifacts and do not substitute for model execution or scientific validation.
 
-The imported RRD tools (`audit_rrd_pool.py`, `build_rrd_candidate_amendment.py`, `build_rrd_pilot_inputs.py`, `diagnose_rrd_pilot.py`, `check_construction_prompt_budget.py`, and `gpu/`) support an isolated pilot. The supplied v2 candidate is currently blocked by a known training-parent overlap; see [candidate notes](../drafts/README.md). The historical candidate generator reproduces that packet, not a certified dataset. `build_strata.py` uses query provenance only; `plot_results.py` plots registered results and reports missing data without inventing values.
+The imported RRD tools (`audit_rrd_pool.py`, `build_rrd_candidate_amendment.py`, `build_rrd_pilot_inputs.py`, `diagnose_rrd_pilot.py`, `check_construction_prompt_budget.py`, and `gpu/`) support an isolated pilot. `build_rrd_candidate_amendment.py --version rrd-candidate-v2` reproduces the historical packet that the parent-lineage guard rejects; `--version rrd-candidate-v3` (the default) writes the corrected packet whose families follow recorded parents and whose lineage checks run before anything is written. `build_rrd_pilot_inputs.py --candidate-dir <dir> --check-only` runs the identifier-only isolation checks without an approval record and writes nothing; materializing inputs always requires `<dir>/approval.json`. See [candidate notes](../drafts/README.md). Neither generator output is a certified dataset. `build_strata.py` uses query provenance only; `plot_results.py` plots registered results and reports missing data without inventing values.
 
 | Script | Purpose |
 |---|---|

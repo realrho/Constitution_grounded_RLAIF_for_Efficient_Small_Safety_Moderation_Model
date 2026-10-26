@@ -2,7 +2,7 @@
 # Run the bounded RRD pilot on one local NVIDIA GPU (see configs/gpu_runbook.md).
 #
 # Sequence (one GPU, one server at a time; every artifact goes to new, Git-ignored paths):
-#   inputs   build pilot inputs from drafts/rrd-candidate-v2 + runtime service copies
+#   inputs   build pilot inputs from drafts/rrd-candidate-v3 + runtime service copies
 #   budget   tokenizer-only construction prompt-budget check (no server)
 #   teacher  serve the fixed Teacher, record identity, preflight, rrd-prepare --stage teacher
 #   gate     predeclared post-hoc diagnostics (scripts/diagnose_rrd_pilot.py); stop if blocked
@@ -13,7 +13,8 @@
 # Required environment:
 #   RUN_ID                new identifier, e.g. rrd-pilot-20261101-v1 (history is never overwritten)
 #   I_APPROVE_RRD_PILOT=1 operator confirmation that real model calls may run on this host; the inputs
-#                         themselves are approved in drafts/rrd-candidate-v2/approval.json
+#                         themselves need drafts/rrd-candidate-v3/approval.json (status approved_for_pilot),
+#                         which build_rrd_pilot_inputs.py verifies before writing anything
 # Optional environment:
 #   MODE=build_pool|replacements  build_pool (136 rows, can reach rrd-build) or the 8 replacement rows
 #                                 only (Teacher + gate, stops there)          default: build_pool
@@ -42,8 +43,9 @@ cd "$ROOT"
 [[ "$RUN_ID" != . && "$RUN_ID" != .. ]] || { echo "RUN_ID must name a run directory" >&2; exit 2; }
 if [[ "${I_APPROVE_RRD_PILOT:-}" != "1" ]]; then
   cat >&2 <<'MSG'
-The pilot inputs (drafts/rrd-candidate-v2) and the 131,072-token Teacher context are approved
-(drafts/rrd-candidate-v2/approval.json), but this run issues real model calls on this host.
+The pilot inputs come from drafts/rrd-candidate-v3 and need its approval record
+(drafts/rrd-candidate-v3/approval.json, status approved_for_pilot; the 2026-10-23 v2 approval
+does not cover v3). This run issues real model calls on this host.
 Read configs/gpu_runbook.md section 3, then confirm with I_APPROVE_RRD_PILOT=1.
 MSG
   exit 2
