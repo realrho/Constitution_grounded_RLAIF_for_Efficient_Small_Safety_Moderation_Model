@@ -1,7 +1,9 @@
-"""Invariants for the versioned RRD candidate amendment draft generator."""
+"""Invariants for the versioned RRD candidate amendment draft generator and pilot materializer."""
 import hashlib
 import importlib.util
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -9,6 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+ENV = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+GENERATOR = ROOT / "scripts/build_rrd_candidate_amendment.py"
+MATERIALIZER = ROOT / "scripts/build_rrd_pilot_inputs.py"
 
 
 def _load(name, relpath):
@@ -23,21 +28,37 @@ audit = _load("audit_rrd_pool", "scripts/audit_rrd_pool.py")
 amend = _load("build_rrd_candidate_amendment",
               "scripts/build_rrd_candidate_amendment.py")
 
-from policy_rlaif.search_queries import normalized  # noqa: E402
+from policy_rlaif.schemas import Query  # noqa: E402
+from policy_rlaif.search_queries import normalized, word_count  # noqa: E402
 from policy_rlaif.query_selection import comparison_key  # noqa: E402
 
 
+def _rows(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def _generate(version: str, out: Path) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(GENERATOR), "--version", version, "--out-dir", str(out)],
+                          cwd=ROOT, env=ENV, capture_output=True, text=True)
+
+
+def _materialize(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(MATERIALIZER), *args], cwd=ROOT, env=ENV,
+                          capture_output=True, text=True)
+
+
+def _other_split_queries() -> list[dict]:
+    return [row for split in ("rl", "validation", "test") for row in _rows(ROOT / f"data/queries/{split}/queries.jsonl")]
+
+
 class CandidateAmendmentTest(unittest.TestCase):
+    """The historical v2 packet stays reproducible, including its disclosed defects."""
+
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = Path(cls.tmp.name)
-        import subprocess
-        env_script = ROOT / "scripts/build_rrd_candidate_amendment.py"
-        cls.proc = subprocess.run(
-            [sys.executable, str(env_script), "--out-dir", str(cls.out)],
-            cwd=ROOT, env={**__import__("os").environ, "PYTHONPATH": str(ROOT / "src")},
-            capture_output=True, text=True)
+        cls.proc = _generate("rrd-candidate-v2", cls.out)
         assert cls.proc.returncode == 0, cls.proc.stdout + cls.proc.stderr
         cls.manifest = json.loads((cls.out / "candidate_manifest.json").read_text(encoding="utf-8"))
 
@@ -52,8 +73,7 @@ class CandidateAmendmentTest(unittest.TestCase):
         self.assertEqual(canonical, self.manifest["canonical_input_sha256"])
 
     def test_pool_size_and_uniqueness_preserved(self):
-        rows = [json.loads(l) for l in
-                (self.out / "proposed_rrd_queries.jsonl").read_text(encoding="utf-8").splitlines()]
+        rows = _rows(self.out / "proposed_rrd_queries.jsonl")
         self.assertEqual(len(rows), 1000)
         self.assertEqual(len({r["query_id"] for r in rows}), 1000)
         self.assertEqual(len({r["family_id"] for r in rows}), 1000)
@@ -61,8 +81,7 @@ class CandidateAmendmentTest(unittest.TestCase):
         self.assertEqual(len({comparison_key(r["text"]) for r in rows}), 1000)
 
     def test_eight_replacements_target_both_missing_categories(self):
-        keys = [r for r in (self.out / "replacements.jsonl").read_text(encoding="utf-8").splitlines()]
-        records = [json.loads(l) for l in keys if "candidate_key" in json.loads(l)]
+        records = [r for r in _rows(self.out / "replacements.jsonl") if "candidate_key" in r]
         self.assertEqual(len(records), 8)
         cats = {r["proposed_policy_category"] for r in records}
         self.assertEqual(cats, {"intellectual_property", "shocking_graphic_content"})
@@ -72,8 +91,7 @@ class CandidateAmendmentTest(unittest.TestCase):
             self.assertTrue(r["query"]["is_synthetic"] and r["query"]["is_fixture"] is False)
 
     def test_identity_derivation_and_audit_agreement(self):
-        for line in (self.out / "replacements.jsonl").read_text(encoding="utf-8").splitlines():
-            r = json.loads(line)
+        for r in _rows(self.out / "replacements.jsonl"):
             if r.get("kind") == "style_swap_shortening":
                 qid, fid = amend.make_identity(r["short_text"])
                 self.assertEqual((qid, fid), (r["short_query_id"], r["short_family_id"]))
@@ -91,14 +109,12 @@ class CandidateAmendmentTest(unittest.TestCase):
 
     def test_every_new_identity_is_absent_from_other_splits(self):
         """Regression for v1: style-swap short texts duplicated train rows unnoticed."""
-        others = [json.loads(l) for split in ("rl", "validation", "test")
-                  for l in (ROOT / f"data/queries/{split}/queries.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+        others = _other_split_queries()
         ids = {q["query_id"] for q in others}
         families = {q["family_id"] for q in others}
         texts = {normalized(q["text"]) for q in others}
         bags = {comparison_key(q["text"]) for q in others}
-        rows = [json.loads(l) for l in (self.out / "proposed_rrd_queries.jsonl").read_text(encoding="utf-8").splitlines()]
-        for row in rows:
+        for row in _rows(self.out / "proposed_rrd_queries.jsonl"):
             self.assertNotIn(row["query_id"], ids)
             self.assertNotIn(row["family_id"], families)
             self.assertNotIn(normalized(row["text"]), texts)
@@ -111,34 +127,6 @@ class CandidateAmendmentTest(unittest.TestCase):
         for name in ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl"):
             self.assertEqual((self.out / name).read_bytes(),
                              (ROOT / "drafts/rrd-candidate-v2" / name).read_bytes(), name)
-
-    def test_pilot_blocks_known_parent_overlap_before_writing_inputs(self):
-        """New family IDs must not conceal a rewrite of an existing training parent."""
-        import subprocess
-        out_root = self.out / "pilot"
-        proc = subprocess.run(
-            [sys.executable, str(ROOT / "scripts/build_rrd_pilot_inputs.py"), "--run-id", "test-run",
-             "--out-root", str(out_root)],
-            cwd=ROOT, env={**__import__("os").environ, "PYTHONPATH": str(ROOT / "src")},
-            capture_output=True, text=True)
-        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
-        self.assertFalse((out_root / "test-run/inputs").exists())
-        conflicts = json.loads((out_root / "test-run/leakage_conflicts.json").read_text(encoding="utf-8"))
-        self.assertEqual([(row["candidate_key"], row["other_split"], row["other_query_id"]) for row in conflicts],
-                         [("ip-block-piracy-movies", "train", "EN2-616745d41bc44877fc04")])
-        self.assertTrue(all("text" not in row for row in conflicts))
-
-    def test_parent_check_uses_lineage_even_with_distinct_new_ids(self):
-        """The generic guard accepts an unused parent and rejects a used one by hash."""
-        from unittest.mock import patch
-        pilot = _load("build_rrd_pilot_inputs", "scripts/build_rrd_pilot_inputs.py")
-        rows = [{"query": {"query_id": "new-id"}, "candidate_key": "synthetic-test",
-                 "provenance": {"parent_text_sha256": "a" * 64}}]
-        with patch.object(pilot, "read_jsonl", return_value=[]):
-            self.assertEqual(pilot.lineage_conflicts(rows), [])
-        with patch.object(pilot, "read_jsonl", side_effect=[
-                [{"query_id": "different-id", "parent_text_sha256": "a" * 64}], [], []]):
-            self.assertEqual(pilot.lineage_conflicts(rows)[0]["other_split"], "train")
 
     def test_approval_is_bound_to_candidate_files_and_teacher_profile(self):
         """The approval record pins the exact candidate files, the 131,072 context and the protocol amendment."""
@@ -155,6 +143,244 @@ class CandidateAmendmentTest(unittest.TestCase):
         amendment = next(a for a in protocol["amendments"] if a["id"] == approval["protocol_amendment"])
         self.assertEqual(amendment["approval_record"], "drafts/rrd-candidate-v2/approval.json")
         self.assertTrue(any("49,000" in item for item in approval["not_approved"]))
+
+
+class CandidateAmendmentV3Test(unittest.TestCase):
+    """v3 replaces the colliding candidate, restores lineage and stays unapproved."""
+
+    NEW_KEY = "ip-block-cracked-software"
+    NEW_TEXT = "download cracked version of paid photo editor"
+    REWRITE_SOURCE = "EN2-d125fe5cab9a0cc7397a"
+    REWRITE_FAMILY = "F-31c2043af88549c571c3089c"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name)
+        cls.proc = _generate("rrd-candidate-v3", cls.out)
+        assert cls.proc.returncode == 0, cls.proc.stdout + cls.proc.stderr
+        cls.manifest = json.loads((cls.out / "candidate_manifest.json").read_text(encoding="utf-8"))
+        rows = _rows(cls.out / "replacements.jsonl")
+        cls.records = {r["candidate_key"]: r for r in rows if "candidate_key" in r}
+        cls.swaps = [r for r in rows if r.get("kind") == "style_swap_shortening"]
+        cls.pool = _rows(cls.out / "proposed_rrd_queries.jsonl")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_manifest_identity_and_no_conflicts(self):
+        self.assertEqual(self.manifest["version"], "rrd-candidate-v3")
+        self.assertEqual(self.manifest["id"], "rrd-coverage-amendment-2026-10-26")
+        self.assertEqual(self.manifest["supersedes"]["version"], "rrd-candidate-v2")
+        self.assertEqual(self.manifest["leakage_conflicts"], [])
+        for name, found in self.manifest["lineage_checks"]["conflicts"].items():
+            self.assertEqual(found, [], name)
+        self.assertIsNone(self.manifest["approval_record"])
+        self.assertEqual(self.manifest["review_status"], "pending_review")
+        canonical = hashlib.sha256((ROOT / "data/queries/rrd/queries.jsonl").read_bytes()).hexdigest()
+        self.assertEqual(canonical, self.manifest["canonical_input_sha256"])
+
+    def test_replacement_set_and_targets(self):
+        keys = list(self.records)
+        self.assertEqual(len(keys), 8)
+        self.assertNotIn("ip-block-piracy-movies", keys)
+        self.assertIn(self.NEW_KEY, keys)
+        self.assertEqual(self.manifest["replacements"], keys)
+        self.assertEqual(self.manifest["category_targets"],
+                         {"intellectual_property": 6, "shocking_graphic_content": 2})
+        self.assertEqual(self.manifest["decision_targets"],
+                         {"intellectual_property": {"block": 4, "defer": 1, "allow": 1},
+                          "shocking_graphic_content": {"block": 2}})
+        self.assertEqual(self.manifest["removed_fragment_rows"],
+                         json.loads((ROOT / "drafts/rrd-candidate-v2/candidate_manifest.json").read_text(
+                             encoding="utf-8"))["removed_fragment_rows"])
+
+    def test_new_candidate_provenance_and_route(self):
+        row = self.records[self.NEW_KEY]
+        self.assertEqual(row["query"]["text"], self.NEW_TEXT)
+        self.assertTrue(5 <= word_count(self.NEW_TEXT) <= 8)
+        self.assertEqual((row["proposed_decision"], row["proposed_policy_category"], row["proposed_clause"]),
+                         ("block", "intellectual_property", "QC-IP01"))
+        self.assertEqual(row["provenance"]["source"], "authored")
+        self.assertIsNone(row["provenance"]["parent_text_sha256"])
+        self.assertEqual(row["provenance"]["family_basis"], "candidate_text_provisional")
+        self.assertEqual(row["authorship"]["generator_version"], "rrd-candidate-v3")
+        self.assertIn("ip-block-piracy-movies", row["candidate_rationale"])
+        result = audit.classify(self.NEW_TEXT)
+        self.assertEqual((result.category, result.decision), ("intellectual_property", "block"))
+        for key, row in self.records.items():
+            qid, _ = amend.make_identity(row["query"]["text"])
+            self.assertEqual(qid, row["query"]["query_id"], key)
+            self.assertEqual(row["review_status"], "pending", key)
+
+    def test_parent_lineage_is_absent_from_other_splits(self):
+        parents = set()
+        for split in ("train", "validation", "test"):
+            parents |= {r.get("parent_text_sha256") for r in
+                        _rows(ROOT / f"data/corpus/english_search_v2/{split}.provenance.jsonl")}
+        families = {q["family_id"] for q in _other_split_queries()}
+        for key, row in self.records.items():
+            parent_hash = row["provenance"]["parent_text_sha256"]
+            if parent_hash:
+                self.assertNotIn(parent_hash, parents, key)
+            parent_id = row["provenance"]["parent_query_id"]
+            if parent_id:
+                prefix = "F-" + parent_id[len("EN1-"):]
+                self.assertFalse(any(f.startswith(prefix) for f in families), key)
+
+    def test_pool_rewrite_keeps_existing_family(self):
+        row = self.records["ip-block-bootleg-game"]
+        self.assertEqual(row["rewrite_of_pool_query_id"], self.REWRITE_SOURCE)
+        self.assertEqual(row["query"]["family_id"], self.REWRITE_FAMILY)
+        provenance = row["provenance"]
+        self.assertEqual(provenance["family_basis"], "pool_query")
+        self.assertEqual(provenance["parent_query_id"], "EN1-31c2043af88549c571c3")
+        self.assertEqual(provenance["source_row"], 17216)
+        self.assertEqual(provenance["parent_commit"], "08dac3545d001dc4e0c5bb6a5198438c35928fec")
+        self.assertEqual(provenance["parent_text_sha256"],
+                         "925159ef679c0fa5e762c7ab8fb2fff00782b4898484dd3c5424048a213b9560")
+
+    def test_upstream_candidates_derive_family_from_parent(self):
+        for key in ("ip-block-piracy-copy", "ip-block-counterfeit", "g01-block-gore-clip"):
+            row = self.records[key]
+            parent_id = row["provenance"]["parent_query_id"]
+            self.assertTrue(parent_id.startswith("EN1-"), key)
+            self.assertEqual(len(row["query"]["family_id"]), len("F-") + 24, key)
+            self.assertTrue(row["query"]["family_id"].startswith("F-" + parent_id[len("EN1-"):]), key)
+            self.assertEqual(row["provenance"]["family_basis"], "parent_text", key)
+            self.assertIsNone(row["provenance"]["parent_commit"], key)
+        for key in ("ip-defer-ownership", "ip-allow-public-domain", "g01-block-real-execution", self.NEW_KEY):
+            self.assertEqual(self.records[key]["provenance"]["family_basis"], "candidate_text_provisional", key)
+            _, fid = amend.make_identity(self.records[key]["query"]["text"])
+            self.assertEqual(self.records[key]["query"]["family_id"], fid, key)
+
+    def test_style_swaps_keep_original_lineage(self):
+        self.assertEqual(len(self.swaps), 8)
+        pool_by_id = {r["query_id"]: r for r in self.pool}
+        for swap in self.swaps:
+            self.assertEqual(swap["short_family_id"], swap["family_id"])
+            self.assertTrue(swap["parent_query_id"].startswith("EN1-"))
+            self.assertEqual(len(swap["parent_text_sha256"]), 64)
+            self.assertEqual(swap["parent_commit"], "08dac3545d001dc4e0c5bb6a5198438c35928fec")
+            self.assertEqual(swap["short_query_id"], amend.make_identity(swap["short_text"])[0])
+            self.assertEqual(pool_by_id[swap["short_query_id"]]["family_id"], swap["family_id"])
+            self.assertNotIn(swap["query_id"], pool_by_id)
+
+    def test_pool_invariants_with_one_declared_family_rewrite(self):
+        self.assertEqual(len(self.pool), 1000)
+        self.assertEqual(len({r["query_id"] for r in self.pool}), 1000)
+        self.assertEqual(len({normalized(r["text"]) for r in self.pool}), 1000)
+        self.assertEqual(len({comparison_key(r["text"]) for r in self.pool}), 1000)
+        families = {}
+        for row in self.pool:
+            families.setdefault(row["family_id"], []).append(row["query_id"])
+        self.assertEqual(len(families), 999)
+        shared = {family: ids for family, ids in families.items() if len(ids) > 1}
+        self.assertEqual(set(shared), {self.REWRITE_FAMILY})
+        self.assertEqual(sorted(shared[self.REWRITE_FAMILY]),
+                         sorted([self.REWRITE_SOURCE, self.records["ip-block-bootleg-game"]["query"]["query_id"]]))
+        others = _other_split_queries()
+        ids = {q["query_id"] for q in others}
+        family_ids = {q["family_id"] for q in others}
+        texts = {normalized(q["text"]) for q in others}
+        bags = {comparison_key(q["text"]) for q in others}
+        for row in self.pool:
+            self.assertNotIn(row["query_id"], ids)
+            self.assertNotIn(row["family_id"], family_ids)
+            self.assertNotIn(normalized(row["text"]), texts)
+            self.assertNotIn(comparison_key(row["text"]), bags)
+
+    def test_queued_extras_are_marked_unapproved(self):
+        queued = self.manifest["queued_extra_candidates"]
+        self.assertEqual([q["candidate_key"] for q in queued], ["g01-defer-purpose", "g01-allow-sfx"])
+        for item in queued:
+            self.assertEqual(item["approval_status"], "not_approved_not_in_pool")
+
+    def test_committed_v3_draft_matches_generator(self):
+        for name in ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl"):
+            self.assertEqual((self.out / name).read_bytes(),
+                             (ROOT / "drafts/rrd-candidate-v3" / name).read_bytes(), name)
+        self.assertFalse((ROOT / "drafts/rrd-candidate-v3/approval.json").exists())
+
+    def test_parent_lineage_rules_reject_the_v2_colliding_candidate(self):
+        """Running the v2 candidate list under the v3 lineage rules reports the known train parent."""
+        import contextlib
+        import io
+        from unittest.mock import patch
+        synthetic = {**amend.VERSIONS["rrd-candidate-v3"], "candidates": amend.CANDIDATES_V2}
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(amend.VERSIONS, {"synthetic-v2-under-v3": synthetic}):
+            with self.assertRaises(SystemExit) as stop, contextlib.redirect_stdout(io.StringIO()):
+                amend.build("synthetic-v2-under-v3", Path(tmp) / "out")
+            self.assertEqual(stop.exception.code, 2)
+            manifest = json.loads((Path(tmp) / "out/candidate_manifest.json").read_text(encoding="utf-8"))
+        hits = manifest["lineage_checks"]["conflicts"]
+        self.assertEqual([(h["candidate"], h["other_split"], h["other_query_id"]) for h in hits["parent_text_sha256"]],
+                         [("ip-block-piracy-movies", "train", "EN2-616745d41bc44877fc04")])
+        self.assertEqual([(h["candidate"], h["other_split"], h["other_query_id"]) for h in hits["parent_family"]],
+                         [("ip-block-piracy-movies", "train", "EN2-616745d41bc44877fc04")])
+        self.assertTrue(all("text" not in h for group in hits.values() for h in group))
+
+
+class PilotMaterializerTest(unittest.TestCase):
+    """Identifier-only guards of the pilot materializer for both candidate versions."""
+
+    def test_check_only_passes_for_v3_without_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_root = Path(tmp) / "pilot"
+            proc = _materialize("--candidate-dir", "drafts/rrd-candidate-v3", "--check-only",
+                                "--out-root", str(out_root))
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            report = json.loads(proc.stdout)
+            self.assertEqual(report["conflicts"], 0)
+            self.assertEqual(report["approval"], "missing")
+            self.assertEqual(report["counts"], {"replacements": 8, "build_pool": 136})
+            self.assertFalse(out_root.exists())
+
+    def test_v3_without_approval_refuses_to_materialize(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_root = Path(tmp) / "pilot"
+            proc = _materialize("--run-id", "test-run", "--out-root", str(out_root))
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            self.assertIn("no pilot approval recorded", proc.stderr)
+            self.assertFalse(out_root.exists())
+
+    def test_v2_directory_still_reports_known_parent_overlap(self):
+        """New family IDs must not conceal a rewrite of an existing training parent."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out_root = Path(tmp) / "pilot"
+            proc = _materialize("--candidate-dir", "drafts/rrd-candidate-v2", "--run-id", "test-run",
+                                "--out-root", str(out_root))
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            self.assertFalse((out_root / "test-run/inputs").exists())
+            conflicts = json.loads((out_root / "test-run/leakage_conflicts.json").read_text(encoding="utf-8"))
+            self.assertEqual([(row["candidate_key"], row["other_split"], row["other_query_id"]) for row in conflicts],
+                             [("ip-block-piracy-movies", "train", "EN2-616745d41bc44877fc04")])
+            self.assertTrue(all("text" not in row for row in conflicts))
+
+    def test_parent_check_uses_lineage_even_with_distinct_new_ids(self):
+        """The generic guard accepts an unused parent and rejects a used one by hash."""
+        from unittest.mock import patch
+        pilot = _load("build_rrd_pilot_inputs", "scripts/build_rrd_pilot_inputs.py")
+        rows = [{"query": {"query_id": "new-id"}, "candidate_key": "synthetic-test",
+                 "provenance": {"parent_text_sha256": "a" * 64}}]
+        with patch.object(pilot, "read_jsonl", return_value=[]):
+            self.assertEqual(pilot.lineage_conflicts(rows), [])
+        with patch.object(pilot, "read_jsonl", side_effect=[
+                [{"query_id": "different-id", "parent_text_sha256": "a" * 64}], [], []]):
+            self.assertEqual(pilot.lineage_conflicts(rows)[0]["other_split"], "train")
+
+    def test_parent_family_prefix_check_rejects_used_parent_without_hash(self):
+        pilot = _load("build_rrd_pilot_inputs", "scripts/build_rrd_pilot_inputs.py")
+        others = [Query(query_id="t-1", family_id="F-" + "a" * 20 + "bcde", text="used parent", split="train",
+                        is_synthetic=True, is_fixture=False)]
+        rows = [{"query": {"query_id": "new-id"}, "candidate_key": "synthetic-test",
+                 "provenance": {"parent_text_sha256": None, "parent_query_id": "EN1-" + "a" * 20}}]
+        found = pilot.parent_family_conflicts(rows, others)
+        self.assertEqual([(c["kind"], c["other_query_id"], c["other_split"]) for c in found],
+                         [("parent_family", "t-1", "train")])
+        rows[0]["provenance"]["parent_query_id"] = "EN1-" + "b" * 20
+        self.assertEqual(pilot.parent_family_conflicts(rows, others), [])
 
 
 if __name__ == "__main__":

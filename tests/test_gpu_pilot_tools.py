@@ -30,20 +30,43 @@ class RuntimeProfilesTest(unittest.TestCase):
     def test_resume_binds_settings_and_inputs(self):
         """Changing inputs or the served port cannot reuse completed-stage markers."""
         with tempfile.TemporaryDirectory() as tmp:
-            run = Path(tmp)
-            (run / "inputs").mkdir()
+            root = Path(tmp) / "root"
+            # A synthetic source tree: real files are copied where they exist, and the v3
+            # approval record (absent from the repository until a human signs it) is a stub.
+            for name in profiles.LOCK_SOURCES:
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if (ROOT / name).exists():
+                    shutil.copyfile(ROOT / name, target)
+                else:
+                    target.write_text('{"status": "synthetic-test-stub"}\n', encoding="utf-8")
+            self.assertIn("drafts/rrd-candidate-v3/approval.json", profiles.LOCK_SOURCES)
+            self.assertFalse(any("rrd-candidate-v2" in name for name in profiles.LOCK_SOURCES))
+            run = Path(tmp) / "run"
+            (run / "inputs").mkdir(parents=True)
             for name in ("replacements.jsonl", "build_pool.jsonl", "expected_routes.jsonl", "pilot_inputs_manifest.json"):
                 (run / "inputs" / name).write_text("{}\n", encoding="utf-8")
             for name in ("teacher-service.json", "student-service.json", "rrd-service.json"):
                 (run / name).write_text("{}\n", encoding="utf-8")
             settings = {"teacher_port": 8000, "samples_per_query": 4, "stop_after": "budget", "started_utc": "first"}
-            profiles.lock_pilot_run(run, settings)
-            profiles.lock_pilot_run(run, {**settings, "stop_after": "build", "started_utc": "second"})
+            profiles.lock_pilot_run(run, settings, root=root)
+            lock = json.loads((run / "pilot_run_lock.json").read_text(encoding="utf-8"))
+            self.assertTrue(any(path.endswith("drafts/rrd-candidate-v3/approval.json") for path in lock["files_sha256"]))
+            profiles.lock_pilot_run(run, {**settings, "stop_after": "build", "started_utc": "second"}, root=root)
             with self.assertRaisesRegex(ValueError, "changed"):
-                profiles.lock_pilot_run(run, {**settings, "teacher_port": 8002})
+                profiles.lock_pilot_run(run, {**settings, "teacher_port": 8002}, root=root)
             (run / "inputs/build_pool.jsonl").write_text("changed\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "changed"):
-                profiles.lock_pilot_run(run, settings)
+                profiles.lock_pilot_run(run, settings, root=root)
+
+    def test_missing_approval_record_cannot_be_locked(self):
+        """Without the candidate approval file no stage marker can be bound."""
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp) / "run"
+            (run / "inputs").mkdir(parents=True)
+            with self.assertRaises(OSError):
+                profiles.lock_pilot_run(run, {"teacher_port": 8000}, root=Path(tmp) / "empty-root")
+            self.assertFalse((run / "pilot_run_lock.json").exists())
 
     def test_three_copies_change_only_runtime_fields(self):
         with tempfile.TemporaryDirectory() as tmp:

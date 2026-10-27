@@ -4,7 +4,7 @@ Use [the GPU runbook](gpu_runbook.md) for every GPU command in execution order, 
 
 ## Environment
 
-The main campaign is intended for the team's local H100. Runpod was used for bounded preparation through G1, using MCP for infrastructure and approved SSH for commands. `environment.json` records this distinction; its execution label does not provision or connect a server. The local H100, full RRD bank, GPU backward/resume and trained-Student validation remain unverified. A known candidate/train parent collision blocks the supplied [G1 pilot](gpu_runbook.md#3-rrd-pilot-g1); see the [readiness report](../RESEARCH_STATUS.md).
+The main campaign is intended for the team's local H100. Runpod was used for bounded preparation through G1, using MCP for infrastructure and approved SSH for commands. `environment.json` records this distinction; its execution label does not provision or connect a server. The local H100, full RRD bank, GPU backward/resume and trained-Student validation remain unverified. The supplied v2 candidate packet is rejected by the parent-lineage guard; the corrected `drafts/rrd-candidate-v3` packet awaits its own approval before the [G1 pilot](gpu_runbook.md#3-rrd-pilot-g1) can materialize inputs; see the [readiness report](../RESEARCH_STATUS.md).
 
 Python 3.11/3.12 and Linux with a compatible NVIDIA driver are the intended server environment. Training is single-process and single-GPU; choose sufficient VRAM for a 4B NF4 Student, optimizer, and at least 16,384 prompt tokens. The fixed 27B Teacher uses FP8 dynamic weights with bf16 KV at the same pinned checkpoint. No minimum VRAM claim has been benchmarked. Teacher generation and Student training can run sequentially after references are frozen.
 

@@ -22,6 +22,16 @@ from policy_rlaif.models.service import ServiceConfig
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME_ONLY = {"base_url", "server_identity_path", "max_concurrency", "timeout_seconds"}
+CANDIDATE_DIR = "drafts/rrd-candidate-v3"
+# Source files whose exact bytes a pilot run binds; the candidate approval record must
+# exist before any stage can be locked, so an unapproved packet cannot be resumed into.
+LOCK_SOURCES = (
+    "configs/protocol.json", "configs/rrd/default.json", "configs/models/teacher_service.json",
+    "configs/models/student_service.json", "constitution/community_guidelines/policy.json",
+    "constitution/community_guidelines/taxonomy.json", f"{CANDIDATE_DIR}/approval.json",
+    f"{CANDIDATE_DIR}/candidate_manifest.json", f"{CANDIDATE_DIR}/proposed_rrd_queries.jsonl",
+    f"{CANDIDATE_DIR}/replacements.jsonl", "drafts/rrd-audit-v2/executed_teacher_ids.json",
+    "data/queries/rl/queries.jsonl", "data/queries/validation/queries.jsonl", "data/queries/test/queries.jsonl")
 
 
 def lock_pilot_run(run: Path, settings: dict, root: Path = ROOT) -> None:
@@ -32,13 +42,7 @@ def lock_pilot_run(run: Path, settings: dict, root: Path = ROOT) -> None:
     Returns: None; create the lock once or verify its existing content.
     Raises: ValueError on drift, OSError on missing inputs. No source is rewritten.
     """
-    sources = [root / name for name in (
-        "configs/protocol.json", "configs/rrd/default.json", "configs/models/teacher_service.json",
-        "configs/models/student_service.json", "constitution/community_guidelines/policy.json",
-        "constitution/community_guidelines/taxonomy.json", "drafts/rrd-candidate-v2/approval.json",
-        "drafts/rrd-candidate-v2/proposed_rrd_queries.jsonl", "drafts/rrd-candidate-v2/replacements.jsonl",
-        "drafts/rrd-audit-v2/executed_teacher_ids.json",
-        "data/queries/rl/queries.jsonl", "data/queries/validation/queries.jsonl", "data/queries/test/queries.jsonl")]
+    sources = [root / name for name in LOCK_SOURCES]
     inputs = [run / "inputs" / name for name in
               ("replacements.jsonl", "build_pool.jsonl", "expected_routes.jsonl", "pilot_inputs_manifest.json")]
     inputs += [run / name for name in ("teacher-service.json", "student-service.json", "rrd-service.json")]

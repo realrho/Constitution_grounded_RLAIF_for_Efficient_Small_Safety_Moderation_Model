@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Materialize RRD pilot inputs for a GPU host without promoting candidate data.
 
-Reads the approved candidate amendment (drafts/rrd-candidate-v2), never edits
-``data/queries/rrd/queries.jsonl``, and writes a self-describing input set into a
-new, Git-ignored run directory (``outputs/<run_id>/inputs``).  Two input sets are
-written so the operator can choose explicitly:
+Reads one candidate amendment directory (``--candidate-dir``, default
+``drafts/rrd-candidate-v3``), never edits ``data/queries/rrd/queries.jsonl``, and
+writes a self-describing input set into a new, Git-ignored run directory
+(``outputs/<run_id>/inputs``).  Two input sets are written so the operator can
+choose explicitly:
 
 * ``replacements.jsonl`` - the 8 pending replacement rows only.  Teacher-only
   incremental pilot (``MODE=replacements`` in run_pilot.sh).  Fewest calls.
@@ -13,12 +14,17 @@ written so the operator can choose explicitly:
   is the smallest input that can reach the 14/14 coverage guard in one fresh
   ``rrd-prepare`` -> ``rrd-build`` pass with a single consistent Teacher config.
 
-Leakage is checked against every non-rubric split (train/validation/test) with
-``check_leakage``; conflicts are reported as query/family identifiers only.  The
-inputs run only under the approval record ``drafts/rrd-candidate-v2/approval.json``
-(protocol amendment ``amendment-2026-10-23-rrd-coverage-and-teacher-context``), whose
-recorded hashes must match the candidate files and the Teacher service profile.  Running
-them is a pilot, not a canonical dataset change.
+Every run checks, with identifiers only, the proposed pool against every non-rubric
+split (IDs, normalized text, token bags, families), the replacement rows' recorded
+source parents (parent text hash and parent-derived family prefix) against
+train/validation/test, and the proposed pool against itself (a family may repeat
+only for a declared ``rewrite_of_pool_query_id``).
+
+``--check-only`` runs all of those checks and prints a report without creating any
+directory; it reports whether an approval record exists but does not require one.
+Materializing inputs always requires ``<candidate-dir>/approval.json`` with status
+``approved_for_pilot`` whose recorded hashes match the candidate files and the
+Teacher service profile.  Running them is a pilot, not a canonical dataset change.
 """
 from __future__ import annotations
 
@@ -34,8 +40,7 @@ from policy_rlaif.search_queries import normalized
 from policy_rlaif.query_selection import comparison_key
 
 ROOT = Path(__file__).resolve().parents[1]
-CANDIDATE = ROOT / "drafts/rrd-candidate-v2"
-APPROVAL = CANDIDATE / "approval.json"
+DEFAULT_CANDIDATE = "drafts/rrd-candidate-v3"
 EXECUTED = ROOT / "drafts/rrd-audit-v2/executed_teacher_ids.json"
 OTHER_SPLITS = ["data/queries/rl/queries.jsonl", "data/queries/validation/queries.jsonl",
                 "data/queries/test/queries.jsonl"]
@@ -85,37 +90,88 @@ def lineage_conflicts(replacements: list[dict], root: Path = ROOT) -> list[dict]
             for hit in parents.get(row["provenance"].get("parent_text_sha256"), [])]
 
 
-def main() -> int:
-    """Write the pilot input directory; exit 2 on any leakage or identity failure."""
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--run-id", required=True, help="New run identifier, e.g. rrd-pilot-20261101-v1")
-    parser.add_argument("--out-root", type=Path, default=ROOT / "outputs")
-    args = parser.parse_args()
-    if (not args.run_id or args.run_id in {".", ".."}
-            or any(char not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-" for char in args.run_id)):
-        parser.error("run-id must be one directory name using letters, digits, '.', '_' or '-'")
-    out = args.out_root / args.run_id / "inputs"
-    if out.exists():
-        parser.error(f"{out} exists; choose a new run id (history is never overwritten)")
+def parent_family_conflicts(replacements: list[dict], others: list[Query]) -> list[dict]:
+    """Report candidates whose recorded EN1 parent prefixes a family of another split.
 
-    manifest_path = CANDIDATE / "candidate_manifest.json"
+    The pinned english_v1 builder derives both the parent ID and the family from the
+    same digest, so ``F-<parent hex>`` prefixes every family of that parent; this
+    catches a reused parent even when no parent text hash was recorded.
+    """
+    conflicts = []
+    for row in replacements:
+        parent = (row.get("provenance") or {}).get("parent_query_id")
+        if not parent:
+            continue
+        prefix = "F-" + parent[len("EN1-"):]
+        conflicts.extend({"pilot_query_id": row["query"]["query_id"], "candidate_key": row["candidate_key"],
+                          "kind": "parent_family", "other_query_id": other.query_id, "other_split": other.split}
+                         for other in others if other.family_id.startswith(prefix))
+    return conflicts
+
+
+def pool_conflicts(proposed: list[Query], rewrites: set[str]) -> list[dict]:
+    """Report duplicate identities inside the proposed pool; a family may repeat only for a declared rewrite."""
+    seen: dict[str, dict[str, str]] = {"query_id": {}, "normalized_text": {}, "token_bag": {}}
+    families: dict[str, list[str]] = {}
+    conflicts = []
+    for query in proposed:
+        for kind, value in (("query_id", query.query_id), ("normalized_text", normalized(query.text)),
+                            ("token_bag", comparison_key(query.text))):
+            if value in seen[kind]:
+                conflicts.append({"pilot_query_id": query.query_id, "kind": f"pool_duplicate_{kind}",
+                                  "other_query_id": seen[kind][value], "other_split": "rubric"})
+            else:
+                seen[kind][value] = query.query_id
+        families.setdefault(query.family_id, []).append(query.query_id)
+    for members in families.values():
+        if len(members) > 1 and not (len(members) == 2 and any(member in rewrites for member in members)):
+            conflicts.append({"kind": "pool_duplicate_family", "family_members": members, "other_split": "rubric"})
+    return conflicts
+
+
+def main() -> int:
+    """Write the pilot input directory (or only check it); exit 2 on any leakage or identity failure."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--run-id", help="New run identifier, e.g. rrd-pilot-20261101-v1 (not needed with --check-only)")
+    parser.add_argument("--out-root", type=Path, default=ROOT / "outputs")
+    parser.add_argument("--candidate-dir", type=Path, default=Path(DEFAULT_CANDIDATE),
+                        help="Candidate amendment directory, relative to the repository root")
+    parser.add_argument("--check-only", action="store_true",
+                        help="Run every identifier-only check, print a report and write nothing")
+    args = parser.parse_args()
+    candidate_dir = args.candidate_dir if args.candidate_dir.is_absolute() else ROOT / args.candidate_dir
+    out = None
+    if not args.check_only:
+        if not args.run_id:
+            parser.error("--run-id is required unless --check-only is given")
+        if (args.run_id in {".", ".."}
+                or any(char not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-" for char in args.run_id)):
+            parser.error("run-id must be one directory name using letters, digits, '.', '_' or '-'")
+        out = args.out_root / args.run_id / "inputs"
+        if out.exists():
+            parser.error(f"{out} exists; choose a new run id (history is never overwritten)")
+
+    manifest_path = candidate_dir / "candidate_manifest.json"
+    approval_path = candidate_dir / "approval.json"
     candidate = json.loads(manifest_path.read_text(encoding="utf-8"))
-    approval = json.loads(APPROVAL.read_text(encoding="utf-8"))
-    if approval.get("status") != "approved_for_pilot" or approval.get("approved_items", [{}])[0].get(
-            "candidate_id") != candidate["id"]:
-        print("no pilot approval recorded for this candidate amendment", file=sys.stderr)
-        return 2
-    drifted = [path for path, digest in approval["bound_sha256"].items() if sha256(ROOT / path) != digest]
-    if drifted:
-        print(f"approved files changed after approval: {drifted}; a new approval is required", file=sys.stderr)
-        return 2
+    approval = json.loads(approval_path.read_text(encoding="utf-8")) if approval_path.exists() else None
+    approval_status = "missing" if approval is None else approval.get("status")
+    if not args.check_only:
+        if approval is None or approval_status != "approved_for_pilot" or approval.get("approved_items", [{}])[0].get(
+                "candidate_id") != candidate["id"]:
+            print("no pilot approval recorded for this candidate amendment", file=sys.stderr)
+            return 2
+        drifted = [path for path, digest in approval["bound_sha256"].items() if sha256(ROOT / path) != digest]
+        if drifted:
+            print(f"approved files changed after approval: {drifted}; a new approval is required", file=sys.stderr)
+            return 2
     canonical = ROOT / "data/queries/rrd/queries.jsonl"
     if sha256(canonical) != candidate["canonical_input_sha256"]:
         print("canonical rubric file differs from the amendment's recorded input; rebuild the amendment",
               file=sys.stderr)
         return 2
-    proposed = [Query.model_validate(row) for row in read_jsonl(CANDIDATE / "proposed_rrd_queries.jsonl")]
-    rows = [json.loads(line) for line in (CANDIDATE / "replacements.jsonl").read_text(encoding="utf-8").splitlines() if line]
+    proposed = [Query.model_validate(row) for row in read_jsonl(candidate_dir / "proposed_rrd_queries.jsonl")]
+    rows = [json.loads(line) for line in (candidate_dir / "replacements.jsonl").read_text(encoding="utf-8").splitlines() if line]
     # The file also carries removal records (kind=...); only rows with a "query" are additions.
     replacements = [row for row in rows if "query" in row]
     if len(replacements) != len(candidate["replacements"]):
@@ -135,7 +191,19 @@ def main() -> int:
     build_pool = [proposed_by_id[qid] for qid in executed_ids] + replacement_queries
 
     others = [Query.model_validate(row) for path in OTHER_SPLITS for row in read_jsonl(ROOT / path)]
-    conflicts = leakage_conflicts(proposed, others) + lineage_conflicts(replacements)
+    rewrites = {row["rewrite_of_pool_query_id"] for row in replacements if row.get("rewrite_of_pool_query_id")}
+    conflicts = (leakage_conflicts(proposed, others) + lineage_conflicts(replacements)
+                 + parent_family_conflicts(replacements, others) + pool_conflicts(proposed, rewrites))
+    counts = {"replacements": len(replacement_queries), "build_pool": len(build_pool)}
+    if args.check_only:
+        print(json.dumps({"candidate_dir": candidate_dir.relative_to(ROOT).as_posix() if candidate_dir.is_relative_to(ROOT)
+                          else str(candidate_dir),
+                          "candidate_id": candidate["id"], "approval": approval_status,
+                          "canonical_rubric_sha256_unchanged": candidate["canonical_input_sha256"],
+                          "executed_ids": len(executed_ids), "counts": counts,
+                          "checked_against": OTHER_SPLITS + ["proposed pool self-consistency"],
+                          "conflicts": len(conflicts), "conflict_rows": conflicts, "materialized": False}, indent=2))
+        return 2 if conflicts else 0
     if conflicts:
         write_json(out.parent / "leakage_conflicts.json", conflicts)
         print(f"leakage conflicts: {len(conflicts)} (identifiers written to {out.parent})", file=sys.stderr)
@@ -153,19 +221,19 @@ def main() -> int:
     files = {name: sha256(out / name) for name in ("replacements.jsonl", "build_pool.jsonl", "expected_routes.jsonl")}
     write_json(out / "pilot_inputs_manifest.json", {
         "run_id": args.run_id, "status": approval["status"],
-        "approval_id": approval["id"], "approval_sha256": sha256(APPROVAL),
+        "candidate_dir": candidate_dir.relative_to(ROOT).as_posix() if candidate_dir.is_relative_to(ROOT) else str(candidate_dir),
+        "approval_id": approval["id"], "approval_sha256": sha256(approval_path),
         "protocol_amendment": approval["protocol_amendment"],
         "candidate_id": candidate["id"], "candidate_manifest_sha256": sha256(manifest_path),
         "canonical_rubric_sha256_unchanged": candidate["canonical_input_sha256"],
         "executed_ids_source": str(EXECUTED.relative_to(ROOT)), "executed_ids": len(executed_ids),
-        "counts": {"replacements": len(replacement_queries), "build_pool": len(build_pool)},
-        "leakage_checked_against": OTHER_SPLITS, "leakage_conflicts": [],
+        "counts": counts,
+        "leakage_checked_against": OTHER_SPLITS + ["proposed pool self-consistency"], "leakage_conflicts": [],
         "files_sha256": files,
         "boundaries": candidate["boundaries"] + approval["conditions"] + [
             "Pilot inputs live in an ignored run directory; data/queries/rrd/queries.jsonl is unchanged.",
             "expected_routes are review proposals for post-hoc diagnostics, never sent to the Teacher."]})
-    print(json.dumps({"out": str(out), "counts": {"replacements": len(replacement_queries),
-                                                  "build_pool": len(build_pool)}, "files_sha256": files}, indent=2))
+    print(json.dumps({"out": str(out), "counts": counts, "files_sha256": files}, indent=2))
     return 0
 
 

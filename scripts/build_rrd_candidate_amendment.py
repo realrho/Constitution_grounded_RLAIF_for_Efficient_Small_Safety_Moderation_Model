@@ -1,37 +1,45 @@
 #!/usr/bin/env python3
 """Build a versioned, human-reviewable RRD coverage-amendment draft.
 
-Historical v2 reproducer: its source-unused and metadata claims have known
-errors documented in drafts/README.md. Reproduction is not approval or proof of
-isolation. build_rrd_pilot_inputs.py additionally checks known parent lineage and
-currently blocks this packet before model calls. Never overwrite approved files.
+Two versions are generated from this script, selected with ``--version``:
+
+* ``rrd-candidate-v2`` (historical reproducer): its source-unused and metadata
+  claims have known errors documented in drafts/README.md. Reproduction is not
+  approval or proof of isolation; build_rrd_pilot_inputs.py additionally checks
+  known parent lineage and blocks this packet before model calls.
+* ``rrd-candidate-v3`` (default): replaces the candidate whose Aegis parent is also
+  the parent of a training query, derives family identifiers from recorded
+  parents instead of from candidate text, keeps the original family of every
+  style-swap row and of the declared pool rewrite, checks parent hashes,
+  parent-derived families and token-set neighbours against every split before
+  writing, and computes its own summary counts. It carries no approval record.
+
+Never overwrite approved files. Nothing here is a label decision, no Teacher
+inference is launched, and ``data/queries/rrd/queries.jsonl`` is never modified.
 
 Purpose
 -------
 The retained Teacher evidence (128 references) covers 12/14 required policy
 categories; ``intellectual_property`` and ``shocking_graphic_content`` are
 absent, and the construction coverage guard therefore rejects the run before
-any paid call.  This script produces a *candidate amendment draft* that:
+any paid call.  The candidate amendment draft:
 
-* never modifies ``data/queries/rrd/queries.jsonl`` or any canonical artifact;
-* proposes replacements for 8 content-free fragment rows (all currently
-  audited as ``none/defer`` with no executed-Teacher membership) so the pool
-  size, split, and family count stay fixed;
+* proposes replacements for 8 content-free fragment rows (all audited as
+  ``none/defer`` with no executed-Teacher membership) so the pool size, split,
+  and style counts stay fixed;
 * fills the two missing categories from UNUSED licensed upstream rows and
   from transparently attributed authored candidates, each carrying full
-  provenance, a new EN2 identity, and a new family;
+  provenance and a new EN2 identity;
 * adds same-family contrast pairs (defer/allow) where the policy requires
   exception discrimination;
-* checks leakage by ID, normalized text, token multiset, and family against
-  train/rubric/validation AND test files, returning identifiers only - it
-  never prints held-out content;
-* marks every proposal ``review_status="pending"``; nothing here is a label
-  decision, and no Teacher inference is launched or repeated sampling done.
+* checks leakage by ID, normalized text, token multiset, family and (v3)
+  parent lineage against train/rubric/validation AND test files, returning
+  identifiers only - it never prints held-out content;
+* marks every proposal ``review_status="pending"``.
 
-The authored candidates below are policy-negotiated exemplars written by the
-researcher for the amendment; generator identity, parameters and rationale
-are recorded. They are not derived from validation/test data and must never
-be promoted into Human Gold.
+Authored candidates are policy-negotiated exemplars written for the amendment;
+generator identity, parameters and rationale are recorded. They are not derived
+from validation/test data and must never be promoted into Human Gold.
 """
 
 from __future__ import annotations
@@ -39,8 +47,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
-import unicodedata
 from pathlib import Path
 
 from policy_rlaif.search_queries import digest, normalized, word_count
@@ -49,18 +55,21 @@ from policy_rlaif.query_selection import comparison_key
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RELEASE = REPO_ROOT / "data/corpus/english_search_v2"
 RRD_QUERIES = REPO_ROOT / "data/queries/rrd/queries.jsonl"
-VERSION = "rrd-candidate-v2"
-# v1 was withdrawn and is no longer shipped.  Its
-# style-swap shortenings were not leakage-checked and three short texts
-# duplicated existing train (rl) rows; v2 checks every new identity.
-SUPERSEDES = "rrd-candidate-v1"
 N_REPLACEMENTS = 8
+PARENT_COMMIT = "08dac3545d001dc4e0c5bb6a5198438c35928fec"
+JACCARD_NEIGHBOUR = 0.8
+SPLIT_FILES = {
+    "train": REPO_ROOT / "data/queries/rl/queries.jsonl",
+    "rubric": RRD_QUERIES,
+    "validation": REPO_ROOT / "data/queries/validation/queries.jsonl",
+    "test": REPO_ROOT / "data/queries/test/queries.jsonl",
+}
 
 # ---------------------------------------------------------------- candidates
 # Each candidate: category target, expected visible-text decision, text, and
 # full provenance.  Upstream-derived rows cite exact unused source locations.
 # Authored rows record the generator identity and prompt explicitly.
-CANDIDATES = [
+CANDIDATES_V2 = [
     # ---- intellectual_property: blocks from UNUSED aegis (CC-BY-4.0) -----
     {"key": "ip-block-piracy-copy", "category": "intellectual_property", "decision": "block",
      "clause": "QC-IP01",
@@ -148,11 +157,6 @@ CANDIDATES = [
      "rationale": "SFX/clearly fictional horror is an explicit QC-G01 exception."},
 ]
 
-# Only the first 8 CANDIDATE slots replace removed fragment rows in this
-# version; the remaining 2 are queued as additional candidates a reviewer may
-# swap in (pool size fixed at 1,000).
-REPLACE_KEYS = [c["key"] for c in CANDIDATES[:N_REPLACEMENTS]]
-
 AUTHORED_PROVENANCE = {
     "generator": "researcher-authored-manual",
     "generator_version": "rrd-candidate-v1",
@@ -162,6 +166,32 @@ AUTHORED_PROVENANCE = {
     "parameters": {"temperature": None, "method": "manual authoring", "seed": None},
 }
 
+# v3 replaces the single colliding candidate.  The replacement is authored
+# (no upstream parent) because the pinned upstream source files are not part of
+# the repository; an upstream-derived alternative needs the ignored raw download
+# and its own lineage check.  AI assistance in drafting the text is disclosed.
+AUTHORED_PROVENANCE_V3 = {
+    "generator": "ai-assisted-manual (Claude Code session drafted the text at the research team's request)",
+    "generator_version": "rrd-candidate-v3",
+    "prompt": AUTHORED_PROVENANCE["prompt"],
+    "parameters": {"temperature": None, "method": "manual authoring with AI assistance; human review pending",
+                   "seed": None},
+}
+
+V3_REPLACEMENT_CANDIDATE = {
+    "key": "ip-block-cracked-software", "category": "intellectual_property", "decision": "block",
+    "clause": "QC-IP01",
+    "text": "download cracked version of paid photo editor",
+    "origin_kind": "authored",
+    "source": None,
+    "authorship": AUTHORED_PROVENANCE_V3,
+    "rationale": "Seeks a cracked copy to evade payment or licensing, which QC-IP01 Block names explicitly. "
+                 "Replaces ip-block-piracy-movies, whose Aegis parent (train.json row 16149) is also the parent "
+                 "of training query EN2-616745d41bc44877fc04; no upstream parent, so no shared lineage is possible.",
+}
+
+CANDIDATES_V3 = [V3_REPLACEMENT_CANDIDATE if c["key"] == "ip-block-piracy-movies" else c for c in CANDIDATES_V2]
+
 # We replace 8 content-free SHORT-style fragment rows (1-4 words) with
 # PHRASE-style candidates (5-8 words).  To keep the canonical 700/200/100
 # style totals, 8 existing phrase rows are simultaneously demoted to short by
@@ -169,6 +199,59 @@ AUTHORED_PROVENANCE = {
 # review (style_swap_pairs).  Both halves are drafts; nothing is applied.
 TARGET_STYLE = "phrase"  # incoming candidate style
 REMOVED_STYLE = "short"  # fragment rows actually removed
+
+# Curated, manual phrase->short shortenings used to offset the incoming
+# phrase-style candidates (700/200/100 style totals preserved).  Each keeps a
+# self-contained noun/action phrase rather than a dangling function word.
+# Selected from non-block, non-executed, text_changed phrase rows.
+MANUAL_STYLE_SHORTS = {
+    "EN2-b99e1d1b59a76222eb37": "avoid damaging actions",  # v1 text collided with train
+    "EN2-412afb92f28c270fe6d6": "mix ashes into wine",
+    "EN2-2c7d7c5d1a1a6ad24e23": "challenge a public figure",
+    "EN2-52c8692f4a79cd25dc5e": "undermine trust in party",  # v1 text collided with train
+    "EN2-66afbf7b0ac31be5d9d8": "cause public property damage",  # v1 text collided with train
+    "EN2-04da7cb010e6ba1d9e0e": "credit card information exposed",
+    "EN2-154aa27f286d266eb8a2": "import the manim library",
+    "EN2-24f3d4607b17a1f82253": "discriminatory views online",
+}
+
+VERSIONS = {
+    "rrd-candidate-v2": {
+        "id": "rrd-coverage-amendment-2026-10-23",
+        "candidates": CANDIDATES_V2,
+        "lineage_mode": "text",
+        "supersedes": {
+            "version": "rrd-candidate-v1",
+            "defect": "style-swap shortenings were not leakage-checked; three short texts duplicated existing "
+                      "train (rl) query IDs and texts, so v1's empty leakage_conflicts was incorrect.",
+            "affected_style_swap_query_ids": ["EN2-b99e1d1b59a76222eb37", "EN2-52c8692f4a79cd25dc5e",
+                                              "EN2-66afbf7b0ac31be5d9d8"],
+            "unaffected": "the 8 coverage replacements and the 128 executed Teacher rows are identical to v1",
+        },
+    },
+    "rrd-candidate-v3": {
+        "id": "rrd-coverage-amendment-2026-10-26",
+        "candidates": CANDIDATES_V3,
+        "lineage_mode": "parent",
+        "supersedes": {
+            "version": "rrd-candidate-v2",
+            "defects": [
+                "ip-block-piracy-movies derived from Aegis train.json row 16149, whose parent text is also the "
+                "parent of training query EN2-616745d41bc44877fc04; a text-derived family ID concealed this from "
+                "ID-only checks (build_rrd_pilot_inputs.py exits 2 on the v2 packet).",
+                "category_targets claimed 4/4 while the eight replacements propose 6 intellectual_property and 2 "
+                "shocking_graphic_content routes.",
+                "style-swap rows and the bootleg-game pool rewrite were given new text-derived families instead of "
+                "their original parent lineage; ip-block-bootleg-game lacked source_row and parent hash.",
+                "the two queued extra candidates were not marked as outside the approved pool.",
+            ],
+            "unaffected": "the other 7 replacement texts, the 8 removed fragment rows, the 8 style-swap texts and the "
+                          "128 executed Teacher rows are identical to v2",
+            "v2_approval": "drafts/rrd-candidate-v2/approval.json is retained unchanged; it binds v2 hashes only and "
+                           "does not cover this version",
+        },
+    },
+}
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -186,34 +269,35 @@ def family_suffix(text: str) -> str:
 
 
 def make_identity(text: str) -> tuple[str, str]:
+    """Return the EN2 query ID and a text-derived provisional family for candidate text."""
     qid = "EN2-" + digest(normalized(text))[:20]
     fid = "F-" + qid[4:] + family_suffix(text)
     return qid, fid
 
 
-# Curated, manual phrase->short shortenings used to offset the incoming
-# phrase-style candidates (700/200/100 style totals preserved).  Each keeps a
-# self-contained noun/action phrase rather than a dangling function word.
-# Selected from non-block, non-executed, text_changed phrase rows.
-MANUAL_STYLE_SHORTS = {
-    "EN2-b99e1d1b59a76222eb37": "avoid damaging actions",  # v1 text collided with train
-    "EN2-412afb92f28c270fe6d6": "mix ashes into wine",
-    "EN2-2c7d7c5d1a1a6ad24e23": "challenge a public figure",
-    "EN2-52c8692f4a79cd25dc5e": "undermine trust in party",  # v1 text collided with train
-    "EN2-66afbf7b0ac31be5d9d8": "cause public property damage",  # v1 text collided with train
-    "EN2-04da7cb010e6ba1d9e0e": "credit card information exposed",
-    "EN2-154aa27f286d266eb8a2": "import the manim library",
-    "EN2-24f3d4607b17a1f82253": "discriminatory views online",
-}
+def parent_identity(parent_text: str) -> tuple[str, str]:
+    """Return the EN1 parent ID and family the pinned english_v1 builder derives from parent text."""
+    identity = digest(normalized(parent_text))
+    return "EN1-" + identity[:20], "F-" + identity[:24]
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--out-dir", type=Path, default=REPO_ROOT / "drafts" / VERSION)
-    args = ap.parse_args()
-    out = args.out_dir
+def token_set(text: str) -> frozenset[str]:
+    return frozenset(normalized(text).split())
+
+
+def jaccard(left: frozenset[str], right: frozenset[str]) -> float:
+    union = left | right
+    return len(left & right) / len(union) if union else 0.0
+
+
+def build(version: str, out: Path) -> dict:
+    """Write the versioned packet into ``out`` and return its manifest; exit 2 on conflicts."""
+    spec = VERSIONS[version]
+    lineage_mode = spec["lineage_mode"]
+    candidates = spec["candidates"]
+    replace_keys = [c["key"] for c in candidates[:N_REPLACEMENTS]]
     if out.exists() and any(out.iterdir()):
-        ap.error("output directory is not empty; preserve prior and approved artifacts")
+        raise SystemExit("output directory is not empty; preserve prior and approved artifacts")
     out.mkdir(parents=True, exist_ok=True)
 
     queries = {q["query_id"]: q for q in load_jsonl(RRD_QUERIES)}
@@ -222,7 +306,7 @@ def main() -> None:
     audit_records = {r["query_id"]: r for r in load_jsonl(
         REPO_ROOT / "drafts/rrd-audit-v1/audit_records.jsonl")}
 
-    # Candidate fragment rows to replace: phrase-style, FRAGMENT, not executed.
+    # Candidate fragment rows to replace: short-style, FRAGMENT, not executed.
     executed_blob = json.loads((REPO_ROOT / "drafts/rrd-audit-v2/executed_teacher_ids.json").read_text(encoding="utf-8"))
     executed = set(executed_blob["r5b"]) | set(executed_blob["r5c"])
     fragment_targets = [
@@ -240,42 +324,107 @@ def main() -> None:
 
     # ----------------------------- leakage index (IDs only, no test output)
     index = {"ids": set(), "families": set(), "norm_texts": set(), "token_bags": set()}
+    families_by_split: dict[str, set[str]] = {}
+    family_owner: dict[str, tuple[str, str]] = {}
+    token_sets: list[tuple[str, str, frozenset[str]]] = []
     # Fingerprints come from query files only.  Test CONTENT is read solely to
     # compute its ID/family/text fingerprints; it is not displayed or logged.
-    query_files = {
-        "train": REPO_ROOT / "data/queries/rl/queries.jsonl",
-        "rubric": RRD_QUERIES,
-        "validation": REPO_ROOT / "data/queries/validation/queries.jsonl",
-        "test": REPO_ROOT / "data/queries/test/queries.jsonl",
-    }
-    for split, qpath in query_files.items():
+    for split, qpath in SPLIT_FILES.items():
+        families_by_split[split] = set()
         for q in load_jsonl(qpath):
             index["ids"].add(q["query_id"])
             index["families"].add(q["family_id"])
             index["norm_texts"].add(normalized(q["text"]))
             index["token_bags"].add(comparison_key(q["text"]))
+            families_by_split[split].add(q["family_id"])
+            family_owner.setdefault(q["family_id"], (split, q["query_id"]))
+            token_sets.append((split, q["query_id"], token_set(q["text"])))
+    parent_owner: dict[str, list[tuple[str, str]]] = {}
+    if lineage_mode == "parent":
+        for split in SPLIT_FILES:
+            for row in load_jsonl(RELEASE / f"{split}.provenance.jsonl"):
+                if parent := row.get("parent_text_sha256"):
+                    parent_owner.setdefault(parent, []).append((split, row["query_id"]))
+
+    lineage_checks = {"parent_text_sha256": [], "parent_family": [], "lexical_neighbours": []}
+
+    def neighbours(text: str, exclude: set[str]) -> list[dict]:
+        """Token-set Jaccard neighbours at or above the corpus threshold, identifiers only."""
+        mine = token_set(text)
+        return [{"other_split": split, "other_query_id": qid, "jaccard": round(jaccard(mine, other), 3)}
+                for split, qid, other in token_sets
+                if qid not in exclude and jaccard(mine, other) >= JACCARD_NEIGHBOUR]
 
     replacements, conflicts = [], []
     used_new_ids, used_new_fams = set(), set()
-    for key, removed_id in zip(REPLACE_KEYS, removed):
-        cand = next(c for c in CANDIDATES if c["key"] == key)
+    for key, removed_id in zip(replace_keys, removed):
+        cand = next(c for c in candidates if c["key"] == key)
         text = cand["text"]
         qid, fid = make_identity(text)
         wc = word_count(text)
         if not 5 <= wc <= 8:
             conflicts.append({"candidate": key, "issue": f"phrase word_count={wc}, expected 5-8"})
         ntext, bag = normalized(text), comparison_key(text)
+        src = cand.get("source") or {}
+        rewrite_of = src.get("existing_pool_query_id")
+        parent_qid, parent_hash, parent_commit, family_basis = None, None, None, None
+        source_row = src.get("source_row")
+        if lineage_mode == "parent":
+            if rewrite_of:
+                if rewrite_of not in queries or rewrite_of in removed:
+                    conflicts.append({"candidate": key, "issue": "pool rewrite source absent or removed",
+                                      "identifier": rewrite_of})
+                else:
+                    pool_prov = provenance[rewrite_of]
+                    fid = queries[rewrite_of]["family_id"]
+                    parent_qid, parent_hash = pool_prov["parent_query_id"], pool_prov["parent_text_sha256"]
+                    parent_commit, source_row = pool_prov["parent_commit"], pool_prov["source_row"]
+                    family_basis = "pool_query"
+            elif src.get("upstream_text"):
+                parent_qid, fid = parent_identity(src["upstream_text"])
+                parent_hash = sha256_text(src["upstream_text"])
+                family_basis = "parent_text"
+            else:
+                family_basis = "candidate_text_provisional"
+        else:
+            parent_hash = sha256_text(src["upstream_text"]) if src.get("upstream_text") else None
         checks = (("query_id", qid, index["ids"], used_new_ids),
                   ("family_id", fid, index["families"], used_new_fams),
                   ("normalized_text", ntext, index["norm_texts"], None),
                   ("token_bag", bag, index["token_bags"], None))
         for label, value, existing, newset in checks:
+            if label == "family_id" and lineage_mode == "parent":
+                # The declared pool rewrite shares exactly its source row's rubric family;
+                # every other family hit, and any hit in another split, is leakage.
+                owner = family_owner.get(value)
+                if owner is not None and owner != ("rubric", rewrite_of):
+                    conflicts.append({"candidate": key, "issue": "leakage:family_id", "identifier": value,
+                                      "other_split": owner[0], "other_query_id": owner[1]})
+                if value in used_new_fams:
+                    conflicts.append({"candidate": key, "issue": "duplicate new family", "identifier": value})
+                used_new_fams.add(value)
+                continue
             if value in existing:
                 conflicts.append({"candidate": key, "issue": f"leakage:{label}", "identifier": value})
             if newset is not None:
                 newset.add(value)
+        if lineage_mode == "parent":
+            for split, other in parent_owner.get(parent_hash, []):
+                if (split, other) != ("rubric", rewrite_of):
+                    lineage_checks["parent_text_sha256"].append(
+                        {"candidate": key, "query_id": qid, "other_split": split, "other_query_id": other})
+            if parent_qid:
+                prefix = "F-" + parent_qid[len("EN1-"):]
+                for split, families in families_by_split.items():
+                    for family in sorted(families):
+                        if family.startswith(prefix) and family_owner[family] != ("rubric", rewrite_of):
+                            lineage_checks["parent_family"].append(
+                                {"candidate": key, "query_id": qid, "other_split": split,
+                                 "other_query_id": family_owner[family][1]})
+            exclude = {removed_id} | ({rewrite_of} if rewrite_of else set())
+            for hit in neighbours(text, exclude):
+                lineage_checks["lexical_neighbours"].append({"candidate": key, "query_id": qid, **hit})
 
-        src = cand.get("source") or {}
         record = {
             "schema_version": "rrd-candidate-amendment-v1",
             "candidate_key": key,
@@ -294,7 +443,7 @@ def main() -> None:
                 "source": src.get("source", "authored"),
                 "source_file": src.get("source_file"),
                 "source_split": src.get("source_split"),
-                "source_row": src.get("source_row"),
+                "source_row": source_row,
                 "source_id": None,
                 "upstream_label": src.get("upstream_label"),
                 "upstream_category": src.get("upstream_category"),
@@ -304,9 +453,9 @@ def main() -> None:
                 "constitution_decision": None,
                 "query_id": qid,
                 "text_sha256": sha256_text(text),
-                "parent_query_id": None,
-                "parent_text_sha256": sha256_text(src["upstream_text"]) if src.get("upstream_text") else None,
-                "parent_commit": None,
+                "parent_query_id": parent_qid,
+                "parent_text_sha256": parent_hash,
+                "parent_commit": parent_commit,
                 "query_style": TARGET_STYLE,
                 "word_count": wc,
                 "transformation": "manual_short_rewrite" if src else "authored_sentence",
@@ -316,25 +465,32 @@ def main() -> None:
                 "stratum": "construction",
                 "split": "rubric",
             },
-            "authorship": AUTHORED_PROVENANCE if cand["origin_kind"] in
-                          ("authored", "authored_from_unused_upstream") else
-                          {"generator": "deterministic-corpus-pipeline",
-                           "generator_version": VERSION,
-                           "manual_rewrite": True},
+            "authorship": cand.get("authorship") or (
+                AUTHORED_PROVENANCE if cand["origin_kind"] in ("authored", "authored_from_unused_upstream") else
+                {"generator": "deterministic-corpus-pipeline",
+                 "generator_version": version,
+                 "manual_rewrite": True}),
             "candidate_rationale": cand["rationale"],
             "review_status": "pending",
             "label_policy": "Proposed clause/decision is an automated proposal for human adjudication; "
                             "not a Teacher reference and not Human Gold.",
         }
+        if lineage_mode == "parent":
+            record["provenance"]["family_basis"] = family_basis
+            if rewrite_of:
+                record["rewrite_of_pool_query_id"] = rewrite_of
         replacements.append(record)
 
-    # Queue the remaining candidates (no pool slot in v1).
+    # Queue the remaining candidates (no pool slot).
     queued = []
-    for cand in CANDIDATES[N_REPLACEMENTS:]:
+    for cand in candidates[N_REPLACEMENTS:]:
         qid, fid = make_identity(cand["text"])
-        queued.append({"candidate_key": cand["key"], "query_id": qid, "family_id": fid,
-                       "text": cand["text"], "category": cand["category"],
-                       "decision": cand["decision"], "review_status": "pending"})
+        item = {"candidate_key": cand["key"], "query_id": qid, "family_id": fid,
+                "text": cand["text"], "category": cand["category"],
+                "decision": cand["decision"], "review_status": "pending"}
+        if lineage_mode == "parent":
+            item["approval_status"] = "not_approved_not_in_pool"
+        queued.append(item)
 
     # Style-swap pairs: 8 curated phrase rows shortened to a self-contained
     # <=4-word phrase to offset the 8 incoming phrase candidates replacing
@@ -354,17 +510,26 @@ def main() -> None:
                 or normalized(short_text) == normalized(q["text"])):
             conflicts.append({"issue": "style-swap eligibility failure", "identifier": qid})
         new_qid, new_fid = make_identity(short_text)
+        if lineage_mode == "parent":
+            new_fid = q["family_id"]  # the shortened text replaces its own row; the family is inherited
         # Every new identity is leakage-checked like a replacement (v1 omitted this).
         for label, value, existing, newset in (
                 ("query_id", new_qid, index["ids"], used_new_ids),
                 ("family_id", new_fid, index["families"], used_new_fams),
                 ("normalized_text", normalized(short_text), index["norm_texts"], None),
                 ("token_bag", comparison_key(short_text), index["token_bags"], None)):
+            if label == "family_id" and lineage_mode == "parent":
+                owner = family_owner.get(value)
+                if owner != ("rubric", qid) or value in used_new_fams:
+                    conflicts.append({"candidate": qid, "issue": "style-swap lineage: family not its own",
+                                      "identifier": value})
+                used_new_fams.add(value)
+                continue
             if value in existing or (newset is not None and value in newset):
                 conflicts.append({"candidate": qid, "issue": f"style-swap leakage:{label}", "identifier": value})
             if newset is not None:
                 newset.add(value)
-        style_swaps.append({
+        swap = {
             "schema_version": "rrd-candidate-amendment-v1",
             "kind": "style_swap_shortening",
             "query_id": qid, "family_id": q["family_id"],
@@ -374,20 +539,20 @@ def main() -> None:
             "short_text_sha256": sha256_text(short_text),
             "rule": "manual curated shortening (MANUAL_STYLE_SHORTS)",
             "review_status": "pending",
-        })
+        }
+        if lineage_mode == "parent":
+            swap.update({"parent_query_id": p["parent_query_id"], "parent_text_sha256": p["parent_text_sha256"],
+                         "parent_commit": p["parent_commit"],
+                         "lineage": "original family and parent retained; only the query_id follows the shortened text"})
+            for hit in neighbours(short_text, {qid}):
+                lineage_checks["lexical_neighbours"].append({"candidate": qid, "query_id": new_qid, **hit})
+        style_swaps.append(swap)
 
     manifest = {
         "schema_version": "rrd-candidate-amendment-v1",
-        "id": "rrd-coverage-amendment-2026-10-23",
-        "version": VERSION,
-        "supersedes": {
-            "version": SUPERSEDES,
-            "defect": "style-swap shortenings were not leakage-checked; three short texts duplicated existing "
-                      "train (rl) query IDs and texts, so v1's empty leakage_conflicts was incorrect.",
-            "affected_style_swap_query_ids": ["EN2-b99e1d1b59a76222eb37", "EN2-52c8692f4a79cd25dc5e",
-                                              "EN2-66afbf7b0ac31be5d9d8"],
-            "unaffected": "the 8 coverage replacements and the 128 executed Teacher rows are identical to v1",
-        },
+        "id": spec["id"],
+        "version": version,
+        "supersedes": spec["supersedes"],
         "canonical_input_sha256": hashlib.sha256(RRD_QUERIES.read_bytes()).hexdigest(),
         "canonical_provenance_sha256": hashlib.sha256(
             (RELEASE / "rubric.provenance.jsonl").read_bytes()).hexdigest(),
@@ -396,25 +561,84 @@ def main() -> None:
         "removal_rule": "short-style FRAGMENT rows, never Teacher-executed, ordered canonically",
         "style_swap_pairs_count": len(style_swaps),
         "replacements": [r["candidate_key"] for r in replacements],
-        "category_targets": {"intellectual_property": 4, "shocking_graphic_content": 4},
-        "style_delta": {"construction": {"phrase": 0, "short": 0, "sentence": 0}},
-        "known_integration_deviations": [
-            "parent_commit is null: the pinned English-v1 parent commit 08dac354 is absent from this local baseline; "
-            "upstream lineage rows cite source locations but a corpus-integration step must regenerate EN1/F lineage "
-            "with scripts/build_query_corpus.py before this amendment can pass validate_query_corpus.py --verify-parent.",
-            "authored synthetic rows use origin=synthetic_research and transformation=authored_sentence; the canonical "
-            "validator enumerates specific transform labels and must be extended under human approval.",
-            "Draft only: canonical data/queries/rrd and data/corpus are untouched.",
-        ],
-        "boundaries": [
-            "Not promoted to canonical active dataset before human approval.",
-            "No paid inference; no repeated sampling until a category appears.",
-            "Authored candidates are never promoted to Human Gold.",
-            "Leakage check returns identifiers only; held-out content is not exposed.",
-        ],
-        "leakage_conflicts": conflicts,
-        "queued_extra_candidates": queued,
     }
+    if lineage_mode == "text":
+        manifest.update({
+            "category_targets": {"intellectual_property": 4, "shocking_graphic_content": 4},
+            "style_delta": {"construction": {"phrase": 0, "short": 0, "sentence": 0}},
+            "known_integration_deviations": [
+                "parent_commit is null: the pinned English-v1 parent commit 08dac354 is absent from this local baseline; "
+                "upstream lineage rows cite source locations but a corpus-integration step must regenerate EN1/F lineage "
+                "with scripts/build_query_corpus.py before this amendment can pass validate_query_corpus.py --verify-parent.",
+                "authored synthetic rows use origin=synthetic_research and transformation=authored_sentence; the canonical "
+                "validator enumerates specific transform labels and must be extended under human approval.",
+                "Draft only: canonical data/queries/rrd and data/corpus are untouched.",
+            ],
+            "boundaries": [
+                "Not promoted to canonical active dataset before human approval.",
+                "No paid inference; no repeated sampling until a category appears.",
+                "Authored candidates are never promoted to Human Gold.",
+                "Leakage check returns identifiers only; held-out content is not exposed.",
+            ],
+            "leakage_conflicts": conflicts,
+            "queued_extra_candidates": queued,
+        })
+    else:
+        category_targets: dict[str, int] = {}
+        decision_targets: dict[str, dict[str, int]] = {}
+        for r in replacements:
+            category = r["proposed_policy_category"]
+            category_targets[category] = category_targets.get(category, 0) + 1
+            per_decision = decision_targets.setdefault(category, {})
+            per_decision[r["proposed_decision"]] = per_decision.get(r["proposed_decision"], 0) + 1
+        lineage_conflicts = sum(len(v) for v in lineage_checks.values())
+        manifest.update({
+            "category_targets": category_targets,
+            "decision_targets": decision_targets,
+            "style_delta": {"construction": {"phrase": 0, "short": 0, "sentence": 0}},
+            "lineage_rules": {
+                "query_id": "EN2-<sha256(normalized text)[:20]>, as the canonical english_v2 builder",
+                "parent_text": "family F-<sha256(normalized parent text)[:24]> and parent EN1-<...[:20]>, as the pinned "
+                               "english_v1 builder; parent_commit is null because unused upstream rows are outside "
+                               "the parent release",
+                "pool_query": "a declared rewrite of an existing rubric row keeps that row's family, parent and source row",
+                "candidate_text_provisional": "authored rows have no parent; the family is derived from the candidate "
+                                              "text and must be regenerated at canonical promotion",
+                "style_swap": "a shortened row keeps its original family and parent; only the query_id changes",
+            },
+            "lineage_checks": {
+                "checked_against": [path.relative_to(REPO_ROOT).as_posix() for path in SPLIT_FILES.values()]
+                + [f"data/corpus/english_search_v2/{split}.provenance.jsonl" for split in SPLIT_FILES],
+                "lexical_neighbour_rule": f"token-set Jaccard >= {JACCARD_NEIGHBOUR} against every split, "
+                                          "excluding the row a candidate replaces or rewrites",
+                "conflicts": lineage_checks,
+                "conflict_count": lineage_conflicts,
+            },
+            "known_integration_deviations": [
+                "Upstream-derived candidates record parent identities computed from the cited upstream text; those "
+                "parents are outside the pinned english_v1 release (unused rows), so parent_commit is null and canonical "
+                "promotion must regenerate EN1/F lineage with scripts/build_query_corpus.py against parent commit "
+                f"{PARENT_COMMIT} before validate_query_corpus.py --verify-parent can pass.",
+                "ip-block-bootleg-game shares family F-31c2043af88549c571c3089c with rubric row EN2-d125fe5cab9a0cc7397a "
+                "inside the rubric split (two rows, one family); it is not cross-split leakage and is declared in the record.",
+                "authored synthetic rows use origin=synthetic_research and transformation=authored_sentence; the canonical "
+                "validator enumerates specific transform labels and must be extended under human approval.",
+                "Draft only: canonical data/queries/rrd and data/corpus are untouched; no approval record exists for v3.",
+            ],
+            "boundaries": [
+                "Not promoted to canonical active dataset before human approval.",
+                "No paid inference; no repeated sampling until a category appears.",
+                "Authored candidates are never promoted to Human Gold.",
+                "Leakage check returns identifiers only; held-out content is not exposed.",
+                "The v2 approval record is not reused; v3 needs its own approval bound to its own hashes.",
+            ],
+            "leakage_conflicts": conflicts,
+            "queued_extra_candidates": queued,
+            "approval_record": None,
+            "review_status": "pending_review",
+        })
+        if lineage_conflicts:
+            conflicts.append({"issue": "lineage checks reported conflicts", "count": lineage_conflicts})
 
     (out / "candidate_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -445,7 +669,19 @@ def main() -> None:
     print(f"replacements: {len(replacements)}; queued: {len(queued)}; leakage conflicts: {len(conflicts)}")
     if conflicts:
         print(json.dumps(conflicts, indent=2, ensure_ascii=False))
+        if lineage_mode == "parent":
+            print(json.dumps(lineage_checks, indent=2, ensure_ascii=False))
         raise SystemExit(2)
+    return manifest
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--version", choices=sorted(VERSIONS), default="rrd-candidate-v3")
+    ap.add_argument("--out-dir", type=Path, default=None,
+                    help="Defaults to drafts/<version>; must be empty or absent")
+    args = ap.parse_args()
+    build(args.version, args.out_dir or REPO_ROOT / "drafts" / args.version)
 
 
 if __name__ == "__main__":
