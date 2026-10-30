@@ -2,7 +2,15 @@
 
 This research repository asks whether reinforcement learning improves search-query safety moderation beyond AI-SFT **under the same Teacher supervision, with every arm's training cost reported**. The normative **Constitution** is distinct from the Student's learned **RL policy**.
 
-**Status: the amended G1 pilot waits for approval of the corrected candidate packet `drafts/rrd-candidate-v3`.** The approved R5b/R5c H100 Teacher runs produced 128/128 contract-valid references but covered 12/14 required categories (`intellectual_property` and `shocking_graphic_content` unobserved). On 2026-10-23 a candidate amendment adding eight audited inputs and a 131,072-token Teacher context were approved for the pilot ([approval record](drafts/rrd-candidate-v2/approval.json)), but import validation found that `ip-block-piracy-movies` rewrites the parent of training query `EN2-616745d41bc44877fc04`, so input materialization stops before any model call. On 2026-10-26 the corrected packet `rrd-candidate-v3` replaced that one candidate with an authored query, restored parent lineage for the pool rewrite and the style-swap rows, and passed every identifier-only isolation check ([review packet](drafts/rrd-candidate-v3/review_packet.md)); it has no approval record yet, the v2 approval is retained unchanged, and no model was called. A real RRD bank, campaign training references, pretrained-model GPU backward/resume and all campaign results remain outstanding; historical Teacher and base-Student inference are development evidence, not scientific validation. See the [readiness report](RESEARCH_STATUS.md) and the [GPU runbook](configs/gpu_runbook.md).
+**Current readiness: blocked before the revised RRD pilot.** The v4 A run verified
+Teacher startup but stopped at its fixed route gate (5/8 accepted); B and bank
+construction did not run. [v5](drafts/rrd-candidate-v5/review_packet.md) proposes
+three explicit IP scenarios and awaits its own approval. The policy, fixed Teacher,
+gates and canonical data remain unchanged. [Measured evidence](results/public/rrd-v4-a-20261030/README.md)
+does not establish GPU learning or scientific performance. See the
+[readiness report](RESEARCH_STATUS.md), [GPU runbook](configs/gpu_runbook.md) and
+[closed-network handoff](configs/closed_network_handoff.md). The current preparation
+scope ends before 49,000-reference generation.
 
 | Start here | Contents |
 |---|---|

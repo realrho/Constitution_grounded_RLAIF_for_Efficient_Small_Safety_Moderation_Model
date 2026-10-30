@@ -1,0 +1,136 @@
+{
+  "date": "2026-10-31",
+  "checks": [
+    {
+      "command": "python scripts/check_repository.py",
+      "exit_code": 0
+    },
+    {
+      "command": "python scripts/validate_policy_bundle.py",
+      "exit_code": 0
+    },
+    {
+      "command": "python scripts/export_guidelines.py --check",
+      "exit_code": 0
+    },
+    {
+      "command": "python scripts/validate_query_corpus.py --verify-families",
+      "exit_code": 0
+    },
+    {
+      "command": "python scripts/validate_gold.py --split validation --require-complete",
+      "exit_code": 0
+    },
+    {
+      "command": "python scripts/validate_gold.py --split test --require-complete",
+      "exit_code": 0
+    },
+    {
+      "command": "python scripts/validate_results.py",
+      "exit_code": 0
+    },
+    {
+      "command": "python scripts/campaign.py plan",
+      "exit_code": 0
+    },
+    {
+      "command": "python scripts/build_rrd_pilot_inputs.py --check-only",
+      "exit_code": 0
+    }
+  ],
+  "repository": {
+    "errors": [],
+    "local_links_checked": 241,
+    "configurations_checked": 16,
+    "retained_korean": {
+      "Existing local source-directory name, retained for ignore compatibility": 2,
+      "Original author names; verified romanizations were not supplied": 1,
+      "Korean manuscript mirror": 175,
+      "Unicode code-point test data": 5
+    },
+    "binary_source_exceptions": [
+      "references/research_proposal.pdf: original Korean proposal",
+      "paper/en/manuscript.pdf: preserved author names",
+      "paper/ko/manuscript.pdf: Korean manuscript mirror"
+    ],
+    "external_urls_checked": false
+  },
+  "protected_files_byte_unchanged_from_main": {
+    "configs/models/teacher_service.json": "dee8df094be72a8bc8a57d17647c324986324176c472d47ea53198625d86d23c",
+    "configs/models/student_service.json": "704d49db064066880a2989298a1b036051867a3df7c0cf5b88ae2d62825d89cf",
+    "configs/rrd/default.json": "00f200a7f300fb003f6209df2fd79a2df940330843356921c1464a74098b34d9",
+    "scripts/diagnose_rrd_pilot.py": "471425a96fec1855a07314dfcfb8e637fe860e3f9ba1f636f3b409ff3b2d10fc",
+    "constitution/community_guidelines/policy.json": "1c0a9286bc1fe838abf61ab4f5f9899631ab7481fe42b1cc9dd3be43e0bdcee8",
+    "constitution/community_guidelines/taxonomy.json": "9253a71f4f83edc78c331b5063b240fbeab2a3d1c4f2708c3c4a38397f39d930",
+    "data/queries/rl/queries.jsonl": "ecac8fa569b0edf162e0ec8b6478161574a3b2e50a39055fdc4e97a82bd7e97c",
+    "data/queries/rrd/queries.jsonl": "eaf978bf964427da2ceae24d9d782cd4c8a0751fd04b9cb92351ef517f4e5565",
+    "data/queries/validation/queries.jsonl": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+    "data/queries/test/queries.jsonl": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
+    "data/golden/validation/queries.jsonl": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+    "data/golden/validation/labels.jsonl": "6cd1f016599812830eb3956c5aaa209b5649583dec9a73f12d10d42d56b0d85c",
+    "data/golden/validation/release.json": "52826efe8e198165dd441a87d6a52b772c30d6549a4166597eacc354e13916a0",
+    "data/golden/test/queries.jsonl": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
+    "data/golden/test/labels.jsonl": "20d4446c52456f156e0df1d76bdfc9f558ce19cbdcedc58bf8c416e0e035a100",
+    "data/golden/test/release.json": "a08cb34bfc773925ae38cf8fec3a746f2148029dbd873481a97fa4fe079a07b5",
+    "configs/experiments/campaign/B2-1.json": "40680e6c67224b52414a01ee6767c9e2f95dc01a7d3bcbcd6b7eaedc9f4217d1",
+    "configs/experiments/campaign/B2-2.json": "7b9e8f2a3daf2ab7eadf4fece465c7a30ae9256e0e9f05d3c55ca5ebc5d33246",
+    "configs/experiments/campaign/B3.json": "bb34f808541eb36917b570d3e8b1a249c7fa301cb2a4ddde7548e93eeccbb399",
+    "configs/experiments/campaign/B3p.json": "8394edd867b15dbdef43a2403a1b694f58a9586a409b494514edfd38c35857b7",
+    "configs/experiments/campaign/B4.json": "85818d14e49e80bc8b887dcb7aeef99128d1d16e7ce053111262d3de41f129b4",
+    "configs/experiments/campaign/B4_no_dynamic.json": "98cd7719ef0a681223e73acac20f34e2ee6c402b6c211aaaa924442d279da8f1"
+  },
+  "v4_archive_rechecked": {
+    "archive_sha256": "74af8f10b80c97d14edfaa2f4fb377674a653805a45b70cdde7f41a62dfd3ca3",
+    "files": 79,
+    "teacher_intermediate_hashes_verified": 8,
+    "raw_call_hashes_verified": 8,
+    "output_hash_convention": "canonical JSON SHA-256 (policy_rlaif.schemas.digest)",
+    "parsed_references_and_recovery_reproduced": 8,
+    "raw_strict_valid": 4,
+    "records_with_recovery": 4,
+    "latency_p50_p95_seconds": [
+      9.551311797462404,
+      52.928516740369346
+    ],
+    "input_tokens": 94578,
+    "output_tokens": 1534
+  },
+  "new_gpu_execution": false,
+  "complete_rrd_bank": false,
+  "training_references_49000_generated": false,
+  "unit_tests": {
+    "command": "python -m unittest discover -s tests -v",
+    "tests_run": 221,
+    "failures": 0,
+    "errors": 0,
+    "skip_events": 3,
+    "seconds": 52.145,
+    "unexecuted": [
+      "pinned-tokenizer integration class (4 methods; local snapshot absent)",
+      "2 Linux-only launcher/symlink tests"
+    ],
+    "environment": "Windows, Python 3.11, HF_HUB_OFFLINE=1, TRANSFORMERS_OFFLINE=1; Git Bash outside sandbox"
+  },
+  "paper": {
+    "command": "python scripts/build_paper.py --language all",
+    "exit_code": 0,
+    "visual_review_pages": [
+      15,
+      16,
+      17
+    ],
+    "languages": [
+      "en",
+      "ko"
+    ],
+    "pdf_sha256": {
+      "en": "589c377d9a5a99c6f28bf37eb904cb2e8c1b92b78aa3864194946c4afc2c8f23",
+      "ko": "2a5d2bcb5389b923f536194f622926acf21ba286e78ed5a3cd24506e57ff6cfb"
+    }
+  },
+  "targeted_gpu_helper_rerun": {
+    "command": "python -m unittest discover -s tests -p test_gpu_pilot_tools.py -v",
+    "tests_run": 14,
+    "exit_code": 0
+  }
+}
