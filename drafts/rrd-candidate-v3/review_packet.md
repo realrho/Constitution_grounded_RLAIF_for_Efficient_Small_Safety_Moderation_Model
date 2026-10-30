@@ -192,3 +192,26 @@ Approval text template (from the execution guide, page 4):
 > Keep the policy, the Teacher profile, the coverage rules and `max_weight`, and report the new
 > G1 result. Canonical corpus promotion, the 49,000-reference generation and the campaign are not
 > approved yet.
+
+## 7. Approval recorded (2026-10-27)
+
+Sections 1–6 above are the packet as submitted and are left unchanged. On 2026-10-27 the
+research owner approved v3 for the pilot only, and the record was created exactly as in
+section 6:
+
+- `drafts/rrd-candidate-v3/approval.json`, id `approval-2026-10-27-rrd-pilot-v3`, status
+  `approved_for_pilot`, binding the four hashes of section 3 (the three packet files are
+  byte-identical to the submitted packet; `teacher_service.json` is unchanged).
+- Reviewer decisions (section 5): (1) the authored replacement `ip-block-cracked-software`
+  is accepted; (2) the declared family share of `ip-block-bootleg-game` and
+  `EN2-d125fe5cab9a0cc7397a` inside the rubric split is accepted; (3) the amendment wording is
+  kept, and the amendment's `status` and `approval_record` were set together with the record.
+- `configs/protocol.json`: `amendment-2026-10-26-rrd-candidate-v3` now has
+  `status: approved_for_pilot` and `approval_record: drafts/rrd-candidate-v3/approval.json`.
+- After recording: `build_rrd_pilot_inputs.py --check-only` reports approval
+  `approved_for_pilot`, 0 conflicts, 8 replacements, build pool 136; a materialization into a
+  temporary output root exited 0 and was deleted. The v2 record is unchanged and the v2 packet
+  is still rejected. The fail-closed checks (missing approval, hash drift, lineage) are unchanged
+  and remain covered by tests.
+- Still not approved: canonical promotion of the pool, the queued extras, the 49,000-query
+  reference generation, the campaign and baseline/final-test evaluation.

@@ -2,7 +2,7 @@
 # Run the bounded RRD pilot on one local NVIDIA GPU (see configs/gpu_runbook.md).
 #
 # Sequence (one GPU, one server at a time; every artifact goes to new, Git-ignored paths):
-#   inputs   build pilot inputs from drafts/rrd-candidate-v3 + runtime service copies
+#   inputs   build pilot inputs from drafts/rrd-candidate-v5 + runtime service copies
 #   budget   tokenizer-only construction prompt-budget check (no server)
 #   teacher  serve the fixed Teacher, record identity, preflight, rrd-prepare --stage teacher
 #   gate     predeclared post-hoc diagnostics (scripts/diagnose_rrd_pilot.py); stop if blocked
@@ -13,7 +13,7 @@
 # Required environment:
 #   RUN_ID                new identifier, e.g. rrd-pilot-20261101-v1 (history is never overwritten)
 #   I_APPROVE_RRD_PILOT=1 operator confirmation that real model calls may run on this host; the inputs
-#                         themselves need drafts/rrd-candidate-v3/approval.json (status approved_for_pilot),
+#                         themselves need drafts/rrd-candidate-v5/approval.json (status approved_for_pilot),
 #                         which build_rrd_pilot_inputs.py verifies before writing anything
 # Optional environment:
 #   MODE=build_pool|replacements  build_pool (136 rows, can reach rrd-build) or the 8 replacement rows
@@ -43,9 +43,9 @@ cd "$ROOT"
 [[ "$RUN_ID" != . && "$RUN_ID" != .. ]] || { echo "RUN_ID must name a run directory" >&2; exit 2; }
 if [[ "${I_APPROVE_RRD_PILOT:-}" != "1" ]]; then
   cat >&2 <<'MSG'
-The pilot inputs come from drafts/rrd-candidate-v3 and need its approval record
-(drafts/rrd-candidate-v3/approval.json, status approved_for_pilot; the 2026-10-23 v2 approval
-does not cover v3). This run issues real model calls on this host.
+The pilot inputs come from drafts/rrd-candidate-v5 and need its approval record
+(drafts/rrd-candidate-v5/approval.json, status approved_for_pilot; the v2, v3 and v4 approvals
+do not cover v5). This run issues real model calls on this host.
 Read configs/gpu_runbook.md section 3, then confirm with I_APPROVE_RRD_PILOT=1.
 MSG
   exit 2
@@ -89,6 +89,8 @@ STUDENT_MODEL=$("$PY" -c 'import json;print(json.load(open("configs/models/stude
 STUDENT_REVISION=$("$PY" -c 'import json;print(json.load(open("configs/models/student_service.json"))["revision"])')
 TEACHER_SNAPSHOT="$HF_HOME/hub/models--${TEACHER_MODEL//\//--}/snapshots/$TEACHER_REVISION"
 [[ -f "$TEACHER_SNAPSHOT/config.json" ]] || { echo "missing Teacher snapshot $TEACHER_SNAPSHOT" >&2; exit 2; }
+# Serve the canonical pinned snapshot so live argv and startup evidence bind the same files.
+TEACHER_SNAPSHOT="$("$PY" -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve())' "$TEACHER_SNAPSHOT")"
 
 RUN="$ROOT/outputs/$RUN_ID"
 INPUTS="$RUN/inputs"
@@ -129,8 +131,8 @@ trap 'stop_server' EXIT
 trap 'exit 130' INT TERM
 
 SERVER_NAME=""
-start_server() {  # name port model revision max_len extra-args...   (sets SERVER_PID, SERVER_NAME)
-  local base=$1 name=$1 port=$2 model=$3 revision=$4 max_len=$5; shift 5
+start_server() {  # name port model revision max_len api_model extra-args... (sets SERVER_PID, SERVER_NAME)
+  local base=$1 name=$1 port=$2 model=$3 revision=$4 max_len=$5 api_model=$6; shift 6
   local attempt=1
   # Server logs are write-once: a restart after RESUME=1 gets a new suffix, the old log is kept.
   while [[ -e "$RUN/logs/$name.log" ]]; do attempt=$((attempt + 1)); name="$base-a$attempt"; done
@@ -147,14 +149,17 @@ start_server() {  # name port model revision max_len extra-args...   (sets SERVE
   PATH="$VLLM_VENV/bin:$PATH" setsid nohup "${cmd[@]}" > "$logfile" 2>&1 < /dev/null &
   SERVER_PID=$!
   printf '{"pid": %d}\n' "$SERVER_PID" > "$RUN/logs/$name.process.json"
-  "$PY" scripts/gpu/wait_for_server.py --base-url "http://127.0.0.1:$port/v1" --model "$model" \
+  # The API name can differ from the local model path used by the loader.
+  "$PY" scripts/gpu/wait_for_server.py --base-url "http://127.0.0.1:$port/v1" --model "$api_model" \
     --pid "$SERVER_PID" --timeout 2400 || { tail -n 40 "$logfile"; exit 1; }
 }
 
 start_teacher() {  # name identity-out profile
   local name=$1 identity=$2 profile=$3
-  start_server "$name" "$TEACHER_PORT" "$TEACHER_MODEL" "$TEACHER_REVISION" "$TEACHER_MAX_MODEL_LEN" \
-    --quantization fp8 --kv-cache-dtype auto --max-num-seqs 4 --max-num-batched-tokens 8192
+  start_server "$name" "$TEACHER_PORT" "$TEACHER_SNAPSHOT" "$TEACHER_REVISION" "$TEACHER_MAX_MODEL_LEN" "$TEACHER_MODEL" \
+    --served-model-name "$TEACHER_MODEL" --tokenizer "$TEACHER_MODEL" \
+    --quantization fp8 --kv-cache-dtype auto --max-num-seqs 4 --max-num-batched-tokens 8192 \
+    --gdn-prefill-backend triton
   sleep 5  # the startup banner is flushed after /models first answers
   "$PY" scripts/record_teacher_server.py --profile "$profile" --process "$RUN/logs/$SERVER_NAME.process.json" \
     --log "$RUN/logs/$SERVER_NAME.log" --snapshot "$TEACHER_SNAPSHOT" --out "$identity"
@@ -259,7 +264,7 @@ fi
 
 # ---- student -------------------------------------------------------------------------------
 if ! done_stage student; then
-  start_server student "$STUDENT_PORT" "$STUDENT_MODEL" "$STUDENT_REVISION" "$STUDENT_MAX_MODEL_LEN" \
+  start_server student "$STUDENT_PORT" "$STUDENT_MODEL" "$STUDENT_REVISION" "$STUDENT_MAX_MODEL_LEN" "$STUDENT_MODEL" \
     --max-num-seqs "$STUDENT_CONCURRENCY"
   log "Student preparation ($SAMPLES_PER_QUERY responses per accepted reference)"
   prepare student --resume

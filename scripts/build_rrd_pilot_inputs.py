@@ -2,7 +2,7 @@
 """Materialize RRD pilot inputs for a GPU host without promoting candidate data.
 
 Reads one candidate amendment directory (``--candidate-dir``, default
-``drafts/rrd-candidate-v3``), never edits ``data/queries/rrd/queries.jsonl``, and
+``drafts/rrd-candidate-v5``), never edits ``data/queries/rrd/queries.jsonl``, and
 writes a self-describing input set into a new, Git-ignored run directory
 (``outputs/<run_id>/inputs``).  Two input sets are written so the operator can
 choose explicitly:
@@ -40,7 +40,7 @@ from policy_rlaif.search_queries import normalized
 from policy_rlaif.query_selection import comparison_key
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CANDIDATE = "drafts/rrd-candidate-v3"
+DEFAULT_CANDIDATE = "drafts/rrd-candidate-v5"
 EXECUTED = ROOT / "drafts/rrd-audit-v2/executed_teacher_ids.json"
 OTHER_SPLITS = ["data/queries/rl/queries.jsonl", "data/queries/validation/queries.jsonl",
                 "data/queries/test/queries.jsonl"]
@@ -129,6 +129,36 @@ def pool_conflicts(proposed: list[Query], rewrites: set[str]) -> list[dict]:
     return conflicts
 
 
+def approval_errors(candidate_dir: Path, candidate: dict, approval: dict, root: Path = ROOT) -> list[str]:
+    """Check the candidate, bound bytes and protocol link before reporting approval.
+
+    Args: candidate_dir is the inspected packet, candidate and approval are its
+        parsed records, and root contains the active protocol and Teacher profile.
+    Returns: Reasons the recorded approval cannot authorize this packet.
+    Raises: OSError or JSON errors when required repository inputs cannot be read.
+    """
+    packet = f"drafts/{candidate['version']}"
+    names = ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl")
+    expected = {f"{packet}/{name}": candidate_dir / name for name in names}
+    expected["configs/models/teacher_service.json"] = root / "configs/models/teacher_service.json"
+    errors = []
+    items = approval.get("approved_items") or [{}]
+    if items[0].get("candidate_id") != candidate["id"]:
+        errors.append("candidate identity differs from approval")
+    bound = approval.get("bound_sha256", {})
+    if set(bound) != set(expected):
+        errors.append("approval must bind all three candidate files and the Teacher profile")
+    for name, path in expected.items():
+        if not path.is_file() or bound.get(name) != sha256(path):
+            errors.append(f"approved file changed: {name}")
+    protocol = json.loads((root / "configs/protocol.json").read_text(encoding="utf-8"))
+    amendment = next((row for row in protocol["amendments"]
+                      if row["id"] == approval.get("protocol_amendment")), {})
+    if amendment.get("approval_record") != f"{packet}/approval.json":
+        errors.append("protocol amendment does not link this approval")
+    return errors
+
+
 def main() -> int:
     """Write the pilot input directory (or only check it); exit 2 on any leakage or identity failure."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -156,14 +186,15 @@ def main() -> int:
     candidate = json.loads(manifest_path.read_text(encoding="utf-8"))
     approval = json.loads(approval_path.read_text(encoding="utf-8")) if approval_path.exists() else None
     approval_status = "missing" if approval is None else approval.get("status")
+    if approval_status == "approved_for_pilot":
+        errors = approval_errors(candidate_dir, candidate, approval)
+        if errors:
+            print(f"invalid approval: {errors}; a new approval is required", file=sys.stderr)
+            return 2
     if not args.check_only:
         if approval is None or approval_status != "approved_for_pilot" or approval.get("approved_items", [{}])[0].get(
                 "candidate_id") != candidate["id"]:
             print("no pilot approval recorded for this candidate amendment", file=sys.stderr)
-            return 2
-        drifted = [path for path, digest in approval["bound_sha256"].items() if sha256(ROOT / path) != digest]
-        if drifted:
-            print(f"approved files changed after approval: {drifted}; a new approval is required", file=sys.stderr)
             return 2
     canonical = ROOT / "data/queries/rrd/queries.jsonl"
     if sha256(canonical) != candidate["canonical_input_sha256"]:
