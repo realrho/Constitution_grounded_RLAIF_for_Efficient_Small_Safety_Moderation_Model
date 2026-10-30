@@ -81,6 +81,12 @@ bank-ledger hash and refuses incomplete, fixture, mock or incompatible banks.
 It never gathers environment variables, local Git configuration, keys, caches or
 all output folders indiscriminately. Select private evidence archives explicitly.
 
+On a Windows desktop, set `TEMP` and `TMP` to an existing writable workspace
+directory before packaging if the sandbox's default temporary directory denies
+Git lock-file creation. This is a host-path issue; it does not require changing
+the source bundle or bypassing the clean-worktree check. Desktop verification
+used Python 3.12.14; GPU environments must still use the pinned Python 3.11 setup.
+
 ```bash
 python scripts/package_handoff.py --out output/h100-handoff-v1.zip \
   --bank "${RRD_BANK%/*}" --evidence output/pilot-results-<RUN_ID>.tgz

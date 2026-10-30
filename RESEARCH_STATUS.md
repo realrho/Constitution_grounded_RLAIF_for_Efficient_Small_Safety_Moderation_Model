@@ -51,7 +51,8 @@ separate this task from the earlier GPU runs:
 
 - `python -m unittest discover -s tests -v`: 221 tests, no failures/errors,
   three skip events (the pinned-tokenizer class was unavailable locally; two
-  launcher/symlink checks require Linux). Windows Git Bash checks passed outside
+  launcher/symlink checks require Linux). Desktop Python was 3.12.14; this does not
+  validate the pinned Python 3.11 GPU environment. Windows Git Bash checks passed outside
   the sandbox. A Windows path-separator assertion was corrected; no runtime
   resume contract was weakened.
 - Policy, exported tables, corpus/family isolation, complete validation/test Gold,

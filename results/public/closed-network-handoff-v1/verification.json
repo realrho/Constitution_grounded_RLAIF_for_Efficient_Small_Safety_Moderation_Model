@@ -109,7 +109,7 @@
       "pinned-tokenizer integration class (4 methods; local snapshot absent)",
       "2 Linux-only launcher/symlink tests"
     ],
-    "environment": "Windows, Python 3.11, HF_HUB_OFFLINE=1, TRANSFORMERS_OFFLINE=1; Git Bash outside sandbox"
+    "environment": "Windows, Python 3.12.14, HF_HUB_OFFLINE=1, TRANSFORMERS_OFFLINE=1; Git Bash outside sandbox. The target GPU environment remains Python 3.11 and is not validated by this desktop run."
   },
   "paper": {
     "command": "python scripts/build_paper.py --language all",
