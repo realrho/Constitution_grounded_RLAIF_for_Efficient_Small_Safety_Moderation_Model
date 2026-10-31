@@ -1,6 +1,6 @@
 # V6: approved shared-prompt clarification, unchanged v5 inputs
 
-Status: **approved for a fresh A, then B only if A exits 0; not yet executed**.
+Status: **A exited 0; B exited 3, BLOCKED at 13/14 categories**. See the [preserved A](../../results/public/rrd-v6-a-20261101/README.md) and [B outcome](../../results/public/rrd-v6-b-20261101/README.md). This attempt is over; no immediate retry or automatic repair is authorized.
 The research owner accepted the concrete recommended remediation on 2026-11-01
 (Asia/Seoul). The separate [approval](approval.json) records the conversation basis,
 scope and file hashes; it is not an independent annotation or a new spending cap.

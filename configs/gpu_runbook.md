@@ -8,7 +8,7 @@ Every command that needs a GPU, in execution order. Run from the repository root
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | recorded v6 prompt-only approval; original cumulative $40 cap | v5 A BLOCKED; v6 not yet executed |
+| RRD pilot (G1) | 3 | yes | recorded v6 prompt-only approval; original cumulative $40 cap | v6 A passed; B BLOCKED at 13/14; no bank |
 | SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
 | Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
@@ -21,7 +21,7 @@ maximum was 77,897 MiB with a configured 131,072-token context and approximately
 11.8k-token requests, not a capacity test at the full context. The approved
 [v5 A run](../results/public/rrd-v5-a-20261031/README.md) also stopped with exit 3:
 7/8 routes matched, with the public-domain allow input assigned `none` instead of
-the required IP category. B did not run. The owner has approved a v6 shared-prompt clarification with unchanged inputs; no v5 retry is authorized. Prepare only 32 training smoke references after
+the required IP category. B did not run. The approved [v6 A](../results/public/rrd-v6-a-20261101/README.md) passed, but [v6 B](../results/public/rrd-v6-b-20261101/README.md) stopped at 13/14 categories (civic absent), before Student or bank build. No retry is authorized by that failure. Prepare only 32 training smoke references after
 a real bank exists; defer section 5's 49,000 references to the closed-network H100.
 See [offline transfer](closed_network_handoff.md) for additional prerequisites.
 
@@ -60,7 +60,7 @@ the approved shared-prompt clarification after the preserved v5 BLOCKED result. 
 matching candidate/profile hashes, protocol link, zero isolation conflicts and
 resource authorization are required. The gate and `max_weight=null` are unchanged.
 Canonical corpus promotion and 49,000-reference generation are outside this pilot.
-The following commands apply to the approved new v6 attempt. V5 remains stopped; B still requires the new A to exit 0.
+The following commands document the v6 procedure. Its A passed and B is now preserved as BLOCKED; do not rerun them without a new recorded remediation decision. The A-then-B and stop conditions remain unchanged.
 
 ```bash
 python scripts/build_rrd_pilot_inputs.py --check-only
@@ -157,6 +157,45 @@ python scripts/record_teacher_server.py --profile "$run/teacher-service.json" --
 ```
 
 Weights are FP8, KV is bf16 (`kv-cache-dtype auto`), never FP8 KV. Record a new identity after every restart. A returned model name alone does not establish the loaded revision. Never truncate normative text. Disclose disabled prefix caching and graph compilation when reporting performance.
+
+### 4a. Shared-validation reassessment before large reference generation
+
+After the existing G1 decision permits downstream preparation, reassess the approved
+shared prompt on all 1,000 validation inputs using the frozen bank intended for
+training-reference generation. These commands are **handoff instructions, not an
+executed v6 validation result**. They introduce no pass threshold or Teacher
+qualification approval. Keep final test sealed and do not feed validation outputs
+into RRD construction, training references or gradient updates.
+
+Use the live Teacher profile and newly recorded identity from section 4. Set
+`bank` to the complete real bank and use a fresh output directory. Inference receives
+only unlabeled queries; the separate scoring command reads validation Gold.
+
+```bash
+: "${run:?Set run to the live Teacher service directory from section 4}"
+: "${bank:?Set bank to the complete frozen rubric_bank.json}"
+policy=constitution/community_guidelines/policy.json
+taxonomy=constitution/community_guidelines/taxonomy.json
+validation_run=outputs/teacher-validation-v6-v1
+test ! -e "$validation_run" || exit 2
+mkdir -p "$validation_run"
+python scripts/validate_gold.py --split validation --require-complete
+python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --rubrics "$bank" \
+  --queries data/queries/validation/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" --out "$validation_run/budget.json"
+policy-rlaif infer --kind teacher --service "$run/teacher-service.json" --rubrics "$bank" \
+  --queries data/queries/validation/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" --out "$validation_run/predictions.jsonl"
+policy-rlaif score --gold data/golden/validation --queries data/queries/validation/queries.jsonl \
+  --predictions "$validation_run/predictions.jsonl" --constitution "$policy" --taxonomy "$taxonomy" --out "$validation_run/score.json"
+```
+
+Preserve the 1,000 prediction records, raw attempts, repair audits, service identity,
+prompt/source version, policy/Gold/bank hashes, scores, timings and token counts.
+Report strict and recovered validity, decision/category scores, Gold-block recall,
+second-pass behavior and every unresolved output without dropping invalid cases.
+These are shared-development results (`independent_final_evaluation=false`). A
+different bank and prompt from historical R3 define a changed condition; do not
+attribute a score difference solely to the prompt. Record any subsequent scientific
+decision explicitly rather than tuning against final test.
 
 ## 5. Train references from the frozen bank
 

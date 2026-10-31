@@ -1,22 +1,25 @@
 # H100 handoff before 49,000-reference generation
 
-**Next approved attempt (2026-11-01):** [v6](../drafts/rrd-candidate-v6/review_packet.md) clarifies the shared category rule while preserving every v5 input and expected route. Local implementation and checks are complete; no v6 GPU result exists yet. Prior BLOCKED results below remain historical evidence.
+**2026-11-01 outcome:** [v6 A passed; B BLOCKED](../results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
 
-Current status: **v5 A BLOCKED (7/8 routes)**, not experiment-ready.
-The [v5 result](../results/public/rrd-v5-a-20261031/README.md) preserves the
-public-domain allow case's category mismatch (`none` instead of `intellectual_property`).
-Setup passed after the operator-only environment correction; the Pod is now stopped.
-B, the first complete bank and GPU backward/resume have not been executed.
+Current status: **v6 A passed; B BLOCKED at 13/14 categories**, not experiment-ready.
+The [v6 result](../results/public/rrd-v6-b-20261101/README.md) preserves the missing
+civic category, 135/136 valid references and the separate 511-character rationale
+failure. The earlier public-domain route mismatch is resolved in this attempt;
+the historical v5 failure remains intact. The Pod is stopped. Student construction,
+the first complete bank, shared-validation reassessment and GPU backward/resume
+remain unexecuted.
 All commands below are handoff instructions, **unexecuted unless a later run record
 explicitly records their outputs**. A valid ZIP or passing CPU test is not GPU evidence.
 
 ## 1. Finish bounded preparation on the connected host
 
-1. Resolve the preserved v5 semantic failure through a separately approved versioned
-   decision before any new model call. QC-BASE-04 already requires the expected category;
-   do not weaken the gate or resample v5. Preserve the [v5 approval](../drafts/rrd-candidate-v5/approval.json)
-   and bound bytes. Verify the new execution/resource scope, keeping policy, Teacher,
-   all weighting checks and `max_weight=null` unchanged unless separately approved.
+1. Review the preserved v6 civic/overlapping-topic coverage and separate format failures.
+   A new versioned remediation decision is needed before another model call; do not
+   force the old civic label, weaken the gate or resample. Preserve the
+   [v6 approval](../drafts/rrd-candidate-v6/approval.json), bound inputs/source and outcomes.
+   Verify any new execution/resource scope, keeping policy, Teacher, weighting checks
+   and `max_weight=null` unchanged unless separately approved.
 2. For a newly authorized attempt, follow [RUNPOD_PILOT](../RUNPOD_PILOT.md): A on eight replacements, B on 136
    inputs only after A exits 0. A BLOCKED result ends the attempt. It does not
    authorize another candidate or resampling. B must finish both Student preparation
@@ -27,7 +30,8 @@ explicitly records their outputs**. A valid ZIP or passing CPU test is not GPU e
    must be reported for the owner's existing G1 distribution decision; do not cap
    or renormalize it differently to advance. Retain the first complete bank under
    the amended protocol. A canonical 1,000-row corpus promotion is a separate action.
-4. After the G1 decision permits downstream preparation, generate **only 32**
+4. After the G1 decision permits downstream preparation, perform the shared-validation
+   development reassessment in [runbook section 4a](gpu_runbook.md#4a-shared-validation-reassessment-before-large-reference-generation). Then generate **only 32**
    train-split smoke references with that bank; then run section 6 of the
    [GPU runbook](gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume).
    This avoids making 49,000 generation a prerequisite for testing learning/resume.

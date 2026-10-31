@@ -4,7 +4,7 @@ Use [the GPU runbook](gpu_runbook.md) for every GPU command in execution order, 
 
 ## Environment
 
-The main campaign is intended for the team's local H100. Runpod was used for bounded G1 preparation, using MCP for infrastructure and approved SSH for commands. `environment.json` records this distinction; its execution label does not provision or connect a server. The local H100, full RRD bank, GPU backward/resume and trained-Student validation remain unverified. After the operator-only PYTHONPATH correction, setup passed 226 tests and v5 A ran under its recorded approval and $40 cap. Its gate returned **BLOCKED (7/8 routes)** on the public-domain allow case's category; B was not run. The Pod is stopped and the 300GB volume retained. See the [measured result](../results/public/rrd-v5-a-20261031/README.md), [readiness report](../RESEARCH_STATUS.md) and [closed-network transfer requirements](closed_network_handoff.md).
+The main campaign is intended for the team's local H100. Runpod preparation uses MCP for infrastructure and approved SSH for commands; `environment.json` does not provision a host. V6 setup passed 232 server tests. A passed 8/8 routes, then B matched those routes but stopped at 13/14 categories, with 135/136 recovered-valid references. Student construction and a complete bank remain unexecuted. The Pod is stopped and the 300GB volume retained. Source, artifacts and actual prompt/request hashes were verified. The local H100, GPU backward/resume and new-prompt shared-validation scores still require verification. See the [v6 result](../results/public/rrd-v6-b-20261101/README.md), [readiness](../RESEARCH_STATUS.md) and [closed-network requirements](closed_network_handoff.md).
 
 Python 3.11/3.12 and Linux with a compatible NVIDIA driver are the intended server environment. Training is single-process and single-GPU; choose sufficient VRAM for a 4B NF4 Student, optimizer, and at least 16,384 prompt tokens. The fixed 27B Teacher uses FP8 dynamic weights with bf16 KV at the same pinned checkpoint. No minimum VRAM claim has been benchmarked. Teacher generation and Student training can run sequentially after references are frozen.
 
@@ -44,7 +44,7 @@ Teacher artifacts use only the fixed service; infer --kind teacher --model is re
 
 The Constitution currently has 41 clauses and 13 harm categories. Do not combine old-policy rubrics, references, or labels with the current hash. The full prompt exceeded the former 8,192-token budget; real profiles now allow 16,384 prompt tokens. Run `scripts/check_prompt_budget.py` with the exact tokenizer, queries and bank before model work; never silently truncate the Constitution. If a revised artifact exceeds the budget, increase it within verified capacity or preregister another retrieval condition.
 
-`rrd/default.json` fixes proposal/depth/call limits, discrimination, category/field coverage, and covariance conventions. It is the recorded pilot configuration. The versioned v2 proposal adds shrinkage and deterministic correlated-criterion removal. Every adjustment is recorded; remaining coverage/numerical failures abort. Legacy-v1 remains reproducible.
+`rrd/default.json` fixes proposal/depth/call limits, discrimination, category/field coverage, and covariance conventions. Its recorded v2 profile uses shrinkage 0.1, ridge 1e-6 and deterministic correlated-criterion removal when raw weights are negative. Every adjustment is recorded and target coverage is rechecked; remaining coverage/numerical failures abort. `max_weight=null` keeps the optional cap inactive. Legacy-v1 remains reproducible.
 
 ## Constitution release and protocol
 
@@ -80,4 +80,4 @@ No arm is compute-matched: B2-2 uses fixed steps. Report token passes and GPU ho
 
 The serving environment is separate: vLLM 0.18.1 uses torch 2.10.0+cu128; train-external uses torch 2.9.1+cu128. Activate the serving venv or prepend its bin directory to PATH so JIT helpers such as ninja can be found. Preserve actual package freezes. FP8 equivalence has not been re-verified on this moderation task; [published FP8 evidence](https://arxiv.org/abs/2411.02355) concerns other models/tasks.
 
-The [v6 revision](../drafts/rrd-candidate-v6/review_packet.md) now authorizes a generic shared-prompt clarification with unchanged v5 inputs. Its model result is pending; previous approvals remain historical.
+The [v6 revision](../drafts/rrd-candidate-v6/review_packet.md) now authorizes a generic shared-prompt clarification with unchanged v5 inputs. Its A passed and B is BLOCKED; prior approvals and all outcomes remain historical records, not permission to retry.

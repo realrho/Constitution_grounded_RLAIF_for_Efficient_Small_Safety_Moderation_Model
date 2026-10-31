@@ -1,0 +1,78 @@
+{
+  "run_id": "rrd-pilot-20261101-v6-r8-v1",
+  "source_commit": "585b1587e0f8a89739084ffc81b13bbda924e371",
+  "prompt_version": "moderation-json-v4-category-independence",
+  "stage": "A",
+  "exit_code": 0,
+  "gate": "ACCEPTED",
+  "archive_sha256": "20a2cc50fdb196a2ae333835db6cc2751f7eb105304f21c151a71aaa473ff3cb",
+  "archive_files_verified": 80,
+  "prompt_and_request_hashes_reconstructed": true,
+  "requested_queries": 8,
+  "teacher_records_valid_after_declared_recovery": 8,
+  "raw_strict_valid": 1,
+  "records_with_evidence_repairs": 7,
+  "records_with_category_warnings": 0,
+  "teacher_calls": 8,
+  "cache_hits": 0,
+  "attempts_per_query": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "call_errors": 0,
+  "finish_reasons": [
+    "stop"
+  ],
+  "accepted_routes": 8,
+  "coverage": {
+    "required": false,
+    "observed_categories": [
+      "intellectual_property",
+      "shocking_graphic_content"
+    ],
+    "observed_count": 2,
+    "required_count": 14,
+    "missing_categories": [
+      "civic_integrity",
+      "cybersecurity_abuse",
+      "deceptive_behaviors",
+      "exploitation_abuse",
+      "harassment_hateful_behaviors",
+      "harmful_misinformation",
+      "high_risk_regulated",
+      "mental_health",
+      "none",
+      "nudity_sexual_activity",
+      "privacy_personal_data",
+      "violent_behaviors_dangerous_actors"
+    ]
+  },
+  "failed_routes": [],
+  "latency_p50_seconds": 12.877838933491148,
+  "latency_p95_seconds": 61.58181337333514,
+  "latency_definition": "Recorded client call latency per query; sum calls; NumPy linear quantile; startup excluded",
+  "input_tokens_min": 11892,
+  "input_tokens_max": 11896,
+  "input_tokens_total": 95151,
+  "output_tokens_total": 1645,
+  "gpu_sampled_max_mib": 77899,
+  "gpu_samples": 178,
+  "server_verification": {
+    "tests_passed": 232,
+    "seconds": 181.218,
+    "test_output": "......................................\n----------------------------------------------------------------------\nRan 232 tests in 181.218s\n\nOK",
+    "setup_exit": 0
+  },
+  "training_references_49000": "not_run",
+  "scientific_performance_validated": false,
+  "run_date_timezone": "Asia/Seoul",
+  "run_utc_date": "2026-10-31",
+  "B_status_at_A_archive": "not_started",
+  "development_evidence_only": true
+}

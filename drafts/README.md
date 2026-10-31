@@ -1,8 +1,11 @@
 # RRD preparation artifacts
 
-**Next approved attempt (2026-11-01):** [v6](rrd-candidate-v6/review_packet.md) clarifies the shared category rule while preserving every v5 input and expected route. Local implementation and checks are complete; no v6 GPU result exists yet. Prior BLOCKED results below remain historical evidence.
+**2026-11-01 outcome:** [v6 A passed; B BLOCKED](../results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
 
-Current packet: [v5](rrd-candidate-v5/review_packet.md), **approved for the pilot**
+Current packet: [v6](rrd-candidate-v6/review_packet.md), with A accepted and B BLOCKED.
+Its approval and input/source hashes remain preserved; another attempt needs a new decision.
+
+Historical packet: [v5](rrd-candidate-v5/review_packet.md), **approved for the pilot**
 on 2026-10-31 in its [separate approval record](rrd-candidate-v5/approval.json).
 Its [A result](../results/public/rrd-v5-a-20261031/README.md) is **BLOCKED (7/8 routes)**:
 the public-domain allow case returned category `none` instead of `intellectual_property`.
@@ -62,7 +65,7 @@ bank, Teacher outputs or Human Gold. Canonical datasets are unchanged.
 - The later v3 `approval.json` is retained with its protocol link; the original
   candidate manifest still records the draft's pending state. Approval is a
   separate record, not a rewrite of those bound bytes. The v2 approval binds only
-  v2. Current pilot entry points select v5 and require its own approval.
+  v2. Current pilot entry points select v6 and require its source-bound approval; the completed BLOCKED attempt does not authorize a retry.
 
 The [review packet](rrd-candidate-v3/review_packet.md) lists the before/after
 candidates, provenance, expected routes, file hashes and check results for the

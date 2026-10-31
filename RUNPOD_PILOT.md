@@ -3,16 +3,20 @@
 This repository runs the G1 pilot only: inputs -> budget -> teacher -> gate -> student -> build.
 Do not generate Teacher references for the 49,000 training queries (runbook section 5), run the training campaign (section 7), or run baseline/final-test evaluation (section 8).
 
-**2026-10-31 outcome: A BLOCKED, 7/8 routes; B was not run.** The
-[preserved result](results/public/rrd-v5-a-20261031/README.md) shows one category
-mismatch on the public-domain allow input. The Pod is stopped, volume retained.
-V5 remains stopped. The owner has now approved the [v6 prompt-only revision](drafts/rrd-candidate-v6/review_packet.md) for a fresh A, then B only on A success. The inputs and expected routes are unchanged; the commands below apply to that new version.
+**2026-11-01 outcome: v6 A passed; B BLOCKED at 13/14 categories.**
+Both stages matched all eight replacement routes, but B had no valid civic reference.
+The [preserved result](results/public/rrd-v6-b-20261101/README.md) records 135/136
+valid references and the separate rationale-length failure. Student and bank build
+did not run. The Pod is stopped and the 300GB volume retained. This approved
+attempt has ended; the commands below document the procedure, not authorization
+for an immediate retry. Preserve the [v6 packet](drafts/rrd-candidate-v6/review_packet.md)
+and prior failed runs; a new remediation needs its own recorded decision.
 
 ## 0. Required checks
 
 1. **Approval record.** The owner approved the prompt-only v6 remediation on 2026-11-01 for A then B only on A success. Historical approvals do not cover the new prompt source. Verify `drafts/rrd-candidate-v6/approval.json`, its bound file hashes, and the corresponding approved amendment in `configs/protocol.json`. The template alone is not approval. Missing or invalid approval must stop the pilot.
 2. **Data transfer permission.** The research owner confirmed permission to upload the query and policy data to Runpod for this G1 pilot. This does not authorize other experiments or public release of working outputs.
-3. **New RUN_ID.** Never reuse `rrd-pilot-20261029-v1`, `rrd-pilot-20261030-r8-v3` or `rrd-pilot-20261031-v5-r8-v1` (preserved BLOCKED runs).
+3. **New RUN_ID.** Never reuse `rrd-pilot-20261029-v1`, `rrd-pilot-20261030-r8-v3`, `rrd-pilot-20261031-v5-r8-v1`, `rrd-pilot-20261101-v6-r8-v1` or `rrd-pilot-20261101-v6-build-v1`. Preserve successful A and BLOCKED B alike.
 
 The completed attempt's resource approval covered one AP-JP-1 H100 SXM 80GB at no more than
 $3.99/hour, the existing 300GB network volume and a 30GB container disk, with a

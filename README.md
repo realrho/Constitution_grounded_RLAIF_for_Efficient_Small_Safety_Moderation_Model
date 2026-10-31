@@ -1,21 +1,23 @@
 # Policy-grounded RLAIF for Efficient Small-Model Safety Moderation
 
-**Next approved attempt (2026-11-01):** [v6](drafts/rrd-candidate-v6/review_packet.md) clarifies the shared category rule while preserving every v5 input and expected route. Local implementation and checks are complete; no v6 GPU result exists yet. Prior BLOCKED results below remain historical evidence.
+**2026-11-01 outcome:** [v6 A passed; B BLOCKED](results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
 
 This research repository asks whether reinforcement learning improves search-query safety moderation beyond AI-SFT **under the same Teacher supervision, with every arm's training cost reported**. The normative **Constitution** is distinct from the Student's learned **RL policy**.
 
-**Current readiness: v5 A BLOCKED (7/8 routes); B and the real RRD bank remain unexecuted.**
-After the operator-only environment correction, all 226 server tests passed and
-the fixed Teacher judged eight approved replacement inputs. The public-domain
-allow case returned category `none` instead of `intellectual_property`; the
-unchanged gate stopped the attempt. [Measured evidence](results/public/rrd-v5-a-20261031/README.md)
-records 2/8 strictly valid raw outputs and 8/8 after declared evidence recovery.
-No resampling followed. The Pod is stopped and the 300GB volume retained.
-Policy, Teacher, gates and canonical data remain unchanged. This does not
-establish GPU learning or scientific performance. See the
-[readiness report](RESEARCH_STATUS.md), [GPU runbook](configs/gpu_runbook.md) and
-[closed-network handoff](configs/closed_network_handoff.md). The current preparation
-scope ends before 49,000-reference generation.
+**Current readiness: blocked before a complete G1 bank.** The approved shared-prompt
+clarification preserved v5 input/route bytes and fixed research settings. A passed
+8/8 routes, with 1/8 raw-strict and 8/8 recovered-valid outputs. B passed the same
+routes but stopped at 13/14 categories, with 103/136 raw-strict and 135/136
+recovered-valid references. A former sole civic reference changed primary category;
+one separate output exceeded the 500-character rationale limit. No relabeling or
+retry followed. [Measured evidence](results/public/rrd-v6-b-20261101/README.md)
+includes the historical comparison and preserved failures.
+
+Server setup passed 232 tests; archive and actual request hashes were verified
+locally. This establishes bounded Teacher execution, not GPU learning or scientific
+performance. See the [readiness report](RESEARCH_STATUS.md),
+[GPU runbook](configs/gpu_runbook.md) and [closed-network handoff](configs/closed_network_handoff.md).
+The current preparation scope ends before 49,000-reference generation.
 
 | Start here | Contents |
 |---|---|
