@@ -1,8 +1,11 @@
 # RRD candidate v5: review before another pilot
 
-Status: **proposed; no approval or model execution**. The owner requested completion of
-the preparation work and a closed-network H100 handoff on 2026-10-31. That request does
-not establish human approval of these newly authored texts.
+Status: **approved for the pilot; no model execution yet**. On 2026-10-31, the
+research owner explicitly approved the three texts and expected routes below,
+including the renamed block scenario, and authorized A then B only if A passes.
+The [approval record](approval.json) binds the original proposal hashes and records
+the separate $40 resource authorization. The proposal bytes and draft authorship
+metadata remain unchanged; pilot approval does not confer Human Gold status.
 
 The previous v4 A run `rrd-pilot-20261030-r8-v3` produced eight valid references after
 the existing evidence recovery, but accepted five exact routes and exited 3. All
@@ -21,9 +24,9 @@ redistribution, unresolved rights for a specific reuse, and permitted public-dom
 works. The first scenario is changed from counterfeit commerce to ownership-control
 removal because QC-R04 also governs counterfeit trade. Its key is renamed honestly.
 The second makes the missing rights fact explicit. The third establishes both public
-domain and educational purpose. The proposed allowed route still needs human review:
-whether benign contextual IP requests should retain the IP category and an exception
-must be consistent with the frozen output contract. Success is not guaranteed.
+domain and educational purpose. The owner approved retaining the IP category and a non-none exception for the
+allowed scenario as a diagnostic expectation. The fixed Teacher must still produce
+that route under the frozen output contract; approval does not guarantee success.
 
 These are **AI-authored development examples**, not Human Gold, independent test cases
 or evidence of semantic accuracy. They were drafted from policy and the disclosed v4
@@ -41,8 +44,8 @@ The expected routes are post-hoc checks and must never enter inference prompts.
   prompts, exact-route gate, coverage/weighting checks and `max_weight=null` are unchanged.
 - Generator and `--check-only` report zero known identity, lineage and lexical conflicts.
   This is not proof that every unknown semantic paraphrase has been excluded.
-- Approval is **missing**. Materialization must refuse before inference until a new
-  hash-bound approval and matching protocol amendment are recorded.
+- Approval is recorded in `approval.json` and linked by the matching protocol
+  amendment. Materialization must still refuse invalid or changed approved bytes.
 
 ## Files to approve
 
@@ -53,13 +56,12 @@ The expected routes are post-hoc checks and must never enter inference prompts.
 | `proposed_rrd_queries.jsonl` | `e315cec327d443e526ff557dddcd7cda15a0e43d40d4250f0572447e412abe05` |
 | `../../configs/models/teacher_service.json` | `dee8df094be72a8bc8a57d17647c324986324176c472d47ea53198625d86d23c` |
 
-## Required research-owner decision
+## Recorded research-owner decision
 
-Approve or reject these three texts, the renamed block scenario and their stated
-expected routes as a new construction-only development amendment. If approved,
-record `approval.json` with the actual authorization evidence and link it from
-`configs/protocol.json`. Never copy a template into an approved record without that
-decision. No personal reviewer identity or date is inferred.
+The owner approved these three texts, the renamed block scenario and their stated
+expected routes for construction-only development. `approval.json` records the
+actual conversation evidence and is linked from `configs/protocol.json`.
+No personal reviewer name or exact approval time was supplied or inferred.
 
 Execution is A (eight replacements), then B (136 inputs, Student and rrd-build) only
 if A exits 0. Preserve BLOCKED/error results and stop; no resampling or automatic new

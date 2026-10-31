@@ -8,7 +8,7 @@ Every command that needs a GPU, in execution order. Run from the repository root
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | **yes**: v5 approval and resource budget | v4 A BLOCKED; v5 pending |
+| RRD pilot (G1) | 3 | yes | recorded v5 approval and $40 cap | v5 approved; execution pending |
 | SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
 | Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
@@ -19,7 +19,7 @@ The [v4 A run](../results/public/rrd-v4-a-20261030/README.md) verified startup,
 returned 5/8 expected routes and stopped with exit 3; B was not run. Its sampled
 maximum was 77,897 MiB with a configured 131,072-token context and approximately
 11.8k-token requests, not a capacity test at the full context. The current v5
-proposal needs its own approval. Prepare only 32 training smoke references after
+packet was approved on 2026-10-31 for A then B only on A success. Prepare only 32 training smoke references after
 a real bank exists; defer section 5's 49,000 references to the closed-network H100.
 See [offline transfer](closed_network_handoff.md) for additional prerequisites.
 
@@ -43,8 +43,9 @@ The script creates `.venv` (`pip install -e '.[train,search]'`, torch 2.9.1) and
 
 ## 3. RRD pilot (G1)
 
-The v5 [review packet](../drafts/rrd-candidate-v5/review_packet.md) proposes
-three IP revisions after the preserved v4 BLOCKED result. An approved v5 record,
+The v5 [review packet](../drafts/rrd-candidate-v5/review_packet.md) contains
+three IP revisions approved on 2026-10-31 after the preserved v4 BLOCKED result. The
+[approval record](../drafts/rrd-candidate-v5/approval.json),
 matching candidate/profile hashes, protocol link, zero isolation conflicts and
 resource authorization are required. The gate and `max_weight=null` are unchanged.
 Canonical corpus promotion and 49,000-reference generation are outside this pilot.
@@ -57,62 +58,14 @@ RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v5-r8 MODE=replacements I_APPROVE_RRD_PILOT=
 RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v5-build I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
 ```
 
-`I_APPROVE_RRD_PILOT=1` | scripted |
-| Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | **yes**: v5 approval and resource budget | v4 A BLOCKED; v5 pending |
-| Train references (49,000 queries) | 5 | yes | **yes**: separate approval | needs a real bank from step 3 |
-| SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
-| Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
-| Baselines B0, B1, B5 and final test | 8 | yes | **yes**: final-test evaluation | test sealed until all selection records exist |
-| Tables and figures | 9 | no | no | scripted |
-
-The [v4 A run](../results/public/rrd-v4-a-20261030/README.md) verified startup,
-returned 5/8 expected routes and stopped with exit 3; B was not run. Its sampled
-maximum was 77,897 MiB with a configured 131,072-token context and approximately
-11.8k-token requests, not a capacity test at the full context. The current v5
-proposal needs its own approval. Prepare only 32 training smoke references after
-a real bank exists; defer section 5's 49,000 references to the closed-network H100.
-See [offline transfer](closed_network_handoff.md) for additional prerequisites.
-
-## 2. Host setup
-
-| Item | Requirement |
-|---|---|
-| GPU | One NVIDIA GPU, 80 GB class (H100 80GB planned) |
-| OS / driver | Linux x86_64, driver compatible with CUDA 12.8 wheels, `nvidia-smi` on `PATH` |
-| Python | 3.11 (`python3.11`, or set `PYTHON`) |
-| Disk | ~80 GB for weights in `HF_HOME`, ~25 GB for two venvs, plus checkpoint space for the campaign |
-| Access | Hugging Face access to the pinned revisions; `HF_TOKEN` only if gated |
-
-```bash
-export HF_HOME=/path/with/space/huggingface   # optional; default ~/.cache/huggingface
-export HF_TOKEN=...                           # only if gated; never commit or print it
-bash scripts/gpu/setup_host.sh
-```
-
-The script creates `.venv` (`pip install -e '.[train,search]'`, torch 2.9.1) and a separate serving venv `$HOME/vllm-0.18.1` (vLLM 0.18.1, torch 2.10.0; override with `VLLM_VENV`). It downloads `Qwen/Qwen3.8-27B@1d4bf0f2…` and `Qwen/Qwen3.5-4B@851bf6e8…`, records GPU, packages and commit under `outputs/host-setup-<timestamp>/`, and runs the offline tests and validators. It issues no model inference. Reruns accept `SKIP_DOWNLOAD=1` and `SKIP_TESTS=1`. Keep `outputs/host-setup-*/` with every result.
-
-## 3. RRD pilot (G1)
-
-**2026-10-29 update:** the v3 pilot `rrd-pilot-20261029-v1` stopped at the predeclared gate (5/8 replacements, coverage 14/14) and is preserved. The pilot now reads `drafts/rrd-candidate-v4` (three rewritten candidate texts, routes unchanged), which is **pending approval**; until `drafts/rrd-candidate-v4/approval.json` is recorded the `inputs` stage exits 2. The Teacher is launched with `--gdn-prefill-backend triton` (launcher only). The text below describes the v3 history.
-
-**The 2026-10-23 v2 approval is retained, but its packet is rejected by import validation**: `ip-block-piracy-movies` shares its source parent with training query `EN2-616745d41bc44877fc04`. The corrected packet `drafts/rrd-candidate-v3` (2026-10-26) replaces that candidate, keeps the other seven, and passes every identifier-only check; it was approved for the pilot on 2026-10-27 (`drafts/rrd-candidate-v3/approval.json`), so the commands below are ready to run on the GPU host; they have not been executed yet. Never bypass the guard. See [readiness](../RESEARCH_STATUS.md#zip-integration-findings-2026-10-23) and the [review packet](../drafts/rrd-candidate-v3/review_packet.md). The pilot reads the candidate inputs `drafts/rrd-candidate-v3` and serves the Teacher at 131,072 tokens. `build_rrd_pilot_inputs.py` refuses to run if the approval record is missing or if any approved file (candidate files, `teacher_service.json`) has changed since approval. It materializes inputs into the run directory and never modifies `data/queries/rrd/queries.jsonl`. It never runs the 49,000-query reference generation, training or final-test evaluation.
-
-```bash
-python scripts/build_rrd_pilot_inputs.py --candidate-dir drafts/rrd-candidate-v4 --check-only   # no GPU, writes nothing; must report approval approved_for_pilot and 0 conflicts
-export MODEL_API_KEY=$(python3 -c 'import secrets;print(secrets.token_urlsafe(32))')   # optional
-RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v1 STOP_AFTER=budget I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh  # no model inference; allocated hosts may still incur cost
-RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v2 I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
-```
-
 `I_APPROVE_RRD_PILOT=1` is the operator's confirmation that real model calls may start on this host; without it the script exits before doing anything. It keeps at most one server alive and stops it on exit, including Ctrl-C.
 
 | Stage | What happens | Model calls |
 |---|---|---|
 | `inputs` | `build_rrd_pilot_inputs.py` (identifier-only checks of IDs, normalized text, token bags, families, known source-parent hashes and parent-derived family prefixes against train/validation/test, plus pool self-consistency), runtime service copies, `preflight.py --require-ready` | none |
 | `budget` | tokenizer-only construction prompt budget at `SAMPLES_PER_QUERY` responses | none |
-| `teacher` | serve the fixed Teacher (FP8 weights, bf16 KV, `--max-model-len 131072`), `record_teacher_server.py`, `rrd-prepare --stage teacher` | 136 Teacher judgments plus declared second passes |
-| `gate` | `diagnose_rrd_pilot.py`: all 8 replacement rows must route exactly as proposed **and** references must cover all 14 categories; no tolerance, override or resampling | none |
+| `teacher` | serve the fixed Teacher (FP8 weights, bf16 KV, `--max-model-len 131072`), `record_teacher_server.py`, `rrd-prepare --stage teacher` | 8 judgments for A; 136 for B; plus declared second passes |
+| `gate` | `diagnose_rrd_pilot.py`: all 8 replacement rows must route exactly as proposed **and** B references must cover all 14 categories (A omits coverage); no tolerance, override or resampling | none |
 | `student` | serve `Qwen/Qwen3.5-4B` (bf16), `rrd-prepare --stage student --resume` | 4 responses per accepted reference |
 | `build` | restart the Teacher, record a **new** identity, `rrd-build` with `configs/rrd/default.json` | at most 200 logical calls |
 
@@ -141,7 +94,7 @@ If something stops:
 - **Gate blocked (exit 3)** is a valid result. Keep the run directory and report `pilot_diagnostics.json`. Do not resample or edit inputs; a fix needs a new candidate version and a new approval.
 - **`rrd-build` raises a coverage, discrimination, numerical or negative-weight error:** preserve the run and report the diagnosis. Never disable a check; keep `max_weight=null`.
 - **Server fails to start or runs out of memory:** read `logs/<server>.log`. Lowering `GPU_MEMORY_UTILIZATION` or `STUDENT_MAX_MODEL_LEN` is a runtime change. Lowering the Teacher context is not: it needs a new recorded profile version and approval. If the Teacher fails at 131,072 tokens, stop and report the log and `nvidia-smi` snapshots.
-- **Interrupted:** rerun with `RESUME=1` and the same `RUN_ID`.
+- **Interrupted:** preserve and report the error under the approved A-then-B stop rule. The launcher supports `RESUME=1`, but that capability does not authorize resuming a failed attempt or repeating a blocked gate.
 
 Report back `outputs/<RUN_ID>/`, `data/construction/<RUN_ID>/`, `artifacts/rrd/<RUN_ID>/`, and timestamped GPU memory observations. Point-in-time `nvidia-smi` snapshots alone cannot establish peak memory.
 

@@ -1,6 +1,6 @@
 {
   "execution": "local_h100_planned",
-  "execution_note": "The main experiment is planned for the team's closed-network H100; that host is not yet verified. Runpod preparation used MCP for infrastructure and explicitly approved SSH for commands. Host, user, repository path and interpreter are runtime values, not dataset settings. V4 A verified Teacher startup but stopped at the route gate (5/8); B and bank construction did not run. V5 needs its own approval. Model snapshots, offline Linux dependencies and target-host execution remain separate handoff requirements.",
+  "execution_note": "The main experiment is planned for the team's closed-network H100; that host is not yet verified. Runpod preparation used MCP for infrastructure and explicitly approved SSH for commands. Host, user, repository path and interpreter are runtime values, not dataset settings. V4 A verified Teacher startup but stopped at the route gate (5/8); B and bank construction did not run. V5 is approved for A then B only on A success under a USD 40 task cap; a replacement H100 Pod was provisioned and G1 execution is pending. Model snapshots, offline Linux dependencies and target-host execution remain separate handoff requirements.",
   "gpu_type": "NVIDIA H100 80GB HBM3",
   "gpu_count": 1,
   "rubric_queries": "data/queries/rrd/queries.jsonl",

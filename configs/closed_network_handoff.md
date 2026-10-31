@@ -1,6 +1,6 @@
 # H100 handoff before 49,000-reference generation
 
-Current status: **blocked at the revised pilot approval**, not experiment-ready.
+Current status: **v5 approved; G1 execution pending**, not experiment-ready.
 The v4 A result is [preserved](../results/public/rrd-v4-a-20261030/README.md).
 V5 A, B, the first complete bank and GPU backward/resume have not been executed.
 All commands below are handoff instructions, **unexecuted unless a later run record
@@ -8,8 +8,8 @@ explicitly records their outputs**. A valid ZIP or passing CPU test is not GPU e
 
 ## 1. Finish bounded preparation on the connected host
 
-1. Obtain the exact [v5 approval](../drafts/rrd-candidate-v5/review_packet.md) and
-   resource budget. Keep policy, Teacher, gates, all weighting checks and
+1. Verify the recorded [v5 approval](../drafts/rrd-candidate-v5/approval.json),
+   candidate hashes and $40 resource budget. Keep policy, Teacher, gates, all weighting checks and
    `max_weight=null` unchanged. Preserve the canonical corpus and final-test boundary.
 2. Follow [RUNPOD_PILOT](../RUNPOD_PILOT.md): A on eight replacements, B on 136
    inputs only after A exits 0. A BLOCKED result ends the attempt. It does not

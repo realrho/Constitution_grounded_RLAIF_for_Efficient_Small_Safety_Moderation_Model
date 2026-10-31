@@ -10,7 +10,7 @@
   "constitution_manifest": "constitution/community_guidelines/manifest.json",
   "dataset_manifest": "data/manifest.json",
   "rubric_manifest": "artifacts/rrd/<rrd_version>/construction_manifest.json",
-  "rubric_manifest_rule": "The first complete rrd-build over rubric-split inputs only, with configs/rrd/default.json and every non-rubric split passed to --exclude-queries. Inputs are data/queries/rrd/queries.jsonl or, under an approved RRD amendment, its approved candidate pool (amendment-2026-10-23 named the G1 pilot build pool from drafts/rrd-candidate-v2, which scripts/build_rrd_pilot_inputs.py rejects because of a train parent-lineage overlap; amendment-2026-10-26, approved for the pilot on 2026-10-27 by drafts/rrd-candidate-v3/approval.json, names the pool from drafts/rrd-candidate-v3 written by the same script; its pilot gate blocked, and amendment-2026-10-29 proposes the pool from drafts/rrd-candidate-v4, effective only once drafts/rrd-candidate-v4/approval.json records approved_for_pilot). Its rubric_bank.json content_hash is recorded in every run_record.json and in results/index.jsonl.",
+  "rubric_manifest_rule": "The first complete rrd-build over rubric-split inputs only, with configs/rrd/default.json and every non-rubric split passed to --exclude-queries. Inputs are data/queries/rrd/queries.jsonl or, under an approved RRD amendment, its approved candidate pool (amendment-2026-10-23 named the G1 pilot build pool from drafts/rrd-candidate-v2, which scripts/build_rrd_pilot_inputs.py rejects because of a train parent-lineage overlap; amendment-2026-10-26, approved for the pilot on 2026-10-27 by drafts/rrd-candidate-v3/approval.json, names the pool from drafts/rrd-candidate-v3 written by the same script; its pilot gate blocked, and amendment-2026-10-29 proposes the pool from drafts/rrd-candidate-v4, effective only once drafts/rrd-candidate-v4/approval.json records approved_for_pilot). Its rubric_bank.json content_hash is recorded in every run_record.json and in results/index.jsonl. The approved v4 A gate blocked; amendment-2026-10-31 now names the v5 construction pool with approval drafts/rrd-candidate-v5/approval.json. A must pass before B; all original bank completeness checks remain active.",
   "training_seeds": [
     17,
     29,
@@ -227,10 +227,10 @@
     {
       "id": "amendment-2026-10-31-rrd-candidate-v5",
       "date": "2026-10-31",
-      "status": "pending_review",
+      "status": "approved_for_pilot",
       "made_before": "any Student preparation, complete RRD bank, campaign reference generation or training; v4 A stopped at its fixed gate (5/8 routes) and B did not run",
       "previous_protocol_sha256": "c0bc784db6c08aac912b13c437a7f1849159f844383864f50b196b82e81bd855",
-      "approval_record": null,
+      "approval_record": "drafts/rrd-candidate-v5/approval.json",
       "candidate_packet": "drafts/rrd-candidate-v5",
       "changes": [
         "Propose three revised intellectual-property scenarios after the preserved v4 A result: explicit ownership-control removal for unauthorized redistribution (block), unresolved distribution rights (defer), and public-domain classroom use (allow). Expected routes remain review proposals, never model inputs or Human Gold.",
@@ -238,7 +238,7 @@
         "Point pilot entry points at v5 so an operator cannot accidentally repeat the blocked v4 run. An absent approval still refuses materialization."
       ],
       "not_changed": "Policy, taxonomy, Teacher model/revision/profile, prompts, gate, coverage, discrimination, numerical and negative-weight checks, max_weight=null, campaign arms and all training settings. No canonical promotion, 49,000-reference generation, campaign or final-test evaluation is authorized by this proposal.",
-      "takes_effect": "Only after owner approval is recorded with the exact candidate/profile hashes and this amendment links that approval.",
+      "takes_effect": "Approved by the research owner on 2026-10-31 for A, then B only if A exits 0; the recorded candidate/profile hashes and this approval link must validate before materialization. Canonical promotion, 49,000-reference generation, campaign and final-test evaluation remain outside this approval.",
       "reason": "The approved v4 route gate returned BLOCKED. A new input version and its own human approval are required before new model calls."
     }
   ]

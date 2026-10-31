@@ -489,9 +489,9 @@ class PilotMaterializerTest(unittest.TestCase):
             self.assertNotEqual(again.returncode, 0)  # an existing run directory is never overwritten
 
     def test_candidate_without_approval_refuses_to_materialize(self):
-        """Both approved versions still refuse a packet whose approval record is missing."""
+        """Every approved version refuses a packet whose approval record is missing."""
         import shutil
-        for version in ("rrd-candidate-v3", "rrd-candidate-v4"):
+        for version in ("rrd-candidate-v3", "rrd-candidate-v4", "rrd-candidate-v5"):
             with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
                 packet = Path(tmp) / "packet"
                 packet.mkdir()
@@ -504,9 +504,9 @@ class PilotMaterializerTest(unittest.TestCase):
                 self.assertFalse(out_root.exists())
 
     def test_drifted_bound_file_invalidates_the_approval(self):
-        """Neither v3 nor v4 may materialize when its recorded bound hash is incorrect."""
+        """No approved version may materialize when its recorded bound hash is incorrect."""
         import shutil
-        for version in ("rrd-candidate-v3", "rrd-candidate-v4"):
+        for version in ("rrd-candidate-v3", "rrd-candidate-v4", "rrd-candidate-v5"):
             with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
                 packet = Path(tmp) / "packet"
                 packet.mkdir()
@@ -623,6 +623,25 @@ class CandidateAmendmentV5Test(unittest.TestCase):
             proc = _materialize("--candidate-dir", str(packet), "--run-id", "unapproved-v5", "--out-root", str(out_root))
             self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
             self.assertFalse(out_root.exists())
+
+    def test_owner_approved_v5_materializes_unlabeled_isolated_inputs(self):
+        """The real approval unlocks exact inputs, never route labels in model queries."""
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = _materialize("--run-id", "approved-v5", "--out-root", tmp)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            inputs = Path(tmp) / "approved-v5/inputs"
+            manifest = json.loads((inputs / "pilot_inputs_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["status"], "approved_for_pilot")
+            self.assertEqual(manifest["protocol_amendment"], "amendment-2026-10-31-rrd-candidate-v5")
+            self.assertEqual(manifest["counts"], {"replacements": 8, "build_pool": 136})
+            self.assertEqual(manifest["leakage_conflicts"], [])
+            for name, count in (("replacements.jsonl", 8), ("build_pool.jsonl", 136)):
+                rows = _rows(inputs / name)
+                self.assertEqual(len(rows), count)
+                # Exact schema keys exclude expected routes, reviewer answers and provenance hints.
+                for row in rows:
+                    self.assertEqual(set(row), set(Query.model_fields))
+                    self.assertEqual(row["split"], "rubric")
 
 
 if __name__ == "__main__":

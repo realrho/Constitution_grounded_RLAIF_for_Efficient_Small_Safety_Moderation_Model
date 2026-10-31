@@ -5,9 +5,16 @@ Do not generate Teacher references for the 49,000 training queries (runbook sect
 
 ## 0. Required checks
 
-1. **Approval record.** V5 requires a new owner approval; the historical v4 approval does not cover it. Verify `drafts/rrd-candidate-v5/approval.json`, its bound file hashes, and the corresponding approved amendment in `configs/protocol.json`. The template alone is not approval. Missing or invalid approval must stop the pilot.
+1. **Approval record.** The owner approved v5 on 2026-10-31 for A then B only on A success. The historical v4 approval does not cover it. Verify `drafts/rrd-candidate-v5/approval.json`, its bound file hashes, and the corresponding approved amendment in `configs/protocol.json`. The template alone is not approval. Missing or invalid approval must stop the pilot.
 2. **Data transfer permission.** The research owner confirmed permission to upload the query and policy data to Runpod for this G1 pilot. This does not authorize other experiments or public release of working outputs.
 3. **New RUN_ID.** Never reuse `rrd-pilot-20261029-v1` or `rrd-pilot-20261030-r8-v3` (preserved BLOCKED runs).
+
+The recorded resource approval covers one AP-JP-1 H100 SXM 80GB at no more than
+$3.99/hour, the existing 300GB network volume and a 30GB container disk, with a
+$40 task cap. Restart the task Pod if available; otherwise at most one new Pod
+of that configuration may be created. Stop before the cap or after completion/error
+and local output copy/hash verification; retain the volume. Capacity must be checked
+again before provisioning. This approval does not permit 49,000-reference generation.
 
 ## 1. Pod requirements
 

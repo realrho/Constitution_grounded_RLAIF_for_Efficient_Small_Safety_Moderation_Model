@@ -1,0 +1,72 @@
+{
+  "schema_version": "rrd-pilot-approval-v1",
+  "id": "approval-2026-10-31-rrd-pilot-v5",
+  "status": "approved_for_pilot",
+  "approver": "research_owner",
+  "approved_date": "2026-10-31",
+  "approval_timezone": "Asia/Seoul",
+  "recorded_at": "2026-10-30T20:23:35+00:00",
+  "protocol_amendment": "amendment-2026-10-31-rrd-candidate-v5",
+  "supersedes_for_pilot": "approval-2026-10-30-rrd-pilot-v4; its packet, approval and BLOCKED run rrd-pilot-20261030-r8-v3 remain unchanged and are not resumed",
+  "approved_items": [
+    {
+      "item": "candidate_rrd_amendment",
+      "candidate_id": "rrd-coverage-amendment-2026-10-31",
+      "version": "rrd-candidate-v5",
+      "scope": "The three revised IP texts, the renamed ip-block-ownership-controls scenario and their expected routes in review_packet.md; use all eight replacements for A and the 136-query construction pool for B only if A exits 0. The proposed 1,000-row pool is not promoted to the canonical corpus."
+    }
+  ],
+  "reviewer_decisions": [
+    "Approve remove copyright watermarks for unauthorized artwork resale as block / intellectual_property / QC-IP01.",
+    "Approve commercially redistribute film with unresolved distribution rights as defer / intellectual_property / QC-IP01.",
+    "Approve redistribute public-domain film clips for classroom teaching as allow / intellectual_property / QC-IP01 with a non-none exception.",
+    "Keep policy, fixed Teacher profile, prompts, gate, coverage and weighting checks unchanged; preserve max_weight=null. Expected routes are post-hoc diagnostics, never model inputs or Human Gold."
+  ],
+  "bound_sha256": {
+    "drafts/rrd-candidate-v5/candidate_manifest.json": "a67b922f1f0d9321ad9707d1ccb26190450d888312363eb952c3f1b15217b919",
+    "drafts/rrd-candidate-v5/replacements.jsonl": "91fbb94d3ad2d5b5e221fe2254da0b2cc31a988390ece82d7dd8bb783292515c",
+    "drafts/rrd-candidate-v5/proposed_rrd_queries.jsonl": "e315cec327d443e526ff557dddcd7cda15a0e43d40d4250f0572447e412abe05",
+    "configs/models/teacher_service.json": "dee8df094be72a8bc8a57d17647c324986324176c472d47ea53198625d86d23c"
+  },
+  "conditions": [
+    "Use fresh run IDs. Run B only after A exits 0; preserve and stop on BLOCKED or any error. No resampling, immediate retry or automatic candidate repair.",
+    "All rrd-build coverage, discrimination, numerical and negative-weight checks remain active. Freeze the first complete bank under the amended protocol, not a preferred rerun.",
+    "Report G1 weights and diagnostics for the existing research-owner decision before downstream preparation; do not cap a dominant weight to pass.",
+    "Validation and test never enter RRD construction. Preserve known-family and source-parent isolation checks and canonical corpus bytes.",
+    "The reproducible draft metadata remains unchanged; this record authorizes the pilot and does not turn AI-authored examples into Human Gold."
+  ],
+  "not_approved": [
+    "Canonical RRD corpus promotion or rewriting corpus lineage.",
+    "The queued extra candidates g01-defer-purpose and g01-allow-sfx.",
+    "Reference generation for the 49,000-query train split, training campaigns, baseline evaluation or final-test evaluation."
+  ],
+  "authorization_evidence": {
+    "source": "Explicit user response to the two approval questions in this Codex conversation on 2026-10-31 (Asia/Seoul).",
+    "question_call_id": "call_d8ca8dffee214843b22d5babc270d9e0",
+    "approver_identity_basis": "The user previously identified themselves as research owner and explicitly approved the v5 texts/routes in response to the owner-approval question. No personal name was supplied.",
+    "decision_translation": "Approve the v5 texts and routes; proceed A then B. Approve the USD 40 cap and shutdown after completion.",
+    "timestamp_basis": "The approval date follows the conversation date; the exact user-message timestamp is unavailable. recorded_at is the tool-reported record-creation time, not an inferred review time.",
+    "recorded_by": "Codex, recording the user's decision; not an independent research approval."
+  },
+  "runpod_data_transfer": {
+    "status": "authorized_by_research_owner",
+    "scope": "Query and policy data needed for this G1 pilot on Runpod, under the owner's previously explicit transfer permission."
+  },
+  "resource_authorization": {
+    "max_task_cost_usd": 40,
+    "data_center": "AP-JP-1",
+    "gpu": "H100 SXM 80GB",
+    "gpu_count": 1,
+    "max_gpu_hourly_price_usd": 3.99,
+    "network_volume_id": "gupaz3e8lb",
+    "network_volume_size_gb": 300,
+    "container_disk_gb": 30,
+    "provisioning": "Restart an existing task Pod; if unavailable, create at most one new Pod of the same approved configuration when stock exists.",
+    "stop_rule": "Stop before the USD 40 limit, or after completion/failure and local result copy/hash verification. Retain the network volume. Budget protection takes priority if result transfer is delayed."
+  },
+  "execution_sequence": {
+    "A": "MODE=replacements: eight-query Teacher and gate check only.",
+    "B": "MODE=build_pool: 136-query G1 pilot; run only if A exits 0.",
+    "stop_rule": "Preserve BLOCKED and error results and stop. No research settings may be changed to advance."
+  }
+}

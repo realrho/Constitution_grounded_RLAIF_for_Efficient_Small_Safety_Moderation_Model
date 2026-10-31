@@ -1,11 +1,18 @@
 # Research readiness
 
-**Verdict: blocked before the new G1 pilot.** The approved v4 A run verified
+**Verdict: v5 approved; G1 execution pending.** The approved v4 A run verified
 Teacher startup and produced eight contract-valid references after declared recovery,
 but only 5/8 expected routes matched; it stopped with exit 3. B, Student construction,
 the real bank, GPU learning/resume and campaign references remain unexecuted.
 The [v5 proposal](drafts/rrd-candidate-v5/review_packet.md) revises the three failed
-IP scenarios and requires its own owner approval before A can run again.
+IP scenarios. The owner approved the texts/routes and A-then-B execution on
+2026-10-31; see the [hash-bound record](drafts/rrd-candidate-v5/approval.json).
+The same response authorized a $40 task cap, one H100 SXM 80GB in AP-JP-1
+at up to $3.99/hour, the existing 300GB volume and shutdown after result preservation.
+The existing Pod start request failed with insufficient host GPUs. After a fresh
+AP-JP-1 capacity read reported LOW, one replacement Pod was created at $3.99/hour
+on 2026-10-31. A $40 budget guard is active. No v5 inference has occurred yet;
+provisioning is not a G1 gate result.
 
 ## Gate G1
 
@@ -22,7 +29,7 @@ the protocol link; a copied approval cannot cover changed packet bytes.
 The v5 proposal has zero known ID/text/token-bag/family/parent conflicts, which
 does not prove every possible semantic paraphrase has been identified.
 
-After approval, run A on eight replacements and run B on the 136-query build pool
+Under that approval, run A on eight replacements and run B on the 136-query build pool
 only if A passes. Preserve BLOCKED without resampling. Every coverage,
 discrimination, numerical and negative-weight check remains active;
 `max_weight=null`. The first complete bank under the amended protocol can be
@@ -71,9 +78,9 @@ separate this task from the earlier GPU runs:
 
 No new GPU execution, complete RRD bank, 32-reference learning smoke, 49,000-reference
 release, offline wheelhouse/model transfer or destination-host validation was
-performed in this verification. V5 input approval and the new GPU resource budget
-remain pending; the proposal does not grant either. External documentation URLs
-were not checked.
+performed in that earlier verification. The owner subsequently approved v5 and
+the $40 resource budget as recorded above; approval is not execution evidence.
+External documentation URLs were not checked.
 
 ## Historical verification (2026-10-23 import)
 
@@ -126,7 +133,7 @@ Server connection alone is **not** sufficient. Even after lineage correction, a 
 | Order | Action | Runbook | Human approval |
 |---|---|---|---|
 | 1 | Host setup | [section 2](configs/gpu_runbook.md#2-host-setup) | no |
-| 2 | Approve v5; run A, then B only on A success | [section 3](configs/gpu_runbook.md#3-rrd-pilot-g1) | **yes**: v5 approval and resource budget |
+| 2 | Run approved v5 A, then B only on A success | [section 3](configs/gpu_runbook.md#3-rrd-pilot-g1) | approved for this attempt under the $40 cap; host verification/execution pending |
 | 3 | Generate only 32 smoke references; two-step SFT/RL and resume; package for offline transfer | [section 6](configs/gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume) | G1 decision and resource budget |
 | 4 | On the target host, train references for 49,000 queries | [section 5](configs/gpu_runbook.md#5-train-references-from-the-frozen-bank) | **yes** |
 | 5 | Campaign | [section 7](configs/gpu_runbook.md#7-campaign-frozen-protocol) | **yes** |
