@@ -3,18 +3,26 @@
 This repository runs the G1 pilot only: inputs -> budget -> teacher -> gate -> student -> build.
 Do not generate Teacher references for the 49,000 training queries (runbook section 5), run the training campaign (section 7), or run baseline/final-test evaluation (section 8).
 
+**2026-10-31 outcome: A BLOCKED, 7/8 routes; B was not run.** The
+[preserved result](results/public/rrd-v5-a-20261031/README.md) shows one category
+mismatch on the public-domain allow input. The Pod is stopped, volume retained.
+The commands below document the approved procedure; they do not authorize a
+retry of this failed attempt. A new versioned remediation decision is required.
+
 ## 0. Required checks
 
 1. **Approval record.** The owner approved v5 on 2026-10-31 for A then B only on A success. The historical v4 approval does not cover it. Verify `drafts/rrd-candidate-v5/approval.json`, its bound file hashes, and the corresponding approved amendment in `configs/protocol.json`. The template alone is not approval. Missing or invalid approval must stop the pilot.
 2. **Data transfer permission.** The research owner confirmed permission to upload the query and policy data to Runpod for this G1 pilot. This does not authorize other experiments or public release of working outputs.
-3. **New RUN_ID.** Never reuse `rrd-pilot-20261029-v1` or `rrd-pilot-20261030-r8-v3` (preserved BLOCKED runs).
+3. **New RUN_ID.** Never reuse `rrd-pilot-20261029-v1`, `rrd-pilot-20261030-r8-v3` or `rrd-pilot-20261031-v5-r8-v1` (preserved BLOCKED runs).
 
-The recorded resource approval covers one AP-JP-1 H100 SXM 80GB at no more than
+The completed attempt's resource approval covered one AP-JP-1 H100 SXM 80GB at no more than
 $3.99/hour, the existing 300GB network volume and a 30GB container disk, with a
-$40 task cap. Restart the task Pod if available; otherwise at most one new Pod
-of that configuration may be created. Stop before the cap or after completion/error
-and local output copy/hash verification; retain the volume. Capacity must be checked
-again before provisioning. This approval does not permit 49,000-reference generation.
+$40 task cap. The rule allowed restarting the task Pod or at most one new Pod
+of that configuration if restart failed, with fresh capacity checks. It required
+stopping before the cap or after completion/error and local output copy/hash
+verification, while retaining the volume. The one-new-Pod fallback was used before the later
+successful restart of the existing task Pod. This record does not authorize another
+new Pod or 49,000-reference generation.
 
 ## 1. Pod requirements
 

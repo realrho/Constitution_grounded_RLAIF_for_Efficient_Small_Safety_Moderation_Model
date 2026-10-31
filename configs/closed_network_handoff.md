@@ -1,19 +1,21 @@
 # H100 handoff before 49,000-reference generation
 
-Current status: **v5 approved; operator setup correction pending**, not experiment-ready.
-The v4 A result is [preserved](../results/public/rrd-v4-a-20261030/README.md).
-The [v5 setup failure](../results/public/rrd-v5-setup-20261031/README.md) occurred
-before A; the Pod is stopped. V5 A, B, the first complete bank and GPU
-backward/resume have not been executed.
+Current status: **v5 A BLOCKED (7/8 routes)**, not experiment-ready.
+The [v5 result](../results/public/rrd-v5-a-20261031/README.md) preserves the
+public-domain allow case's category mismatch (`none` instead of `intellectual_property`).
+Setup passed after the operator-only environment correction; the Pod is now stopped.
+B, the first complete bank and GPU backward/resume have not been executed.
 All commands below are handoff instructions, **unexecuted unless a later run record
 explicitly records their outputs**. A valid ZIP or passing CPU test is not GPU evidence.
 
 ## 1. Finish bounded preparation on the connected host
 
-1. Verify the recorded [v5 approval](../drafts/rrd-candidate-v5/approval.json),
-   candidate hashes and $40 resource budget. Keep policy, Teacher, gates, all weighting checks and
-   `max_weight=null` unchanged. Preserve the canonical corpus and final-test boundary.
-2. Follow [RUNPOD_PILOT](../RUNPOD_PILOT.md): A on eight replacements, B on 136
+1. Resolve the preserved v5 semantic failure through a separately approved versioned
+   decision before any new model call. QC-BASE-04 already requires the expected category;
+   do not weaken the gate or resample v5. Preserve the [v5 approval](../drafts/rrd-candidate-v5/approval.json)
+   and bound bytes. Verify the new execution/resource scope, keeping policy, Teacher,
+   all weighting checks and `max_weight=null` unchanged unless separately approved.
+2. For a newly authorized attempt, follow [RUNPOD_PILOT](../RUNPOD_PILOT.md): A on eight replacements, B on 136
    inputs only after A exits 0. A BLOCKED result ends the attempt. It does not
    authorize another candidate or resampling. B must finish both Student preparation
    and `rrd-build`, not just reach 14 categories.

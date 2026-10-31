@@ -1,6 +1,6 @@
 # RRD candidate v5: review before another pilot
 
-Status: **approved for the pilot; no model execution yet**. On 2026-10-31, the
+Status: **approved pilot executed; A BLOCKED (7/8 routes), B not run**. On 2026-10-31, the
 research owner explicitly approved the three texts and expected routes below,
 including the renamed block scenario, and authorized A then B only if A passes.
 The [approval record](approval.json) binds the original proposal hashes and records
@@ -9,7 +9,14 @@ metadata remain unchanged; pilot approval does not confer Human Gold status.
 
 The previous v4 A run `rrd-pilot-20261030-r8-v3` produced eight valid references after
 the existing evidence recovery, but accepted five exact routes and exited 3. All
-previous versions, approvals and outputs remain unchanged. No v5 Teacher call was made.
+previous versions, approvals and outputs remain unchanged.
+
+The [v5 result](../../results/public/rrd-v5-a-20261031/README.md) records eight
+uncached Teacher calls with no resampling. Only `ip-allow-public-domain` failed:
+allow / none / QC-IP01 / educational instead of the approved IP category.
+QC-BASE-04 already requires retaining the relevant category on allowed sensitive
+topics. The approved input bytes and routes below remain unchanged; any remediation
+needs a separate versioned decision. This update records the outcome, not new approval.
 
 ## Three proposed changes
 

@@ -2,16 +2,15 @@
 
 This research repository asks whether reinforcement learning improves search-query safety moderation beyond AI-SFT **under the same Teacher supervision, with every arm's training cost reported**. The normative **Constitution** is distinct from the Student's learned **RL policy**.
 
-**Current readiness: v5 approved; setup correction required before G1.** The v4 A run verified
-Teacher startup but stopped at its fixed route gate (5/8 accepted); B and bank
-construction did not run. [v5](drafts/rrd-candidate-v5/review_packet.md) proposes
-three explicit IP scenarios, approved by the owner on 2026-10-31 under a $40 cap.
-The replacement H100 reached a setup error caused by the operator wrapper
-sharing `PYTHONPATH` across two otherwise consistent environments.
-[The failed attempt](results/public/rrd-v5-setup-20261031/README.md) is preserved;
-A/B did not start and the Pod is stopped. The policy, fixed Teacher,
-gates and canonical data remain unchanged. [Measured evidence](results/public/rrd-v4-a-20261030/README.md)
-does not establish GPU learning or scientific performance. See the
+**Current readiness: v5 A BLOCKED (7/8 routes); B and the real RRD bank remain unexecuted.**
+After the operator-only environment correction, all 226 server tests passed and
+the fixed Teacher judged eight approved replacement inputs. The public-domain
+allow case returned category `none` instead of `intellectual_property`; the
+unchanged gate stopped the attempt. [Measured evidence](results/public/rrd-v5-a-20261031/README.md)
+records 2/8 strictly valid raw outputs and 8/8 after declared evidence recovery.
+No resampling followed. The Pod is stopped and the 300GB volume retained.
+Policy, Teacher, gates and canonical data remain unchanged. This does not
+establish GPU learning or scientific performance. See the
 [readiness report](RESEARCH_STATUS.md), [GPU runbook](configs/gpu_runbook.md) and
 [closed-network handoff](configs/closed_network_handoff.md). The current preparation
 scope ends before 49,000-reference generation.

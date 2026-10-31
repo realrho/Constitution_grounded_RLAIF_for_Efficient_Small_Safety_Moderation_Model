@@ -24,3 +24,11 @@ The raw setup archive is retained privately as `setup-results-rrd-v5-20261031-r1
 Pod `e4d4tkzvpvlxwq` was stopped and independently read back as EXITED after local preservation. Network volume `gupaz3e8lb` remains 300GB. Allocation lasted approximately 27 minutes; the conservative GPU/storage estimate is $1.83, not an invoice. The $40 cap was not reached. Continuing volume retention remains billable.
 
 [Machine-readable record](summary.json), [approval](../../../drafts/rrd-candidate-v5/approval.json), [readiness](../../../RESEARCH_STATUS.md), [runbook](../../../configs/gpu_runbook.md). The 49,000-reference release, complete RRD bank, real learning/resume and scientific performance remain unverified.
+
+## Later resolution (2026-10-31)
+
+The owner instructed continuation after this diagnosis. Removing global client
+`PYTHONPATH` from the operator wrappers resolved setup; 226 server tests passed.
+The [subsequent A run](../rrd-v5-a-20261031/README.md) stopped at the unchanged
+route gate with 7/8 matches. The original setup-failure evidence above is retained
+as recorded; its proposed next action is historical, not the current readiness state.

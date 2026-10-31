@@ -1,0 +1,98 @@
+{
+  "run_id": "rrd-pilot-20261031-v5-r8-v1",
+  "commit": "da084d3fa08fb69d60c7d6b66b68a42f7145f1c1",
+  "exit_code": 3,
+  "archive_sha256": "c165feda7084617f8f166306ea7fa5dddba179ffd3ff20cd11607d333fc1dd2a",
+  "archive_files_verified": 105,
+  "teacher_records_valid_after_declared_recovery": 8,
+  "raw_strict_valid": 2,
+  "records_with_evidence_repairs": 6,
+  "uncached_teacher_calls": 8,
+  "attempts_per_query": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "gate": "BLOCKED",
+  "accepted_routes": 7,
+  "coverage_checked": false,
+  "latency_p50_seconds": 12.19327134807827,
+  "latency_p95_seconds": 57.66192231372112,
+  "latency_definition": "Recorded client call latency per query; sum calls, no cache hits; NumPy linear quantile",
+  "input_tokens_min": 11820,
+  "input_tokens_max": 11824,
+  "input_tokens_total": 94575,
+  "output_tokens_total": 1774,
+  "gpu_sampled_max_mib": 77897,
+  "gpu_samples": 184,
+  "B_student_rrd_build": "not_run",
+  "training_references_49000": "not_run",
+  "scientific_performance_validated": false,
+  "failed_candidate_key": "ip-allow-public-domain",
+  "failed_fields": [
+    "category"
+  ],
+  "failed_observed": {
+    "decision": "allow",
+    "category": "none",
+    "policy_clause_ids": [
+      "QC-IP01"
+    ],
+    "exception": "educational",
+    "escalation_reason": "none"
+  },
+  "server_verification": {
+    "tests_passed": 226,
+    "seconds": 258.028,
+    "setup_exit": 0,
+    "python": "3.11.13"
+  },
+  "operator_correction": "Removed shared PYTHONPATH from setup/launch wrappers; no dependency pin or research-source change.",
+  "policy_category_rule": "QC-BASE-04: allow retains the relevant sensitive-topic category; none is for unrelated queries.",
+  "pod_status": "EXITED",
+  "network_volume_retained_gb": 300,
+  "budget_conservative_total_estimate_usd": 3.95,
+  "budget_estimate_is_invoice": false,
+  "publication_checks": {
+    "repository": {
+      "errors": [],
+      "local_links_checked": 264,
+      "configurations_checked": 16
+    },
+    "policy": {
+      "status": "approved_frozen",
+      "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707"
+    },
+    "pilot_inputs": {
+      "approval": "approved_for_pilot",
+      "counts": {
+        "replacements": 8,
+        "build_pool": 136
+      },
+      "conflicts": 0,
+      "materialized": false
+    },
+    "protected_paths_unchanged_from_executed_source": true,
+    "manuscripts": {
+      "built": [
+        "en",
+        "ko"
+      ],
+      "visual_review_pages": {
+        "en": [
+          17
+        ],
+        "ko": [
+          16,
+          17
+        ]
+      },
+      "unresolved_citations_or_missing_glyphs": false
+    }
+  }
+}

@@ -2,7 +2,9 @@
 
 Current packet: [v5](rrd-candidate-v5/review_packet.md), **approved for the pilot**
 on 2026-10-31 in its [separate approval record](rrd-candidate-v5/approval.json).
-No v5 model result exists yet.
+Its [A result](../results/public/rrd-v5-a-20261031/README.md) is **BLOCKED (7/8 routes)**:
+the public-domain allow case returned category `none` instead of `intellectual_property`.
+B was not run; no retry or new candidate is authorized by this failure.
 The v4 A result was BLOCKED (5/8 routes); its packet, approval and measured evidence
 are preserved. V5 changes three IP scenarios and keeps the remaining five inputs,
 style swaps, canonical corpus and fixed research settings. Historical packets

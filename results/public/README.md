@@ -13,3 +13,11 @@ The subsequent [Runpod preparation report](runpod-prep-v1/summary.json) records 
 The approved [R5c follow-up](runpod-prep-v1/r5c-summary.json) adds 64 valid references, retaining all originals, but combined coverage remains 12/14. Its [selection manifest](runpod-prep-v1/r5c-selection.json) keeps upstream hints separate from query inputs and reviewed answers. [Private-artifact hashes](runpod-prep-v1/r5c-artifact-hashes.json) bind the second run. No bank, weights or pretrained training results were produced.
 
 The [operations observation](runpod-prep-v1/operations.json) separately records the later user-approved shutdown, retained volume and paused budget guard. Historical execution summaries are not rewritten to imply that the Pod had already stopped at their report times.
+
+The [v4 replacement check](rrd-v4-a-20261030/README.md) stopped at 5/8 routes.
+After a preserved [operator setup failure](rrd-v5-setup-20261031/README.md) was
+resolved, the approved [v5 replacement check](rrd-v5-a-20261031/README.md) stopped
+at 7/8 routes: the public-domain allow case returned the wrong category. B was not
+run. Both checks retain raw/recovered validity separately, do not assess full-pool
+coverage and are not a controlled accuracy comparison. Their fixed gate diagnostics
+are development checks, not independently reviewed Gold or campaign records.

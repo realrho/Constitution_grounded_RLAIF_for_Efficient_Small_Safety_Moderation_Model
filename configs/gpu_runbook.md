@@ -8,7 +8,7 @@ Every command that needs a GPU, in execution order. Run from the repository root
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | recorded v5 approval and $40 cap | v5 approved; operator setup correction pending |
+| RRD pilot (G1) | 3 | yes | v5 approval consumed by the preserved attempt; new remediation decision required | v5 A BLOCKED 7/8; B not run |
 | SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
 | Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
@@ -18,8 +18,11 @@ Every command that needs a GPU, in execution order. Run from the repository root
 The [v4 A run](../results/public/rrd-v4-a-20261030/README.md) verified startup,
 returned 5/8 expected routes and stopped with exit 3; B was not run. Its sampled
 maximum was 77,897 MiB with a configured 131,072-token context and approximately
-11.8k-token requests, not a capacity test at the full context. The current v5
-packet was approved on 2026-10-31 for A then B only on A success. Prepare only 32 training smoke references after
+11.8k-token requests, not a capacity test at the full context. The approved
+[v5 A run](../results/public/rrd-v5-a-20261031/README.md) also stopped with exit 3:
+7/8 routes matched, with the public-domain allow input assigned `none` instead of
+the required IP category. B did not run. Do not retry or run B without a separately
+approved versioned remediation. Prepare only 32 training smoke references after
 a real bank exists; defer section 5's 49,000 references to the closed-network H100.
 See [offline transfer](closed_network_handoff.md) for additional prerequisites.
 
@@ -41,11 +44,14 @@ bash scripts/gpu/setup_host.sh
 
 The script creates `.venv` (`pip install -e '.[train,search]'`, torch 2.9.1) and a separate serving venv `$HOME/vllm-0.18.1` (vLLM 0.18.1, torch 2.10.0; override with `VLLM_VENV`). It downloads `Qwen/Qwen3.8-27B@1d4bf0f2…` and `Qwen/Qwen3.5-4B@851bf6e8…`, records GPU, packages and commit under `outputs/host-setup-<timestamp>/`, and runs the offline tests and validators. It issues no model inference. Reruns accept `SKIP_DOWNLOAD=1` and `SKIP_TESTS=1`. Keep `outputs/host-setup-*/` with every result.
 
-The v5 setup attempt stopped because an operator wrapper exported client
+The first v5 setup attempt stopped because an operator wrapper exported client
 `PYTHONPATH` into the serving environment's dependency check. Both environments
 pass `pip check` in isolation; do not downgrade packages or bypass the check.
-[Preserved evidence](../results/public/rrd-v5-setup-20261031/README.md) records the
-proposed wrapper-only correction and the stop before A.
+[Preserved evidence](../results/public/rrd-v5-setup-20261031/README.md) records that
+failure. The authorized continuation removed the shared variable from operator
+wrappers; setup then passed all 226 server tests without changing dependency pins.
+Keep serving and client environments isolated; do not export client `PYTHONPATH`
+globally across both. The later A result is BLOCKED for a semantic category mismatch.
 
 ## 3. RRD pilot (G1)
 
@@ -55,6 +61,8 @@ three IP revisions approved on 2026-10-31 after the preserved v4 BLOCKED result.
 matching candidate/profile hashes, protocol link, zero isolation conflicts and
 resource authorization are required. The gate and `max_weight=null` are unchanged.
 Canonical corpus promotion and 49,000-reference generation are outside this pilot.
+The following commands document the procedure executed for v5. Its BLOCKED result
+ends that attempt; these commands are not permission to retry or advance to B.
 
 ```bash
 python scripts/build_rrd_pilot_inputs.py --check-only
