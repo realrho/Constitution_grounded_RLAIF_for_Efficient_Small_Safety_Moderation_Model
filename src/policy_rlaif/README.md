@@ -1,6 +1,6 @@
 # Implementation architecture
 
-Execution evidence is tracked separately from implemented interfaces. R5b/R5c exercised real Teacher reference generation and evidence recovery; missing reference categories stopped preparation before Student responses or a bank. GPU training, checkpoint/resume and full RRD construction remain unverified; see the [current readiness report](../../RESEARCH_STATUS.md).
+Execution evidence is tracked separately from implemented interfaces. R5b/R5c covered 12/14 reference categories; v6 B reached 13/14. V7 A produced ten recovered-valid references and matching decision/category/clause checks, but its ordinary civic allow case failed the blanket named-exception predicate. That policy/gate inconsistency requires owner review; B did not run. Student construction, GPU learning, checkpoint/resume and a complete RRD bank remain unverified; see the [current readiness report](../../RESEARCH_STATUS.md).
 
 The executable entry point is `policy-rlaif` (`cli.py` and `research_cli.py`). Real experiments use `train-external`; the unused legacy TRL backend and `train` command were removed because they did not support the current sampling design or enforce the same constitution-release checks. Historical implementations remain in Git. All configured experiment arms use the torch backend.
 

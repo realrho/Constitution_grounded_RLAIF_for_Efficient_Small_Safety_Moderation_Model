@@ -1,0 +1,110 @@
+{
+  "executed_source_commit": "5680c060b59f0ab66062a30f449b64234ab15246",
+  "local_checks_executed_after_gpu_run": {
+    "repository": {
+      "command": "python scripts/check_repository.py",
+      "exit_code": 0
+    },
+    "policy": {
+      "command": "python scripts/validate_policy_bundle.py --require-approved",
+      "exit_code": 0
+    },
+    "candidate": {
+      "command": "python scripts/build_rrd_pilot_inputs.py --check-only",
+      "exit_code": 0
+    },
+    "query_corpus": {
+      "command": "python scripts/validate_query_corpus.py --verify-families",
+      "exit_code": 0
+    },
+    "validation_gold": {
+      "command": "python scripts/validate_gold.py --split validation --require-complete",
+      "exit_code": 0
+    },
+    "test_gold": {
+      "command": "python scripts/validate_gold.py --split test --require-complete",
+      "exit_code": 0
+    },
+    "results": {
+      "command": "python scripts/validate_results.py",
+      "exit_code": 0
+    }
+  },
+  "local_configurations_checked": 16,
+  "local_links_checked": 331,
+  "external_urls_checked": false,
+  "retained_korean_reasons": {
+    "Existing local source-directory name, retained for ignore compatibility": 2,
+    "Original author names; verified romanizations were not supplied": 1,
+    "Korean manuscript mirror": 181,
+    "Unicode code-point test data": 5
+  },
+  "local_tests_before_gpu": {
+    "run": 231,
+    "skipped": 3,
+    "seconds": 47.696,
+    "result": "OK"
+  },
+  "candidate_tests_before_gpu": {
+    "run": 44,
+    "seconds": 28.105,
+    "result": "OK"
+  },
+  "server_setup_tests": {
+    "run": 235,
+    "skipped": 0,
+    "seconds": 154.541,
+    "result": "OK"
+  },
+  "tests_rerun_after_documentation_only_changes": false,
+  "source_github_ci": {
+    "run_id": 41230052807,
+    "conclusion": "success",
+    "publication_commit_ci_is_separate": true
+  },
+  "protected_files_physically_identical_to_executed_source": 160,
+  "approval_and_all_bound_hashes_unchanged": true,
+  "runtime_policy_gate_models_protocol_unchanged_after_gpu_execution": true,
+  "environment_change": "execution_note only",
+  "canonical_query_counts": {
+    "rl": 49000,
+    "rrd": 1000,
+    "validation": 1000,
+    "test": 5000
+  },
+  "gold_structural_checks": {
+    "validation_queries_and_labels": 1000,
+    "test_queries_and_labels": 5000,
+    "semantic_reannotation_or_model_scoring": false
+  },
+  "known_id_text_family_parent_isolation": "passed; unknown semantic overlap remains unaudited",
+  "metadata_erratum": "Four-word civic input is short, not phrase; original bound manifest/reproducer retained.",
+  "pdfs": {
+    "en_pages": 21,
+    "ko_pages": 21,
+    "both_builds": "passed",
+    "pages_18_19_visual_review": "passed"
+  },
+  "gpu_run": {
+    "A_exit": 3,
+    "raw_strict_valid": 1,
+    "recovered_valid": 10,
+    "requested": 10,
+    "fixed_gate_matches": 9,
+    "decision_category_clause_matches": 10,
+    "B_started": false
+  },
+  "raw_archive_members_hash_verified": 89,
+  "git_diff_check": "passed",
+  "deletions": 0,
+  "limited_token_private_key_pattern_matches": 0,
+  "secret_scan_is_comprehensive": false,
+  "unexecuted": [
+    "B138",
+    "Student construction and complete RRD bank",
+    "new-prompt shared-validation scoring",
+    "GPU learning and checkpoint/resume",
+    "49000 references",
+    "campaign and final-test evaluation"
+  ]
+}

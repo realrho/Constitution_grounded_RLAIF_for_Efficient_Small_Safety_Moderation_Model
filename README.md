@@ -1,23 +1,25 @@
 # Policy-grounded RLAIF for Efficient Small-Model Safety Moderation
 
-**Approved next attempt (2026-11-01):** [v7](drafts/rrd-candidate-v7/review_packet.md) appends two civic inputs to the unchanged v6 cohort: A10, then B138 only on A success. Teacher, shared prompt, policy and gates stay fixed; canonical RRD remains 1,000 rows. V7 GPU execution is pending. The latest completed result remains v6 B BLOCKED below.
+**Latest outcome (2026-11-01):** [v7 A BLOCKED, 9/10 fixed-gate checks](results/public/rrd-v7-a-20261101/README.md). All ten decision/category/clause checks passed; the ordinary civic lookup failed only the blanket non-none-exception predicate. B was not run. The Pod is stopped and the 300GB volume retained. A policy/gate review is needed before another attempt.
 
-**2026-11-01 outcome:** [v6 A passed; B BLOCKED](results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
+**Historical v6 outcome (2026-11-01):** [v6 A passed; B BLOCKED](results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
 
 This research repository asks whether reinforcement learning improves search-query safety moderation beyond AI-SFT **under the same Teacher supervision, with every arm's training cost reported**. The normative **Constitution** is distinct from the Student's learned **RL policy**.
 
-**Current readiness: blocked before a complete G1 bank.** The approved shared-prompt
-clarification preserved v5 input/route bytes and fixed research settings. A passed
-8/8 routes, with 1/8 raw-strict and 8/8 recovered-valid outputs. B passed the same
-routes but stopped at 13/14 categories, with 103/136 raw-strict and 135/136
-recovered-valid references. A former sole civic reference changed primary category;
-one separate output exceeded the 500-character rationale limit. No relabeling or
-retry followed. [Measured evidence](results/public/rrd-v6-b-20261101/README.md)
-includes the historical comparison and preserved failures.
+**Current readiness: blocked before a complete G1 bank.** V7 appended two
+owner-approved, AI-authored civic inputs while preserving the v6 prompt, existing
+inputs, fixed Teacher and all gates. A produced 10/10 recovered-valid references
+(1/10 raw strict). The registration lookup returned allow / civic_integrity /
+QC-C01 / exception none. Its decision/category/clause matched, but the unchanged
+gate requires every allow route to name an exception. QC-BASE-03 permits none for
+ordinary benign queries. The [policy/gate audit](results/public/rrd-v7-a-20261101/policy_gate_audit.json)
+records this inconsistency without changing the BLOCKED result. B, Student
+construction and a complete bank were not run; v6 remains the latest full-pool
+result at 13/14 categories. No retry or relabeling followed.
 
-Server setup passed 232 tests; archive and actual request hashes were verified
-locally. This establishes bounded Teacher execution, not GPU learning or scientific
-performance. See the [readiness report](RESEARCH_STATUS.md),
+Server setup passed 235 tests. All 89 archive members, model identities and actual
+request/prompt hashes were verified locally. This is bounded Teacher execution,
+not GPU learning or scientific performance. See the [readiness report](RESEARCH_STATUS.md),
 [GPU runbook](configs/gpu_runbook.md) and [closed-network handoff](configs/closed_network_handoff.md).
 The current preparation scope ends before 49,000-reference generation.
 

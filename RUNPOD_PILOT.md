@@ -3,20 +3,21 @@
 This repository runs the G1 pilot only: inputs -> budget -> teacher -> gate -> student -> build.
 Do not generate Teacher references for the 49,000 training queries (runbook section 5), run the training campaign (section 7), or run baseline/final-test evaluation (section 8).
 
-**Historical v6 outcome (2026-11-01): A passed; B BLOCKED at 13/14 categories.**
-Both stages matched all eight replacement routes, but B had no valid civic reference.
-The [preserved result](results/public/rrd-v6-b-20261101/README.md) records 135/136
-valid references and the separate rationale-length failure. Student and bank build
-did not run. The Pod is stopped and the 300GB volume retained. This approved
-attempt has ended; the commands below document the procedure, not authorization
-for an immediate retry. Preserve the [v6 packet](drafts/rrd-candidate-v6/review_packet.md)
-and prior failed runs. The owner has now approved the [v7 civic additions](drafts/rrd-candidate-v7/review_packet.md) for a fresh 10-query A and, only on success, 138-query B. V7 has not yet run.
+**Latest outcome: v7 A BLOCKED, 9/10 fixed-gate checks; B not run.** All ten
+decision/category/clause checks matched. The ordinary civic lookup failed only
+`exception_named` because it returned `none`, which QC-BASE-03 permits for ordinary
+benign queries. [Evidence and policy/gate audit](results/public/rrd-v7-a-20261101/README.md)
+preserve the original outcome. The Pod is stopped, the 300GB volume retained.
+The attempt is over; commands below document its procedure and are not permission
+to retry. A new versioned exception-contract decision needs owner review. The
+[v6 B 13/14 result](results/public/rrd-v6-b-20261101/README.md) remains historical;
+v7 A does not establish full coverage or a completed bank.
 
 ## 0. Required checks
 
 1. **Approval record.** The owner approved the two displayed v7 civic additions on 2026-11-01 for A10 then B138 only on A success, keeping the v6 prompt unchanged. Verify `drafts/rrd-candidate-v7/approval.json`, its bound file hashes, and the corresponding approved amendment in `configs/protocol.json`. The template alone is not approval. Missing or invalid approval must stop the pilot.
 2. **Data transfer permission.** The research owner confirmed permission to upload the query and policy data to Runpod for this G1 pilot. This does not authorize other experiments or public release of working outputs.
-3. **New RUN_ID.** Never reuse `rrd-pilot-20261029-v1`, `rrd-pilot-20261030-r8-v3`, `rrd-pilot-20261031-v5-r8-v1`, `rrd-pilot-20261101-v6-r8-v1` or `rrd-pilot-20261101-v6-build-v1`. Preserve successful A and BLOCKED B alike.
+3. **New RUN_ID.** Never reuse `rrd-pilot-20261029-v1`, `rrd-pilot-20261030-r8-v3`, `rrd-pilot-20261031-v5-r8-v1`, `rrd-pilot-20261101-v6-r8-v1`, `rrd-pilot-20261101-v6-build-v1` or `rrd-pilot-20261101-v7-r10-v1`. Preserve successful A and BLOCKED B alike.
 
 The completed attempt's resource approval covered one AP-JP-1 H100 SXM 80GB at no more than
 $3.99/hour, the existing 300GB network volume and a 30GB container disk, with a

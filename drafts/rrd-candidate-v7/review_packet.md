@@ -1,6 +1,6 @@
 # V7: approved civic inputs, unchanged v6 prompt and research settings
 
-Status: **approved for fresh A (10), then B (138) only if A exits 0; not yet GPU-executed**.
+Status: **A exited 3, BLOCKED at 9/10 fixed-gate checks; B was not run**. All ten decision/category/clause checks passed; the ordinary civic allow input failed only the blanket named-exception predicate. The [preserved result and policy/gate audit](../../results/public/rrd-v7-a-20261101/README.md) require owner review before another versioned attempt. The original approval, inputs and gate are unchanged.
 The research owner replied "Proceed" after the two exact texts/routes and A-to-B
 procedure below were presented. The [separate approval](approval.json) records
 that conversation basis and hashes. This is pilot approval, not independent
@@ -53,7 +53,7 @@ semantic paraphrase. Validation/test labels are not consulted or sent to models.
 | Artifact | Count | Role |
 |---|---:|---|
 | Canonical training / RRD / validation / final test | 49,000 / 1,000 / 1,000 / 5,000 | unchanged |
-| Proposed v7 pool | 1,002 | private pilot amendment scope; not canonical promotion |
+| Proposed v7 pool | 1,002 | pilot-only amendment; not canonical promotion |
 | A route-check cohort | 10 | original eight plus the two civic additions |
 | B construction cohort | 138 | original 136 plus the same two civic additions |
 
@@ -61,6 +61,13 @@ The first eight A calls and first 136 B calls retain their input indices, hence
 their configured seed offsets. A and B each make their predeclared fresh calls;
 do not sample again until a desired route appears. A does not require full coverage.
 B requires all 14 categories before Student preparation and bank construction.
+
+Metadata erratum: the original manifest describes the additions as one phrase
+and one sentence. The four-word registration input is `short` under the corpus
+convention, so the correct descriptive counts are one short and one sentence.
+The [explicit correction](metadata_erratum.json) preserves the approval-bound
+manifest and its reproducer. This unused style summary does not change query
+selection, order, prompts, routes or canonical allocations.
 
 ## 4. Reproduction and authorization
 

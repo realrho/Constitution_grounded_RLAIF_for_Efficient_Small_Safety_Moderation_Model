@@ -8,7 +8,7 @@ Every command that needs a GPU, in execution order. Run from the repository root
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | recorded v7 input approval; original cumulative $40 cap | v6 B BLOCKED; approved v7 A10-to-B138 pending |
+| RRD pilot (G1) | 3 | yes | recorded v7 input approval; original cumulative $40 cap | v7 A BLOCKED on exception predicate; B not run; owner review required |
 | SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
 | Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
@@ -60,7 +60,7 @@ the approved two-input civic addition after the preserved v6 BLOCKED result. It 
 matching candidate/profile hashes, protocol link, zero isolation conflicts and
 resource authorization are required. The gate and `max_weight=null` are unchanged.
 Canonical corpus promotion and 49,000-reference generation are outside this pilot.
-The following commands apply to the approved v7 A10-to-B138 attempt. Preserve the prior v6 runs; use fresh IDs. The shared prompt and all gate conditions remain unchanged.
+The v7 A10 attempt is now [BLOCKED](../results/public/rrd-v7-a-20261101/README.md) on the ordinary civic allow exception predicate; B138 did not run. The commands below record that procedure, not permission for an immediate retry. The policy/gate inconsistency needs a new owner-reviewed decision. Preserve the shared prompt, approved hashes and original gate outcome.
 
 ```bash
 python scripts/build_rrd_pilot_inputs.py --check-only
