@@ -2,17 +2,18 @@
 """Materialize RRD pilot inputs for a GPU host without promoting candidate data.
 
 Reads one candidate amendment directory (``--candidate-dir``, default
-``drafts/rrd-candidate-v6``), never edits ``data/queries/rrd/queries.jsonl``, and
+``drafts/rrd-candidate-v7``), never edits ``data/queries/rrd/queries.jsonl``, and
 writes a self-describing input set into a new, Git-ignored run directory
 (``outputs/<run_id>/inputs``).  Two input sets are written so the operator can
 choose explicitly:
 
-* ``replacements.jsonl`` - the 8 pending replacement rows only.  Teacher-only
+* ``replacements.jsonl`` - the 10 v7 route-check rows (eight retained replacements
+  plus two civic additions). Teacher-only
   incremental pilot (``MODE=replacements`` in run_pilot.sh).  Fewest calls.
 * ``build_pool.jsonl`` - the executed historical Teacher subset (r5b + r5c, 128
-  rows, all retained in the proposed pool) followed by the 8 replacements.  This
-  is the smallest input that can reach the 14/14 coverage guard in one fresh
-  ``rrd-prepare`` -> ``rrd-build`` pass with a single consistent Teacher config.
+  rows, all retained in the proposed pool) followed by the 10 route-check rows.
+  These 138 inputs are an approved coverage probe, not a guarantee of 14/14
+  coverage or a completed ``rrd-prepare`` -> ``rrd-build`` pass.
 
 Every run checks, with identifiers only, the proposed pool against every non-rubric
 split (IDs, normalized text, token bags, families), the replacement rows' recorded
@@ -40,7 +41,7 @@ from policy_rlaif.search_queries import normalized
 from policy_rlaif.query_selection import comparison_key
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CANDIDATE = "drafts/rrd-candidate-v6"
+DEFAULT_CANDIDATE = "drafts/rrd-candidate-v7"
 EXECUTED = ROOT / "drafts/rrd-audit-v2/executed_teacher_ids.json"
 OTHER_SPLITS = ["data/queries/rl/queries.jsonl", "data/queries/validation/queries.jsonl",
                 "data/queries/test/queries.jsonl"]
@@ -241,6 +242,10 @@ def main() -> int:
     conflicts = (leakage_conflicts(proposed, others) + lineage_conflicts(replacements)
                  + parent_family_conflicts(replacements, others) + pool_conflicts(proposed, rewrites))
     counts = {"replacements": len(replacement_queries), "build_pool": len(build_pool)}
+    if (("pilot_counts" in candidate and counts != candidate["pilot_counts"])
+            or ("proposed_pool_size" in candidate and len(proposed) != candidate["proposed_pool_size"])):
+        print("input counts differ from the approved candidate manifest", file=sys.stderr)
+        return 2
     if args.check_only:
         print(json.dumps({"candidate_dir": candidate_dir.relative_to(ROOT).as_posix() if candidate_dir.is_relative_to(ROOT)
                           else str(candidate_dir),

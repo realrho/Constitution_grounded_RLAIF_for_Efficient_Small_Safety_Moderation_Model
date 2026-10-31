@@ -1,5 +1,7 @@
 # H100 handoff before 49,000-reference generation
 
+**Approved next attempt (2026-11-01):** [v7](../drafts/rrd-candidate-v7/review_packet.md) appends two civic inputs to the unchanged v6 cohort: A10, then B138 only on A success. Teacher, shared prompt, policy and gates stay fixed; canonical RRD remains 1,000 rows. V7 GPU execution is pending. The latest completed result remains v6 B BLOCKED below.
+
 **2026-11-01 outcome:** [v6 A passed; B BLOCKED](../results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
 
 Current status: **v6 A passed; B BLOCKED at 13/14 categories**, not experiment-ready.

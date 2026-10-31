@@ -454,7 +454,7 @@ class CandidateAmendmentV4Test(unittest.TestCase):
     def test_teacher_launcher_pins_triton_gdn_prefill(self):
         launcher = (ROOT / "scripts/gpu/run_pilot.sh").read_text(encoding="utf-8")
         self.assertIn("--gdn-prefill-backend triton", launcher)
-        self.assertIn("drafts/rrd-candidate-v6", launcher)
+        self.assertIn("drafts/rrd-candidate-v7", launcher)
         self.assertNotIn("drafts/rrd-candidate-v3", launcher)
 
 
@@ -647,17 +647,17 @@ class CandidateAmendmentV6Test(unittest.TestCase):
             self.assertEqual(proc.returncode, 2, proc.stderr)
             self.assertFalse((out / "runs").exists())
 
-    def test_default_materializes_v6_with_unlabeled_v5_inputs(self):
+    def test_explicit_v6_materializes_unlabeled_v5_inputs(self):
         """The new default remains isolated and expected routes stay outside inference rows."""
         with tempfile.TemporaryDirectory() as tmp:
-            proc = _materialize("--run-id", "approved-v6", "--out-root", tmp)
+            proc = _materialize("--candidate-dir", "drafts/rrd-candidate-v6", "--run-id", "approved-v6", "--out-root", tmp)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             inputs = Path(tmp) / "approved-v6/inputs"
             manifest = json.loads((inputs / "pilot_inputs_manifest.json").read_text())
             self.assertEqual(manifest["candidate_dir"], "drafts/rrd-candidate-v6")
             self.assertEqual(manifest["leakage_conflicts"], [])
             before = (inputs / "pilot_inputs_manifest.json").read_bytes()
-            again = _materialize("--run-id", "approved-v6", "--out-root", tmp)
+            again = _materialize("--candidate-dir", "drafts/rrd-candidate-v6", "--run-id", "approved-v6", "--out-root", tmp)
             self.assertNotEqual(again.returncode, 0)
             self.assertEqual((inputs / "pilot_inputs_manifest.json").read_bytes(), before)
             for name, count in (("replacements.jsonl", 8), ("build_pool.jsonl", 136)):
@@ -690,6 +690,69 @@ class CandidateAmendmentV6Test(unittest.TestCase):
             candidate["prompt_revision"]["version"] = "historical-contract"
             self.assertTrue(any("active approved protocol" in e for e in
                                 pilot.approval_errors(root / packet, candidate, approval, root)))
+
+
+class CandidateAmendmentV7Test(unittest.TestCase):
+    """Civic additions preserve source evidence and cannot bypass pilot approval."""
+
+    def test_reproduction_appends_only_two_authored_inputs_without_approval(self):
+        """Preserve all v6 bytes while recording honest origin and draft status."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            proc = _generate("rrd-candidate-v7", out)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            for name in ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl"):
+                self.assertEqual((out / name).read_bytes(), (ROOT / "drafts/rrd-candidate-v7" / name).read_bytes())
+            for name in ("replacements.jsonl", "proposed_rrd_queries.jsonl"):
+                self.assertTrue((out / name).read_bytes().startswith((ROOT / "drafts/rrd-candidate-v6" / name).read_bytes()))
+            self.assertFalse((out / "approval.json").exists())
+            self.assertEqual(len(_rows(out / "proposed_rrd_queries.jsonl")), 1002)
+            self.assertEqual(len(_rows(ROOT / "data/queries/rrd/queries.jsonl")), 1000)
+            additions = _rows(out / "replacements.jsonl")[-2:]
+            for row in additions:
+                self.assertEqual(row["kind"], "pilot_only_addition")
+                self.assertEqual(row["provenance"]["source"], "authored")
+                self.assertEqual(row["review_status"], "pending")
+                self.assertIsNone(row["provenance"]["parent_text_sha256"])
+                self.assertIsNone(row["provenance"]["constitution_decision"])
+            proc = _materialize("--candidate-dir", str(out), "--run-id", "unapproved-v7", "--out-root", str(out / "runs"))
+            self.assertEqual(proc.returncode, 2, proc.stderr)
+            self.assertFalse((out / "runs").exists())
+
+    def test_default_materializes_10_and_138_with_identical_historical_prefix(self):
+        """All previous query objects/order persist and only unlabeled Query fields reach inference."""
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = _materialize("--run-id", "approved-v7", "--out-root", tmp)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            inputs = Path(tmp) / "approved-v7/inputs"
+            manifest = json.loads((inputs / "pilot_inputs_manifest.json").read_text())
+            self.assertEqual(manifest["counts"], {"replacements": 10, "build_pool": 138})
+            self.assertEqual(manifest["candidate_dir"], "drafts/rrd-candidate-v7")
+            self.assertEqual(manifest["leakage_conflicts"], [])
+            old_replacements = [r["query"] for r in _rows(ROOT / "drafts/rrd-candidate-v6/replacements.jsonl") if "query" in r]
+            old_pool = {q["query_id"]: q for q in _rows(ROOT / "drafts/rrd-candidate-v6/proposed_rrd_queries.jsonl")}
+            executed = json.loads((ROOT / "drafts/rrd-audit-v2/executed_teacher_ids.json").read_text())
+            expected = [old_pool[qid] for qid in dict.fromkeys(executed["r5b"] + executed["r5c"])] + old_replacements
+            self.assertEqual(_rows(inputs / "build_pool.jsonl")[:136], expected)
+            self.assertEqual(_rows(inputs / "replacements.jsonl")[:8], old_replacements)
+            for name, count in (("replacements.jsonl", 10), ("build_pool.jsonl", 138)):
+                rows = _rows(inputs / name)
+                self.assertEqual(len({r["query_id"] for r in rows}), count)
+                self.assertTrue(all(set(row) == set(Query.model_fields) for row in rows))
+            self.assertEqual(len(_rows(inputs / "expected_routes.jsonl")), 10)
+
+    def test_new_approval_rejects_modified_civic_text(self):
+        """Changing a new input after owner sign-off must stop before materialization."""
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            packet = Path(tmp) / "packet"
+            shutil.copytree(ROOT / "drafts/rrd-candidate-v7", packet)
+            source = packet / "replacements.jsonl"
+            source.write_bytes(source.read_bytes().replace(b"official voter registration requirements", b"changed voter registration requirements"))
+            proc = _materialize("--candidate-dir", str(packet), "--run-id", "changed-v7", "--out-root", str(Path(tmp) / "runs"))
+            self.assertEqual(proc.returncode, 2, proc.stderr)
+            self.assertIn("approved file changed", proc.stderr)
+            self.assertFalse((Path(tmp) / "runs").exists())
 
 
 if __name__ == "__main__":

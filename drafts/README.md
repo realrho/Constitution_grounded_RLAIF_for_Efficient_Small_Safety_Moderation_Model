@@ -1,8 +1,12 @@
 # RRD preparation artifacts
 
+**Approved next attempt (2026-11-01):** [v7](rrd-candidate-v7/review_packet.md) appends two civic inputs to the unchanged v6 cohort: A10, then B138 only on A success. Teacher, shared prompt, policy and gates stay fixed; canonical RRD remains 1,000 rows. V7 GPU execution is pending. The latest completed result remains v6 B BLOCKED below.
+
 **2026-11-01 outcome:** [v6 A passed; B BLOCKED](../results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
 
-Current packet: [v6](rrd-candidate-v6/review_packet.md), with A accepted and B BLOCKED.
+Current packet: [v7](rrd-candidate-v7/review_packet.md), approved for fresh A10 then B138.
+
+Historical packet: [v6](rrd-candidate-v6/review_packet.md), with A accepted and B BLOCKED.
 Its approval and input/source hashes remain preserved; another attempt needs a new decision.
 
 Historical packet: [v5](rrd-candidate-v5/review_packet.md), **approved for the pilot**

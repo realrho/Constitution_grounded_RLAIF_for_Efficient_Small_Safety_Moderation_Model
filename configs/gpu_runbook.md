@@ -8,7 +8,7 @@ Every command that needs a GPU, in execution order. Run from the repository root
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | recorded v6 prompt-only approval; original cumulative $40 cap | v6 A passed; B BLOCKED at 13/14; no bank |
+| RRD pilot (G1) | 3 | yes | recorded v7 input approval; original cumulative $40 cap | v6 B BLOCKED; approved v7 A10-to-B138 pending |
 | SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
 | Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
@@ -54,20 +54,20 @@ globally across both. The later A result is BLOCKED for a semantic category mism
 
 ## 3. RRD pilot (G1)
 
-The v6 [review packet](../drafts/rrd-candidate-v6/review_packet.md) contains
-the approved shared-prompt clarification after the preserved v5 BLOCKED result. It preserves all v5 input and route bytes. The
-[approval record](../drafts/rrd-candidate-v6/approval.json),
+The v7 [review packet](../drafts/rrd-candidate-v7/review_packet.md) contains
+the approved two-input civic addition after the preserved v6 BLOCKED result. It preserves all v5 input and route bytes. The
+[approval record](../drafts/rrd-candidate-v7/approval.json),
 matching candidate/profile hashes, protocol link, zero isolation conflicts and
 resource authorization are required. The gate and `max_weight=null` are unchanged.
 Canonical corpus promotion and 49,000-reference generation are outside this pilot.
-The following commands document the v6 procedure. Its A passed and B is now preserved as BLOCKED; do not rerun them without a new recorded remediation decision. The A-then-B and stop conditions remain unchanged.
+The following commands apply to the approved v7 A10-to-B138 attempt. Preserve the prior v6 runs; use fresh IDs. The shared prompt and all gate conditions remain unchanged.
 
 ```bash
 python scripts/build_rrd_pilot_inputs.py --check-only
 # Continue only for approved_for_pilot and zero conflicts. Use new IDs and tmux.
-RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v6-r8 MODE=replacements I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
+RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v7-r10 MODE=replacements I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
 # Run the following only if the preceding A returned exit 0; otherwise preserve and stop.
-RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v6-build I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
+RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v7-build I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
 ```
 
 `I_APPROVE_RRD_PILOT=1` is the operator's confirmation that real model calls may start on this host; without it the script exits before doing anything. It keeps at most one server alive and stops it on exit, including Ctrl-C.
@@ -76,15 +76,15 @@ RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v6-build I_APPROVE_RRD_PILOT=1 bash scripts/
 |---|---|---|
 | `inputs` | `build_rrd_pilot_inputs.py` (identifier-only checks of IDs, normalized text, token bags, families, known source-parent hashes and parent-derived family prefixes against train/validation/test, plus pool self-consistency), runtime service copies, `preflight.py --require-ready` | none |
 | `budget` | tokenizer-only construction prompt budget at `SAMPLES_PER_QUERY` responses | none |
-| `teacher` | serve the fixed Teacher (FP8 weights, bf16 KV, `--max-model-len 131072`), `record_teacher_server.py`, `rrd-prepare --stage teacher` | 8 judgments for A; 136 for B; plus declared second passes |
-| `gate` | `diagnose_rrd_pilot.py`: all 8 replacement rows must route exactly as proposed **and** B references must cover all 14 categories (A omits coverage); no tolerance, override or resampling | none |
+| `teacher` | serve the fixed Teacher (FP8 weights, bf16 KV, `--max-model-len 131072`), `record_teacher_server.py`, `rrd-prepare --stage teacher` | 10 judgments for A; 138 for B; plus declared second passes |
+| `gate` | `diagnose_rrd_pilot.py`: all 10 declared rows must route exactly as proposed **and** B references must cover all 14 categories (A omits coverage); no tolerance, override or resampling | none |
 | `student` | serve `Qwen/Qwen3.5-4B` (bf16), `rrd-prepare --stage student --resume` | 4 responses per accepted reference |
 | `build` | restart the Teacher, record a **new** identity, `rrd-build` with `configs/rrd/default.json` | at most 200 logical calls |
 
 Options (full list at the top of `run_pilot.sh`):
 
 - `STOP_AFTER=inputs|budget|teacher|gate|student|build` stops after the named stage.
-- `MODE=replacements` runs the Teacher on the 8 replacement rows only, then stops after the gate (fewest calls; cannot reach `rrd-build`). It does not bypass amendment identity or lineage validation.
+- `MODE=replacements` runs the Teacher on the 10 declared rows only, then stops after the gate (fewest calls; cannot reach `rrd-build`). It does not bypass amendment identity or lineage validation.
 - `SAMPLES_PER_QUERY` (default 4, as in historical runs); 2–8 are accepted by the launcher. Static sizing uses synthetic examples; every actual Teacher request is checked against context plus completion tokens before HTTP.
 - `RESUME=1` with the same `RUN_ID` continues after an interruption, skips completed stages, reuses cached calls and keeps superseded identity records. Settings and materialized input hashes must match `pilot_run_lock.json`; only the stop stage and session timestamp may change. If interrupted during input creation before that lock exists, preserve the partial directory and use a new run ID.
 - `TEACHER_TIMEOUT`, `RRD_TIMEOUT`, `STUDENT_CONCURRENCY`, `GPU_MEMORY_UTILIZATION` are transport settings only. `scripts/gpu/runtime_profiles.py` refuses any change to model identity, revision, precision, sampling, token limits or served context.
@@ -126,7 +126,7 @@ I_APPROVE_RRD_PILOT=1 RUN_ID=<same id> RESUME=1 bash scripts/gpu/auto_pilot.sh  
 |---|---|---|
 | 0 host | `nvidia-smi`, GPU 0 must have at least 80,000 MiB and at most 2 GiB already in use (`ALLOW_SMALL_GPU=1`, `ALLOW_BUSY_GPU=1` override), free-disk record; a plain download without `.git` gets a local snapshot repository so the validators can enumerate files (never pushed) | `refused` (2) |
 | 1 setup | `setup_host.sh`, only if `.venv`, the serving venv or a pinned snapshot is missing | `failed` (1) |
-| 2 check-only | `build_rrd_pilot_inputs.py --check-only` must report `approved_for_pilot`, 0 conflicts, 8 replacements and 136 build-pool rows | `refused` (2) |
+| 2 check-only | `build_rrd_pilot_inputs.py --check-only` must report `approved_for_pilot`, 0 conflicts, 8 replacements and 138 build-pool rows | `refused` (2) |
 | 3 budget | `run_pilot.sh` with `STOP_AFTER=budget` (tokenizer only) | `failed` (1) |
 | 4 full pilot | `run_pilot.sh` with `RESUME=1` on the same run: teacher, gate, student, build; a background `nvidia-smi -l` sampler writes `gpu_memory_samples.csv` | `succeeded` (0), `blocked` (3), `failed` (1) |
 | 5 verdict | `summarize_pilot.py` writes `PILOT_RESULT.json`, `PILOT_RESULT.md` and `notification.txt`, prints a banner, posts the webhook and runs `NOTIFY_CMD` | |

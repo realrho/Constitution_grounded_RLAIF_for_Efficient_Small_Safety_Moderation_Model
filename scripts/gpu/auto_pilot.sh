@@ -38,7 +38,7 @@ cd "$ROOT"
 if [[ "${I_APPROVE_RRD_PILOT:-}" != "1" ]]; then
   cat >&2 <<'MSG'
 auto_pilot.sh runs real Teacher/Student model calls on this host (the RRD pilot only).
-The pilot inputs require drafts/rrd-candidate-v6/approval.json (approved_for_pilot).
+The pilot inputs require drafts/rrd-candidate-v7/approval.json (approved_for_pilot).
 Read configs/gpu_runbook.md section 3a, then confirm with I_APPROVE_RRD_PILOT=1.
 MSG
   exit 2
@@ -171,7 +171,7 @@ fi
 # ---- 2. identifier-only isolation checks (no GPU) ---------------------------------------------
 log "step 2: build_rrd_pilot_inputs.py --check-only"
 set +e
-.venv/bin/python scripts/build_rrd_pilot_inputs.py --candidate-dir drafts/rrd-candidate-v6 --check-only > "$AUTO/check_only.json"
+.venv/bin/python scripts/build_rrd_pilot_inputs.py --candidate-dir drafts/rrd-candidate-v7 --check-only > "$AUTO/check_only.json"
 status=$?
 set -e
 check=$(.venv/bin/python -c 'import json,sys

@@ -8,7 +8,7 @@ are review proposals: they are compared post hoc and are never sent to any model
 
 Predeclared acceptance rule (fixed in this docstring before any model call):
 
-* every replacement row has a contract-valid Teacher reference (8/8);
+* every declared route-check row has a contract-valid Teacher reference (v7: 10/10);
 * exact routing for every replacement row: decision and category equal the proposal,
   the proposed clause is cited, and an ``allow`` names a non-``none`` exception;
 * when the input is the build pool, valid references cover every taxonomy category

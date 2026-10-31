@@ -40,7 +40,7 @@ class RuntimeProfilesTest(unittest.TestCase):
                     shutil.copyfile(ROOT / name, target)
                 else:
                     target.write_text('{"status": "synthetic-test-stub"}\n', encoding="utf-8")
-            self.assertIn("drafts/rrd-candidate-v6/approval.json", profiles.LOCK_SOURCES)
+            self.assertIn("drafts/rrd-candidate-v7/approval.json", profiles.LOCK_SOURCES)
             self.assertFalse(any("rrd-candidate-v2" in name or "rrd-candidate-v3" in name for name in profiles.LOCK_SOURCES))
             run = Path(tmp) / "run"
             (run / "inputs").mkdir(parents=True)
@@ -51,7 +51,7 @@ class RuntimeProfilesTest(unittest.TestCase):
             settings = {"teacher_port": 8000, "samples_per_query": 4, "stop_after": "budget", "started_utc": "first"}
             profiles.lock_pilot_run(run, settings, root=root)
             lock = json.loads((run / "pilot_run_lock.json").read_text(encoding="utf-8"))
-            self.assertTrue(any(Path(path).as_posix().endswith("drafts/rrd-candidate-v6/approval.json")
+            self.assertTrue(any(Path(path).as_posix().endswith("drafts/rrd-candidate-v7/approval.json")
                                 for path in lock["files_sha256"]))
             profiles.lock_pilot_run(run, {**settings, "stop_after": "build", "started_utc": "second"}, root=root)
             prompt_source = root / "src/policy_rlaif/models/teacher/__init__.py"

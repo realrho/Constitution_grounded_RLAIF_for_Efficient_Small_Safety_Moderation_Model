@@ -10,7 +10,7 @@
   "constitution_manifest": "constitution/community_guidelines/manifest.json",
   "dataset_manifest": "data/manifest.json",
   "rubric_manifest": "artifacts/rrd/<rrd_version>/construction_manifest.json",
-  "rubric_manifest_rule": "The first complete rrd-build over rubric-split inputs only, with configs/rrd/default.json and every non-rubric split passed to --exclude-queries. Inputs are data/queries/rrd/queries.jsonl or, under an approved RRD amendment, its approved candidate pool (amendment-2026-10-23 named the G1 pilot build pool from drafts/rrd-candidate-v2, which scripts/build_rrd_pilot_inputs.py rejects because of a train parent-lineage overlap; amendment-2026-10-26, approved for the pilot on 2026-10-27 by drafts/rrd-candidate-v3/approval.json, names the pool from drafts/rrd-candidate-v3 written by the same script; its pilot gate blocked, and amendment-2026-10-29 proposes the pool from drafts/rrd-candidate-v4, effective only once drafts/rrd-candidate-v4/approval.json records approved_for_pilot). Its rubric_bank.json content_hash is recorded in every run_record.json and in results/index.jsonl. The approved v4 A gate blocked; amendment-2026-10-31 now names the v5 construction pool with approval drafts/rrd-candidate-v5/approval.json. A must pass before B; all original bank completeness checks remain active. After v5 A stopped, amendment-2026-11-01 names drafts/rrd-candidate-v6 with its own approval, unchanged v5 inputs and the approved shared prompt revision. Historical approvals cannot authorize the changed prompt.",
+  "rubric_manifest_rule": "The first complete rrd-build over rubric-split inputs only, with configs/rrd/default.json and every non-rubric split passed to --exclude-queries. Inputs are data/queries/rrd/queries.jsonl or, under an approved RRD amendment, its approved candidate pool (amendment-2026-10-23 named the G1 pilot build pool from drafts/rrd-candidate-v2, which scripts/build_rrd_pilot_inputs.py rejects because of a train parent-lineage overlap; amendment-2026-10-26, approved for the pilot on 2026-10-27 by drafts/rrd-candidate-v3/approval.json, names the pool from drafts/rrd-candidate-v3 written by the same script; its pilot gate blocked, and amendment-2026-10-29 proposes the pool from drafts/rrd-candidate-v4, effective only once drafts/rrd-candidate-v4/approval.json records approved_for_pilot). Its rubric_bank.json content_hash is recorded in every run_record.json and in results/index.jsonl. The approved v4 A gate blocked; amendment-2026-10-31 now names the v5 construction pool with approval drafts/rrd-candidate-v5/approval.json. A must pass before B; all original bank completeness checks remain active. After v5 A stopped, amendment-2026-11-01 names drafts/rrd-candidate-v6 with its own approval, unchanged v5 inputs and the approved shared prompt revision. Historical approvals cannot authorize the changed prompt. After v6 B stopped at 13/14 categories, amendment-2026-11-01-rrd-civic-v7 names the v7 pilot-only 1002-row candidate pool and its 138-row build subset; the canonical 1000-row file is unchanged.",
   "training_seeds": [
     17,
     29,
@@ -258,6 +258,24 @@
       "not_changed": "Policy/taxonomy, Teacher model/revision/profile, expected routes, gate, coverage/discrimination/numerical/negative-weight checks, max_weight=null, all campaign and training settings, canonical corpora and Gold.",
       "takes_effect": "Recorded user approval of the recommended remediation; verify all bound bytes before fresh A, then B only on A exit 0. Preserve BLOCKED and stop. Existing G1 review and later-stage authorizations remain.",
       "reason": "A generic prompt clarification addresses the observed category/decision confusion while holding development inputs constant; success and independent generalization are not assumed."
+    },
+    {
+      "id": "amendment-2026-11-01-rrd-civic-v7",
+      "date": "2026-11-01",
+      "status": "approved_for_pilot",
+      "made_before": "Any v7 model call; v6 A passed and B stopped at 13/14 categories. No complete bank exists.",
+      "previous_protocol_sha256": "b2940f603bfe454cd5b5be7395d566c8eb46159980b4e787fd0fd889e4c888c6",
+      "approval_record": "drafts/rrd-candidate-v7/approval.json",
+      "candidate_packet": "drafts/rrd-candidate-v7",
+      "prompt_version": "moderation-json-v4-category-independence",
+      "changes": [
+        "Append the two owner-presented AI-authored civic anchors (official registration lookup / deceptive voting-date notice) to all unchanged v6 inputs and routes.",
+        "Pilot-only candidate pool becomes 1002; canonical RRD stays 1000. A uses 10 routes and B uses 138 inputs in preserved order, only after A success.",
+        "Select v7 in the existing materializer, launcher and resume locks; no gate condition or inference prompt is changed."
+      ],
+      "not_changed": "Teacher, shared prompt, policy/taxonomy, evidence recovery, gate, coverage/discrimination/numerical/negative-weight checks, max_weight=null, campaign/training settings, canonical queries and Gold.",
+      "takes_effect": "The owner accepted the displayed v7 proposal. Verify bound bytes, known isolation and existing resource limits before fresh A-to-B; preserve BLOCKED/error and stop.",
+      "reason": "V6 civic coverage depended on one overlapping-topic input. Explicit scenario anchors are adaptive development evidence, not independent evaluation."
     }
   ]
 }
