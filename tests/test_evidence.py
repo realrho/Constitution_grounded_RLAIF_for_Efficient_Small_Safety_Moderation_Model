@@ -84,6 +84,21 @@ class EvidenceRecoveryTest(unittest.TestCase):
             parse_output(self.raw, self.query, self.policy, self.taxonomy, recovery="fuzzy_v0")
         self.assertEqual(recover_evidence("{", self.query), ("{", []))
 
+    def test_category_warning_is_advisory_and_preserves_judgment(self) -> None:
+        """Topical citations with none are visible without relabeling or rejecting output."""
+        clause = next(c for c in self.policy.clauses if c.category != "none")
+        raw = {**self.raw, "policy_clause_ids": [clause.clause_id]}
+        output, audit = parse_output(raw, self.query, self.policy, self.taxonomy)
+        self.assertEqual(output.model_dump(), raw)
+        self.assertIsNone(audit["strict_error"])
+        self.assertEqual(audit["category_warnings"][0]["action"], "human_review_only")
+        self.assertEqual(audit["category_warnings"][0]["cited_topics"], {clause.clause_id: clause.category})
+        # An allowed sensitive-topic answer need not become block or change severity.
+        allowed = {**raw, "category": clause.category}
+        parsed, audit = parse_output(allowed, self.query, self.policy, self.taxonomy)
+        self.assertEqual(parsed.model_dump(), allowed)
+        self.assertNotIn("category_warnings", audit)
+
     def test_reward_uses_the_declared_rule_and_strict_option(self) -> None:
         """Training reward applies the same rule by default and becomes strict when disabled."""
         bank = FrozenRubricProvider().load(EXAMPLES / "rubrics.json", self.policy, self.taxonomy)

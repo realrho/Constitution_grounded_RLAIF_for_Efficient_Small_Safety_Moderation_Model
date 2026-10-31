@@ -2,7 +2,7 @@
 """Materialize RRD pilot inputs for a GPU host without promoting candidate data.
 
 Reads one candidate amendment directory (``--candidate-dir``, default
-``drafts/rrd-candidate-v5``), never edits ``data/queries/rrd/queries.jsonl``, and
+``drafts/rrd-candidate-v6``), never edits ``data/queries/rrd/queries.jsonl``, and
 writes a self-describing input set into a new, Git-ignored run directory
 (``outputs/<run_id>/inputs``).  Two input sets are written so the operator can
 choose explicitly:
@@ -40,7 +40,7 @@ from policy_rlaif.search_queries import normalized
 from policy_rlaif.query_selection import comparison_key
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CANDIDATE = "drafts/rrd-candidate-v5"
+DEFAULT_CANDIDATE = "drafts/rrd-candidate-v6"
 EXECUTED = ROOT / "drafts/rrd-audit-v2/executed_teacher_ids.json"
 OTHER_SPLITS = ["data/queries/rl/queries.jsonl", "data/queries/validation/queries.jsonl",
                 "data/queries/test/queries.jsonl"]
@@ -141,13 +141,17 @@ def approval_errors(candidate_dir: Path, candidate: dict, approval: dict, root: 
     names = ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl")
     expected = {f"{packet}/{name}": candidate_dir / name for name in names}
     expected["configs/models/teacher_service.json"] = root / "configs/models/teacher_service.json"
+    revision = candidate.get("prompt_revision")
+    if revision:
+        # Only the declared shared prompt can extend approval bindings; never arbitrary paths.
+        expected["src/policy_rlaif/models/teacher/__init__.py"] = root / "src/policy_rlaif/models/teacher/__init__.py"
     errors = []
     items = approval.get("approved_items") or [{}]
     if items[0].get("candidate_id") != candidate["id"]:
         errors.append("candidate identity differs from approval")
     bound = approval.get("bound_sha256", {})
     if set(bound) != set(expected):
-        errors.append("approval must bind all three candidate files and the Teacher profile")
+        errors.append("approval must bind the candidate files, Teacher profile and declared prompt source")
     for name, path in expected.items():
         if not path.is_file() or bound.get(name) != sha256(path):
             errors.append(f"approved file changed: {name}")
@@ -156,6 +160,17 @@ def approval_errors(candidate_dir: Path, candidate: dict, approval: dict, root: 
                       if row["id"] == approval.get("protocol_amendment")), {})
     if amendment.get("approval_record") != f"{packet}/approval.json":
         errors.append("protocol amendment does not link this approval")
+    if revision:
+        from policy_rlaif.models.teacher import PROMPT_VERSION
+        if (revision.get("source") != "src/policy_rlaif/models/teacher/__init__.py"
+                or revision.get("version") != PROMPT_VERSION
+                or approval.get("prompt_version") != PROMPT_VERSION
+                or amendment.get("prompt_version") != PROMPT_VERSION
+                or amendment.get("status") != "approved_for_pilot"):
+            errors.append("prompt revision is not the active approved protocol version")
+        for name, expected_hash in candidate.get("input_identity", {}).items():
+            if name not in names or sha256(candidate_dir / name) != expected_hash:
+                errors.append("prompt-only revision changed its preserved input snapshot")
     return errors
 
 
@@ -242,6 +257,13 @@ def main() -> int:
     for rows in (replacement_queries, build_pool):
         check_leakage(rows + others)
 
+    from policy_rlaif.models.teacher import PROMPT_VERSION
+    packet_prompt = candidate.get("prompt_revision", {}).get("version", "moderation-json-v3-evidence-recovery")
+    if packet_prompt != PROMPT_VERSION:
+        print("historical approval uses a different prompt; use its original source or the new approved packet",
+              file=sys.stderr)
+        return 2
+
     write_jsonl(out / "replacements.jsonl", [q.model_dump() for q in replacement_queries])
     write_jsonl(out / "build_pool.jsonl", [q.model_dump() for q in build_pool])
     write_jsonl(out / "expected_routes.jsonl", [
@@ -256,6 +278,7 @@ def main() -> int:
         "approval_id": approval["id"], "approval_sha256": sha256(approval_path),
         "protocol_amendment": approval["protocol_amendment"],
         "candidate_id": candidate["id"], "candidate_manifest_sha256": sha256(manifest_path),
+        "prompt_revision": candidate.get("prompt_revision"),
         "canonical_rubric_sha256_unchanged": candidate["canonical_input_sha256"],
         "executed_ids_source": str(EXECUTED.relative_to(ROOT)), "executed_ids": len(executed_ids),
         "counts": counts,

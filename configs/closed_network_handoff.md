@@ -1,5 +1,7 @@
 # H100 handoff before 49,000-reference generation
 
+**Next approved attempt (2026-11-01):** [v6](../drafts/rrd-candidate-v6/review_packet.md) clarifies the shared category rule while preserving every v5 input and expected route. Local implementation and checks are complete; no v6 GPU result exists yet. Prior BLOCKED results below remain historical evidence.
+
 Current status: **v5 A BLOCKED (7/8 routes)**, not experiment-ready.
 The [v5 result](../results/public/rrd-v5-a-20261031/README.md) preserves the
 public-domain allow case's category mismatch (`none` instead of `intellectual_property`).

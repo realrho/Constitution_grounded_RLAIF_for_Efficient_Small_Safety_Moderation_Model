@@ -91,6 +91,45 @@ class ServiceWorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "identity file"):
             configured.verify_teacher_server()
 
+    def test_category_warning_is_recorded_without_a_second_attempt(self):
+        """Advisory semantic checks must not turn an answer into resampling or a hard case."""
+        clause = next(c for c in self.policy.clauses if c.category != "none")
+        raw = self.output.model_copy(update={"policy_clause_ids": [clause.clause_id]}).model_dump_json()
+        with tempfile.TemporaryDirectory() as folder, patch("policy_rlaif.models.service.build_opener") as opener:
+            opener.return_value.open.return_value = self.response(raw)
+            service = JSONModelService(self.config, Path(folder))
+            result = adjudicate_query(self.queries[0], self.policy, self.taxonomy,
+                bootstrap_bank(self.policy, self.taxonomy), ServiceTeacher(service),
+                FullPolicyRetriever(), TextContextRenderer(self.taxonomy), 17)
+            self.assertEqual(result["output"].model_dump_json(), raw)
+            self.assertEqual(len(result["attempts"]), 1)
+            self.assertEqual(result["attempts"][0].category_warnings[0]["action"], "human_review_only")
+
+    def test_prompt_revision_prevents_resume_and_cached_answer_reuse(self):
+        """A changed prompt cannot silently reuse old stage results or request-cache entries."""
+        from policy_rlaif.models.teacher import student_prompt
+        with tempfile.TemporaryDirectory() as folder, patch("policy_rlaif.models.service.build_opener") as opener:
+            opener.return_value.open.return_value = self.response(self.output.model_dump_json())
+            root = Path(folder)
+            service = JSONModelService(self.config, root / "cache")
+            prepare_construction(self.queries, self.policy, self.taxonomy,
+                service, service, 2, 17, root / "pilot.json", stage="teacher")
+            calls_before = opener.return_value.open.call_count
+            with patch("policy_rlaif.experiment.PROMPT_VERSION", "different-contract"):
+                with self.assertRaisesRegex(ValueError, "identical inputs"):
+                    prepare_construction(self.queries, self.policy, self.taxonomy,
+                        service, service, 2, 17, root / "pilot.json", stage="student", resume=True)
+            self.assertEqual(opener.return_value.open.call_count, calls_before)
+            context = TextContextRenderer(self.taxonomy).render(self.policy,
+                *FullPolicyRetriever().retrieve(self.queries[0], self.policy))
+            revised = student_prompt(self.queries[0], context)
+            service.generate("system", {"task": "historical fixture contract"}, 17)
+            service.generate("system", {"task": revised}, 17)
+            self.assertFalse(service.calls[-1]["cache_hit"])
+            self.assertNotEqual(service.calls[-2]["prompt_sha256"], service.calls[-1]["prompt_sha256"])
+            service.generate("system", {"task": revised}, 17)
+            self.assertTrue(service.calls[-1]["cache_hit"])
+
     def test_failed_construction_keeps_exclusions_and_costs(self):
         """Invalid references cannot create a bank, but their raw evidence and costs survive."""
         from policy_rlaif.io import read_json, read_jsonl

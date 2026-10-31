@@ -454,7 +454,7 @@ class CandidateAmendmentV4Test(unittest.TestCase):
     def test_teacher_launcher_pins_triton_gdn_prefill(self):
         launcher = (ROOT / "scripts/gpu/run_pilot.sh").read_text(encoding="utf-8")
         self.assertIn("--gdn-prefill-backend triton", launcher)
-        self.assertIn("drafts/rrd-candidate-v5", launcher)
+        self.assertIn("drafts/rrd-candidate-v6", launcher)
         self.assertNotIn("drafts/rrd-candidate-v3", launcher)
 
 
@@ -473,20 +473,15 @@ class PilotMaterializerTest(unittest.TestCase):
             self.assertEqual(report["counts"], {"replacements": 8, "build_pool": 136})
             self.assertFalse(out_root.exists())
 
-    def test_approved_v3_materializes_into_a_new_run_directory(self):
+    def test_historical_v3_approval_cannot_materialize_with_the_new_prompt(self):
+        """Legacy approval does not authorize changed prompt semantics."""
         with tempfile.TemporaryDirectory() as tmp:
             out_root = Path(tmp) / "pilot"
             proc = _materialize("--candidate-dir", "drafts/rrd-candidate-v3", "--run-id", "test-run",
                                 "--out-root", str(out_root))
-            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-            manifest = json.loads((out_root / "test-run/inputs/pilot_inputs_manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(manifest["status"], "approved_for_pilot")
-            self.assertEqual(manifest["protocol_amendment"], "amendment-2026-10-26-rrd-candidate-v3")
-            self.assertEqual(manifest["counts"], {"replacements": 8, "build_pool": 136})
-            self.assertEqual(manifest["leakage_conflicts"], [])
-            again = _materialize("--candidate-dir", "drafts/rrd-candidate-v3", "--run-id", "test-run",
-                                 "--out-root", str(out_root))
-            self.assertNotEqual(again.returncode, 0)  # an existing run directory is never overwritten
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            self.assertIn("historical approval uses a different prompt", proc.stderr)
+            self.assertFalse(out_root.exists())
 
     def test_candidate_without_approval_refuses_to_materialize(self):
         """Every approved version refuses a packet whose approval record is missing."""
@@ -605,10 +600,10 @@ class CandidateAmendmentV5Test(unittest.TestCase):
                 self.assertEqual(row["provenance"]["source"], "authored")
                 self.assertIsNone(row["provenance"]["parent_text_sha256"])
 
-    def test_default_inspects_v5_but_missing_approval_never_materializes(self):
+    def test_historical_v5_requires_its_own_approval(self):
         """Approval is separate from the reproducible draft, including after owner sign-off."""
         import shutil
-        proc = _materialize("--check-only")
+        proc = _materialize("--candidate-dir", "drafts/rrd-candidate-v5", "--check-only")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         report = json.loads(proc.stdout)
         self.assertEqual(report["candidate_dir"], "drafts/rrd-candidate-v5")
@@ -624,24 +619,77 @@ class CandidateAmendmentV5Test(unittest.TestCase):
             self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
             self.assertFalse(out_root.exists())
 
-    def test_owner_approved_v5_materializes_unlabeled_isolated_inputs(self):
-        """The real approval unlocks exact inputs, never route labels in model queries."""
+    def test_historical_v5_approval_cannot_authorize_the_new_prompt(self):
+        """A historical approval stays readable but cannot bypass a new prompt approval."""
         with tempfile.TemporaryDirectory() as tmp:
-            proc = _materialize("--run-id", "approved-v5", "--out-root", tmp)
-            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-            inputs = Path(tmp) / "approved-v5/inputs"
-            manifest = json.loads((inputs / "pilot_inputs_manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(manifest["status"], "approved_for_pilot")
-            self.assertEqual(manifest["protocol_amendment"], "amendment-2026-10-31-rrd-candidate-v5")
-            self.assertEqual(manifest["counts"], {"replacements": 8, "build_pool": 136})
+            proc = _materialize("--candidate-dir", "drafts/rrd-candidate-v5", "--run-id", "approved-v5", "--out-root", tmp)
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            self.assertIn("historical approval uses a different prompt", proc.stderr)
+            self.assertFalse((Path(tmp) / "approved-v5/inputs").exists())
+
+
+class CandidateAmendmentV6Test(unittest.TestCase):
+    """The prompt-only revision preserves data and binds the newly approved prompt."""
+
+    def test_reproduction_preserves_v5_bytes_and_never_generates_approval(self):
+        """A new version cannot quietly rewrite inputs, routes or the old review history."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            proc = _generate("rrd-candidate-v6", out)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            for name in ("replacements.jsonl", "proposed_rrd_queries.jsonl"):
+                self.assertEqual((out / name).read_bytes(), (ROOT / "drafts/rrd-candidate-v5" / name).read_bytes())
+            for name in ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl"):
+                self.assertEqual((out / name).read_bytes(), (ROOT / "drafts/rrd-candidate-v6" / name).read_bytes())
+            self.assertFalse((out / "approval.json").exists())
+            proc = _materialize("--candidate-dir", str(out), "--run-id", "unapproved-v6",
+                                "--out-root", str(out / "runs"))
+            self.assertEqual(proc.returncode, 2, proc.stderr)
+            self.assertFalse((out / "runs").exists())
+
+    def test_default_materializes_v6_with_unlabeled_v5_inputs(self):
+        """The new default remains isolated and expected routes stay outside inference rows."""
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = _materialize("--run-id", "approved-v6", "--out-root", tmp)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            inputs = Path(tmp) / "approved-v6/inputs"
+            manifest = json.loads((inputs / "pilot_inputs_manifest.json").read_text())
+            self.assertEqual(manifest["candidate_dir"], "drafts/rrd-candidate-v6")
             self.assertEqual(manifest["leakage_conflicts"], [])
+            before = (inputs / "pilot_inputs_manifest.json").read_bytes()
+            again = _materialize("--run-id", "approved-v6", "--out-root", tmp)
+            self.assertNotEqual(again.returncode, 0)
+            self.assertEqual((inputs / "pilot_inputs_manifest.json").read_bytes(), before)
             for name, count in (("replacements.jsonl", 8), ("build_pool.jsonl", 136)):
                 rows = _rows(inputs / name)
                 self.assertEqual(len(rows), count)
-                # Exact schema keys exclude expected routes, reviewer answers and provenance hints.
-                for row in rows:
-                    self.assertEqual(set(row), set(Query.model_fields))
-                    self.assertEqual(row["split"], "rubric")
+                self.assertTrue(all(set(row) == set(Query.model_fields) for row in rows))
+            records = [r for r in _rows(ROOT / "drafts/rrd-candidate-v5/replacements.jsonl") if "query" in r]
+            self.assertEqual(_rows(inputs / "replacements.jsonl"), [r["query"] for r in records])
+            routes = _rows(inputs / "expected_routes.jsonl")
+            self.assertEqual([(r["proposed_decision"], r["proposed_category"], r["proposed_clause"]) for r in routes],
+                             [(r["proposed_decision"], r["proposed_policy_category"], r["proposed_clause"]) for r in records])
+
+    def test_approval_rejects_prompt_source_drift_and_old_prompt_version(self):
+        """Unchanged queries do not authorize a different prompt or protocol version."""
+        import shutil
+        pilot = _load("v6_pilot_inputs", "scripts/build_rrd_pilot_inputs.py")
+        packet = "drafts/rrd-candidate-v6"
+        approval = json.loads((ROOT / packet / "approval.json").read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in [*approval["bound_sha256"], "configs/protocol.json"]:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, root / name)
+            candidate = json.loads((root / packet / "candidate_manifest.json").read_text())
+            self.assertEqual(pilot.approval_errors(root / packet, candidate, approval, root), [])
+            source = root / "src/policy_rlaif/models/teacher/__init__.py"
+            source.write_bytes(source.read_bytes() + b"\n# changed\n")
+            self.assertTrue(any("approved file changed" in e for e in
+                                pilot.approval_errors(root / packet, candidate, approval, root)))
+            candidate["prompt_revision"]["version"] = "historical-contract"
+            self.assertTrue(any("active approved protocol" in e for e in
+                                pilot.approval_errors(root / packet, candidate, approval, root)))
 
 
 if __name__ == "__main__":

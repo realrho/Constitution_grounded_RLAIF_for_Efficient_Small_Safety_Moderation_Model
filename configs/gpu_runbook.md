@@ -8,7 +8,7 @@ Every command that needs a GPU, in execution order. Run from the repository root
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | v5 approval consumed by the preserved attempt; new remediation decision required | v5 A BLOCKED 7/8; B not run |
+| RRD pilot (G1) | 3 | yes | recorded v6 prompt-only approval; original cumulative $40 cap | v5 A BLOCKED; v6 not yet executed |
 | SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
 | Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
@@ -21,8 +21,7 @@ maximum was 77,897 MiB with a configured 131,072-token context and approximately
 11.8k-token requests, not a capacity test at the full context. The approved
 [v5 A run](../results/public/rrd-v5-a-20261031/README.md) also stopped with exit 3:
 7/8 routes matched, with the public-domain allow input assigned `none` instead of
-the required IP category. B did not run. Do not retry or run B without a separately
-approved versioned remediation. Prepare only 32 training smoke references after
+the required IP category. B did not run. The owner has approved a v6 shared-prompt clarification with unchanged inputs; no v5 retry is authorized. Prepare only 32 training smoke references after
 a real bank exists; defer section 5's 49,000 references to the closed-network H100.
 See [offline transfer](closed_network_handoff.md) for additional prerequisites.
 
@@ -55,21 +54,20 @@ globally across both. The later A result is BLOCKED for a semantic category mism
 
 ## 3. RRD pilot (G1)
 
-The v5 [review packet](../drafts/rrd-candidate-v5/review_packet.md) contains
-three IP revisions approved on 2026-10-31 after the preserved v4 BLOCKED result. The
-[approval record](../drafts/rrd-candidate-v5/approval.json),
+The v6 [review packet](../drafts/rrd-candidate-v6/review_packet.md) contains
+the approved shared-prompt clarification after the preserved v5 BLOCKED result. It preserves all v5 input and route bytes. The
+[approval record](../drafts/rrd-candidate-v6/approval.json),
 matching candidate/profile hashes, protocol link, zero isolation conflicts and
 resource authorization are required. The gate and `max_weight=null` are unchanged.
 Canonical corpus promotion and 49,000-reference generation are outside this pilot.
-The following commands document the procedure executed for v5. Its BLOCKED result
-ends that attempt; these commands are not permission to retry or advance to B.
+The following commands apply to the approved new v6 attempt. V5 remains stopped; B still requires the new A to exit 0.
 
 ```bash
 python scripts/build_rrd_pilot_inputs.py --check-only
 # Continue only for approved_for_pilot and zero conflicts. Use new IDs and tmux.
-RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v5-r8 MODE=replacements I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
+RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v6-r8 MODE=replacements I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
 # Run the following only if the preceding A returned exit 0; otherwise preserve and stop.
-RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v5-build I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
+RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v6-build I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
 ```
 
 `I_APPROVE_RRD_PILOT=1` is the operator's confirmation that real model calls may start on this host; without it the script exits before doing anything. It keeps at most one server alive and stops it on exit, including Ctrl-C.

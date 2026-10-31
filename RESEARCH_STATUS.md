@@ -1,5 +1,7 @@
 # Research readiness
 
+**Next approved attempt (2026-11-01):** [v6](drafts/rrd-candidate-v6/review_packet.md) clarifies the shared category rule while preserving every v5 input and expected route. Local implementation and checks are complete; no v6 GPU result exists yet. Prior BLOCKED results below remain historical evidence.
+
 **Verdict: v5 A BLOCKED (7/8 routes); no complete G1 bank.** The approved
 `rrd-pilot-20261031-v5-r8-v1` executed eight uncached Teacher calls, one per input,
 and stopped with exit 3. B, Student construction, the real bank, GPU learning/resume

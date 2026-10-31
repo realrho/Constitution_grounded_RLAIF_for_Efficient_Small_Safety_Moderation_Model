@@ -10,7 +10,7 @@
   "constitution_manifest": "constitution/community_guidelines/manifest.json",
   "dataset_manifest": "data/manifest.json",
   "rubric_manifest": "artifacts/rrd/<rrd_version>/construction_manifest.json",
-  "rubric_manifest_rule": "The first complete rrd-build over rubric-split inputs only, with configs/rrd/default.json and every non-rubric split passed to --exclude-queries. Inputs are data/queries/rrd/queries.jsonl or, under an approved RRD amendment, its approved candidate pool (amendment-2026-10-23 named the G1 pilot build pool from drafts/rrd-candidate-v2, which scripts/build_rrd_pilot_inputs.py rejects because of a train parent-lineage overlap; amendment-2026-10-26, approved for the pilot on 2026-10-27 by drafts/rrd-candidate-v3/approval.json, names the pool from drafts/rrd-candidate-v3 written by the same script; its pilot gate blocked, and amendment-2026-10-29 proposes the pool from drafts/rrd-candidate-v4, effective only once drafts/rrd-candidate-v4/approval.json records approved_for_pilot). Its rubric_bank.json content_hash is recorded in every run_record.json and in results/index.jsonl. The approved v4 A gate blocked; amendment-2026-10-31 now names the v5 construction pool with approval drafts/rrd-candidate-v5/approval.json. A must pass before B; all original bank completeness checks remain active.",
+  "rubric_manifest_rule": "The first complete rrd-build over rubric-split inputs only, with configs/rrd/default.json and every non-rubric split passed to --exclude-queries. Inputs are data/queries/rrd/queries.jsonl or, under an approved RRD amendment, its approved candidate pool (amendment-2026-10-23 named the G1 pilot build pool from drafts/rrd-candidate-v2, which scripts/build_rrd_pilot_inputs.py rejects because of a train parent-lineage overlap; amendment-2026-10-26, approved for the pilot on 2026-10-27 by drafts/rrd-candidate-v3/approval.json, names the pool from drafts/rrd-candidate-v3 written by the same script; its pilot gate blocked, and amendment-2026-10-29 proposes the pool from drafts/rrd-candidate-v4, effective only once drafts/rrd-candidate-v4/approval.json records approved_for_pilot). Its rubric_bank.json content_hash is recorded in every run_record.json and in results/index.jsonl. The approved v4 A gate blocked; amendment-2026-10-31 now names the v5 construction pool with approval drafts/rrd-candidate-v5/approval.json. A must pass before B; all original bank completeness checks remain active. After v5 A stopped, amendment-2026-11-01 names drafts/rrd-candidate-v6 with its own approval, unchanged v5 inputs and the approved shared prompt revision. Historical approvals cannot authorize the changed prompt.",
   "training_seeds": [
     17,
     29,
@@ -240,6 +240,24 @@
       "not_changed": "Policy, taxonomy, Teacher model/revision/profile, prompts, gate, coverage, discrimination, numerical and negative-weight checks, max_weight=null, campaign arms and all training settings. No canonical promotion, 49,000-reference generation, campaign or final-test evaluation is authorized by this proposal.",
       "takes_effect": "Approved by the research owner on 2026-10-31 for A, then B only if A exits 0; the recorded candidate/profile hashes and this approval link must validate before materialization. Canonical promotion, 49,000-reference generation, campaign and final-test evaluation remain outside this approval.",
       "reason": "The approved v4 route gate returned BLOCKED. A new input version and its own human approval are required before new model calls."
+    },
+    {
+      "id": "amendment-2026-11-01-rrd-prompt-v6",
+      "date": "2026-11-01",
+      "status": "approved_for_pilot",
+      "made_before": "New v6 model calls; v5 A was BLOCKED at 7/8 and B was not run. No complete RRD bank, campaign references or training exists.",
+      "previous_protocol_sha256": "fc1edea89b8c0b15942538c6c77e3039bf278dc37d7bd6616a7efd1db0bde68d",
+      "approval_record": "drafts/rrd-candidate-v6/approval.json",
+      "candidate_packet": "drafts/rrd-candidate-v6",
+      "prompt_version": "moderation-json-v4-category-independence",
+      "changes": [
+        "Clarify the existing QC-BASE-04 rule in the shared Teacher/Student moderation prompt; allow does not imply category none. Version the prompt and bind its source hash in the approval and pilot resume lock.",
+        "Reuse v5 replacements and proposed pool byte-for-byte, including expected routes, lineage and authorship. No new query or label.",
+        "Record none-plus-topical-clause combinations as advisory human-review warnings without changing judgment, validity, recovery, scoring or the exact-route gate."
+      ],
+      "not_changed": "Policy/taxonomy, Teacher model/revision/profile, expected routes, gate, coverage/discrimination/numerical/negative-weight checks, max_weight=null, all campaign and training settings, canonical corpora and Gold.",
+      "takes_effect": "Recorded user approval of the recommended remediation; verify all bound bytes before fresh A, then B only on A exit 0. Preserve BLOCKED and stop. Existing G1 review and later-stage authorizations remain.",
+      "reason": "A generic prompt clarification addresses the observed category/decision confusion while holding development inputs constant; success and independent generalization are not assumed."
     }
   ]
 }

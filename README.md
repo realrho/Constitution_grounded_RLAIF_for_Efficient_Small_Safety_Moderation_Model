@@ -1,5 +1,7 @@
 # Policy-grounded RLAIF for Efficient Small-Model Safety Moderation
 
+**Next approved attempt (2026-11-01):** [v6](drafts/rrd-candidate-v6/review_packet.md) clarifies the shared category rule while preserving every v5 input and expected route. Local implementation and checks are complete; no v6 GPU result exists yet. Prior BLOCKED results below remain historical evidence.
+
 This research repository asks whether reinforcement learning improves search-query safety moderation beyond AI-SFT **under the same Teacher supervision, with every arm's training cost reported**. The normative **Constitution** is distinct from the Student's learned **RL policy**.
 
 **Current readiness: v5 A BLOCKED (7/8 routes); B and the real RRD bank remain unexecuted.**

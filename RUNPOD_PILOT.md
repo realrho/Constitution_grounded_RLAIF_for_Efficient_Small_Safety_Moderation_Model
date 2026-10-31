@@ -1,4 +1,4 @@
-# Runpod pilot execution guide (v5, pilot only)
+# Runpod pilot execution guide (v6, pilot only)
 
 This repository runs the G1 pilot only: inputs -> budget -> teacher -> gate -> student -> build.
 Do not generate Teacher references for the 49,000 training queries (runbook section 5), run the training campaign (section 7), or run baseline/final-test evaluation (section 8).
@@ -6,12 +6,11 @@ Do not generate Teacher references for the 49,000 training queries (runbook sect
 **2026-10-31 outcome: A BLOCKED, 7/8 routes; B was not run.** The
 [preserved result](results/public/rrd-v5-a-20261031/README.md) shows one category
 mismatch on the public-domain allow input. The Pod is stopped, volume retained.
-The commands below document the approved procedure; they do not authorize a
-retry of this failed attempt. A new versioned remediation decision is required.
+V5 remains stopped. The owner has now approved the [v6 prompt-only revision](drafts/rrd-candidate-v6/review_packet.md) for a fresh A, then B only on A success. The inputs and expected routes are unchanged; the commands below apply to that new version.
 
 ## 0. Required checks
 
-1. **Approval record.** The owner approved v5 on 2026-10-31 for A then B only on A success. The historical v4 approval does not cover it. Verify `drafts/rrd-candidate-v5/approval.json`, its bound file hashes, and the corresponding approved amendment in `configs/protocol.json`. The template alone is not approval. Missing or invalid approval must stop the pilot.
+1. **Approval record.** The owner approved the prompt-only v6 remediation on 2026-11-01 for A then B only on A success. Historical approvals do not cover the new prompt source. Verify `drafts/rrd-candidate-v6/approval.json`, its bound file hashes, and the corresponding approved amendment in `configs/protocol.json`. The template alone is not approval. Missing or invalid approval must stop the pilot.
 2. **Data transfer permission.** The research owner confirmed permission to upload the query and policy data to Runpod for this G1 pilot. This does not authorize other experiments or public release of working outputs.
 3. **New RUN_ID.** Never reuse `rrd-pilot-20261029-v1`, `rrd-pilot-20261030-r8-v3` or `rrd-pilot-20261031-v5-r8-v1` (preserved BLOCKED runs).
 
@@ -88,4 +87,4 @@ Verify local archive download and SHA-256 before stopping the Pod, subject to th
 
 ## 4. Operator handoff
 
-Read this guide, `configs/gpu_runbook.md` section 3, and `drafts/rrd-candidate-v5/review_packet.md` first. Verify the committed approval and hashes; never invent approval. Execute the prescribed A-then-B sequence only. Expected routes are post-hoc diagnostics and must not enter model prompts. Validation/test inputs must not enter RRD construction. Preserve BLOCKED and error outputs without changing the research design. Report the eight replacement routes, gate verdict, coverage for B only, recorded Teacher latency, sampled GPU memory, Student/build status, and result archive SHA-256. Report unavailable measurements as unavailable.
+Read this guide, `configs/gpu_runbook.md` section 3, and `drafts/rrd-candidate-v6/review_packet.md` first. Verify the committed approval and hashes; never invent approval. Execute the prescribed A-then-B sequence only. Expected routes are post-hoc diagnostics and must not enter model prompts. Validation/test inputs must not enter RRD construction. Preserve BLOCKED and error outputs without changing the research design. Report the eight replacement routes, gate verdict, coverage for B only, recorded Teacher latency, sampled GPU memory, Student/build status, and result archive SHA-256. Report unavailable measurements as unavailable.

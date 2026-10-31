@@ -16,6 +16,22 @@ from .schemas import ModerationOutput, PolicySnapshot, Query, Taxonomy, validate
 EVIDENCE_RECOVERY_VERSION = "exact_text_v1"
 
 
+def category_warnings(output: ModerationOutput, policy: PolicySnapshot) -> list[dict]:
+    """Flag a no-topic answer citing topical clauses without changing its validity.
+
+    Args: output is a validated judgment; policy supplies the cited clause metadata.
+    Returns: Zero or one advisory record for human review. Citations alone do not
+        establish semantic applicability, so this never relabels or rejects an answer.
+    """
+    if output.category != "none":
+        return []
+    cited = set(output.policy_clause_ids)
+    topical = {c.clause_id: c.category for c in policy.clauses
+               if c.clause_id in cited and c.category != "none"}
+    return ([{"rule": "category-none-with-topical-clause-v1", "cited_topics": topical,
+              "action": "human_review_only"}] if topical else [])
+
+
 def _relocate(text: str, quote: str, start: int) -> int | None:
     """Return the occurrence of quote nearest to start (earliest on ties), or None."""
     best, position = None, text.find(quote)
@@ -91,9 +107,9 @@ def parse_output(raw, query: Query, policy: PolicySnapshot, taxonomy: Taxonomy,
     """
     if recovery not in (None, EVIDENCE_RECOVERY_VERSION):
         raise ValueError(f"unknown evidence recovery rule: {recovery}")
+    strict, repairs = None, []
     try:
-        return validate_output(raw, query, policy, taxonomy), {
-            "strict_error": None, "evidence_repairs": [], "evidence_recovery": recovery}
+        output = validate_output(raw, query, policy, taxonomy)
     except ValueError as error:
         if recovery is None:
             raise
@@ -102,4 +118,7 @@ def parse_output(raw, query: Query, policy: PolicySnapshot, taxonomy: Taxonomy,
         if not repairs:
             raise
         output = validate_output(candidate, query, policy, taxonomy)
-        return output, {"strict_error": strict, "evidence_repairs": repairs, "evidence_recovery": recovery}
+    audit = {"strict_error": strict, "evidence_repairs": repairs, "evidence_recovery": recovery}
+    if warnings := category_warnings(output, policy):
+        audit["category_warnings"] = warnings
+    return output, audit

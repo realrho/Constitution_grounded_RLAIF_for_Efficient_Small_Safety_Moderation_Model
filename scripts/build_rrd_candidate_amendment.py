@@ -13,9 +13,12 @@ Versions are generated from this script, selected with ``--version``:
   style-swap row and of the declared pool rewrite, checks parent hashes,
   parent-derived families and token-set neighbours against every split before
   writing, and computes its own summary counts.
-* ``rrd-candidate-v4`` (default): v3 with new visible text for the three candidates
+* ``rrd-candidate-v4`` (historical): v3 with new visible text for the three candidates
   the v3 pilot gate rejected (ip-block-counterfeit, ip-defer-ownership,
   ip-allow-public-domain). Proposed routes are unchanged. It carries no approval record.
+
+The default v6 reproduces the exact v5 input bytes for a shared-prompt revision;
+its generator never creates approval.
 
 Never overwrite approved files. Nothing here is a label decision, no Teacher
 inference is launched, and ``data/queries/rrd/queries.jsonl`` is never modified.
@@ -447,6 +450,8 @@ def jaccard(left: frozenset[str], right: frozenset[str]) -> float:
 
 def build(version: str, out: Path) -> dict:
     """Write the versioned packet into ``out`` and return its manifest; exit 2 on conflicts."""
+    if version == "rrd-candidate-v6":
+        return build_prompt_revision(out)
     spec = VERSIONS[version]
     lineage_mode = spec["lineage_mode"]
     candidates = spec["candidates"]
@@ -832,9 +837,52 @@ def build(version: str, out: Path) -> dict:
     return manifest
 
 
+def build_prompt_revision(out: Path) -> dict:
+    """Copy the approved v5 inputs verbatim into a prompt-only v6 review packet.
+
+    Args: out must be absent or empty. Returns the new draft manifest, not approval.
+    Raises ValueError on occupied output or changed historical source bytes; IO/JSON
+        errors propagate. Reproduction never invents new queries, routes or reviewers.
+    """
+    from policy_rlaif.models.teacher import PROMPT_VERSION
+
+    if out.exists() and any(out.iterdir()):
+        raise ValueError("preserve existing packet; choose an empty output directory")
+    source = REPO_ROOT / "drafts/rrd-candidate-v5"
+    approval = json.loads((source / "approval.json").read_text(encoding="utf-8"))
+    names = ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl")
+    for name in names:
+        actual = hashlib.sha256((source / name).read_bytes()).hexdigest()
+        if actual != approval["bound_sha256"][f"drafts/rrd-candidate-v5/{name}"]:
+            raise ValueError(f"historical approved v5 file changed: {name}")
+    manifest = json.loads((source / "candidate_manifest.json").read_text(encoding="utf-8"))
+    manifest.update(id="rrd-prompt-amendment-2026-11-01", version="rrd-candidate-v6",
+        supersedes={"version": "rrd-candidate-v5",
+                    "change": "Shared moderation prompt clarification only; every input and expected route stays byte-identical.",
+                    "reason": "V5 A stopped at 7/8 routes: public-domain allow used category none contrary to QC-BASE-04."},
+        prompt_revision={"previous_version": "moderation-json-v3-evidence-recovery",
+                         "version": PROMPT_VERSION,
+                         "source": "src/policy_rlaif/models/teacher/__init__.py"},
+        input_identity={name: approval["bound_sha256"][f"drafts/rrd-candidate-v5/{name}"]
+                        for name in names[1:]},
+        approval_record=None, review_status="pending_review")
+    manifest["boundaries"] = [
+        "The v5 input bytes, authorship, pending label-review metadata and expected routes are preserved.",
+        "This draft is not approval; v6 requires its own approval binding the shared prompt source.",
+        "No canonical promotion, final-test use, automatic resampling or fabricated Gold."]
+    manifest["known_integration_deviations"] = manifest["known_integration_deviations"][:3]
+    out.mkdir(parents=True, exist_ok=True)
+    for name in names[1:]:
+        (out / name).write_bytes((source / name).read_bytes())
+    (out / names[0]).write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+                                encoding="utf-8", newline="\n")
+    return manifest
+
+
 def main() -> None:
+    """Reproduce one draft without writing an approval record or launching inference."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--version", choices=sorted(VERSIONS), default="rrd-candidate-v5")
+    ap.add_argument("--version", choices=sorted(set(VERSIONS) | {"rrd-candidate-v6"}), default="rrd-candidate-v6")
     ap.add_argument("--out-dir", type=Path, default=None,
                     help="Defaults to drafts/<version>; must be empty or absent")
     args = ap.parse_args()

@@ -1,0 +1,54 @@
+{
+  "schema_version": "rrd-pilot-approval-v1",
+  "id": "approval-2026-11-01-rrd-prompt-v6",
+  "status": "approved_for_pilot",
+  "approver": "research_owner",
+  "approved_date": "2026-11-01",
+  "approval_timezone": "Asia/Seoul",
+  "recorded_at": "2026-10-31T15:53:51.166067+00:00",
+  "protocol_amendment": "amendment-2026-11-01-rrd-prompt-v6",
+  "prompt_version": "moderation-json-v4-category-independence",
+  "approved_items": [
+    {
+      "item": "prompt_only_rrd_revision",
+      "candidate_id": "rrd-prompt-amendment-2026-11-01",
+      "version": "rrd-candidate-v6",
+      "scope": "Keep v5 input/route bytes; clarify the existing category rule in the shared Teacher/Student prompt. Run fresh A, then B only if A exits 0; preserve and stop on BLOCKED/error."
+    }
+  ],
+  "bound_sha256": {
+    "drafts/rrd-candidate-v6/candidate_manifest.json": "2050b8522726aaf3d47f3020d60ca253e7a0fbe5c0856d4e290dfcfe982a5464",
+    "drafts/rrd-candidate-v6/replacements.jsonl": "91fbb94d3ad2d5b5e221fe2254da0b2cc31a988390ece82d7dd8bb783292515c",
+    "drafts/rrd-candidate-v6/proposed_rrd_queries.jsonl": "e315cec327d443e526ff557dddcd7cda15a0e43d40d4250f0572447e412abe05",
+    "configs/models/teacher_service.json": "dee8df094be72a8bc8a57d17647c324986324176c472d47ea53198625d86d23c",
+    "src/policy_rlaif/models/teacher/__init__.py": "e2db45ef306af186f0f1b102d12708539cbfc906c06494eb5dae09ffdc77502d"
+  },
+  "conditions": [
+    "Keep policy, taxonomy, fixed Teacher profile, gate, coverage/weighting settings and max_weight=null unchanged.",
+    "Expected routes never enter model prompts. Category warnings are advisory only, never relabeling, rejection, rewards or new acceptance gates.",
+    "Preserve the old inputs, responses and failed runs; no automatic resampling or candidate repair.",
+    "A uses all eight unchanged replacements; only its exit 0 permits the 136-query B. Stop and report at the existing G1 review boundary.",
+    "The planned 1,000-query validation reassessment is development evidence before 49,000-reference generation; it is not a replacement qualification gate. Do not use validation/test for RRD construction.",
+    "No canonical corpus promotion, 49,000-reference generation, training campaign or final-test evaluation."
+  ],
+  "authorization_evidence": {
+    "source": "User response in this conversation after the concrete prompt-only remediation proposal.",
+    "decision_translation": "Proceed with the recommended method.",
+    "scope_interpretation": "Approves the proposed shared prompt clarification, advisory diagnostics, new version/provenance and fresh A-to-B attempt. Existing stop/budget/data-transfer constraints persist.",
+    "identity_basis": "User previously identified themselves as research owner. No personal name or independent review is inferred.",
+    "timestamp_basis": "Approved date follows the supplied conversation date in Asia/Seoul; recorded_at is record creation, not an inferred exact approval timestamp.",
+    "recorded_by": "Codex recording the user decision, not independently approving research."
+  },
+  "resource_authorization": {
+    "basis": "Existing USD 40 preparation cap and approved existing-Pod restart/SSH/shutdown; not a new spending allowance.",
+    "max_task_cost_usd": 40,
+    "max_gpu_hourly_price_usd": 3.99,
+    "gpu_count": 1,
+    "gpu": "H100 SXM 80GB",
+    "network_volume_id": "gupaz3e8lb",
+    "network_volume_size_gb": 300,
+    "container_disk_gb": 30,
+    "provisioning": "Reuse an existing task Pod. The prior one-new-Pod fallback has been consumed; a further new Pod requires explicit approval.",
+    "stop_rule": "Stop before the cap or after result preservation and local hash verification; retain the volume."
+  }
+}

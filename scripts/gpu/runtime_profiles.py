@@ -22,10 +22,11 @@ from policy_rlaif.models.service import ServiceConfig
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME_ONLY = {"base_url", "server_identity_path", "max_concurrency", "timeout_seconds"}
-CANDIDATE_DIR = "drafts/rrd-candidate-v5"
+CANDIDATE_DIR = "drafts/rrd-candidate-v6"
 # Source files whose exact bytes a pilot run binds; the candidate approval record must
 # exist before any stage can be locked, so an unapproved packet cannot be resumed into.
 LOCK_SOURCES = (
+    "src/policy_rlaif/models/teacher/__init__.py", "src/policy_rlaif/evidence.py",
     "configs/protocol.json", "configs/rrd/default.json", "configs/models/teacher_service.json",
     "configs/models/student_service.json", "constitution/community_guidelines/policy.json",
     "constitution/community_guidelines/taxonomy.json", f"{CANDIDATE_DIR}/approval.json",

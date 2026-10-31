@@ -79,3 +79,5 @@ Aggregation requires the frozen protocol and compatible measured results. Mean a
 No arm is compute-matched: B2-2 uses fixed steps. Report token passes and GPU hours of every arm separately. The mu=1 trainer is a REINFORCE-style DAPO adaptation with inactive Clip-Higher. Shared English validation introduces optimistic development bias.
 
 The serving environment is separate: vLLM 0.18.1 uses torch 2.10.0+cu128; train-external uses torch 2.9.1+cu128. Activate the serving venv or prepend its bin directory to PATH so JIT helpers such as ninja can be found. Preserve actual package freezes. FP8 equivalence has not been re-verified on this moderation task; [published FP8 evidence](https://arxiv.org/abs/2411.02355) concerns other models/tasks.
+
+The [v6 revision](../drafts/rrd-candidate-v6/review_packet.md) now authorizes a generic shared-prompt clarification with unchanged v5 inputs. Its model result is pending; previous approvals remain historical.
