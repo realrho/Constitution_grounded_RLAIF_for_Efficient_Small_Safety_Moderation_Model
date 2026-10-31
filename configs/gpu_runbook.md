@@ -8,7 +8,7 @@ Every command that needs a GPU, in execution order. Run from the repository root
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | recorded v5 approval and $40 cap | v5 approved; execution pending |
+| RRD pilot (G1) | 3 | yes | recorded v5 approval and $40 cap | v5 approved; operator setup correction pending |
 | SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
 | Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
@@ -40,6 +40,12 @@ bash scripts/gpu/setup_host.sh
 ```
 
 The script creates `.venv` (`pip install -e '.[train,search]'`, torch 2.9.1) and a separate serving venv `$HOME/vllm-0.18.1` (vLLM 0.18.1, torch 2.10.0; override with `VLLM_VENV`). It downloads `Qwen/Qwen3.8-27B@1d4bf0f2…` and `Qwen/Qwen3.5-4B@851bf6e8…`, records GPU, packages and commit under `outputs/host-setup-<timestamp>/`, and runs the offline tests and validators. It issues no model inference. Reruns accept `SKIP_DOWNLOAD=1` and `SKIP_TESTS=1`. Keep `outputs/host-setup-*/` with every result.
+
+The v5 setup attempt stopped because an operator wrapper exported client
+`PYTHONPATH` into the serving environment's dependency check. Both environments
+pass `pip check` in isolation; do not downgrade packages or bypass the check.
+[Preserved evidence](../results/public/rrd-v5-setup-20261031/README.md) records the
+proposed wrapper-only correction and the stop before A.
 
 ## 3. RRD pilot (G1)
 

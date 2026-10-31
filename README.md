@@ -2,12 +2,14 @@
 
 This research repository asks whether reinforcement learning improves search-query safety moderation beyond AI-SFT **under the same Teacher supervision, with every arm's training cost reported**. The normative **Constitution** is distinct from the Student's learned **RL policy**.
 
-**Current readiness: v5 approved; G1 execution pending.** The v4 A run verified
+**Current readiness: v5 approved; setup correction required before G1.** The v4 A run verified
 Teacher startup but stopped at its fixed route gate (5/8 accepted); B and bank
 construction did not run. [v5](drafts/rrd-candidate-v5/review_packet.md) proposes
 three explicit IP scenarios, approved by the owner on 2026-10-31 under a $40 cap.
-The original Pod could not restart; an approved replacement H100 Pod was created.
-A and B have not run yet; host checks and the unchanged gates still apply. The policy, fixed Teacher,
+The replacement H100 reached a setup error caused by the operator wrapper
+sharing `PYTHONPATH` across two otherwise consistent environments.
+[The failed attempt](results/public/rrd-v5-setup-20261031/README.md) is preserved;
+A/B did not start and the Pod is stopped. The policy, fixed Teacher,
 gates and canonical data remain unchanged. [Measured evidence](results/public/rrd-v4-a-20261030/README.md)
 does not establish GPU learning or scientific performance. See the
 [readiness report](RESEARCH_STATUS.md), [GPU runbook](configs/gpu_runbook.md) and

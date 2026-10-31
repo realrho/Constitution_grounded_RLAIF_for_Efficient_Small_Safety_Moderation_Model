@@ -1,6 +1,6 @@
 # Research readiness
 
-**Verdict: v5 approved; G1 execution pending.** The approved v4 A run verified
+**Verdict: v5 approved; operator setup correction required before G1.** The approved v4 A run verified
 Teacher startup and produced eight contract-valid references after declared recovery,
 but only 5/8 expected routes matched; it stopped with exit 3. B, Student construction,
 the real bank, GPU learning/resume and campaign references remain unexecuted.
@@ -11,8 +11,13 @@ The same response authorized a $40 task cap, one H100 SXM 80GB in AP-JP-1
 at up to $3.99/hour, the existing 300GB volume and shutdown after result preservation.
 The existing Pod start request failed with insufficient host GPUs. After a fresh
 AP-JP-1 capacity read reported LOW, one replacement Pod was created at $3.99/hour
-on 2026-10-31. A $40 budget guard is active. No v5 inference has occurred yet;
-provisioning is not a G1 gate result.
+on 2026-10-31. Setup exited 1 before A because the operator exported client
+`PYTHONPATH` into the serving environment's dependency check. Each environment
+passes in isolation; the failure is reproducible only with that inherited path.
+The [setup evidence](results/public/rrd-v5-setup-20261031/README.md) is preserved
+and hash-verified locally. The Pod is EXITED, the 300GB volume is retained, and
+the budget guard is paused. No v5 model call or G1 result exists. The proposed
+operator-only correction awaits confirmation under the error-stop instruction.
 
 ## Gate G1
 
@@ -133,7 +138,7 @@ Server connection alone is **not** sufficient. Even after lineage correction, a 
 | Order | Action | Runbook | Human approval |
 |---|---|---|---|
 | 1 | Host setup | [section 2](configs/gpu_runbook.md#2-host-setup) | no |
-| 2 | Run approved v5 A, then B only on A success | [section 3](configs/gpu_runbook.md#3-rrd-pilot-g1) | approved for this attempt under the $40 cap; host verification/execution pending |
+| 2 | Run approved v5 A, then B only on A success | [section 3](configs/gpu_runbook.md#3-rrd-pilot-g1) | approved for this attempt under the $40 cap; operator setup correction pending; A/B unexecuted |
 | 3 | Generate only 32 smoke references; two-step SFT/RL and resume; package for offline transfer | [section 6](configs/gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume) | G1 decision and resource budget |
 | 4 | On the target host, train references for 49,000 queries | [section 5](configs/gpu_runbook.md#5-train-references-from-the-frozen-bank) | **yes** |
 | 5 | Campaign | [section 7](configs/gpu_runbook.md#7-campaign-frozen-protocol) | **yes** |

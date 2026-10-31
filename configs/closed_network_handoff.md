@@ -1,8 +1,10 @@
 # H100 handoff before 49,000-reference generation
 
-Current status: **v5 approved; G1 execution pending**, not experiment-ready.
+Current status: **v5 approved; operator setup correction pending**, not experiment-ready.
 The v4 A result is [preserved](../results/public/rrd-v4-a-20261030/README.md).
-V5 A, B, the first complete bank and GPU backward/resume have not been executed.
+The [v5 setup failure](../results/public/rrd-v5-setup-20261031/README.md) occurred
+before A; the Pod is stopped. V5 A, B, the first complete bank and GPU
+backward/resume have not been executed.
 All commands below are handoff instructions, **unexecuted unless a later run record
 explicitly records their outputs**. A valid ZIP or passing CPU test is not GPU evidence.
 
