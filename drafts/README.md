@@ -1,5 +1,7 @@
 # RRD preparation artifacts
 
+**Approved continuation (2026-11-01):** [v8](rrd-candidate-v8/review_packet.md) keeps all v7 inputs and adopts exact per-route exception expectations. The owner requested preparation through validation and 32-reference learning/resume, subject to A success, completed B and the existing G1 measured-bank review. The cumulative $40 cap and stop-on-failure rule remain. No v8 GPU result yet; the latest measured outcome below remains v7.
+
 **Latest outcome (2026-11-01):** [v7 A BLOCKED, 9/10 fixed-gate checks](../results/public/rrd-v7-a-20261101/README.md). All ten decision/category/clause checks passed; the ordinary civic lookup failed only the blanket non-none-exception predicate. B was not run. The Pod is stopped and the 300GB volume retained. A policy/gate review is needed before another attempt.
 
 **Historical v6 outcome (2026-11-01):** [v6 A passed; B BLOCKED](../results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
@@ -69,7 +71,7 @@ bank, Teacher outputs or Human Gold. Canonical datasets are unchanged.
 - The later v3 `approval.json` is retained with its protocol link; the original
   candidate manifest still records the draft's pending state. Approval is a
   separate record, not a rewrite of those bound bytes. The v2 approval binds only
-  v2. Current pilot entry points select v7 and require its source-bound approval; the completed BLOCKED attempt does not authorize a retry.
+  v2. Current pilot entry points select v8 and require its source-bound approval; the completed BLOCKED attempt does not authorize a retry.
 
 The [review packet](rrd-candidate-v3/review_packet.md) lists the before/after
 candidates, provenance, expected routes, file hashes and check results for the

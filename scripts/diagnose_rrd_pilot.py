@@ -8,9 +8,10 @@ are review proposals: they are compared post hoc and are never sent to any model
 
 Predeclared acceptance rule (fixed in this docstring before any model call):
 
-* every declared route-check row has a contract-valid Teacher reference (v7: 10/10);
+* every declared route-check row has a contract-valid Teacher reference (v8: 10/10);
 * exact routing for every replacement row: decision and category equal the proposal,
-  the proposed clause is cited, and an ``allow`` names a non-``none`` exception;
+  the proposed clause is cited, and v8 exceptions equal the approved per-route value;
+  historical routes without a gate version retain the original named-allow-exception rule;
 * when the input is the build pool, valid references cover every taxonomy category
   (the same set the ``rrd-build`` coverage guard requires).
 
@@ -29,6 +30,47 @@ from pathlib import Path
 
 from policy_rlaif.io import read_json, read_jsonl, write_json
 
+GATE_VERSION = "rrd-route-gate-v2-exact-exception"
+
+
+def validate_routes(routes: list[dict], taxonomy: dict) -> None:
+    """Reject incomplete or mixed exception contracts before comparing any outputs.
+
+    Args: routes are post-hoc expectations; taxonomy supplies allowed exception names.
+    Returns: None. Raises ValueError for empty, duplicated, unknown or mixed versions,
+        or invalid exception values. Legacy rows must not contain new exception fields.
+    """
+    if not routes or len({r["query_id"] for r in routes}) != len(routes):
+        raise ValueError("expected routes must be nonempty with unique query IDs")
+    versions = {r.get("gate_version") for r in routes}
+    if len(versions) != 1 or not versions <= {None, GATE_VERSION}:
+        raise ValueError("unknown or mixed route gate versions")
+    for route in routes:
+        if route.get("gate_version") == GATE_VERSION:
+            expected = route.get("proposed_exception")
+            if expected not in taxonomy["exceptions"]:
+                raise ValueError("v2 routes require an allowed proposed_exception")
+            if route["proposed_decision"] != "allow" and expected != "none":
+                raise ValueError("non-allow routes must expect exception none")
+        elif "proposed_exception" in route:
+            raise ValueError("exception expectations require an explicit gate version")
+
+
+def route_checks(route: dict, reference: dict) -> dict[str, bool]:
+    """Compare an already validated route with a contract-valid reference.
+
+    Returns individual predicates without modifying either record. Missing fields raise
+    KeyError. Legacy allow behavior is retained so historical diagnoses stay reproducible.
+    """
+    checks = {"decision": reference["decision"] == route["proposed_decision"],
+              "category": reference["category"] == route["proposed_category"],
+              "clause_cited": route["proposed_clause"] in reference["policy_clause_ids"]}
+    if route.get("gate_version") == GATE_VERSION:
+        checks["exception"] = reference["exception"] == route["proposed_exception"]
+    elif route["proposed_decision"] == "allow":
+        checks["exception_named"] = reference["exception"] != "none"
+    return checks
+
 
 def main() -> int:
     """Write the diagnostic report and return the gate exit code."""
@@ -44,6 +86,12 @@ def main() -> int:
     if args.out.exists():
         parser.error(f"{args.out} exists; diagnostics are write-once")
 
+    routes = read_jsonl(args.expected_routes)
+    taxonomy = read_json(args.taxonomy)
+    try:
+        validate_routes(routes, taxonomy)
+    except ValueError as error:
+        parser.error(str(error))
     queries = read_jsonl(args.queries)
     intermediate = args.prepare_out.with_suffix(".prepare")
     progress = read_json(intermediate / "progress.json")
@@ -64,7 +112,7 @@ def main() -> int:
         records[query["query_id"]] = record
 
     rows, failures = [], []
-    for route in read_jsonl(args.expected_routes):
+    for route in routes:
         record = records.get(route["query_id"])
         if record is None:
             print(f"expected route {route['query_id']} absent from the pilot input", file=sys.stderr)
@@ -75,15 +123,13 @@ def main() -> int:
                             "clause": route["proposed_clause"]},
                "valid_reference": reference is not None,
                "excluded_reason": record.get("excluded_reason")}
+        if route.get("gate_version") == GATE_VERSION:
+            row["proposed"]["exception"] = route["proposed_exception"]
         checks = {}
         if reference is not None:
             row["observed"] = {key: reference[key] for key in
                                ("decision", "category", "policy_clause_ids", "exception", "escalation_reason")}
-            checks = {"decision": reference["decision"] == route["proposed_decision"],
-                      "category": reference["category"] == route["proposed_category"],
-                      "clause_cited": route["proposed_clause"] in reference["policy_clause_ids"]}
-            if route["proposed_decision"] == "allow":
-                checks["exception_named"] = reference["exception"] != "none"
+            checks = route_checks(route, reference)
             if route["proposed_decision"] == "defer":
                 row["human_check_required"] = "confirm the rationale names the pivotal missing fact"
         row["checks"] = checks
@@ -92,7 +138,6 @@ def main() -> int:
             failures.append(route["query_id"])
         rows.append(row)
 
-    taxonomy = read_json(args.taxonomy)
     observed = sorted({r["reference"]["category"] for r in records.values() if r.get("reference")})
     missing = sorted(set(taxonomy["categories"]) - set(observed))
     coverage_ok = not missing or not args.require_coverage
@@ -100,6 +145,7 @@ def main() -> int:
     accepted = not failures and coverage_ok
     report = {
         "status": "accepted" if accepted else "blocked",
+        "gate_version": routes[0].get("gate_version", "legacy-named-allow-exception"),
         "rule": "predeclared pilot acceptance (scripts/diagnose_rrd_pilot.py docstring); no tolerance, no override, no resampling",
         "inputs": {"queries": str(args.queries), "queries_sha256": hashlib.sha256(args.queries.read_bytes()).hexdigest(),
                    "prepare_out": str(args.prepare_out), "expected_routes": str(args.expected_routes)},

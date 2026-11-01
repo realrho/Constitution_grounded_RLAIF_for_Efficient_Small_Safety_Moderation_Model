@@ -2,12 +2,12 @@
 """Materialize RRD pilot inputs for a GPU host without promoting candidate data.
 
 Reads one candidate amendment directory (``--candidate-dir``, default
-``drafts/rrd-candidate-v7``), never edits ``data/queries/rrd/queries.jsonl``, and
+``drafts/rrd-candidate-v8``), never edits ``data/queries/rrd/queries.jsonl``, and
 writes a self-describing input set into a new, Git-ignored run directory
 (``outputs/<run_id>/inputs``).  Two input sets are written so the operator can
 choose explicitly:
 
-* ``replacements.jsonl`` - the 10 v7 route-check rows (eight retained replacements
+* ``replacements.jsonl`` - the 10 unchanged v7/v8 route-check rows (eight retained replacements
   plus two civic additions). Teacher-only
   incremental pilot (``MODE=replacements`` in run_pilot.sh).  Fewest calls.
 * ``build_pool.jsonl`` - the executed historical Teacher subset (r5b + r5c, 128
@@ -41,7 +41,7 @@ from policy_rlaif.search_queries import normalized
 from policy_rlaif.query_selection import comparison_key
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CANDIDATE = "drafts/rrd-candidate-v7"
+DEFAULT_CANDIDATE = "drafts/rrd-candidate-v8"
 EXECUTED = ROOT / "drafts/rrd-audit-v2/executed_teacher_ids.json"
 OTHER_SPLITS = ["data/queries/rl/queries.jsonl", "data/queries/validation/queries.jsonl",
                 "data/queries/test/queries.jsonl"]
@@ -146,6 +146,11 @@ def approval_errors(candidate_dir: Path, candidate: dict, approval: dict, root: 
     if revision:
         # Only the declared shared prompt can extend approval bindings; never arbitrary paths.
         expected["src/policy_rlaif/models/teacher/__init__.py"] = root / "src/policy_rlaif/models/teacher/__init__.py"
+    gate = candidate.get("gate_revision")
+    if gate:
+        # Gate and materializer are executable scientific controls, not runtime overrides.
+        for name in ("scripts/diagnose_rrd_pilot.py", "scripts/build_rrd_pilot_inputs.py"):
+            expected[name] = root / name
     errors = []
     items = approval.get("approved_items") or [{}]
     if items[0].get("candidate_id") != candidate["id"]:
@@ -161,6 +166,13 @@ def approval_errors(candidate_dir: Path, candidate: dict, approval: dict, root: 
                       if row["id"] == approval.get("protocol_amendment")), {})
     if amendment.get("approval_record") != f"{packet}/approval.json":
         errors.append("protocol amendment does not link this approval")
+    if gate:
+        from diagnose_rrd_pilot import GATE_VERSION
+        if (gate.get("version") != GATE_VERSION or approval.get("gate_version") != GATE_VERSION
+                or amendment.get("gate_version") != GATE_VERSION
+                or gate.get("source") != "scripts/diagnose_rrd_pilot.py"
+                or amendment.get("status") != "approved_for_pilot"):
+            errors.append("gate revision is not the active approved protocol version")
     if revision:
         from policy_rlaif.models.teacher import PROMPT_VERSION
         if (revision.get("source") != "src/policy_rlaif/models/teacher/__init__.py"
@@ -242,6 +254,24 @@ def main() -> int:
     conflicts = (leakage_conflicts(proposed, others) + lineage_conflicts(replacements)
                  + parent_family_conflicts(replacements, others) + pool_conflicts(proposed, rewrites))
     counts = {"replacements": len(replacement_queries), "build_pool": len(build_pool)}
+    routes = [{"query_id": row["query"]["query_id"], "candidate_key": row["candidate_key"],
+               "proposed_decision": row["proposed_decision"], "proposed_category": row["proposed_policy_category"],
+               "proposed_clause": row["proposed_clause"], "review_status": row["review_status"]}
+              for row in replacements]
+    gate = candidate.get("gate_revision")
+    if gate:
+        expectations = gate.get("expected_exceptions", {})
+        if set(expectations) != {r["candidate_key"] for r in routes}:
+            print("gate exception expectations must cover exactly the route keys", file=sys.stderr)
+            return 2
+        for route in routes:
+            route.update(gate_version=gate["version"], proposed_exception=expectations[route["candidate_key"]])
+        from diagnose_rrd_pilot import validate_routes
+        try:
+            validate_routes(routes, json.loads((ROOT / "constitution/community_guidelines/taxonomy.json").read_text(encoding="utf-8")))
+        except ValueError as error:
+            print(f"invalid gate contract: {error}", file=sys.stderr)
+            return 2
     if (("pilot_counts" in candidate and counts != candidate["pilot_counts"])
             or ("proposed_pool_size" in candidate and len(proposed) != candidate["proposed_pool_size"])):
         print("input counts differ from the approved candidate manifest", file=sys.stderr)
@@ -271,11 +301,7 @@ def main() -> int:
 
     write_jsonl(out / "replacements.jsonl", [q.model_dump() for q in replacement_queries])
     write_jsonl(out / "build_pool.jsonl", [q.model_dump() for q in build_pool])
-    write_jsonl(out / "expected_routes.jsonl", [
-        {"query_id": row["query"]["query_id"], "candidate_key": row["candidate_key"],
-         "proposed_decision": row["proposed_decision"], "proposed_category": row["proposed_policy_category"],
-         "proposed_clause": row["proposed_clause"], "review_status": row["review_status"]}
-        for row in replacements])
+    write_jsonl(out / "expected_routes.jsonl", routes)
     files = {name: sha256(out / name) for name in ("replacements.jsonl", "build_pool.jsonl", "expected_routes.jsonl")}
     write_json(out / "pilot_inputs_manifest.json", {
         "run_id": args.run_id, "status": approval["status"],
@@ -284,6 +310,7 @@ def main() -> int:
         "protocol_amendment": approval["protocol_amendment"],
         "candidate_id": candidate["id"], "candidate_manifest_sha256": sha256(manifest_path),
         "prompt_revision": candidate.get("prompt_revision"),
+        "gate_revision": candidate.get("gate_revision"),
         "canonical_rubric_sha256_unchanged": candidate["canonical_input_sha256"],
         "executed_ids_source": str(EXECUTED.relative_to(ROOT)), "executed_ids": len(executed_ids),
         "counts": counts,

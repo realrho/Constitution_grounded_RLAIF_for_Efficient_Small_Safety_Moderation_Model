@@ -40,7 +40,7 @@ class RuntimeProfilesTest(unittest.TestCase):
                     shutil.copyfile(ROOT / name, target)
                 else:
                     target.write_text('{"status": "synthetic-test-stub"}\n', encoding="utf-8")
-            self.assertIn("drafts/rrd-candidate-v7/approval.json", profiles.LOCK_SOURCES)
+            self.assertIn("drafts/rrd-candidate-v8/approval.json", profiles.LOCK_SOURCES)
             self.assertFalse(any("rrd-candidate-v2" in name or "rrd-candidate-v3" in name for name in profiles.LOCK_SOURCES))
             run = Path(tmp) / "run"
             (run / "inputs").mkdir(parents=True)
@@ -51,7 +51,7 @@ class RuntimeProfilesTest(unittest.TestCase):
             settings = {"teacher_port": 8000, "samples_per_query": 4, "stop_after": "budget", "started_utc": "first"}
             profiles.lock_pilot_run(run, settings, root=root)
             lock = json.loads((run / "pilot_run_lock.json").read_text(encoding="utf-8"))
-            self.assertTrue(any(Path(path).as_posix().endswith("drafts/rrd-candidate-v7/approval.json")
+            self.assertTrue(any(Path(path).as_posix().endswith("drafts/rrd-candidate-v8/approval.json")
                                 for path in lock["files_sha256"]))
             profiles.lock_pilot_run(run, {**settings, "stop_after": "build", "started_utc": "second"}, root=root)
             prompt_source = root / "src/policy_rlaif/models/teacher/__init__.py"
@@ -189,7 +189,9 @@ class DiagnosePilotTest(unittest.TestCase):
         (intermediate / "teacher-000000.json").write_text(json.dumps({"query_id": "q-block", "reference": None}))
         (intermediate / "progress.json").write_text(json.dumps({"files": {"teacher-000000.json": "0" * 64}}))
         routes = tmp / "r.jsonl"
-        routes.write_text("")
+        routes.write_text(json.dumps({"query_id": "q-block", "candidate_key": "q-block",
+                                      "proposed_decision": "block", "proposed_category": "intellectual_property",
+                                      "proposed_clause": "QC-IP01"}) + "\n")
         result = subprocess.run([sys.executable, str(ROOT / "scripts/diagnose_rrd_pilot.py"), "--queries", str(queries),
                                  "--prepare-out", str(tmp / "p.json"), "--expected-routes", str(routes),
                                  "--out", str(tmp / "d.json")], cwd=ROOT, env=ENV, capture_output=True, text=True)

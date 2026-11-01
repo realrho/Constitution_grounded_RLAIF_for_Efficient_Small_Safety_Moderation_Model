@@ -454,7 +454,7 @@ class CandidateAmendmentV4Test(unittest.TestCase):
     def test_teacher_launcher_pins_triton_gdn_prefill(self):
         launcher = (ROOT / "scripts/gpu/run_pilot.sh").read_text(encoding="utf-8")
         self.assertIn("--gdn-prefill-backend triton", launcher)
-        self.assertIn("drafts/rrd-candidate-v7", launcher)
+        self.assertIn("drafts/rrd-candidate-v8", launcher)
         self.assertNotIn("drafts/rrd-candidate-v3", launcher)
 
 
@@ -719,10 +719,10 @@ class CandidateAmendmentV7Test(unittest.TestCase):
             self.assertEqual(proc.returncode, 2, proc.stderr)
             self.assertFalse((out / "runs").exists())
 
-    def test_default_materializes_10_and_138_with_identical_historical_prefix(self):
+    def test_v7_materializes_10_and_138_with_identical_historical_prefix(self):
         """All previous query objects/order persist and only unlabeled Query fields reach inference."""
         with tempfile.TemporaryDirectory() as tmp:
-            proc = _materialize("--run-id", "approved-v7", "--out-root", tmp)
+            proc = _materialize("--candidate-dir", "drafts/rrd-candidate-v7", "--run-id", "approved-v7", "--out-root", tmp)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             inputs = Path(tmp) / "approved-v7/inputs"
             manifest = json.loads((inputs / "pilot_inputs_manifest.json").read_text())

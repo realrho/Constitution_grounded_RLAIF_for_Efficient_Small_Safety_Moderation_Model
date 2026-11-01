@@ -2,7 +2,7 @@
 # Run the bounded RRD pilot on one local NVIDIA GPU (see configs/gpu_runbook.md).
 #
 # Sequence (one GPU, one server at a time; every artifact goes to new, Git-ignored paths):
-#   inputs   build pilot inputs from drafts/rrd-candidate-v7 + runtime service copies
+#   inputs   build pilot inputs from drafts/rrd-candidate-v8 + runtime service copies
 #   budget   tokenizer-only construction prompt-budget check (no server)
 #   teacher  serve the fixed Teacher, record identity, preflight, rrd-prepare --stage teacher
 #   gate     predeclared post-hoc diagnostics (scripts/diagnose_rrd_pilot.py); stop if blocked
@@ -13,7 +13,7 @@
 # Required environment:
 #   RUN_ID                new identifier, e.g. rrd-pilot-20261101-v1 (history is never overwritten)
 #   I_APPROVE_RRD_PILOT=1 operator confirmation that real model calls may run on this host; the inputs
-#                         themselves need drafts/rrd-candidate-v7/approval.json (status approved_for_pilot),
+#                         themselves need drafts/rrd-candidate-v8/approval.json (status approved_for_pilot),
 #                         which build_rrd_pilot_inputs.py verifies before writing anything
 # Optional environment:
 #   MODE=build_pool|replacements  build_pool (138 rows, can reach rrd-build) or the 10 route-check rows
@@ -43,9 +43,9 @@ cd "$ROOT"
 [[ "$RUN_ID" != . && "$RUN_ID" != .. ]] || { echo "RUN_ID must name a run directory" >&2; exit 2; }
 if [[ "${I_APPROVE_RRD_PILOT:-}" != "1" ]]; then
   cat >&2 <<'MSG'
-The pilot inputs come from drafts/rrd-candidate-v7 and need its approval record
-(drafts/rrd-candidate-v7/approval.json, status approved_for_pilot; the v2 through v6 approvals
-do not cover v7). This run issues real model calls on this host.
+The pilot inputs come from drafts/rrd-candidate-v8 and need its approval record
+(drafts/rrd-candidate-v8/approval.json, status approved_for_pilot; the v2 through v7 approvals
+do not cover v8). This run issues real model calls on this host.
 Read configs/gpu_runbook.md section 3, then confirm with I_APPROVE_RRD_PILOT=1.
 MSG
   exit 2

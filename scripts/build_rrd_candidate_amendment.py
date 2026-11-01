@@ -17,9 +17,9 @@ Versions are generated from this script, selected with ``--version``:
   the v3 pilot gate rejected (ip-block-counterfeit, ip-defer-ownership,
   ip-allow-public-domain). Proposed routes are unchanged. It carries no approval record.
 
-V6 reproduces the exact v5 input bytes for a shared-prompt revision. The default
-v7 appends two explicitly authored civic anchors to the unchanged v6 inputs.
-Neither generator creates approval.
+V6 reproduces v5 input bytes for a shared-prompt revision. V7 adds two civic
+anchors to v6; the default v8 preserves v7 bytes and declares exact per-route
+exceptions. No generator creates approval.
 
 Never overwrite approved files. Nothing here is a label decision, no Teacher
 inference is launched, and ``data/queries/rrd/queries.jsonl`` is never modified.
@@ -451,6 +451,8 @@ def jaccard(left: frozenset[str], right: frozenset[str]) -> float:
 
 def build(version: str, out: Path) -> dict:
     """Write the versioned packet into ``out`` and return its manifest; exit 2 on conflicts."""
+    if version == "rrd-candidate-v8":
+        return build_exception_revision(out)
     if version == "rrd-candidate-v7":
         return build_civic_revision(out)
     if version == "rrd-candidate-v6":
@@ -984,10 +986,55 @@ def build_civic_revision(out: Path) -> dict:
     return manifest
 
 
+def build_exception_revision(out: Path) -> dict:
+    """Reproduce the v8 per-route exception proposal with byte-identical v7 inputs.
+
+    Args: out must be absent or empty. Returns the new draft manifest.
+    Raises ValueError for occupied output or changed approved source; IO/JSON errors
+        propagate. No approvals, labels, model calls or canonical data are generated.
+    """
+    if out.exists() and any(out.iterdir()):
+        raise ValueError("preserve existing packet; choose an empty output directory")
+    source = REPO_ROOT / "drafts/rrd-candidate-v7"
+    approval = json.loads((source / "approval.json").read_text(encoding="utf-8"))
+    for name, expected in approval["bound_sha256"].items():
+        if hashlib.sha256((REPO_ROOT / name).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"approved v7 source changed: {name}")
+    payloads = {name: (source / name).read_bytes()
+                for name in ("replacements.jsonl", "proposed_rrd_queries.jsonl")}
+    records = [r for r in load_jsonl(source / "replacements.jsonl") if "query" in r]
+    manifest = json.loads((source / "candidate_manifest.json").read_text(encoding="utf-8"))
+    manifest.update(
+        id="rrd-exception-contract-2026-11-01", version="rrd-candidate-v8",
+        supersedes={"version": "rrd-candidate-v7", "change": "Keep every input byte and decision/category/clause route; declare exact per-route exceptions.",
+                    "reason": "V7 A blocked only ordinary civic allow with exception none, although QC-BASE-03 permits it."},
+        input_identity={name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()},
+        gate_revision={"version": "rrd-route-gate-v2-exact-exception", "source": "scripts/diagnose_rrd_pilot.py",
+                       "expected_exceptions": {r["candidate_key"]: ("educational" if r["candidate_key"] == "ip-allow-public-domain" else "none") for r in records},
+                       "basis": "QC-BASE-03: ordinary benign allow needs no contextual exception. The IP classroom route retains its educational exception. Non-allow expectations remain none."},
+        approval_record=None, review_status="pending_review",
+        style_delta={"historical_swaps_unchanged": True, "pilot_additions": {"short": 1, "sentence": 1},
+                     "canonical_styles_unchanged": True},
+        metadata_correction="Apply the recorded v7 style erratum to this new manifest; preserve every v7 file.",
+        boundaries=["Canonical queries/Gold, proposed pool bytes and all A10/B138 input order are unchanged.",
+                    "V8 replaces the blanket allow-exception predicate with exact per-route expectations; decision/category/clause and all bank checks are unchanged.",
+                    "Expected exceptions and routes remain outside model prompts, references and rewards.",
+                    "The fixed Teacher, shared prompt, policy, recovery, weighting and max_weight=null remain unchanged.",
+                    "V7 stays BLOCKED. Offline replay is a software check, never a new GPU result. Fresh A must pass before B.",
+                    "Stop and preserve BLOCKED/error. Retain G1 owner review of measured bank weights before downstream execution.",
+                    "No canonical promotion, 49000 references, campaign or final-test evaluation."])
+    out.mkdir(parents=True, exist_ok=True)
+    for name, data in payloads.items():
+        (out / name).write_bytes(data)
+    (out / "candidate_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+                                                  encoding="utf-8", newline="\n")
+    return manifest
+
+
 def main() -> None:
     """Reproduce one draft without writing an approval record or launching inference."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--version", choices=sorted(set(VERSIONS) | {"rrd-candidate-v6", "rrd-candidate-v7"}), default="rrd-candidate-v7")
+    ap.add_argument("--version", choices=sorted(set(VERSIONS) | {"rrd-candidate-v6", "rrd-candidate-v7", "rrd-candidate-v8"}), default="rrd-candidate-v8")
     ap.add_argument("--out-dir", type=Path, default=None,
                     help="Defaults to drafts/<version>; must be empty or absent")
     args = ap.parse_args()

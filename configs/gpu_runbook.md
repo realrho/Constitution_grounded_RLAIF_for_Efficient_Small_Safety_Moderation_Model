@@ -8,7 +8,7 @@ Every command that needs a GPU, in execution order. Run from the repository root
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | recorded v7 input approval; original cumulative $40 cap | v7 A BLOCKED on exception predicate; B not run; owner review required |
+| RRD pilot (G1) | 3 | yes | recorded v8 exact-exception approval; original cumulative $40 cap | v8 pending; v7 BLOCKED preserved |
 | SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
 | Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
@@ -54,20 +54,24 @@ globally across both. The later A result is BLOCKED for a semantic category mism
 
 ## 3. RRD pilot (G1)
 
-The v7 [review packet](../drafts/rrd-candidate-v7/review_packet.md) contains
-the approved two-input civic addition after the preserved v6 BLOCKED result. It preserves all v5 input and route bytes. The
-[approval record](../drafts/rrd-candidate-v7/approval.json),
-matching candidate/profile hashes, protocol link, zero isolation conflicts and
-resource authorization are required. The gate and `max_weight=null` are unchanged.
-Canonical corpus promotion and 49,000-reference generation are outside this pilot.
-The v7 A10 attempt is now [BLOCKED](../results/public/rrd-v7-a-20261101/README.md) on the ordinary civic allow exception predicate; B138 did not run. The commands below record that procedure, not permission for an immediate retry. The policy/gate inconsistency needs a new owner-reviewed decision. Preserve the shared prompt, approved hashes and original gate outcome.
+The [v8 packet](../drafts/rrd-candidate-v8/review_packet.md) and
+[approval](../drafts/rrd-candidate-v8/approval.json) preserve v7 input bytes and
+declare exact exceptions: ordinary civic allow requires none; public-domain
+classroom allow requires educational; non-allow routes require none. Approval
+binds gate/materializer source as well as inputs, Teacher and shared prompt.
+Every decision/category/clause, bank coverage/filtering/weighting check and
+`max_weight=null` remains. Expected exceptions never enter inference prompts.
+The following commands apply only to fresh v8 A10, then B138 on A success.
+Preserve v7 as BLOCKED. Stop on failure and at the existing G1 weight-review
+boundary. The requested downstream scope includes validation and 32-reference
+learning/resume after G1; it excludes 49,000 references, campaign and final test.
 
 ```bash
 python scripts/build_rrd_pilot_inputs.py --check-only
 # Continue only for approved_for_pilot and zero conflicts. Use new IDs and tmux.
-RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v7-r10 MODE=replacements I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
+RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v8-r10 MODE=replacements I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
 # Run the following only if the preceding A returned exit 0; otherwise preserve and stop.
-RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v7-build I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
+RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v8-build I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
 ```
 
 `I_APPROVE_RRD_PILOT=1` is the operator's confirmation that real model calls may start on this host; without it the script exits before doing anything. It keeps at most one server alive and stops it on exit, including Ctrl-C.
@@ -77,7 +81,7 @@ RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v7-build I_APPROVE_RRD_PILOT=1 bash scripts/
 | `inputs` | `build_rrd_pilot_inputs.py` (identifier-only checks of IDs, normalized text, token bags, families, known source-parent hashes and parent-derived family prefixes against train/validation/test, plus pool self-consistency), runtime service copies, `preflight.py --require-ready` | none |
 | `budget` | tokenizer-only construction prompt budget at `SAMPLES_PER_QUERY` responses | none |
 | `teacher` | serve the fixed Teacher (FP8 weights, bf16 KV, `--max-model-len 131072`), `record_teacher_server.py`, `rrd-prepare --stage teacher` | 10 judgments for A; 138 for B; plus declared second passes |
-| `gate` | `diagnose_rrd_pilot.py`: all 10 declared rows must route exactly as proposed **and** B references must cover all 14 categories (A omits coverage); no tolerance, override or resampling | none |
+| `gate` | `diagnose_rrd_pilot.py`: all 10 declared rows must match decision/category/clause and exact exception expectations **and** B references must cover all 14 categories (A omits coverage); no tolerance, override or resampling | none |
 | `student` | serve `Qwen/Qwen3.5-4B` (bf16), `rrd-prepare --stage student --resume` | 4 responses per accepted reference |
 | `build` | restart the Teacher, record a **new** identity, `rrd-build` with `configs/rrd/default.json` | at most 200 logical calls |
 

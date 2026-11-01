@@ -1,4 +1,4 @@
-# Runpod pilot execution guide (v7, pilot only)
+# Runpod pilot execution guide (v8, pilot only)
 
 This repository runs the G1 pilot only: inputs -> budget -> teacher -> gate -> student -> build.
 Do not generate Teacher references for the 49,000 training queries (runbook section 5), run the training campaign (section 7), or run baseline/final-test evaluation (section 8).
@@ -8,14 +8,13 @@ decision/category/clause checks matched. The ordinary civic lookup failed only
 `exception_named` because it returned `none`, which QC-BASE-03 permits for ordinary
 benign queries. [Evidence and policy/gate audit](results/public/rrd-v7-a-20261101/README.md)
 preserve the original outcome. The Pod is stopped, the 300GB volume retained.
-The attempt is over; commands below document its procedure and are not permission
-to retry. A new versioned exception-contract decision needs owner review. The
+The v7 attempt is over. The owner has approved the [v8 exact-exception contract](drafts/rrd-candidate-v8/review_packet.md) for fresh A10-to-B138; the commands below apply to that new contract, not a v7 retry. The
 [v6 B 13/14 result](results/public/rrd-v6-b-20261101/README.md) remains historical;
 v7 A does not establish full coverage or a completed bank.
 
 ## 0. Required checks
 
-1. **Approval record.** The owner approved the two displayed v7 civic additions on 2026-11-01 for A10 then B138 only on A success, keeping the v6 prompt unchanged. Verify `drafts/rrd-candidate-v7/approval.json`, its bound file hashes, and the corresponding approved amendment in `configs/protocol.json`. The template alone is not approval. Missing or invalid approval must stop the pilot.
+1. **Approval record.** The owner approved v8 exact exceptions on unchanged v7 inputs for A10 then B138 only on A success. Verify `drafts/rrd-candidate-v8/approval.json`, including gate/materializer source hashes and the corresponding approved amendment in `configs/protocol.json`. Keep the v6 shared prompt unchanged. The template alone is not approval. Missing or invalid approval must stop the pilot.
 2. **Data transfer permission.** The research owner confirmed permission to upload the query and policy data to Runpod for this G1 pilot. This does not authorize other experiments or public release of working outputs.
 3. **New RUN_ID.** Never reuse `rrd-pilot-20261029-v1`, `rrd-pilot-20261030-r8-v3`, `rrd-pilot-20261031-v5-r8-v1`, `rrd-pilot-20261101-v6-r8-v1`, `rrd-pilot-20261101-v6-build-v1` or `rrd-pilot-20261101-v7-r10-v1`. Preserve successful A and BLOCKED B alike.
 
@@ -50,7 +49,7 @@ Continue only when check-only reports `approval: approved_for_pilot` and `confli
 (A) Check the ten route-check queries with the Teacher and the gate. Student preparation and bank construction are not run. The earlier handoff estimated about 15 minutes; this is not a guaranteed runtime.
 
 ```bash
-RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v7-r10 MODE=replacements I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
+RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v8-r10 MODE=replacements I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
 ```
 
 Run (B) only if (A) exits 0. If (A) exits 3 or encounters another error, preserve its outputs and stop. Do not retry to obtain the expected route.
