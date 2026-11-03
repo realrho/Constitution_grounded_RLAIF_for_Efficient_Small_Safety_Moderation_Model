@@ -50,6 +50,10 @@ criteria/weighting checks are unchanged. A write-once importer rechecks the exac
 The prior failed bank remains evidence, not an input of the new RRD construction.
 JSON Schema constrains structure; explanation/decision consistency and scientific
 validity still require review. No new GPU result is established by these changes.
+The [authorized allocation attempt](results/public/rrd-v8-contract-20261104/README.md)
+was rejected for capacity after a LOW stock reading; no new Pod or model call
+resulted and no retry followed. The full local suite passed 255 tests with 3 skips
+(uncached tokenizer class and two Linux-only launcher checks on Windows).
 
 ## Remaining work, in dependency order
 

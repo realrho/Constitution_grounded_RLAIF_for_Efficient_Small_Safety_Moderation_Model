@@ -23,6 +23,8 @@ validation. The RRD prompt version is `moderation-rrd-v3-json-schema`; the moder
 prompt and all scientific settings remain unchanged. Structural constraints do
 not guarantee correct reasoning or agreement between a verdict and its explanation.
 The failed bank is preserved; a new run starts construction from the frozen dataset.
+The [new allocation attempt](results/public/rrd-v8-contract-20261104/README.md)
+was refused for unavailable capacity; these new-contract GPU commands remain unexecuted.
 
 ## 0. Required checks
 
@@ -152,4 +154,4 @@ Verify local archive download and SHA-256 before stopping the Pod, subject to th
 
 ## 4. Operator handoff
 
-Read this guide, `configs/gpu_runbook.md` section 3, and `drafts/rrd-candidate-v8/review_packet.md` first. Verify the committed approval and hashes; never invent approval. Execute the prescribed A-then-B sequence only. Expected routes are post-hoc diagnostics and must not enter model prompts. Validation/test inputs must not enter RRD construction. Preserve BLOCKED and error outputs without changing the research design. Report the ten declared routes, gate verdict, coverage for B only, recorded Teacher latency, sampled GPU memory, Student/build status, and result archive SHA-256. Report unavailable measurements as unavailable.
+Read this guide, `configs/gpu_runbook.md` section 3, and `drafts/rrd-candidate-v8/review_packet.md` first. Verify the committed approval and hashes; never invent approval. For fresh v8 inputs use A then B only on A success. For the explicitly authorized response-contract continuation, follow section 0: reuse the completed preparation and run only new RRD construction. Expected routes are post-hoc diagnostics and must not enter model prompts. Validation/test inputs must not enter RRD construction. Preserve BLOCKED and error outputs without changing the research design. Report the ten declared routes, gate verdict, coverage for B only, recorded Teacher latency, sampled GPU memory, Student/build status, and result archive SHA-256. Distinguish reused measurements from new calls and report unavailable measurements as unavailable.
