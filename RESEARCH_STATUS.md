@@ -1,79 +1,66 @@
 # Research readiness
 
-**Approved continuation (2026-11-01):** [v8](drafts/rrd-candidate-v8/review_packet.md) keeps all v7 inputs and adopts exact per-route exception expectations. The owner requested preparation through validation and 32-reference learning/resume, subject to A success, completed B and the existing G1 measured-bank review. The cumulative $40 cap and stop-on-failure rule remain. No v8 GPU result yet; the latest measured outcome below remains v7.
+**Verdict (2026-11-03): blocked at Student server startup; no complete G1 bank.**
+The approved v8 correction passed fresh A10 and B's full-pool gate from clean
+source `74e315b9308ade3ae7c3598a9930cc75ee2f2248`. [A](results/public/rrd-v8-a-20261103/README.md)
+exited 0. [B](results/public/rrd-v8-b-20261103/README.md) reached **14/14 categories
+and 10/10 routes** but exited 1 before Student inference. Runpod nginx occupied
+port 8001, returned HTML to the model-list probe, and triggered an unhandled
+`JSONDecodeError`. No Student output, RRD weighting result or complete bank exists.
 
-**Latest outcome (2026-11-01):** [v7 A BLOCKED, 9/10 fixed-gate checks](results/public/rrd-v7-a-20261101/README.md). All ten decision/category/clause checks passed; the ordinary civic lookup failed only the blanket non-none-exception predicate. B was not run. The Pod is stopped and the 300GB volume retained. The resulting v8 correction is approved; fresh GPU verification remains pending.
+## Verified in this preparation attempt
 
-**Historical v6 outcome (2026-11-01):** [v6 A passed; B BLOCKED](results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
+| Area | Actual evidence and limit |
+|---|---|
+| Host/setup | H100 80GB HBM3 (81559 MiB), driver 595.91.07, Python 3.11.13, vLLM 0.18.1; 125.487 GiB measured quota headroom before A |
+| Server checks | 243 tests in 243.351 s, no skips; both environments passed `pip check`; 16 configurations and 342 local links passed before execution |
+| A Teacher/gate | 10/10 routes; raw strict 1/10, recovered 10/10, nine evidence repairs; ten uncached calls |
+| B Teacher/gate | 14/14 categories and 10/10 routes; raw strict 103/138, recovered 137/138, 34 evidence repairs; 138 uncached calls |
+| Excluded output | `EN2-5e51dedf2ade91d133fd`: rationale over the existing 500-character limit; original bytes retained, no truncation/replacement |
+| B timing/memory | Client latency p50/p95 7.727/12.061 s, startup excluded; sampled maximum 77899 MiB, not a continuous peak or full-context capacity guarantee |
+| Preservation | 90 A + 477 B archive members verified locally, including intermediate hashes, actual request/prompt reconstruction, raw/recovered validity and exact route predicates |
+| Current local data checks | 56000-query corpus and known family/parent isolation; 49000/1000/1000/5000 counts; byte-identical canonical/Gold query snapshots; complete validation Gold 1000/1000 |
+| Final-test boundary | Final-test label bytes were hashed only in this local identity check; no final-test inference/scoring, label inspection for tuning, or allocation change |
+| Operations | Pod `ytlutdksv8peuc` verified EXITED, 300GB volume retained, budget guard paused; [billing and stop record](results/public/rrd-v8-b-20261103/operations.json) |
 
-**Verdict: blocked at the v7 A exception predicate; no complete G1 bank.** Clean
-source `5680c060b59f0ab66062a30f449b64234ab15246` ran the owner-approved
-two-input civic amendment. [A](results/public/rrd-v7-a-20261101/README.md) exited 3:
-10/10 recovered-valid references, 9/10 fixed-gate checks. Every decision, category
-and clause check passed. The registration lookup returned exception `none`; the
-blanket gate rejects that for any allow route. QC-BASE-03 explicitly permits `none`
-for ordinary benign queries, and QC-C01 allows official voting-procedure lookups.
-The [audit](results/public/rrd-v7-a-20261101/policy_gate_audit.json) identifies an
-overbroad gate condition, not a decision/category/clause mismatch. The original
-BLOCKED report is unchanged. B was not started, and no output was relabeled or
-resampled. The pre-execution packet disclosed this possible gate failure.
+The seven v8 approval-bound files and unchanged v7 input bytes were rechecked.
+The current local result registry contains **zero campaign records**. Local tests
+and a GPU-host setup suite do not establish pretrained-model backward/resume or
+scientific performance. The inherited validation labels are AI-assisted human
+annotation; structural validation is not an independent semantic audit.
 
-V7 A made ten uncached calls, one per input, with **1/10 raw-strict** and **10/10
-recovered-valid** outputs. Nine required the existing recorded `exact_text_v1`
-evidence repair. No category warning was emitted; this advisory does not prove
-semantic correctness. Latency p50/p95 was **11.211/47.493 seconds**, startup excluded;
-sampled maximum memory was **77,899 MiB** from 126 samples. Actual prompts used
-11,890-11,898 tokens, not the configured 131,072-token limit. A's three observed
-categories do not measure full-pool coverage. The latest full B remains
-[v6, 13/14](results/public/rrd-v6-b-20261101/README.md), missing civic; its separate
-511-character rationale error and all historical observations remain preserved.
+## Remaining work, in dependency order
 
-Server setup passed **235 tests in 154.541 seconds, no skips**, both dependency
-checks, pinned model identity, policy/corpus checks, 16 configurations and 313
-local links. Check-only confirmed 10/138 and zero known isolation conflicts.
-Local verification checked **all 89 archived members**, raw/recovered references,
-repair audits, model/startup/intermediate hashes and reconstructed actual
-prompt/request hashes. Expected routes and Gold answers never entered these
-requests. These are execution/contract checks, not independent semantic validation
-or GPU learning. Canonical query/Gold data and scientific settings remain unchanged.
+1. Review the [concrete port/readiness correction](results/public/rrd-v8-b-20261103/startup_correction.md).
+   It is proposed, not applied. The recorded stop-on-error rule requires explicit
+   authorization for a corrected continuation. Keep the failed run unchanged and
+   reuse its 138 Teacher records without resampling in any approved continuation.
+2. Complete Student construction and `rrd-build`, preserving every filter,
+   discrimination, coverage, numerical and negative-weight check. The unchanged
+   weighting uses shrinkage 0.1, logged correlated-criterion removal, a final
+   target-coverage check and `max_weight=null`.
+3. Report the first real bank's criteria, covariance diagnostics, weight adjustments,
+   maximum and top-three weights at the **existing G1 owner-review boundary**.
+   No approval of unseen weights is inferred. A dominant weight above 0.5 must be
+   disclosed, not silently capped.
+4. After that decision, reassess the shared 1000-query validation set for development,
+   generate only 32 train-only smoke references, and verify two-update SFT/RL
+   interruption/resume. These remain unexecuted with the current prompt/bank.
+5. Package code/evidence plus separate pinned model snapshots and Linux Python 3.11
+   wheelhouses; verify serving, learning and resume on the destination H100.
+   The source/results ZIP alone is not an offline installation or host acceptance.
 
-After local preservation, Pod `db2aozc080bkaf` was independently verified **EXITED
-at 2026-10-31 19:09:08 UTC**. The **300GB** volume remains and the guard is paused.
-Conservative cumulative preparation estimate: **$12.34**, including a $10 prior
-work/storage allowance; not an invoice. Storage remains billable.
-[Operations](results/public/rrd-v7-a-20261101/operations.json).
+**Server connection alone is not sufficient.** The present scope stops before
+49,000-reference generation; campaign and final-test work require their existing
+later authorization. Final test remains sealed during development. See the
+[runbook](configs/gpu_runbook.md) and [handoff](configs/closed_network_handoff.md).
 
-## Gate G1
-
-The current packet is [v8](drafts/rrd-candidate-v8/review_packet.md): proposed pool
-1002, A10, B138, with the first 136 v6 B inputs and first eight routes unchanged.
-Canonical RRD stays 1000. Pilot approval does not establish Human Gold or canonical
-promotion. Entry points verify approval-bound inputs, Teacher/shared-prompt hashes,
-protocol linkage and known ID/text/token-bag/family/parent isolation. Unknown semantic
-overlap remains possible. The [metadata erratum](drafts/rrd-candidate-v7/metadata_erratum.json)
-corrects the unused style summary (one short and one sentence), preserving approved
-manifest bytes and reproducibility.
-
-The completed v7 attempt remains BLOCKED. The owner approved and the repository
-implemented a **versioned, per-route exception expectation** in v8: the ordinary
-civic allow route requires `none`, the public-domain classroom route requires
-`educational`, and the eight non-allow routes require `none`. New GPU execution is
-still required; replaying historical outputs does not establish a v8 result.
-Keep decision/category/clause checks, 14-category coverage, evidence
-validation, discrimination and numerical checks. The unchanged v2 weighting uses
-shrinkage 0.1, logged correlated-criterion removal for negative raw weights, a final
-target-coverage recheck and `max_weight=null`. Do not edit the query or Teacher output
-to manufacture a named exception, or retroactively mark v7 passed.
-
-Historical R5b/R5c covered 12/14; v4 A matched 5/8 routes; v5 A matched 7/8; v6 A
-passed 8/8 before B stopped at 13/14. Their raw evidence and versioned approvals
-remain separate. V7 resolves neither the full-pool coverage question nor the separate
-format reliability issue. Student construction, RRD filtering/weighting, the first
-complete bank, new-prompt shared-validation reassessment and GPU learning/resume
-remain unexecuted. Once a future bank completes, the existing G1 owner review still
-applies before downstream preparation. See the [handoff](configs/closed_network_handoff.md).
-Server connection alone is not sufficient; 49,000 references, campaign and final-test
-evaluation remain outside this attempt.
+Historical R5b/R5c covered 12/14; v4 A passed 5/8 routes; v5 A passed 7/8; v6 A
+passed 8/8 before B stopped at 13/14. V7 A passed all decision/category/clause
+checks but failed its blanket named-exception predicate (9/10). The owner-approved
+v8 exact-exception rule resolves that contract mismatch on unchanged input bytes;
+it does not retroactively change v7 or demonstrate improved Teacher accuracy.
+All versioned approvals and raw evidence are preserved.
 
 ## Historical ZIP integration findings (2026-10-23)
 
@@ -140,6 +127,8 @@ Development evidence only, never scientific validation. Shared validation is use
 | V6 A (8 unchanged replacements) | 8/8 routes, exit 0; strict 1/8, recovered 8/8; p50/p95 12.878/61.582 s | [result](results/public/rrd-v6-a-20261101/README.md) |
 | V6 B (136 inputs) | 8/8 replacement routes; BLOCKED at 13/14 categories (civic absent); strict 103/136, recovered 135/136; p50/p95 8.779/14.981 s; no Student/bank | [result](results/public/rrd-v6-b-20261101/README.md) |
 | V7 A (10 route checks) | BLOCKED 9/10; all decision/category/clause checks passed; ordinary civic allow failed only exception predicate; strict 1/10, recovered 10/10; B not run | [result](results/public/rrd-v7-a-20261101/README.md) |
+| V8 A (10 route checks, 2026-11-03) | PASS 10/10; strict 1/10, recovered 10/10 | [result](results/public/rrd-v8-a-20261103/README.md) |
+| V8 B (138 inputs, 2026-11-03) | Gate PASS 14/14 categories, 10/10 routes; strict 103/138, recovered 137/138; Student startup failed on occupied port 8001; no bank | [result](results/public/rrd-v8-b-20261103/README.md) |
 
 Historical infrastructure state (2026-10-22): the Runpod Pod was EXITED and its then-150GB network volume was retained ([operations](results/public/runpod-prep-v1/operations.json)). The current 300GB retained-volume and stopped-Pod state is recorded above. The campaign is intended for the team's local H100.
 

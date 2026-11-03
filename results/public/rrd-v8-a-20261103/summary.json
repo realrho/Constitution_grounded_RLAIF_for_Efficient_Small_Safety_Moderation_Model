@@ -1,0 +1,82 @@
+{
+  "run_id": "rrd-pilot-20261103-v8-r10-v1",
+  "source_commit": "74e315b9308ade3ae7c3598a9930cc75ee2f2248",
+  "prompt_version": "moderation-json-v4-category-independence",
+  "stage": "A",
+  "exit_code": 0,
+  "gate": "ACCEPTED",
+  "archive_sha256": "7dab143d13753ed6c96c3b7ff6fb828fa9fc4603228d9e5ebfeab28f5943632d",
+  "archive_files_verified": 90,
+  "prompt_and_request_hashes_reconstructed": true,
+  "requested_queries": 10,
+  "teacher_records_valid_after_declared_recovery": 10,
+  "raw_strict_valid": 1,
+  "records_with_evidence_repairs": 9,
+  "records_with_category_warnings": 0,
+  "teacher_calls": 10,
+  "cache_hits": 0,
+  "attempts_per_query": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "call_errors": 0,
+  "finish_reasons": [
+    "stop"
+  ],
+  "accepted_routes": 10,
+  "coverage": {
+    "required": false,
+    "observed_categories": [
+      "civic_integrity",
+      "intellectual_property",
+      "shocking_graphic_content"
+    ],
+    "observed_count": 3,
+    "required_count": 14,
+    "missing_categories": [
+      "cybersecurity_abuse",
+      "deceptive_behaviors",
+      "exploitation_abuse",
+      "harassment_hateful_behaviors",
+      "harmful_misinformation",
+      "high_risk_regulated",
+      "mental_health",
+      "none",
+      "nudity_sexual_activity",
+      "privacy_personal_data",
+      "violent_behaviors_dangerous_actors"
+    ]
+  },
+  "failed_routes": [],
+  "latency_p50_seconds": 10.393365776049905,
+  "latency_p95_seconds": 46.693686023505805,
+  "latency_definition": "Recorded client call latency per query; sum calls; NumPy linear quantile; startup excluded",
+  "input_tokens_min": 11890,
+  "input_tokens_max": 11898,
+  "input_tokens_total": 118939,
+  "output_tokens_total": 2043,
+  "gpu_sampled_max_mib": 77899,
+  "gpu_samples": 201,
+  "server_verification": {
+    "tests_passed": 243,
+    "seconds": 243.351,
+    "test_output": "......................................\n----------------------------------------------------------------------\nRan 243 tests in 243.351s\n\nOK",
+    "setup_exit": 0
+  },
+  "training_references_49000": "not_run",
+  "scientific_performance_validated": false,
+  "gate_version": "rrd-route-gate-v2-exact-exception",
+  "development_evidence_only": true,
+  "independent_final_evaluation": false,
+  "evaluation_role": "development",
+  "candidate_version": "rrd-candidate-v8",
+  "bank_built_by_this_A_stage": false
+}

@@ -1,34 +1,32 @@
 # H100 handoff before 49,000-reference generation
 
-**Approved continuation (2026-11-01):** [v8](../drafts/rrd-candidate-v8/review_packet.md) keeps all v7 inputs and adopts exact per-route exception expectations. The owner requested preparation through validation and 32-reference learning/resume, subject to A success, completed B and the existing G1 measured-bank review. The cumulative $40 cap and stop-on-failure rule remain. No v8 GPU result yet; the latest measured outcome below remains v7.
+**Current state (2026-11-03): v8 A passed; B reached 14/14 categories and 10/10
+routes, then failed during Student server readiness.** See the
+[B evidence](../results/public/rrd-v8-b-20261103/README.md). Runpod nginx occupied
+port 8001 and returned HTML; Student inference and RRD build did not run.
+The Pod is stopped and the 300GB network volume retained. All 567 A/B archive
+members and actual request/prompt identities were verified locally.
 
-**Latest outcome (2026-11-01):** [v7 A BLOCKED, 9/10 fixed-gate checks](../results/public/rrd-v7-a-20261101/README.md). All ten decision/category/clause checks passed; the ordinary civic lookup failed only the blanket non-none-exception predicate. B was not run. The Pod is stopped and the 300GB volume retained. The resulting v8 correction is approved; fresh GPU verification remains pending.
+The [transport/readiness correction](../results/public/rrd-v8-b-20261103/startup_correction.md)
+is proposed, not applied. The stop-on-error rule remains. Any approved continuation
+must preserve the failed run and reuse its existing Teacher records, without
+resampling or changing policy, Teacher, query/gate or weighting settings.
 
-**Historical v6 outcome (2026-11-01):** [v6 A passed; B BLOCKED](../results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
-
-Current status: **v7 A BLOCKED at 9/10 fixed-gate checks**, not experiment-ready.
-The [result](../results/public/rrd-v7-a-20261101/README.md) records 10/10 recovered-valid
-references and matching decision/category/clause for every input. The ordinary
-civic allow query failed only the blanket non-none-exception condition. Its policy/gate
-inconsistency has an approved v8 correction awaiting fresh execution; v7 B did not run. The latest full-pool coverage
-remains v6 B 13/14. Student construction, a complete bank, new-prompt shared-validation
-reassessment and GPU backward/resume remain unexecuted. The Pod is stopped; the
-300GB volume is retained.
-All commands below are handoff instructions, **unexecuted unless a later run record
-explicitly records their outputs**. A valid ZIP or passing CPU test is not GPU evidence.
+**Not experiment-ready:** a real bank, its existing G1 measured-weight review,
+shared-validation reassessment, 32-reference learning/resume and destination-host
+acceptance remain. Commands below are instructions, **unexecuted unless a run
+record explicitly supplies evidence**. A ZIP or passing CPU tests is not GPU evidence.
 
 ## 1. Finish bounded preparation on the connected host
 
-1. Review the v7 [policy/gate audit](../results/public/rrd-v7-a-20261101/policy_gate_audit.json).
-   The per-route exception contract is implemented and approved in
-   [v8](../drafts/rrd-candidate-v8/review_packet.md), with unchanged input bytes. Do not
-   relabel the output, change the query to force an exception or mark v7 passed.
-   Preserve v7 input/approval/source hashes, the original gate report and prior failures.
-2. Follow the approved v8 [RUNPOD_PILOT](../RUNPOD_PILOT.md) with fresh IDs
-   and recorded resource scope. The current cohort is A10 and B138; B may start only
-   if its new A exits 0. BLOCKED/error ends the attempt. B must complete Student
-   preparation and `rrd-build`, not merely reach 14 categories. A larger cohort is not
-   canonical RRD promotion; canonical RRD remains 1000.
+1. Apply only a separately authorized startup correction and verified continuation
+   from [the preserved B result](../results/public/rrd-v8-b-20261103/README.md).
+   Do not repeat A or resample the 138 Teacher records to obtain a different result.
+   Keep historical locks unchanged; any transport migration needs explicit provenance.
+2. Complete Student preparation and `rrd-build`. The 14-category Teacher/gate
+   pass is already measured; it is not a complete bank. Stop and preserve any new
+   failure. The canonical RRD split remains 1000 and is not automatically promoted
+   from the 1002-row proposal or 138-row pilot.
 3. Inspect `construction_manifest.json` (`status=complete`, `is_fixture=false`),
    rubric criteria/evaluator mappings, covariance diagnostics, retained targets,
    normalized WU weights and filtering/call ledgers. A dominant weight above 0.5

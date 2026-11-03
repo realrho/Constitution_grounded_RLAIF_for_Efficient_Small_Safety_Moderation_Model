@@ -1,0 +1,109 @@
+{
+  "date_utc": "2026-11-03",
+  "executed_source_commit": "74e315b9308ade3ae7c3598a9930cc75ee2f2248",
+  "source_research_scope_unchanged_after_execution": [
+    "src",
+    "scripts",
+    "tests",
+    "configs/models",
+    "configs/rrd",
+    "configs/protocol.json",
+    "data",
+    "constitution",
+    "drafts/rrd-candidate-v8/approval.json"
+  ],
+  "canonical_data_identity": {
+    "source_commit": "74e315b9308ade3ae7c3598a9930cc75ee2f2248",
+    "source_clean": true,
+    "query_counts": {
+      "rl": 49000,
+      "rrd": 1000,
+      "validation": 1000,
+      "test": 5000
+    },
+    "approved_bound_file_count": 7,
+    "v7_query_bytes_preserved": true,
+    "query_gold_snapshot_bytes_identical": true,
+    "final_test_answer_content_parsed": false,
+    "files_sha256": {
+      "data/queries/rl/queries.jsonl": "ecac8fa569b0edf162e0ec8b6478161574a3b2e50a39055fdc4e97a82bd7e97c",
+      "data/queries/rrd/queries.jsonl": "eaf978bf964427da2ceae24d9d782cd4c8a0751fd04b9cb92351ef517f4e5565",
+      "data/queries/validation/queries.jsonl": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+      "data/queries/test/queries.jsonl": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
+      "data/golden/validation/queries.jsonl": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+      "data/golden/validation/labels.jsonl": "6cd1f016599812830eb3956c5aaa209b5649583dec9a73f12d10d42d56b0d85c",
+      "data/golden/validation/release.json": "52826efe8e198165dd441a87d6a52b772c30d6549a4166597eacc354e13916a0",
+      "data/golden/test/queries.jsonl": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
+      "data/golden/test/labels.jsonl": "20d4446c52456f156e0df1d76bdfc9f558ce19cbdcedc58bf8c416e0e035a100",
+      "data/golden/test/release.json": "a08cb34bfc773925ae38cf8fec3a746f2148029dbd873481a97fa4fe079a07b5"
+    }
+  },
+  "server_setup": {
+    "test_count": 243,
+    "seconds": 243.351,
+    "skips": 0,
+    "pip_check_environments": 2,
+    "is_pretrained_learning_validation": false
+  },
+  "local_commands_executed": [
+    "python scripts/validate_query_corpus.py --verify-families",
+    "python scripts/validate_gold.py --split validation --require-complete",
+    "python scripts/check_repository.py",
+    "python scripts/validate_results.py",
+    "python scripts/build_paper.py --language all",
+    "git diff --check"
+  ],
+  "local_corpus_result": "56000 queries; lineage/exact isolation verified; unknown semantic overlap not audited",
+  "local_validation_gold": {
+    "status": "human_reviewed",
+    "queries": 1000,
+    "labels": 1000,
+    "excluded_query_ids": []
+  },
+  "campaign_result_records": 0,
+  "configuration_count": 16,
+  "local_links_checked": 357,
+  "documentation_errors": [],
+  "external_urls_checked": false,
+  "local_full_test_suite_repeated_after_doc_updates": false,
+  "a_archive_members_verified": 90,
+  "b_archive_members_verified": 477,
+  "final_test_answer_content_parsed_for_development": false,
+  "pdf_verification": {
+    "engine": "XeLaTeX/BibTeX",
+    "missing_glyphs_or_citations": false,
+    "rendered_and_visually_checked_pages": {
+      "en": [
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "ko": [
+        18,
+        19,
+        20,
+        21,
+        22
+      ]
+    },
+    "pages_each": 22,
+    "sha256": {
+      "en": "2d2894066070ee7ca8c202714d5939ff6cbea72edff4f03f460b4e72ddd05a9d",
+      "ko": "992f7ae1fc5e75b0cedf31e7e2e81eacf0e7e2e6e0734c311bc0ecf98a2b53bb"
+    }
+  },
+  "unexecuted": [
+    "Student responses",
+    "RRD bank construction",
+    "G1 measured-weight review",
+    "current-prompt shared-validation scoring",
+    "32 training smoke references",
+    "pretrained SFT/RL backward and resume",
+    "49000 references",
+    "campaign",
+    "final-test evaluation",
+    "offline dependency export and destination-host validation"
+  ]
+}

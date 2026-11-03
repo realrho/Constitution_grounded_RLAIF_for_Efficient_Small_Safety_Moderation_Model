@@ -1,29 +1,31 @@
 # Policy-grounded RLAIF for Efficient Small-Model Safety Moderation
 
-**Approved continuation (2026-11-01):** [v8](drafts/rrd-candidate-v8/review_packet.md) keeps all v7 inputs and adopts exact per-route exception expectations. The owner requested preparation through validation and 32-reference learning/resume, subject to A success, completed B and the existing G1 measured-bank review. The cumulative $40 cap and stop-on-failure rule remain. No v8 GPU result yet; the latest measured outcome below remains v7.
+This research repository asks whether reinforcement learning improves search-query
+safety moderation beyond AI-SFT **under the same Teacher supervision, with every
+arm's training cost reported**. The normative **Constitution** is distinct from the
+Student's learned **RL policy**.
 
-**Latest outcome (2026-11-01):** [v7 A BLOCKED, 9/10 fixed-gate checks](results/public/rrd-v7-a-20261101/README.md). All ten decision/category/clause checks passed; the ordinary civic lookup failed only the blanket non-none-exception predicate. B was not run. The Pod is stopped and the 300GB volume retained. The resulting v8 correction is approved; fresh GPU verification remains pending.
+**Current readiness (2026-11-03): blocked at Student startup, before a complete RRD bank.**
+[V8 A](results/public/rrd-v8-a-20261103/README.md) passed all ten declared routes.
+[V8 B](results/public/rrd-v8-b-20261103/README.md) passed **14/14 categories and
+10/10 routes**, with 137/138 recovered-valid Teacher references (103/138 raw strict).
+Student startup then reached Runpod's nginx on port 8001 instead of a model server
+and exited 1. No Student responses or bank were produced; no retry followed.
 
-**Historical v6 outcome (2026-11-01):** [v6 A passed; B BLOCKED](results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
+The executed source was `74e315b`; server setup passed **243 tests with no skips**.
+All **567 A/B archive members** and actual request/prompt hashes were verified locally.
+The Pod is **stopped**, its **300GB volume retained**. The
+[startup correction](results/public/rrd-v8-b-20261103/startup_correction.md) is proposed,
+not executed. Historical v7/v6 failures remain preserved; v8 changed the approved
+exception predicate, not the Teacher or input bytes.
 
-This research repository asks whether reinforcement learning improves search-query safety moderation beyond AI-SFT **under the same Teacher supervision, with every arm's training cost reported**. The normative **Constitution** is distinct from the Student's learned **RL policy**.
-
-**Current readiness: blocked before a complete G1 bank.** V7 appended two
-owner-approved, AI-authored civic inputs while preserving the v6 prompt, existing
-inputs, fixed Teacher and all gates. A produced 10/10 recovered-valid references
-(1/10 raw strict). The registration lookup returned allow / civic_integrity /
-QC-C01 / exception none. Its decision/category/clause matched, but the unchanged
-gate requires every allow route to name an exception. QC-BASE-03 permits none for
-ordinary benign queries. The [policy/gate audit](results/public/rrd-v7-a-20261101/policy_gate_audit.json)
-records this inconsistency without changing the BLOCKED result. B, Student
-construction and a complete bank were not run; v6 remains the latest full-pool
-result at 13/14 categories. No retry or relabeling followed.
-
-Server setup passed 235 tests. All 89 archive members, model identities and actual
-request/prompt hashes were verified locally. This is bounded Teacher execution,
-not GPU learning or scientific performance. See the [readiness report](RESEARCH_STATUS.md),
-[GPU runbook](configs/gpu_runbook.md) and [closed-network handoff](configs/closed_network_handoff.md).
-The current preparation scope ends before 49,000-reference generation.
+Server connection alone is insufficient. Remaining work is Student/RRD completion,
+the existing G1 review of measured bank weights, shared-validation development
+reassessment, 32 train-only references and real SFT/RL interruption/resume, then
+offline dependency transfer and destination-H100 acceptance. **49,000-reference
+generation, campaign and final-test evaluation have not started.** See the
+[readiness report](RESEARCH_STATUS.md), [GPU runbook](configs/gpu_runbook.md) and
+[closed-network handoff](configs/closed_network_handoff.md).
 
 | Start here | Contents |
 |---|---|
