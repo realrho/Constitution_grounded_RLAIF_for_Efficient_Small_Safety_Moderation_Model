@@ -1,7 +1,7 @@
 # Proposed Student startup correction
 
 Status: **proposed, not applied or GPU-tested**. The failed B result is preserved.
-The [v8 approval](../../../drafts/rrd-candidate-v8/approval.json) requires
+The [v8 execution conditions](../../../drafts/rrd-candidate-v8/review_packet.md) require
 "BLOCKED/error ends this attempt" and preservation without automatic retry.
 This document is a reviewable next action, not permission to resume.
 
