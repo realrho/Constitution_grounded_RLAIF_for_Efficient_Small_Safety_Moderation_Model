@@ -24,7 +24,7 @@
   ],
   "implementation_sha256": {
     "scripts/gpu/check_server_ports.py": "e6073effa5c19b580f3cb0bcb31d0bc8c1e7091a069d1492842fb7d12d7324b0",
-    "scripts/gpu/wait_for_server.py": "588db4bda34f2d602b2b7832057684f84de91a5250aa9e7fe172a029896e01bb",
+    "scripts/gpu/wait_for_server.py": "fc63c4a7a342d2ca521d50f493832bc8216cdda348c30812cdf98553da68236e",
     "scripts/gpu/import_pilot_teacher.py": "b8d0b172dfd0f1bc467c2a3ca047d27e05344a3d113aa52bcc333d84c6269566",
     "scripts/gpu/run_pilot.sh": "4e4eff3f70455881eebb987d85823014c95f544da00ff9cb5061d0d2dc66eb4a"
   },

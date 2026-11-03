@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-03",
+  "timezone": "Asia/Seoul",
+  "full_local_suite": {
+    "tests": 249,
+    "seconds": 114.087,
+    "skip_events": 3,
+    "failures": 0,
+    "errors": 0
+  },
+  "final_transport_suite": {
+    "tests": 11,
+    "seconds": 7.314,
+    "failures": 0,
+    "errors": 0
+  },
+  "initial_sandbox_http_run": {
+    "tests": 10,
+    "seconds": 111.529,
+    "failure_events": 8,
+    "cause": "localhost requests timed out under sandbox networking; rerun with localhost access passed"
+  },
+  "real_parent_import": {
+    "teacher_records_identical": 138,
+    "parent_members_verified": 477,
+    "valid_references": 137,
+    "excluded": 1,
+    "routes": 10,
+    "categories": 14,
+    "no_model_calls": true,
+    "write_once_refusal_passed": true,
+    "local_only_line_ending_note": "CRLF materialized copies matched parent LF bytes after newline normalization; parent bytes imported unchanged"
+  },
+  "source_before_restart_request": "0b05519e4d36e5ee447636f062cad09ca8319d96",
+  "repository_check": {
+    "configurations_checked": 16,
+    "local_links_checked": 378,
+    "errors": [],
+    "external_urls_checked": false,
+    "git_diff_check_passed": true
+  },
+  "gpu_execution_this_continuation": false,
+  "scientific_validation": false,
+  "source_and_protocol_controls": "Unchanged from the approved parent except four bound operational helpers",
+  "final_test_inference_or_scoring": false
+}

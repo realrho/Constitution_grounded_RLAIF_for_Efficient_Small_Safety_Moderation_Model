@@ -9,8 +9,11 @@ port 8001; the model-list probe received HTML. Student inference and bank build
 were not run. [Verified evidence](results/public/rrd-v8-b-20261103/README.md)
 records 137/138 recovered-valid Teacher references and the preserved exclusion.
 The Pod is stopped, the 300GB volume retained. The
-[startup correction](results/public/rrd-v8-b-20261103/startup_correction.md) needs
-post-error authorization; do not execute these historical commands as an automatic retry.
+[startup correction](results/public/rrd-v8-b-20261103/startup_correction.md) was later
+authorized, implemented and locally checked. The same Pod's restart was rejected
+for host GPU capacity at 14:21:41 UTC; no model calls followed. See the
+[continuation report](results/public/rrd-v8-continuation-20261103/README.md).
+The new error ends this attempt; do not automatically retry or create a new Pod.
 Keep v7 BLOCKED and all earlier evidence unchanged.
 
 ## 0. Required checks
@@ -22,7 +25,8 @@ records without regeneration. The launcher now checks both ports before model
 loading; nginx or other existing services must not be changed. Readiness refuses
 HTML/malformed model lists without printing their contents.
 
-After checking the live host and remaining cumulative budget, use a **new** ID:
+After the capacity blocker is resolved and continuation is permitted, check the
+live host and remaining cumulative budget, then use a **new** ID:
 
 ```bash
 RUN_ID=rrd-pilot-20261103-v8-student-v1 STUDENT_PORT=18001 \
@@ -52,8 +56,12 @@ successful restart of the existing task Pod. This record does not authorize anot
 new Pod or 49,000-reference generation. The owner's subsequent request to complete
 all pre-generation preparation authorizes the previously quoted replacement
 configuration, recorded in the [2026-11-03 infrastructure addendum](drafts/rrd-candidate-v8/infrastructure_authorization_20261103.json).
+That earlier replacement allowance was used to create the current Pod. The latest
+continuation authorizes restarting **only `ytlutdksv8peuc`**, with no new Pod.
 The original cumulative $40 cap remains; earlier usage and retained storage are
-carried forward, not reset. Research settings and the G1 measured-bank review are unchanged.
+carried forward, not reset. The continuation records a conservative $21 carry-forward
+and $4.05/hour guard rate; refresh retained-storage cost before any later restart.
+Research settings and the G1 measured-bank review are unchanged.
 
 ## 1. Pod requirements
 

@@ -1,6 +1,8 @@
 # Proposed Student startup correction
 
-Status: **authorized on 2026-11-03; implemented and locally checked; GPU continuation pending**.
+Status: **authorized on 2026-11-03; implemented and locally checked; GPU continuation blocked by host capacity**.
+The same Pod's restart was rejected before execution; see the separate
+[continuation report](../rrd-v8-continuation-20261103/README.md). No new model calls occurred.
 The [continuation record](../../../drafts/rrd-candidate-v8/continuation_authorization_20261103.json)
 binds the parent archive and implementation. The failed B result is preserved.
 The [v8 execution conditions](../../../drafts/rrd-candidate-v8/review_packet.md) require

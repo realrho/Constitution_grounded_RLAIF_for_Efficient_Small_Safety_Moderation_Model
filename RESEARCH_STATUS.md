@@ -1,6 +1,6 @@
 # Research readiness
 
-**Verdict (2026-11-03): blocked at Student server startup; no complete G1 bank.**
+**Verdict (2026-11-03): continuation blocked by host GPU capacity; no complete G1 bank.**
 The approved v8 correction passed fresh A10 and B's full-pool gate from clean
 source `74e315b9308ade3ae7c3598a9930cc75ee2f2248`. [A](results/public/rrd-v8-a-20261103/README.md)
 exited 0. [B](results/public/rrd-v8-b-20261103/README.md) reached **14/14 categories
@@ -8,7 +8,13 @@ and 10/10 routes** but exited 1 before Student inference. Runpod nginx occupied
 port 8001, returned HTML to the model-list probe, and triggered an unhandled
 `JSONDecodeError`. No Student output, RRD weighting result or complete bank exists.
 
-## Verified in this preparation attempt
+The owner then approved the port/readiness correction and reuse of all 138 Teacher
+records. That correction is implemented and locally checked. Runpod rejected the
+same Pod's restart at 14:21:41 UTC because its host had no free GPU. Readback
+confirmed EXITED; no replacement, automatic retry or model call followed. See the
+[continuation report](results/public/rrd-v8-continuation-20261103/README.md).
+
+## Verified in the preserved A/B preparation attempt
 
 | Area | Actual evidence and limit |
 |---|---|
@@ -29,12 +35,20 @@ and a GPU-host setup suite do not establish pretrained-model backward/resume or
 scientific performance. The inherited validation labels are AI-assisted human
 annotation; structural validation is not an independent semantic audit.
 
+The subsequent local continuation checks passed 249 tests with three skip events;
+the final credential-safe exception-message change passed all 11 transport/import
+tests. The real parent import verified 477 members and all 138 Teacher records,
+reproducing 137 valid / 1 excluded and the 10-route/14-category gate without model
+calls. These checks do not establish live Student inference or RRD construction.
+
 ## Remaining work, in dependency order
 
-1. Review the [concrete port/readiness correction](results/public/rrd-v8-b-20261103/startup_correction.md).
-   It is proposed, not applied. The recorded stop-on-error rule requires explicit
-   authorization for a corrected continuation. Keep the failed run unchanged and
-   reuse its 138 Teacher records without resampling in any approved continuation.
+1. Resolve the same Pod's host-capacity failure before a permitted continuation.
+   The [port/readiness correction](results/public/rrd-v8-b-20261103/startup_correction.md)
+   is already authorized and locally checked; the new error ends this attempt.
+   No replacement Pod or automatic retry is authorized. Verify the live host,
+   ports and remaining cumulative $40 budget, then reuse the preserved 138 Teacher
+   records through the explicit import command in [RUNPOD_PILOT](RUNPOD_PILOT.md).
 2. Complete Student construction and `rrd-build`, preserving every filter,
    discrimination, coverage, numerical and negative-weight check. The unchanged
    weighting uses shrinkage 0.1, logged correlated-criterion removal, a final

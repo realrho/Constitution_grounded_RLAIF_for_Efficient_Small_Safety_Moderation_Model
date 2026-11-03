@@ -8,9 +8,12 @@ The Pod is stopped and the 300GB network volume retained. All 567 A/B archive
 members and actual request/prompt identities were verified locally.
 
 The [transport/readiness correction](../results/public/rrd-v8-b-20261103/startup_correction.md)
-is proposed, not applied. The stop-on-error rule remains. Any approved continuation
-must preserve the failed run and reuse its existing Teacher records, without
-resampling or changing policy, Teacher, query/gate or weighting settings.
+is now authorized, implemented and locally checked. Runpod rejected the same Pod's
+restart because its host had no free GPU. This continuation made no model calls;
+see the [current report](../results/public/rrd-v8-continuation-20261103/README.md).
+The stop-on-error rule remains. The explicit import preserves all 138 Teacher
+records, including the exclusion, without resampling or changing policy, Teacher,
+query/gate or weighting settings. No replacement Pod or automatic retry is allowed.
 
 **Not experiment-ready:** a real bank, its existing G1 measured-weight review,
 shared-validation reassessment, 32-reference learning/resume and destination-host
@@ -19,8 +22,10 @@ record explicitly supplies evidence**. A ZIP or passing CPU tests is not GPU evi
 
 ## 1. Finish bounded preparation on the connected host
 
-1. Apply only a separately authorized startup correction and verified continuation
-   from [the preserved B result](../results/public/rrd-v8-b-20261103/README.md).
+1. Resolve the same Pod's capacity failure and obtain permission to resume after
+   this new error. Use the implemented startup correction and explicit import
+   from [the preserved B result](../results/public/rrd-v8-b-20261103/README.md), as
+   documented in [RUNPOD_PILOT](../RUNPOD_PILOT.md#0-required-checks).
    Do not repeat A or resample the 138 Teacher records to obtain a different result.
    Keep historical locks unchanged; any transport migration needs explicit provenance.
 2. Complete Student preparation and `rrd-build`. The 14-category Teacher/gate

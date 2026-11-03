@@ -59,7 +59,9 @@ The ready probe reached an unrelated endpoint; this is not evidence of an invali
 Student checkpoint, OOM, or Student inference failure. The Student had no opportunity
 to finish startup. A free-port check and an explicit non-model-response diagnostic
 are missing from the launcher. [Proposed correction and continuation](startup_correction.md)
-are awaiting the required post-error authorization; no runtime fix is claimed here.
+were awaiting the required post-error authorization when B was reported. The later
+[authorized continuation](../rrd-v8-continuation-20261103/README.md) records the local
+fix and host-capacity failure separately; B's exit 1 remains unchanged.
 
 ## Preservation and limits
 

@@ -73,8 +73,9 @@ def main() -> int:
                 return 0
             print('server lists a different model; check the configured endpoint and process')
             return 1
-        except ValueError as error:
-            print(str(error))
+        except ValueError:
+            # HTTP header validation may include the bearer value in its exception.
+            print('wrong serving endpoint or invalid request: expected a JSON model list; check port ownership and credential formatting')
             return 1
         except HTTPError as error:
             if 300 <= error.code < 400:

@@ -8,7 +8,7 @@ Every command that needs a GPU, in execution order. Run from the repository root
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | recorded v8 exact-exception approval; original cumulative $40 cap | v8 A/gate passed; B Student startup failed; no bank |
+| RRD pilot (G1) | 3 | yes | recorded v8 and transport-continuation approval; original cumulative $40 cap | port fix locally checked; same Pod restart capacity-blocked; no bank |
 | SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
 | Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
@@ -19,9 +19,13 @@ Every command that needs a GPU, in execution order. Run from the repository root
 passed 10/10 routes; [v8 B](../results/public/rrd-v8-b-20261103/README.md) passed 14/14
 categories and 10/10 routes (137/138 recovered-valid), then failed at Student startup
 because nginx already used port 8001. No Student output or bank exists. The Pod is
-stopped. The [proposed startup correction](../results/public/rrd-v8-b-20261103/startup_correction.md)
-and a continuation preserving all Teacher records require the existing post-error
-authorization. Do not rerun A/B or silently change locked transport settings.
+stopped. The [startup correction](../results/public/rrd-v8-b-20261103/startup_correction.md)
+and explicit import of all 138 Teacher records were subsequently authorized,
+implemented and locally checked. Runpod rejected the same Pod's restart for host
+GPU capacity; no new model calls occurred. Follow the [continuation report](../results/public/rrd-v8-continuation-20261103/README.md)
+and [unexecuted continuation command](../RUNPOD_PILOT.md#0-required-checks) once
+resumption is permitted. Do not rerun A/B, automatically retry the new failure,
+or silently change locked transport settings.
 
 Historical progression follows; these earlier failures remain unchanged.
 

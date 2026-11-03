@@ -5,7 +5,7 @@ safety moderation beyond AI-SFT **under the same Teacher supervision, with every
 arm's training cost reported**. The normative **Constitution** is distinct from the
 Student's learned **RL policy**.
 
-**Current readiness (2026-11-03): blocked at Student startup, before a complete RRD bank.**
+**Current readiness (2026-11-03): continuation blocked by host GPU capacity; no complete RRD bank.**
 [V8 A](results/public/rrd-v8-a-20261103/README.md) passed all ten declared routes.
 [V8 B](results/public/rrd-v8-b-20261103/README.md) passed **14/14 categories and
 10/10 routes**, with 137/138 recovered-valid Teacher references (103/138 raw strict).
@@ -14,9 +14,12 @@ and exited 1. No Student responses or bank were produced; no retry followed.
 
 The executed source was `74e315b`; server setup passed **243 tests with no skips**.
 All **567 A/B archive members** and actual request/prompt hashes were verified locally.
-The Pod is **stopped**, its **300GB volume retained**. The
-[startup correction](results/public/rrd-v8-b-20261103/startup_correction.md) is proposed,
-not executed. Historical v7/v6 failures remain preserved; v8 changed the approved
+The Pod is **stopped**, its **300GB volume retained**. The owner-approved
+[startup correction](results/public/rrd-v8-b-20261103/startup_correction.md) is implemented
+and locally verified, including byte-identical reuse of all 138 Teacher records.
+Runpod rejected the same Pod's restart because its host has no free GPU; **no new
+model calls occurred**. See the [continuation report](results/public/rrd-v8-continuation-20261103/README.md).
+Historical v7/v6 failures remain preserved; v8 changed the approved
 exception predicate, not the Teacher or input bytes.
 
 Server connection alone is insufficient. Remaining work is Student/RRD completion,

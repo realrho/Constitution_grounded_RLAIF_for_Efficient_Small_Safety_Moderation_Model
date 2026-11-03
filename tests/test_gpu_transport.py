@@ -33,7 +33,7 @@ imports = load('import_pilot_teacher')
 class ServingTransportTest(unittest.TestCase):
     """A localhost HTTP fixture is sufficient to reproduce the nginx symptom."""
 
-    def probe(self, body, status=200, model='expected-model'):
+    def probe(self, body, status=200, model='expected-model', token='do-not-print-this-token'):
         """Serve one controlled response and return the readiness exit/output."""
         class Handler(BaseHTTPRequestHandler):
             """Return a synthetic response; suppress request/header logging."""
@@ -57,7 +57,7 @@ class ServingTransportTest(unittest.TestCase):
                   '--model',model,'--pid','123','--timeout','2']
             try:
                 with patch.object(sys,'argv',argv), patch.object(readiness.os,'kill'), \
-                     patch.dict(readiness.os.environ,{'MODEL_API_KEY':'do-not-print-this-token'}), \
+                     patch.dict(readiness.os.environ,{'MODEL_API_KEY':token}), \
                      contextlib.redirect_stdout(output):
                     result=readiness.main()
             finally:
@@ -122,6 +122,12 @@ class ServingTransportTest(unittest.TestCase):
              patch.object(readiness.os,'kill',side_effect=ProcessLookupError), \
              contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(readiness.main(),1)
+
+    def test_invalid_credential_header_is_not_printed(self):
+        """urllib can embed invalid header bytes in ValueError; never relay them."""
+        result,output=self.probe(b'{}',token='do-not-print-this-token\ninvalid')
+        self.assertEqual(result,1)
+        self.assertIn('credential formatting',output)
 
 
 class TeacherTransportImportTest(unittest.TestCase):

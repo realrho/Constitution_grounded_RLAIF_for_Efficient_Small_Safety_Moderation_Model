@@ -1,0 +1,23 @@
+{
+  "attempted_at_utc": "2026-11-03T14:21:41Z",
+  "timezone": "Asia/Seoul",
+  "pod_id": "ytlutdksv8peuc",
+  "action": "start",
+  "response_status": 400,
+  "response_detail": "There are not enough free GPUs on the host machine to start this pod.",
+  "status_after_readback": "EXITED",
+  "new_pods_created": 0,
+  "automatic_retries": 0,
+  "model_calls_this_continuation": 0,
+  "network_volume_id": "gupaz3e8lb",
+  "network_volume_gb": 300,
+  "budget_guard_status": "PAUSED",
+  "cumulative_cap_usd": 40,
+  "conservative_carry_forward_usd": 21,
+  "budget_reset": false,
+  "guard_rate_usd_per_hour_on_restart": 4.05,
+  "reported_prior_pod_billing_usd": 5.129135360009968,
+  "billing_scope": "This Pod's earlier 2026-11-03 allocation, not the whole task or network-volume bill",
+  "g1_status": "not_reached_host_capacity_blocked",
+  "complete_rrd_bank": false
+}
