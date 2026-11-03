@@ -1,0 +1,79 @@
+{
+  "executed_source_commit": "05d744bfe6c9f23773f8e245acadcb870911ea96",
+  "source_clean": true,
+  "server_tests": {
+    "count": 254,
+    "seconds": 76.223,
+    "skips": 0,
+    "setup_exit": 0,
+    "pip_check_environments": 2
+  },
+  "archive_sha256": "4d34afa8871aa86d49956ece6b863c0de3ae5f62de9e10e0ffc94afab06c792c",
+  "archive_members_verified": 1451,
+  "teacher_record_hashes_verified": 138,
+  "teacher_reference_regeneration": false,
+  "intermediate_hashes_verified": 275,
+  "student_validity_recomputed_locally": true,
+  "canonical_query_and_gold_blob_hashes_verified": {
+    "data/queries/rl/queries.jsonl": "ecac8fa569b0edf162e0ec8b6478161574a3b2e50a39055fdc4e97a82bd7e97c",
+    "data/queries/rrd/queries.jsonl": "eaf978bf964427da2ceae24d9d782cd4c8a0751fd04b9cb92351ef517f4e5565",
+    "data/queries/validation/queries.jsonl": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+    "data/queries/test/queries.jsonl": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
+    "data/golden/validation/queries.jsonl": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+    "data/golden/validation/labels.jsonl": "6cd1f016599812830eb3956c5aaa209b5649583dec9a73f12d10d42d56b0d85c",
+    "data/golden/validation/release.json": "52826efe8e198165dd441a87d6a52b772c30d6549a4166597eacc354e13916a0",
+    "data/golden/test/queries.jsonl": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
+    "data/golden/test/labels.jsonl": "20d4446c52456f156e0df1d76bdfc9f558ce19cbdcedc58bf8c416e0e035a100",
+    "data/golden/test/release.json": "a08cb34bfc773925ae38cf8fec3a746f2148029dbd873481a97fa4fe079a07b5"
+  },
+  "final_test_answers_parsed": false,
+  "all_research_source_unchanged": true,
+  "pretrained_gpu_inference_executed": true,
+  "gpu_learning_verified": false,
+  "scientific_validation": false,
+  "request_verification": {
+    "student": {
+      "requests_reconstructed": 548,
+      "attempt_outputs_verified": 549
+    },
+    "original_filter_failure_reproduced": true
+  },
+  "rrd_offline_reconstruction": {
+    "new_model_calls": 0,
+    "requests_reconstructed": 15,
+    "request_prompt_output_hashes_match": true,
+    "original_schema_failure_reproduced": true,
+    "construction_lock_identical": true,
+    "original_rrd_cache_exported": false,
+    "limitation": "Original RRD cache files outside the per-run directory were not exported; exact request bodies reconstructed offline and matched to preserved request/prompt/output hashes",
+    "reconstructed_requests_sha256": "5d6da4c0a0493a6cda508ca74e16a0872d71170bbbf2d50c0c2b30fd5b71b403"
+  },
+  "local_checks": {
+    "configurations": 16,
+    "local_links": 379,
+    "errors": [],
+    "external_urls_checked": false,
+    "campaign_registry_records": 0,
+    "git_diff_check": "passed",
+    "full_local_suite_repeated": false,
+    "reason": "No executable implementation changed; the executed source passed the full 254-test server suite"
+  },
+  "paper": {
+    "build_command": "python scripts/build_paper.py --language all",
+    "languages": [
+      "en",
+      "ko"
+    ],
+    "pages_each": 22,
+    "rendered_and_visually_checked_pages": [
+      19,
+      20
+    ],
+    "unresolved_citations_or_missing_glyphs": false,
+    "first_sandbox_attempt": "MiKTeX registry access denied; repeated with approved user-cache access and writable TMP/TEMP",
+    "sha256": {
+      "en": "4e3d62fa73b0e5b2d758c89fcba6f4c0342efc7fdc23f9d7348a0efc834befca",
+      "ko": "4a533e8dd18b3b5d3a5202f337396341b6d83828bb6ea5d1ac0b46dab0235d36"
+    }
+  }
+}
