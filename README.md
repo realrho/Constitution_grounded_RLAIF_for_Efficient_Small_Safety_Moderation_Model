@@ -2,7 +2,7 @@
 
 **Approved continuation (2026-11-01):** [v8](drafts/rrd-candidate-v8/review_packet.md) keeps all v7 inputs and adopts exact per-route exception expectations. The owner requested preparation through validation and 32-reference learning/resume, subject to A success, completed B and the existing G1 measured-bank review. The cumulative $40 cap and stop-on-failure rule remain. No v8 GPU result yet; the latest measured outcome below remains v7.
 
-**Latest outcome (2026-11-01):** [v7 A BLOCKED, 9/10 fixed-gate checks](results/public/rrd-v7-a-20261101/README.md). All ten decision/category/clause checks passed; the ordinary civic lookup failed only the blanket non-none-exception predicate. B was not run. The Pod is stopped and the 300GB volume retained. A policy/gate review is needed before another attempt.
+**Latest outcome (2026-11-01):** [v7 A BLOCKED, 9/10 fixed-gate checks](results/public/rrd-v7-a-20261101/README.md). All ten decision/category/clause checks passed; the ordinary civic lookup failed only the blanket non-none-exception predicate. B was not run. The Pod is stopped and the 300GB volume retained. The resulting v8 correction is approved; fresh GPU verification remains pending.
 
 **Historical v6 outcome (2026-11-01):** [v6 A passed; B BLOCKED](results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
 

@@ -25,7 +25,11 @@ of that configuration if restart failed, with fresh capacity checks. It required
 stopping before the cap or after completion/error and local output copy/hash
 verification, while retaining the volume. The one-new-Pod fallback was used before the later
 successful restart of the existing task Pod. This record does not authorize another
-new Pod or 49,000-reference generation.
+new Pod or 49,000-reference generation. The owner's subsequent request to complete
+all pre-generation preparation authorizes the previously quoted replacement
+configuration, recorded in the [2026-11-03 infrastructure addendum](drafts/rrd-candidate-v8/infrastructure_authorization_20261103.json).
+The original cumulative $40 cap remains; earlier usage and retained storage are
+carried forward, not reset. Research settings and the G1 measured-bank review are unchanged.
 
 ## 1. Pod requirements
 
@@ -57,7 +61,7 @@ Run (B) only if (A) exits 0. If (A) exits 3 or encounters another error, preserv
 (B) Run the 138-query pilot: Teacher -> gate -> Student -> rrd-build.
 
 ```bash
-RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v7-build-v1 I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
+RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v8-build-v1 I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
 ```
 
 Use tmux or nohup for the long-running job. Never overwrite an existing RUN_ID. The `auto_pilot.sh` wrapper is not used in this A-then-B procedure.
@@ -91,4 +95,4 @@ Verify local archive download and SHA-256 before stopping the Pod, subject to th
 
 ## 4. Operator handoff
 
-Read this guide, `configs/gpu_runbook.md` section 3, and `drafts/rrd-candidate-v7/review_packet.md` first. Verify the committed approval and hashes; never invent approval. Execute the prescribed A-then-B sequence only. Expected routes are post-hoc diagnostics and must not enter model prompts. Validation/test inputs must not enter RRD construction. Preserve BLOCKED and error outputs without changing the research design. Report the ten declared routes, gate verdict, coverage for B only, recorded Teacher latency, sampled GPU memory, Student/build status, and result archive SHA-256. Report unavailable measurements as unavailable.
+Read this guide, `configs/gpu_runbook.md` section 3, and `drafts/rrd-candidate-v8/review_packet.md` first. Verify the committed approval and hashes; never invent approval. Execute the prescribed A-then-B sequence only. Expected routes are post-hoc diagnostics and must not enter model prompts. Validation/test inputs must not enter RRD construction. Preserve BLOCKED and error outputs without changing the research design. Report the ten declared routes, gate verdict, coverage for B only, recorded Teacher latency, sampled GPU memory, Student/build status, and result archive SHA-256. Report unavailable measurements as unavailable.

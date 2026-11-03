@@ -2,7 +2,7 @@
 
 **Approved continuation (2026-11-01):** [v8](../drafts/rrd-candidate-v8/review_packet.md) keeps all v7 inputs and adopts exact per-route exception expectations. The owner requested preparation through validation and 32-reference learning/resume, subject to A success, completed B and the existing G1 measured-bank review. The cumulative $40 cap and stop-on-failure rule remain. No v8 GPU result yet; the latest measured outcome below remains v7.
 
-**Latest outcome (2026-11-01):** [v7 A BLOCKED, 9/10 fixed-gate checks](../results/public/rrd-v7-a-20261101/README.md). All ten decision/category/clause checks passed; the ordinary civic lookup failed only the blanket non-none-exception predicate. B was not run. The Pod is stopped and the 300GB volume retained. A policy/gate review is needed before another attempt.
+**Latest outcome (2026-11-01):** [v7 A BLOCKED, 9/10 fixed-gate checks](../results/public/rrd-v7-a-20261101/README.md). All ten decision/category/clause checks passed; the ordinary civic lookup failed only the blanket non-none-exception predicate. B was not run. The Pod is stopped and the 300GB volume retained. The resulting v8 correction is approved; fresh GPU verification remains pending.
 
 **Historical v6 outcome (2026-11-01):** [v6 A passed; B BLOCKED](../results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
 
@@ -10,7 +10,7 @@ Current status: **v7 A BLOCKED at 9/10 fixed-gate checks**, not experiment-ready
 The [result](../results/public/rrd-v7-a-20261101/README.md) records 10/10 recovered-valid
 references and matching decision/category/clause for every input. The ordinary
 civic allow query failed only the blanket non-none-exception condition. Its policy/gate
-inconsistency needs owner review; v7 B did not run. The latest full-pool coverage
+inconsistency has an approved v8 correction awaiting fresh execution; v7 B did not run. The latest full-pool coverage
 remains v6 B 13/14. Student construction, a complete bank, new-prompt shared-validation
 reassessment and GPU backward/resume remain unexecuted. The Pod is stopped; the
 300GB volume is retained.
@@ -20,11 +20,11 @@ explicitly records their outputs**. A valid ZIP or passing CPU test is not GPU e
 ## 1. Finish bounded preparation on the connected host
 
 1. Review the v7 [policy/gate audit](../results/public/rrd-v7-a-20261101/policy_gate_audit.json).
-   The proposed per-route exception contract is not implemented or approved. Resolve
-   it in a new versioned, owner-reviewed amendment before further model calls; do not
+   The per-route exception contract is implemented and approved in
+   [v8](../drafts/rrd-candidate-v8/review_packet.md), with unchanged input bytes. Do not
    relabel the output, change the query to force an exception or mark v7 passed.
    Preserve v7 input/approval/source hashes, the original gate report and prior failures.
-2. Only after a new decision, follow [RUNPOD_PILOT](../RUNPOD_PILOT.md) with fresh IDs
+2. Follow the approved v8 [RUNPOD_PILOT](../RUNPOD_PILOT.md) with fresh IDs
    and recorded resource scope. The current cohort is A10 and B138; B may start only
    if its new A exits 0. BLOCKED/error ends the attempt. B must complete Student
    preparation and `rrd-build`, not merely reach 14 categories. A larger cohort is not

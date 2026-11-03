@@ -167,7 +167,7 @@ Weights are FP8, KV is bf16 (`kv-cache-dtype auto`), never FP8 KV. Record a new 
 After the existing G1 decision permits downstream preparation, reassess the approved
 shared prompt on all 1,000 validation inputs using the frozen bank intended for
 training-reference generation. These commands are **handoff instructions, not an
-executed v6 validation result**. They introduce no pass threshold or Teacher
+executed current-prompt validation result**. They introduce no pass threshold or Teacher
 qualification approval. Keep final test sealed and do not feed validation outputs
 into RRD construction, training references or gradient updates.
 
@@ -180,7 +180,7 @@ only unlabeled queries; the separate scoring command reads validation Gold.
 : "${bank:?Set bank to the complete frozen rubric_bank.json}"
 policy=constitution/community_guidelines/policy.json
 taxonomy=constitution/community_guidelines/taxonomy.json
-validation_run=outputs/teacher-validation-v6-v1
+validation_run=outputs/teacher-validation-v8-v1
 test ! -e "$validation_run" || exit 2
 mkdir -p "$validation_run"
 python scripts/validate_gold.py --split validation --require-complete
