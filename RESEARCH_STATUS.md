@@ -46,6 +46,17 @@ Both new Pods and temporary disks were deleted after local archive/hash verifica
 original resources remain. Conservative cumulative usage at cleanup is **$26.11
 of $40**, plus subsequent retained storage; this is not settled billing.
 
+**Latest host check and cleanup:** the owner then authorized deleting unnecessary
+old project Pods and deploying another H100. Four obsolete Japanese project Pods
+were deleted; their results and 300GB network volume remain. The
+[new India host](results/public/rrd-v8-host-cleanup-20261104/README.md) passed hardware
+checks but stopped at credential syntax (exit 2): `HF_TOKEN` passes, while
+`MODEL_API_KEY` contains outer whitespace only. HF authentication was not attempted.
+A wrapper-only trim proposal is prepared, not applied, pending explicit approval
+under the stop-on-error rule. After all 11 evidence members were verified, the new
+Pod/disk were deleted and the guard paused. Conservative cumulative usage at this
+cleanup is **$26.51 of $40**, plus subsequent retained network storage.
+
 ## Authorized response-contract correction
 
 The owner approved [RRD continuation](drafts/rrd-candidate-v8/structured_continuation_authorization_20261104.json)
@@ -66,11 +77,11 @@ execution or new G1 result. The prior full local suite passed 255 tests with 3 s
 
 ## Remaining work, in dependency order
 
-1. On an explicitly resumed attempt, recheck live capacity for the approved
-   AP-IN-1 H100 configuration and carry forward cumulative usage. The user has
-   reported correcting the values; verify an issued Hugging Face token and a
-   distinct random model API key of at least 32 characters without whitespace.
-   Verify injection and HF authentication before large transfers or installation, then fixed model
+1. Obtain approval for the prepared wrapper-only removal of outer whitespace
+   from `MODEL_API_KEY`, or have the user correct its console Value. No correction
+   has been applied. On an explicitly resumed attempt, recheck AP-IN-1 capacity
+   and carry forward cumulative usage. Verify syntax and HF authentication before
+   large transfers or installation, then fixed model
    identities, ports and disk headroom before model work.
 2. Execute the authorized fresh RRD continuation using **both** the 138 Teacher
    records and 548 Student responses. Do not fill missing fields, flip `keep`,

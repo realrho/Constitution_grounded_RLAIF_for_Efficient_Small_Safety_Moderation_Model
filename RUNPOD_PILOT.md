@@ -33,6 +33,14 @@ unexecuted; carry forward at least $26.11 at cleanup plus retained storage again
 After another user-reported Secret correction, the next allocation was refused for
 capacity without creating a Pod. The corrected values remain unverified; no retry followed.
 
+The subsequent [cleanup and new host check](results/public/rrd-v8-host-cleanup-20261104/README.md)
+deleted four obsolete project Pods under the new owner instruction, retaining
+the Japanese volume. A fresh India H100 passed host checks but failed credential
+syntax: HF token syntax passes; the model key has outer whitespace only.
+The proposed wrapper-only correction is not applied and awaits explicit approval.
+The new Pod was deleted after local evidence verification. The latest cumulative
+estimate is $26.51 at cleanup plus retained storage; no model call followed.
+
 ## 0. Required checks
 
 The owner first authorized a transport-only continuation of the failed v8 B
@@ -51,7 +59,7 @@ After local result export and hash/source verification, terminate **only the new
 Pod and its temporary volume disk**, as explicitly approved. A budget-triggered
 stop must retain that disk until preservation is verified.
 
-On the next explicitly resumed allocation, verify the reported Secret correction
+After the pending wrapper correction or a console correction is authorized, verify it
 through the approved environment wrapper before setup or downloads. Upload only
 the hash-verified credential checker first. Do not trim values or replace failed
 authentication with public access. The latest live syntax checks failed before

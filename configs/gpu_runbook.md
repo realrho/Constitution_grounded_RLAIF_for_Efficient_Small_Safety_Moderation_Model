@@ -25,13 +25,13 @@ with original Japanese resources retained.
 
 The owner has now approved the versioned JSON Schema response contract and
 continuation preserving both Teacher and Student artifacts. The implementation
-is locally checked; new model execution remains pending. Two subsequent
-[H100 deployments](../results/public/rrd-v8-secret-precheck-20261104/README.md)
-stopped at the credential precheck before installation or model calls. The latest
-live values contained internal whitespace. The user reported another correction,
-but the next allocation was refused for capacity; verify new-boot injection and
-authentication when explicitly resumed. Both Pods were deleted after evidence verification;
-carry forward $26.11 at cleanup plus retained storage against the $40 cap.
+is locally checked; new model execution remains pending. The latest
+[H100 check and cleanup](../results/public/rrd-v8-host-cleanup-20261104/README.md)
+removed four obsolete project Pods and preserved the network volume. The new
+host stopped before installation/model calls: HF token syntax passes, but the
+model key has outer whitespace. A wrapper-only correction awaits explicit approval.
+The new Pod was deleted after evidence verification; carry forward $26.51 at
+cleanup plus retained storage against the $40 cap. Authentication remains unverified.
 See the exact fresh-run
 command and credential precheck in [RUNPOD_PILOT](../RUNPOD_PILOT.md#0-required-checks).
 Keep the cumulative $40 cap and all coverage, discrimination and weighting checks.

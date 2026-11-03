@@ -10,11 +10,13 @@ new India Pod/disk. Original Japanese resources remain preserved.
 
 **Not experiment-ready:** the owner-approved RRD output-contract correction and
 preparation reuse are implemented locally. The latest
-[host prechecks](../results/public/rrd-v8-secret-precheck-20261104/README.md)
-stopped before model work because injected Secret values contain internal whitespace.
-Both new Pods were deleted after export verification. The user reported another
-correction, but the next allocation was refused for capacity. Verify the corrected
-values and authentication on a new GPU host, complete the bank and its G1 measured-weight review,
+[host precheck](../results/public/rrd-v8-host-cleanup-20261104/README.md)
+stopped before model work because `MODEL_API_KEY` has outer whitespace. HF token
+syntax now passes; authentication remains unverified. The wrapper-only correction
+is proposed, not applied. Four obsolete project Pods and the new failed-precheck
+Pod were deleted under the owner's instructions; the Japanese network volume
+remains. After correction approval, verify authentication on a new GPU host,
+complete the bank and its G1 measured-weight review,
 then verify shared validation, learning/resume and the destination H100.
 Commands below are **unexecuted unless a run record supplies evidence**. A source
 and evidence ZIP is not a portable model/dependency installation or GPU acceptance.
