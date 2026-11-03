@@ -63,5 +63,5 @@ Canonical splits/Gold, policy, fixed Teacher, Student sampling, prompt, gate,
 coverage and `max_weight=null` remain unchanged. Historical [A](../rrd-v8-a-20261103/README.md)
 and [B](../rrd-v8-b-20261103/README.md) retain their original outcomes.
 
-[Operations](operations.json) 쨌 [Local verification](verification.json) 쨌
-[Readiness](../../../RESEARCH_STATUS.md) 쨌 [Runbook](../../../configs/gpu_runbook.md)
+[Operations](operations.json) | [Local verification](verification.json) |
+[Readiness](../../../RESEARCH_STATUS.md) | [Runbook](../../../configs/gpu_runbook.md)
