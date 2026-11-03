@@ -12,6 +12,14 @@ no automatic retry followed, and no model was called in this continuation.
 The retained network volume remains 300GB; the budget guard remains paused.
 This is a host-capacity blocker, separate from the previous port-conflict failure.
 
+**Later infrastructure decision:** the owner approved one AP-IN-1 H100 with a
+300GB temporary volume disk, preserving the original Japanese resources and
+deleting only the new resources after local result/hash verification. See the
+[India approval](../../../drafts/rrd-candidate-v8/india_continuation_authorization_20261103.json).
+Before creation, India stock changed from LOW to NONE; a global H100 probe also
+returned Out. Approval remains recorded, but no new Pod or model execution exists.
+The [capacity observations](india_capacity.json) record this separate follow-up.
+
 ## Implemented and checked locally
 
 - `run_pilot.sh` defaults the Student port to **18001**, checks distinct available
@@ -46,10 +54,10 @@ that the owner separately reviewed each hash or approved unseen G1 weights.
 
 ## Remaining execution
 
-1. The same Pod needs a free GPU on its assigned host before a permitted restart
-   can succeed. This authorization does not permit a replacement Pod or automatic
-   retry after the capacity error.
-2. Verify the restarted GPU, environment, free ports and remaining cumulative budget.
+1. Obtain live stock for the approved India H100 configuration. The earlier
+   same-Pod restriction is superseded only by the recorded infrastructure addendum;
+   scientific controls and stop-on-error behavior remain unchanged.
+2. Verify the new GPU, environment, free ports and remaining cumulative budget.
    Use the source bundle and new continuation command in [RUNPOD_PILOT](../../../RUNPOD_PILOT.md).
 3. Reuse all 138 Teacher records; generate four Student responses for each of the
    137 accepted references (**548 responses if completed**). Preserve all failures.

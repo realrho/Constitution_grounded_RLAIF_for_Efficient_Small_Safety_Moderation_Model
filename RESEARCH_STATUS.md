@@ -14,6 +14,12 @@ same Pod's restart at 14:21:41 UTC because its host had no free GPU. Readback
 confirmed EXITED; no replacement, automatic retry or model call followed. See the
 [continuation report](results/public/rrd-v8-continuation-20261103/README.md).
 
+The subsequent [India infrastructure approval](drafts/rrd-candidate-v8/india_continuation_authorization_20261103.json)
+permits one AP-IN-1 H100, a 300GB temporary volume disk, and deletion of only those
+new resources after local result/hash verification. The original Japanese Pod and
+300GB network volume remain preserved. Live India and global H100 stock then
+changed to NONE/Out before creation; no new resource or model call occurred.
+
 ## Verified in the preserved A/B preparation attempt
 
 | Area | Actual evidence and limit |
@@ -43,10 +49,11 @@ calls. These checks do not establish live Student inference or RRD construction.
 
 ## Remaining work, in dependency order
 
-1. Resolve the same Pod's host-capacity failure before a permitted continuation.
+1. Obtain live AP-IN-1 H100 stock within the recorded India approval and price cap.
    The [port/readiness correction](results/public/rrd-v8-b-20261103/startup_correction.md)
-   is already authorized and locally checked; the new error ends this attempt.
-   No replacement Pod or automatic retry is authorized. Verify the live host,
+   is already authorized and locally checked. The India replacement and continuation
+   are now approved; no repeat approval is needed for that unchanged scope. Stop
+   on a new execution error or BLOCKED result. Verify the live host,
    ports and remaining cumulative $40 budget, then reuse the preserved 138 Teacher
    records through the explicit import command in [RUNPOD_PILOT](RUNPOD_PILOT.md).
 2. Complete Student construction and `rrd-build`, preserving every filter,

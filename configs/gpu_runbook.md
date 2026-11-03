@@ -23,8 +23,10 @@ stopped. The [startup correction](../results/public/rrd-v8-b-20261103/startup_co
 and explicit import of all 138 Teacher records were subsequently authorized,
 implemented and locally checked. Runpod rejected the same Pod's restart for host
 GPU capacity; no new model calls occurred. Follow the [continuation report](../results/public/rrd-v8-continuation-20261103/README.md)
-and [unexecuted continuation command](../RUNPOD_PILOT.md#0-required-checks) once
-resumption is permitted. Do not rerun A/B, automatically retry the new failure,
+and [unexecuted continuation command](../RUNPOD_PILOT.md#0-required-checks). The later
+[India approval](../drafts/rrd-candidate-v8/india_continuation_authorization_20261103.json)
+permits one replacement and continuation when live stock is available. Do not
+rerun A/B, automatically retry a new execution failure,
 or silently change locked transport settings.
 
 Historical progression follows; these earlier failures remain unchanged.

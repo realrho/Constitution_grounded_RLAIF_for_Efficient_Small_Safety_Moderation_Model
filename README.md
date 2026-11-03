@@ -19,6 +19,8 @@ The Pod is **stopped**, its **300GB volume retained**. The owner-approved
 and locally verified, including byte-identical reuse of all 138 Teacher records.
 Runpod rejected the same Pod's restart because its host has no free GPU; **no new
 model calls occurred**. See the [continuation report](results/public/rrd-v8-continuation-20261103/README.md).
+The owner subsequently approved one AP-IN-1 replacement and verified-result cleanup;
+its creation also awaits H100 stock. The approval does not establish execution.
 Historical v7/v6 failures remain preserved; v8 changed the approved
 exception predicate, not the Teacher or input bytes.
 

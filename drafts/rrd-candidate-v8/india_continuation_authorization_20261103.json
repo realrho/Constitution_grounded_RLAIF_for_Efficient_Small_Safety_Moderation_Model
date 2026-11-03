@@ -1,0 +1,56 @@
+{
+  "schema_version": "rrd-infrastructure-continuation-approval-v1",
+  "status": "approved",
+  "decision_date": "2026-11-03",
+  "timezone": "Asia/Seoul",
+  "approver": "research_owner",
+  "identity_basis": "Existing self-identification in this conversation; no personal name inferred",
+  "authorization_evidence": {
+    "source": "Explicit user reply to the proposed India configuration and post-verification cleanup",
+    "answer_translation": "Approve the India configuration and deletion of the new resources after verification.",
+    "recorded_by": "Codex recording the user decision; no unseen result or weight approval inferred"
+  },
+  "supersedes": {
+    "record": "drafts/rrd-candidate-v8/continuation_authorization_20261103.json",
+    "fields": "Infrastructure-only restriction to restarting the original Pod and retaining the continuation's new resources",
+    "preserved": "Parent archive identity, all 138 Teacher records, implementation hashes, scientific controls, stop-on-error rule and G1 boundary"
+  },
+  "resource_scope": {
+    "new_pods_allowed": 1,
+    "data_center": "AP-IN-1",
+    "cloud": "SECURE",
+    "gpu_type": "NVIDIA H100 80GB HBM3",
+    "gpu_count": 1,
+    "max_gpu_hourly_price_usd": 3.99,
+    "image": "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404",
+    "minimum_host_cuda": "12.8",
+    "container_disk_gb": 30,
+    "persistent_volume_disk_gb": 300,
+    "persistent_volume_mount": "/workspace",
+    "persistent_disk_running_usd_per_month": 30,
+    "persistent_disk_stopped_usd_per_month": 60,
+    "storage_pricing_source": "https://docs.runpod.io/pods/pricing",
+    "cumulative_cap_usd": 40,
+    "conservative_carry_forward_usd_at_approval": 21,
+    "guard_rate_usd_per_allocated_hour": 4.10,
+    "budget_reset": false,
+    "refresh_before_creation": "Recheck live stock and price; add any later retained-storage cost to the carry-forward. The guard must be retargeted to the new Pod before workload execution."
+  },
+  "preserve_unchanged": {
+    "original_pod": "ytlutdksv8peuc",
+    "network_volume_id": "gupaz3e8lb",
+    "network_volume_data_center": "AP-JP-1",
+    "network_volume_gb": 300
+  },
+  "cleanup": {
+    "normal_completion_or_error": "Archive results locally, verify all member hashes and source identity, then terminate only the new Pod and its temporary volume disk. Never delete the original Pod or network volume.",
+    "budget_stop": "Stop before the cumulative cap and preserve the new volume disk. Do not terminate until local preservation and verification are complete; account for stopped storage while arranging preservation."
+  },
+  "execution_scope": [
+    "Reuse the exact approved parent archive and all 138 Teacher records, including the excluded record; no regeneration, resampling, truncation or relabeling.",
+    "Download the exact pinned model snapshots and recreate the prescribed environments on the new host; never substitute a model or serving version.",
+    "Generate Student responses only for the 137 accepted references, then run the unchanged RRD construction pipeline.",
+    "Stop on a new error or BLOCKED result. Preserve evidence and report the first complete bank at G1 without approving unseen weights.",
+    "No validation reassessment, learning/resume, 49000-reference generation, campaign or final-test evaluation."
+  ]
+}

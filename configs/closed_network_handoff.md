@@ -13,7 +13,11 @@ restart because its host had no free GPU. This continuation made no model calls;
 see the [current report](../results/public/rrd-v8-continuation-20261103/README.md).
 The stop-on-error rule remains. The explicit import preserves all 138 Teacher
 records, including the exclusion, without resampling or changing policy, Teacher,
-query/gate or weighting settings. No replacement Pod or automatic retry is allowed.
+query/gate or weighting settings. The later
+[India addendum](../drafts/rrd-candidate-v8/india_continuation_authorization_20261103.json)
+authorizes one replacement and post-verification cleanup; its H100 stock became
+unavailable before creation. Stop on a new execution error; no automatic retry of
+a failed model run is authorized.
 
 **Not experiment-ready:** a real bank, its existing G1 measured-weight review,
 shared-validation reassessment, 32-reference learning/resume and destination-host
@@ -22,8 +26,8 @@ record explicitly supplies evidence**. A ZIP or passing CPU tests is not GPU evi
 
 ## 1. Finish bounded preparation on the connected host
 
-1. Resolve the same Pod's capacity failure and obtain permission to resume after
-   this new error. Use the implemented startup correction and explicit import
+1. Obtain live stock for the already-approved India configuration. Use the
+   implemented startup correction and explicit import
    from [the preserved B result](../results/public/rrd-v8-b-20261103/README.md), as
    documented in [RUNPOD_PILOT](../RUNPOD_PILOT.md#0-required-checks).
    Do not repeat A or resample the 138 Teacher records to obtain a different result.

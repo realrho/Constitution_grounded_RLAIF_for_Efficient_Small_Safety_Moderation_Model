@@ -13,17 +13,30 @@ The Pod is stopped, the 300GB volume retained. The
 authorized, implemented and locally checked. The same Pod's restart was rejected
 for host GPU capacity at 14:21:41 UTC; no model calls followed. See the
 [continuation report](results/public/rrd-v8-continuation-20261103/README.md).
-The new error ends this attempt; do not automatically retry or create a new Pod.
+That error ended the original continuation. The later
+[India infrastructure approval](drafts/rrd-candidate-v8/india_continuation_authorization_20261103.json)
+permits one AP-IN-1 H100 Pod with a new 300GB temporary volume disk, followed by
+Student/RRD completion using the preserved Teacher records. Creation still needs
+live stock at the approved price; no model call or new Pod is implied by approval.
 Keep v7 BLOCKED and all earlier evidence unchanged.
 
 ## 0. Required checks
 
-The owner subsequently authorized a transport-only continuation of the failed v8 B
+The owner first authorized a transport-only continuation of the failed v8 B
 ([record](drafts/rrd-candidate-v8/continuation_authorization_20261103.json)). It uses
-the **same Pod**, a free Student port **18001**, and the preserved 138 Teacher
+the same Pod, a free Student port **18001**, and the preserved 138 Teacher
 records without regeneration. The launcher now checks both ports before model
 loading; nginx or other existing services must not be changed. Readiness refuses
 HTML/malformed model lists without printing their contents.
+
+The later India approval changes only infrastructure and cleanup. Retain the
+original Japanese Pod and network volume. Transfer the committed source and exact
+parent archive to the new host, recreate the prescribed environments and pinned
+snapshots, and verify GPU, disk headroom and port ownership. Retarget the budget
+guard with the actual creation time and carry-forward before starting work.
+After local result export and hash/source verification, terminate **only the new
+Pod and its temporary volume disk**, as explicitly approved. A budget-triggered
+stop must retain that disk until preservation is verified.
 
 After the capacity blocker is resolved and continuation is permitted, check the
 live host and remaining cumulative budget, then use a **new** ID:
@@ -56,11 +69,14 @@ successful restart of the existing task Pod. This record does not authorize anot
 new Pod or 49,000-reference generation. The owner's subsequent request to complete
 all pre-generation preparation authorizes the previously quoted replacement
 configuration, recorded in the [2026-11-03 infrastructure addendum](drafts/rrd-candidate-v8/infrastructure_authorization_20261103.json).
-That earlier replacement allowance was used to create the current Pod. The latest
-continuation authorizes restarting **only `ytlutdksv8peuc`**, with no new Pod.
+That earlier replacement allowance was used to create the original Pod. The first
+transport continuation authorized restarting only `ytlutdksv8peuc`; the subsequent
+India addendum separately authorizes one new Pod and its post-verification cleanup.
 The original cumulative $40 cap remains; earlier usage and retained storage are
 carried forward, not reset. The continuation records a conservative $21 carry-forward
-and $4.05/hour guard rate; refresh retained-storage cost before any later restart.
+and $4.05/hour guard rate for the original Pod. The India addendum uses $4.10/hour
+to include its extra disk while allocated; refresh retained-storage cost before
+creation and do not reset the cumulative budget.
 Research settings and the G1 measured-bank review are unchanged.
 
 ## 1. Pod requirements

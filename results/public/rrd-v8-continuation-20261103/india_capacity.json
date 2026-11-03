@@ -1,0 +1,30 @@
+{
+  "status": "authorized_waiting_for_capacity",
+  "authorization": "drafts/rrd-candidate-v8/india_continuation_authorization_20261103.json",
+  "approval_date": "2026-11-03",
+  "timezone": "Asia/Seoul",
+  "stock_observations": [
+    {"observed_by_utc": "2026-11-03T14:46:57Z", "country": "IN", "availability": "NONE"},
+    {"observed_by_utc": "2026-11-03T14:48:40Z", "country": "IN", "availability": "NONE"},
+    {"observed_by_utc": "2026-11-03T14:50:42Z", "country": "IN", "availability": "NONE"}
+  ],
+  "global_probe": {"gpu": "NVIDIA H100 80GB HBM3", "cuda": "13.2", "secure_cloud": true, "stock": "Out"},
+  "catalog_secure_gpu_price_usd_per_hour": 3.99,
+  "new_pods_created": 0,
+  "new_storage_created": 0,
+  "model_calls": 0,
+  "teacher_references_regenerated": 0,
+  "g1_status": "not_reached",
+  "cumulative_cap_usd": 40,
+  "budget_guard_status": "PAUSED_no_new_pod",
+  "original_pod": {"id": "ytlutdksv8peuc", "status": "EXITED"},
+  "original_network_volume": {"id": "gupaz3e8lb", "size_gb": 300, "action": "retained"},
+  "checks_this_followup": {
+    "bound_operational_implementation_hashes": 4,
+    "configurations": 16,
+    "local_links": 384,
+    "documentation_regression_tests": 1,
+    "full_suite_rerun": false,
+    "gpu_execution": false
+  }
+}
