@@ -15,8 +15,9 @@ The stop-on-error rule remains. The explicit import preserves all 138 Teacher
 records, including the exclusion, without resampling or changing policy, Teacher,
 query/gate or weighting settings. The later
 [India addendum](../drafts/rrd-candidate-v8/india_continuation_authorization_20261103.json)
-authorizes one replacement and post-verification cleanup; its H100 stock became
-unavailable before creation. Stop on a new execution error; no automatic retry of
+authorizes one replacement and post-verification cleanup. When LOW stock reappeared,
+one creation request still failed for depleted capacity; no new Pod was allocated.
+Stop on a new error; no automatic retry of
 a failed model run is authorized.
 
 **Not experiment-ready:** a real bank, its existing G1 measured-weight review,

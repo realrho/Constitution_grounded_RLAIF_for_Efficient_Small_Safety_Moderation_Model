@@ -16,8 +16,12 @@ This is a host-capacity blocker, separate from the previous port-conflict failur
 300GB temporary volume disk, preserving the original Japanese resources and
 deleting only the new resources after local result/hash verification. See the
 [India approval](../../../drafts/rrd-candidate-v8/india_continuation_authorization_20261103.json).
-Before creation, India stock changed from LOW to NONE; a global H100 probe also
-returned Out. Approval remains recorded, but no new Pod or model execution exists.
+India stock changed from LOW to NONE; a global H100 probe also returned Out.
+At 14:52:21 UTC, AP-IN-1 returned LOW again at $3.99/hour. One creation request
+for the exact approved configuration then returned HTTP 400: "There are no longer
+any instances available with the requested specifications." Complete Pod-list
+readback found no new Pod and only the five existing stopped Pods. No automatic
+retry followed. Approval remains recorded, but no new resource or model execution exists.
 The [capacity observations](india_capacity.json) record this separate follow-up.
 
 ## Implemented and checked locally
@@ -56,7 +60,9 @@ that the owner separately reviewed each hash or approved unseen G1 weights.
 
 1. Obtain live stock for the approved India H100 configuration. The earlier
    same-Pod restriction is superseded only by the recorded infrastructure addendum;
-   scientific controls and stop-on-error behavior remain unchanged.
+   scientific controls and stop-on-error behavior remain unchanged. The creation
+   failure ends this attempt; do not automatically retry or silently change region,
+   GPU, storage or price. The existing configuration approval remains recorded.
 2. Verify the new GPU, environment, free ports and remaining cumulative budget.
    Use the source bundle and new continuation command in [RUNPOD_PILOT](../../../RUNPOD_PILOT.md).
 3. Reuse all 138 Teacher records; generate four Student responses for each of the

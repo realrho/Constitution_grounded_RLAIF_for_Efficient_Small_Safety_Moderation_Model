@@ -18,6 +18,9 @@ That error ended the original continuation. The later
 permits one AP-IN-1 H100 Pod with a new 300GB temporary volume disk, followed by
 Student/RRD completion using the preserved Teacher records. Creation still needs
 live stock at the approved price; no model call or new Pod is implied by approval.
+After LOW stock reappeared, one approved India creation request returned HTTP 400
+for depleted capacity. No resource was allocated. That attempt stopped without a
+retry; consult the continuation report before any later resumption.
 Keep v7 BLOCKED and all earlier evidence unchanged.
 
 ## 0. Required checks

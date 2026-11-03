@@ -17,8 +17,10 @@ confirmed EXITED; no replacement, automatic retry or model call followed. See th
 The subsequent [India infrastructure approval](drafts/rrd-candidate-v8/india_continuation_authorization_20261103.json)
 permits one AP-IN-1 H100, a 300GB temporary volume disk, and deletion of only those
 new resources after local result/hash verification. The original Japanese Pod and
-300GB network volume remain preserved. Live India and global H100 stock then
-changed to NONE/Out before creation; no new resource or model call occurred.
+300GB network volume remain preserved. India stock fell to NONE, then returned LOW
+at 14:52:21 UTC. One creation request was rejected with HTTP 400 because no instance
+remained available. Complete list readback confirmed no new Pod. No new resource,
+retry or model call occurred; the failed creation is preserved in the continuation report.
 
 ## Verified in the preserved A/B preparation attempt
 
