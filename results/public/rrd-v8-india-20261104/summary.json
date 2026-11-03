@@ -1,0 +1,91 @@
+{
+  "date_local": "2026-11-04",
+  "timezone": "Asia/Seoul",
+  "run_id": "rrd-pilot-20261104-v8-student-v1",
+  "executed_source_commit": "05d744bfe6c9f23773f8e245acadcb870911ea96",
+  "source_clean": true,
+  "exit_code": 2,
+  "g1_status": "blocked_no_complete_bank",
+  "teacher_reference_calls_new": 0,
+  "teacher_records_reused": 138,
+  "teacher_valid": 137,
+  "teacher_excluded": 1,
+  "excluded_query_id": "EN2-5e51dedf2ade91d133fd",
+  "input_gate": {
+    "routes_accepted": 10,
+    "routes_total": 10,
+    "categories_observed": 14,
+    "categories_required": 14
+  },
+  "student": {
+    "queries_saved": 137,
+    "responses": 548,
+    "recovered_valid": 498,
+    "strict_valid": 307,
+    "repaired_valid": 191,
+    "invalid_count": 50,
+    "invalid_reasons": {
+      "unknown category or exception": 6,
+      "1 validation error for ModerationOutput": 28,
+      "2 validation errors for ModerationOutput": 3,
+      "10 validation errors for ModerationOutput": 2,
+      "15 validation errors for ModerationOutput": 3,
+      "unknown clause ID (raw policy has no official clause IDs)": 6,
+      "8 validation errors for ModerationOutput": 1,
+      "3 validation errors for ModerationOutput": 1
+    },
+    "recorded_calls": 549,
+    "finish_reasons": {
+      "stop": 548,
+      "length": 1
+    },
+    "latency_p50_p95_seconds": [
+      4.94878503982909,
+      8.999900238448756
+    ],
+    "input_tokens": 6094260,
+    "output_tokens": 95159
+  },
+  "student_latency_scope": "All 549 recorded attempts, including one length-limited attempt; startup excluded",
+  "rrd": {
+    "calls": 15,
+    "candidate_records": 5,
+    "selected_before_failure": [
+      "RRD-868b01fb52dabb59",
+      "RRD-40b065e0a0c0583e",
+      "RRD-6dfc827cb1a8c3f0",
+      "RRD-9e6c937871b60c21"
+    ],
+    "failure_stage": "semantic_redundancy",
+    "failure_evaluator": "evidence.v1",
+    "error_type": "ValidationError",
+    "missing_required_field": "evidence_family_ids",
+    "failed_response_keep": false,
+    "reason_conflicts_with_keep": true,
+    "failed_response_finish_reason": "stop",
+    "failed_response_request_hash": "cf409ed4e142375f56dcc41437ccd45e97e846869269f7fd803e29285ea882de",
+    "failed_response_output_sha256": "a2ec4e8564482f7d0e32bf5eae7851104e1afb064ef680054d40a713a9869826",
+    "input_tokens": 367857,
+    "output_tokens": 6156,
+    "input_token_min": 24220,
+    "input_token_max": 25125,
+    "complete_bank": false,
+    "weights": null,
+    "covariance": null,
+    "max_weight_setting": null,
+    "raw_failure_preserved": true,
+    "operator_retry": false
+  },
+  "gpu_sampled_max_mib": 77899,
+  "gpu_samples": 401,
+  "gpu_sampling_scope": "Five-second samples across the continuation, not a continuous peak or full-context guarantee",
+  "credential_configuration_valid": false,
+  "credential_limitation": "Both configured values matched public environment-variable identifiers; neither authenticated model access nor secret provisioning is established",
+  "unexecuted": [
+    "shared-validation reassessment",
+    "pretrained learning/resume",
+    "49000 references",
+    "campaign",
+    "final-test evaluation"
+  ]
+}

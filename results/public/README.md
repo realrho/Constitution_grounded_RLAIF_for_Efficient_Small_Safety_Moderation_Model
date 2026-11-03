@@ -13,3 +13,28 @@ The subsequent [Runpod preparation report](runpod-prep-v1/summary.json) records 
 The approved [R5c follow-up](runpod-prep-v1/r5c-summary.json) adds 64 valid references, retaining all originals, but combined coverage remains 12/14. Its [selection manifest](runpod-prep-v1/r5c-selection.json) keeps upstream hints separate from query inputs and reviewed answers. [Private-artifact hashes](runpod-prep-v1/r5c-artifact-hashes.json) bind the second run. No bank, weights or pretrained training results were produced.
 
 The [operations observation](runpod-prep-v1/operations.json) separately records the later user-approved shutdown, retained volume and paused budget guard. Historical execution summaries are not rewritten to imply that the Pod had already stopped at their report times.
+
+The [v4 replacement check](rrd-v4-a-20261030/README.md) stopped at 5/8 routes.
+After a preserved [operator setup failure](rrd-v5-setup-20261031/README.md) was
+resolved, the approved [v5 replacement check](rrd-v5-a-20261031/README.md) stopped
+at 7/8 routes: the public-domain allow case returned the wrong category. B was not
+run. Both checks retain raw/recovered validity separately, do not assess full-pool
+coverage and are not a controlled accuracy comparison. Their fixed gate diagnostics
+are development checks, not independently reviewed Gold or campaign records.
+
+The later [v6 A](rrd-v6-a-20261101/README.md) passed before
+[v6 B](rrd-v6-b-20261101/README.md) stopped at 13/14 categories. The
+[v7 A](rrd-v7-a-20261101/README.md) isolated an overbroad named-exception
+predicate and remains BLOCKED under that original gate. The separately approved
+[v8 A](rrd-v8-a-20261103/README.md) passed all ten exact-exception route checks
+in a fresh GPU run. A's success is not full-pool coverage, a bank, a trained
+Student, or a final evaluation; its raw strict validity remains 1/10.
+
+[V8 B (2026-11-03)](rrd-v8-b-20261103/README.md) passed 14/14 categories and 10/10 routes, then failed at Student startup because nginx occupied port 8001. That run produced no Student output or bank; results were preserved and the Pod stopped.
+
+The [authorized continuation](rrd-v8-continuation-20261103/README.md) implements and
+locally verifies the port/readiness correction and exact reuse of all 138 Teacher
+records. Runpod rejected the same Pod's restart for host GPU capacity. No new model
+calls occurred, and no automatic retry or replacement Pod followed. G1 remains incomplete.
+
+The later [India continuation](rrd-v8-india-20261104/README.md) completed 548 Student responses while reusing all 138 Teacher records. RRD exited 2 at call 15 on a missing required filter field; no bank or weights were produced. All 1451 archive members were verified before deleting the new India resources. Credential provisioning also needs correction before another run. No operator retry, learning, campaign or final-test work followed.

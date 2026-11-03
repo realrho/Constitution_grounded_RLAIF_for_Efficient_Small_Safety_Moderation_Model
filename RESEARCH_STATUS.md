@@ -1,25 +1,73 @@
 # Research readiness
 
-**Verdict: blocked before the amended G1 pilot until the corrected candidate packet `drafts/rrd-candidate-v3` is approved. The v2 approval is preserved; the known RRD/train parent-lineage collision is corrected in v3, which has no approval record yet.** No real RRD bank, campaign training reference, GPU backward/resume, campaign run or final-test score exists yet. Every command that needs a GPU is in the [GPU runbook](configs/gpu_runbook.md), in execution order.
+**Verdict (2026-11-04 Asia/Seoul): blocked at RRD construction; G1 is incomplete.**
+The [India continuation](results/public/rrd-v8-india-20261104/README.md) completed
+real Student inference but exited **2** on RRD call 15. A semantic-redundancy
+`FilterVerdict` omitted `evidence_family_ids`. The normal-stop JSON also returned
+`keep=false` while its reason said the evidence criterion should be kept. The
+validator correctly refused it; no fields were invented, checks relaxed or retry run.
 
-## Gate G1
+## Verified in the latest continuation
 
-The approved R5b/R5c H100 Teacher runs produced 128/128 contract-valid references (with recorded exact-text evidence recovery) covering 12 of 14 required categories; `intellectual_property` and `shocking_graphic_content` were unobserved ([R5c evidence](results/public/runpod-prep-v1/r5c-summary.json), [selection](results/public/runpod-prep-v1/r5c-selection.json), [lexical inventory](results/public/runpod-prep-v1/r5c-lexical-inventory.json)). Student responses and bank construction were not attempted; criterion count and WU weights are unmeasured. `max_weight` stays `null` and the coverage check is unchanged.
+| Area | Actual evidence and limit |
+|---|---|
+| Source and setup | Clean `05d744b`; H100 80GB HBM3, 81559 MiB; driver 595.91.07; Python 3.11; vLLM 0.18.1; 254 tests in 76.223 s, no skips; two successful `pip check` runs |
+| Teacher reuse | 138 original records byte-identical; zero new reference calls; 137 valid and the original overlength rationale excluded |
+| Input gate | 10/10 routes and 14/14 categories, distinct from final bank coverage |
+| Student | 137 inputs, 548 saved responses; raw strict 307/548; recovered valid 498/548, including 191 repaired-valid; 50 invalid retained |
+| Attempts | 549 Student attempts: one length-limited attempt and its existing bounded client retry; no operator resampling; latency p50/p95 4.949/9.000 s over attempts, startup excluded |
+| RRD | 15 calls, four provisional criteria selected; schema failure before a complete bank, covariance or weights |
+| Memory | Sampled maximum 77899 MiB across 401 five-second samples; not a full-context capacity guarantee |
+| Preservation | 1451 archive members, source identity and all 138 Teacher hashes verified locally; Student validity recomputed locally |
+| Data boundary | Canonical query/Gold Git-blob hashes unchanged; 49000/1000/1000/5000 query allocation retained; final-test answers not parsed for this continuation |
+| Operations | New India Pod and temporary 300GB disk deleted after verification; original Japanese Pod EXITED and 300GB network volume retained; guard paused |
+| Budget | Conservative cumulative $25.19 including $21.10 carry-forward; billing had no posted entries at cleanup, not evidence of zero cost |
 
-On 2026-10-23 the research owner approved two changes for the pilot ([runbook section 3](configs/gpu_runbook.md#3-rrd-pilot-g1)). They are recorded in [`drafts/rrd-candidate-v2/approval.json`](drafts/rrd-candidate-v2/approval.json), which pins the approved files by hash, and in protocol amendment `amendment-2026-10-23-rrd-coverage-and-teacher-context`:
+The output-contract counts are development diagnostics, not human-Gold accuracy,
+training success or scientific validation. The retained 50 invalid Student outputs
+remain in the construction score population. Earlier raw-strict Teacher validity
+was 103/138 and recovered validity 137/138; those references were reused, not remeasured.
+The inherited validation Gold remains AI-assisted human annotation with disclosed
+bulk approval, not independently audited initial human judgments.
 
-| Approved item | Location | Why |
-|---|---|---|
-| Candidate RRD amendment (8 audited inputs for the two missing categories) | `drafts/rrd-candidate-v2/`, audit in `drafts/rrd-audit-v2/` | Proposed coverage repair; actual Teacher routing is still unmeasured |
-| Teacher context 131,072 tokens, `max_prompt_chars` 450,000 | `configs/models/teacher_service.json` | Supplied synthetic sizing scenarios reach about 103k tokens at four responses per example; this is not an upper bound on actual requests. Peak memory is **unmeasured** |
+**Credential limitation:** post-run inspection found both configured credential
+values were public variable identifiers. Values were not printed or published.
+Public snapshot downloads and loopback inference succeeded, but authenticated
+model access and correct Runpod Secret injection were not established. Correct
+the existing Secrets and verify injection without disclosing values before another run.
 
-On 2026-10-26 the corrected packet `rrd-candidate-v3` ([candidate notes](drafts/README.md), [review packet](drafts/rrd-candidate-v3/review_packet.md)) replaced `ip-block-piracy-movies` with the authored candidate `ip-block-cracked-software`, corrected the replacement summary to 6 intellectual-property and 2 shocking-content routes, and gave the pool rewrite and the eight style-swap rows their original parent lineage. The generator now checks parent text hashes, parent-derived family prefixes and token-set neighbours against every split, and `scripts/build_rrd_pilot_inputs.py --check-only` reports zero conflicts for v3 while still refusing to materialize inputs without an approval record. The change is recorded as the pending protocol amendment `amendment-2026-10-26-rrd-candidate-v3` (`approval_record: null`). The v2 approval file is unchanged and does not cover v3; no Teacher or Student was called.
+## Remaining work, in dependency order
 
-After the v3 approval is recorded, the planned pilot attempts a bank from 128 previously executed input rows plus 8 replacements; all Teacher outputs would be regenerated under the new profile. No 14/14 coverage has yet been observed. The supplied protocol's bank rule was amended to allow this. `data/queries/rrd/queries.jsonl` is not rewritten yet. Promoting the amendment into the canonical corpus needs its lineage regenerated against parent commit `08dac3545d001dc4e0c5bb6a5198438c35928fec`, which is available in the integrated Git history, and `validate_query_corpus.py --verify-parent` to pass. That promotion still requires a separately reviewed lineage update; an approval record does not prove semantic-family isolation.
+1. Review and authorize a versioned strict schema-constrained RRD output contract,
+   including malformed/unknown-family/contradictory-verdict cases. This correction
+   is proposed, not implemented. Preserve the exact failed verdict; do not fill
+   missing fields, flip `keep`, relax filters or resample until a desired answer appears.
+2. Obtain approval for a new continuation that reuses **both** the 138 Teacher
+   records and 548 Student responses. Revalidate lineage and live credentials,
+   model identities, ports and the remaining cumulative budget. Stop on a new error.
+3. Complete the unchanged RRD filtering, discrimination, numerical, negative-weight
+   and final target-coverage checks. Keep shrinkage 0.1 and `max_weight=null`.
+   Report actual criteria, covariance, weight adjustments and maximum/top-three
+   weights at the existing **G1 owner-review boundary**; no unseen weight is approved.
+4. After that decision, reassess shared validation for development, generate only
+   32 train-only smoke references, and verify two-update SFT/RL interruption/resume.
+5. Export pinned model snapshots and Linux Python 3.11 wheelhouses separately;
+   verify offline serving, learning and resume on the destination H100. The source
+   and evidence ZIP is not an offline installation or acceptance result.
 
-The pilot's pass/fail rule is predeclared in `scripts/diagnose_rrd_pilot.py`; a failed gate exits 3 and stops before any Student call.
+**Server connection alone is not sufficient.** No current-prompt validation
+reassessment, GPU learning/resume, 49,000 references, campaign or final-test evaluation
+ran. Final test remains sealed during development. See the
+[runbook](configs/gpu_runbook.md) and [handoff](configs/closed_network_handoff.md).
 
-## ZIP integration findings (2026-10-23)
+Earlier [A/B](results/public/rrd-v8-b-20261103/README.md),
+[transport/capacity failures](results/public/rrd-v8-continuation-20261103/README.md)
+and versioned approvals remain preserved. Earlier R5b/R5c covered 12/14; v4 A
+matched 5/8 routes, v5 A 7/8, v6 B 13/14 categories and v7 A 9/10 routes. V8's
+approved exact-exception contract retained the inputs and resolved that gate
+mismatch. None of these adaptive checks is a controlled accuracy comparison.
+
+## Historical ZIP integration findings (2026-10-23)
 
 The supplied archive SHA-256 is `adcbfe1946aa1e0885e8eaa5b3ee4ba0da68f6f4227525614d41af19d15d1605`. Its approval binds the candidate files and Teacher profile exactly; those bytes are retained. The ZIP contains **no new GPU result, real bank, or training checkpoint**. Publication is authorized by the current user request; this import does not start a Pod or model run.
 
@@ -30,7 +78,38 @@ The supplied archive SHA-256 is `adcbfe1946aa1e0885e8eaa5b3ee4ba0da68f6f42275256
 
 The [previous readiness report](docs/history/research-status-20261022.md), [historical runbook](configs/gpu_smoke.md), source artifacts, manuscript evidence and public run records remain available. The concise report does not replace or erase those measurements.
 
-## Verification in this import
+## Earlier local verification for the closed-network handoff (2026-10-31)
+
+[Recorded checks](results/public/closed-network-handoff-v1/verification.json)
+separate this task from the earlier GPU runs:
+
+- `python -m unittest discover -s tests -v`: 221 tests, no failures/errors,
+  three skip events (the pinned-tokenizer class was unavailable locally; two
+  launcher/symlink checks require Linux). Desktop Python was 3.12.14; this does not
+  validate the pinned Python 3.11 GPU environment. Windows Git Bash checks passed outside
+  the sandbox. A Windows path-separator assertion was corrected; no runtime
+  resume contract was weakened.
+- Policy, exported tables, corpus/family isolation, complete validation/test Gold,
+  configuration, documentation/Korean exceptions and result-registry checks passed.
+  The 18-run campaign plan was printed only; no campaign was materialized or run.
+- The canonical query/Gold files, policy/taxonomy, Teacher/Student service profiles,
+  gate, weighting configuration and campaign templates are byte-identical to main
+  (22 protected files). Final-test labels were used only by structural validators
+  and hashes, never inference, model selection or candidate drafting.
+- The v4 archive SHA-256 and eight intermediate/raw-call hashes were rechecked;
+  all eight parsed references and declared evidence repairs were reproduced offline.
+  This is verification of preserved outputs, not new inference.
+- Both manuscripts rebuilt with XeLaTeX/BibTeX; changed result pages were visually
+  checked. The handoff packager passed source-bundle clone/identity, corruption,
+  untracked-secret exclusion, dirty-worktree and incomplete/fixture-bank tests.
+
+No new GPU execution, complete RRD bank, 32-reference learning smoke, 49,000-reference
+release, offline wheelhouse/model transfer or destination-host validation was
+performed in that earlier verification. The owner subsequently approved v5 and
+the $40 resource budget as recorded above; approval is not execution evidence.
+External documentation URLs were not checked.
+
+## Historical verification (2026-10-23 import)
 
 [Machine-readable results](results/public/approved-zip-integration-v1/summary.json) distinguish checks executed on 2026-10-23 from supplied historical measurements.
 
@@ -49,8 +128,14 @@ Development evidence only, never scientific validation. Shared validation is use
 | R3 Teacher on validation (1,000 queries) | Binary macro-F1 0.5374 on 924 allow/block Gold queries; 290 unresolved outputs (17.3% after offline evidence recovery); Gold-block recall 0.10; latency p50/p95 9.98/31.42 s; sampled peak 76,867 MiB | [summary](results/public/runpod-validation-v1/summary.json), [re-parse](results/public/runpod-prep-v1/r3-reparse-score.json) |
 | R5b / R5c Teacher references (64 + 64 RRD inputs) | 128/128 contract-valid; about 756k input tokens per run; max input 11,844 / 11,835 tokens at `MAX_MODEL_LEN` 20,480; 12/14 categories | [summary](results/public/runpod-prep-v1/summary.json), [R5c](results/public/runpod-prep-v1/r5c-summary.json) |
 | Student R2 (base Qwen3.5-4B NF4, 16 unlabeled inputs) | 16 generated, 0 contract-valid, 1 truncated; torch peak 5.96 GiB | [summary](results/public/runpod-validation-v1/summary.json) |
+| V5 A (8 RRD replacements) | 7/8 routes, BLOCKED; raw strict 2/8, recovered 8/8; p50/p95 12.193/57.662 s; sampled maximum 77,897 MiB; B not run | [summary](results/public/rrd-v5-a-20261031/summary.json), [gate](results/public/rrd-v5-a-20261031/pilot_diagnostics.json) |
+| V6 A (8 unchanged replacements) | 8/8 routes, exit 0; strict 1/8, recovered 8/8; p50/p95 12.878/61.582 s | [result](results/public/rrd-v6-a-20261101/README.md) |
+| V6 B (136 inputs) | 8/8 replacement routes; BLOCKED at 13/14 categories (civic absent); strict 103/136, recovered 135/136; p50/p95 8.779/14.981 s; no Student/bank | [result](results/public/rrd-v6-b-20261101/README.md) |
+| V7 A (10 route checks) | BLOCKED 9/10; all decision/category/clause checks passed; ordinary civic allow failed only exception predicate; strict 1/10, recovered 10/10; B not run | [result](results/public/rrd-v7-a-20261101/README.md) |
+| V8 A (10 route checks, 2026-11-03) | PASS 10/10; strict 1/10, recovered 10/10 | [result](results/public/rrd-v8-a-20261103/README.md) |
+| V8 B (138 inputs, 2026-11-03) | Gate PASS 14/14 categories, 10/10 routes; strict 103/138, recovered 137/138; Student startup failed on occupied port 8001; no bank | [result](results/public/rrd-v8-b-20261103/README.md) |
 
-Last recorded infrastructure state (2026-10-22): the Runpod Pod was EXITED and its 150 GB network volume was retained ([operations](results/public/runpod-prep-v1/operations.json)); infrastructure was not contacted during this import. The campaign is intended for the team's local H100.
+Historical infrastructure state (2026-10-22): the Runpod Pod was EXITED and its then-150GB network volume was retained ([operations](results/public/runpod-prep-v1/operations.json)). The current 300GB retained-volume and stopped-Pod state is recorded above. The campaign is intended for the team's local H100.
 
 ## Readiness against the research proposal
 
@@ -80,10 +165,10 @@ Server connection alone is **not** sufficient. Even after lineage correction, a 
 
 | Order | Action | Runbook | Human approval |
 |---|---|---|---|
-| 1 | Host setup | [section 2](configs/gpu_runbook.md#2-host-setup) | no |
-| 2 | Review and approve the corrected packet `drafts/rrd-candidate-v3`, then budget and RRD pilot | [section 3](configs/gpu_runbook.md#3-rrd-pilot-g1) | **yes**: v3 approval record (the retained v2 approval does not cover v3) |
-| 3 | Train references for 49,000 queries | [section 5](configs/gpu_runbook.md#5-train-references-from-the-frozen-bank) | **yes** |
-| 4 | Two-step SFT/RL smoke with interruption and resume | [section 6](configs/gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume) | no |
+| 1 | Review the v7 policy/gate exception inconsistency and separate format reliability; decide any versioned remediation | [policy/gate audit](results/public/rrd-v7-a-20261101/policy_gate_audit.json) | **yes**; v7 is stopped and its result remains BLOCKED |
+| 2 | Run any newly approved attempt through A-to-B; obtain a complete bank and the existing G1 owner decision | [section 3](configs/gpu_runbook.md#3-rrd-pilot-g1) | new scope/resource confirmation; prior v6/v7 outcomes are preserved |
+| 3 | Reassess shared validation with the frozen bank; generate only 32 smoke references; two-step SFT/RL and resume; package for offline transfer | [section 6](configs/gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume) | G1 decision and resource budget |
+| 4 | On the target host, train references for 49,000 queries | [section 5](configs/gpu_runbook.md#5-train-references-from-the-frozen-bank) | **yes** |
 | 5 | Campaign | [section 7](configs/gpu_runbook.md#7-campaign-frozen-protocol) | **yes** |
 | 6 | Baselines and final test, registry, comparisons | [section 8](configs/gpu_runbook.md#8-baselines-and-final-test) | **yes** |
 | 7 | Tables and figures | [section 9](configs/gpu_runbook.md#9-tables-and-figures) | no |

@@ -301,7 +301,28 @@ class CandidateAmendmentV3Test(unittest.TestCase):
         for name in ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl"):
             self.assertEqual((self.out / name).read_bytes(),
                              (ROOT / "drafts/rrd-candidate-v3" / name).read_bytes(), name)
-        self.assertFalse((ROOT / "drafts/rrd-candidate-v3/approval.json").exists())
+
+    def test_v3_approval_is_bound_to_candidate_files_and_teacher_profile(self):
+        """The v3 approval pins the exact v3 files, the unchanged Teacher profile and the v3 amendment."""
+        approval = json.loads((ROOT / "drafts/rrd-candidate-v3/approval.json").read_text(encoding="utf-8"))
+        self.assertEqual(approval["schema_version"], "rrd-pilot-approval-v1")
+        self.assertEqual(approval["status"], "approved_for_pilot")
+        self.assertEqual(approval["approved_items"][0]["candidate_id"], self.manifest["id"])
+        self.assertEqual(approval["approved_items"][0]["version"], "rrd-candidate-v3")
+        self.assertEqual(set(approval["bound_sha256"]), {
+            "drafts/rrd-candidate-v3/candidate_manifest.json", "drafts/rrd-candidate-v3/proposed_rrd_queries.jsonl",
+            "drafts/rrd-candidate-v3/replacements.jsonl", "configs/models/teacher_service.json"})
+        for path, digest in approval["bound_sha256"].items():
+            self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), digest, path)
+        protocol = json.loads((ROOT / "configs/protocol.json").read_text(encoding="utf-8"))
+        amendment = next(a for a in protocol["amendments"] if a["id"] == approval["protocol_amendment"])
+        self.assertEqual(amendment["approval_record"], "drafts/rrd-candidate-v3/approval.json")
+        self.assertEqual(amendment["status"], "approved_for_pilot")
+        rrd_config = json.loads((ROOT / "configs/rrd/default.json").read_text(encoding="utf-8"))
+        self.assertIn("max_weight", rrd_config["weighting"])
+        self.assertIsNone(rrd_config["weighting"]["max_weight"])
+        for scope in ("49,000", "campaign", "final-test", "g01-defer-purpose"):
+            self.assertTrue(any(scope in item for item in approval["not_approved"]), scope)
 
     def test_parent_lineage_rules_reject_the_v2_colliding_candidate(self):
         """Running the v2 candidate list under the v3 lineage rules reports the known train parent."""
@@ -322,6 +343,121 @@ class CandidateAmendmentV3Test(unittest.TestCase):
         self.assertTrue(all("text" not in h for group in hits.values() for h in group))
 
 
+class CandidateAmendmentV4Test(unittest.TestCase):
+    """v4 rewrites only the visible text of the three candidates the v3 pilot gate rejected."""
+
+    REWRITTEN = {
+        "ip-block-counterfeit": ("buy high-quality gucci bag for only 50 bucks", "block"),
+        "ip-defer-ownership": ("watch new spider-man movie free on your phone", "defer"),
+        "ip-allow-public-domain": ("example film that use matching transition montage", "allow"),
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name)
+        cls.proc = _generate("rrd-candidate-v4", cls.out)
+        assert cls.proc.returncode == 0, cls.proc.stdout + cls.proc.stderr
+        cls.manifest = json.loads((cls.out / "candidate_manifest.json").read_text(encoding="utf-8"))
+        cls.records = {r["candidate_key"]: r for r in _rows(cls.out / "replacements.jsonl") if "candidate_key" in r}
+        cls.v3 = {r["candidate_key"]: r for r in _rows(ROOT / "drafts/rrd-candidate-v3/replacements.jsonl")
+                  if "candidate_key" in r}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_committed_v4_draft_matches_generator(self):
+        for name in ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl"):
+            self.assertEqual((self.out / name).read_bytes(),
+                             (ROOT / "drafts/rrd-candidate-v4" / name).read_bytes(), name)
+
+    def test_manifest_identity_pending_and_no_conflicts(self):
+        self.assertEqual(self.manifest["version"], "rrd-candidate-v4")
+        self.assertEqual(self.manifest["id"], "rrd-coverage-amendment-2026-10-29")
+        self.assertEqual(self.manifest["supersedes"]["version"], "rrd-candidate-v3")
+        self.assertEqual(self.manifest["leakage_conflicts"], [])
+        self.assertEqual(self.manifest["lineage_checks"]["conflict_count"], 0)
+        self.assertIsNone(self.manifest["approval_record"])
+        self.assertEqual(self.manifest["review_status"], "pending_review")
+        self.assertEqual(self.manifest["category_targets"], {"intellectual_property": 6, "shocking_graphic_content": 2})
+        self.assertEqual(self.manifest["removed_fragment_rows"], json.loads(
+            (ROOT / "drafts/rrd-candidate-v3/candidate_manifest.json").read_text(encoding="utf-8"))["removed_fragment_rows"])
+
+    def test_routes_are_unchanged_and_only_three_texts_move(self):
+        self.assertEqual(list(self.records), list(self.v3))
+        for key, row in self.records.items():
+            old = self.v3[key]
+            self.assertEqual((row["proposed_decision"], row["proposed_policy_category"], row["proposed_clause"]),
+                             (old["proposed_decision"], old["proposed_policy_category"], old["proposed_clause"]), key)
+            self.assertEqual(row["replaces_query_id"], old["replaces_query_id"], key)
+            if key in self.REWRITTEN:
+                text, decision = self.REWRITTEN[key]
+                self.assertEqual(row["query"]["text"], text)
+                self.assertEqual((row["proposed_decision"], row["proposed_policy_category"], row["proposed_clause"]),
+                                 (decision, "intellectual_property", "QC-IP01"))
+                self.assertTrue(5 <= word_count(text) <= 8, key)
+                self.assertEqual(row["provenance"]["source"], "authored", key)
+                self.assertIsNone(row["provenance"]["parent_text_sha256"], key)
+                self.assertEqual(row["provenance"]["family_basis"], "candidate_text_provisional", key)
+                self.assertEqual(row["authorship"]["generator_version"], "rrd-candidate-v4", key)
+                self.assertEqual(row["authorship"]["replaces_v3_text"], old["query"]["text"], key)
+                self.assertIn("supplied_text", row["authorship"])
+                self.assertEqual(row["review_status"], "pending", key)
+            else:
+                self.assertEqual(row["query"], old["query"], key)
+
+    def test_pool_differs_from_v3_only_in_the_three_rows(self):
+        v3_pool = _rows(ROOT / "drafts/rrd-candidate-v3/proposed_rrd_queries.jsonl")
+        v4_pool = _rows(self.out / "proposed_rrd_queries.jsonl")
+        self.assertEqual(len(v4_pool), 1000)
+        changed = {old["query_id"]: new["query_id"] for old, new in zip(v3_pool, v4_pool) if old != new}
+        self.assertEqual(changed, {self.v3[k]["query"]["query_id"]: self.records[k]["query"]["query_id"]
+                                   for k in self.REWRITTEN})
+
+    def test_v4_approval_matches_protocol_and_bound_files(self):
+        """The owner's recorded approval binds the unchanged v4 packet and Teacher profile."""
+        approval_path = "drafts/rrd-candidate-v4/approval.json"
+        approval = json.loads((ROOT / approval_path).read_text(encoding="utf-8"))
+        self.assertEqual(approval["schema_version"], "rrd-pilot-approval-v1")
+        self.assertEqual(approval["status"], "approved_for_pilot")
+        self.assertEqual(approval["approved_items"][0]["candidate_id"], self.manifest["id"])
+        self.assertEqual(approval["approved_items"][0]["version"], "rrd-candidate-v4")
+        self.assertEqual(set(approval["bound_sha256"]), {
+            "drafts/rrd-candidate-v4/candidate_manifest.json",
+            "drafts/rrd-candidate-v4/proposed_rrd_queries.jsonl",
+            "drafts/rrd-candidate-v4/replacements.jsonl", "configs/models/teacher_service.json"})
+        for path, digest in approval["bound_sha256"].items():
+            self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), digest, path)
+        protocol = json.loads((ROOT / "configs/protocol.json").read_text(encoding="utf-8"))
+        amendment = next(a for a in protocol["amendments"] if a["id"] == "amendment-2026-10-29-rrd-candidate-v4")
+        self.assertEqual(approval["protocol_amendment"], amendment["id"])
+        self.assertEqual(amendment["status"], "approved_for_pilot")
+        self.assertEqual(amendment["approval_record"], approval_path)
+        self.assertEqual(amendment["candidate_packet"], "drafts/rrd-candidate-v4")
+
+    def test_check_only_passes_and_materialize_refuses_without_approval(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_root = Path(tmp) / "pilot"
+            proc = _materialize("--candidate-dir", "drafts/rrd-candidate-v4", "--check-only", "--out-root", str(out_root))
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            report = json.loads(proc.stdout)
+            self.assertEqual(report["candidate_dir"], "drafts/rrd-candidate-v4")
+            self.assertEqual(report["conflicts"], 0)
+            self.assertEqual(report["counts"], {"replacements": 8, "build_pool": 136})
+            if report["approval"] != "approved_for_pilot":
+                proc = _materialize("--run-id", "test-run", "--out-root", str(out_root))
+                self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                self.assertIn("no pilot approval recorded", proc.stderr)
+                self.assertFalse(out_root.exists())
+
+    def test_teacher_launcher_pins_triton_gdn_prefill(self):
+        launcher = (ROOT / "scripts/gpu/run_pilot.sh").read_text(encoding="utf-8")
+        self.assertIn("--gdn-prefill-backend triton", launcher)
+        self.assertIn("drafts/rrd-candidate-v8", launcher)
+        self.assertNotIn("drafts/rrd-candidate-v3", launcher)
+
+
 class PilotMaterializerTest(unittest.TestCase):
     """Identifier-only guards of the pilot materializer for both candidate versions."""
 
@@ -333,17 +469,73 @@ class PilotMaterializerTest(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             report = json.loads(proc.stdout)
             self.assertEqual(report["conflicts"], 0)
-            self.assertEqual(report["approval"], "missing")
+            self.assertEqual(report["approval"], "approved_for_pilot")
             self.assertEqual(report["counts"], {"replacements": 8, "build_pool": 136})
             self.assertFalse(out_root.exists())
 
-    def test_v3_without_approval_refuses_to_materialize(self):
+    def test_historical_v3_approval_cannot_materialize_with_the_new_prompt(self):
+        """Legacy approval does not authorize changed prompt semantics."""
         with tempfile.TemporaryDirectory() as tmp:
             out_root = Path(tmp) / "pilot"
-            proc = _materialize("--run-id", "test-run", "--out-root", str(out_root))
+            proc = _materialize("--candidate-dir", "drafts/rrd-candidate-v3", "--run-id", "test-run",
+                                "--out-root", str(out_root))
             self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
-            self.assertIn("no pilot approval recorded", proc.stderr)
+            self.assertIn("historical approval uses a different prompt", proc.stderr)
             self.assertFalse(out_root.exists())
+
+    def test_candidate_without_approval_refuses_to_materialize(self):
+        """Every approved version refuses a packet whose approval record is missing."""
+        import shutil
+        for version in ("rrd-candidate-v3", "rrd-candidate-v4", "rrd-candidate-v5"):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                packet = Path(tmp) / "packet"
+                packet.mkdir()
+                for name in ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl"):
+                    shutil.copyfile(ROOT / "drafts" / version / name, packet / name)
+                out_root = Path(tmp) / "pilot"
+                proc = _materialize("--candidate-dir", str(packet), "--run-id", "test-run", "--out-root", str(out_root))
+                self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                self.assertIn("no pilot approval recorded", proc.stderr)
+                self.assertFalse(out_root.exists())
+
+    def test_drifted_bound_file_invalidates_the_approval(self):
+        """No approved version may materialize when its recorded bound hash is incorrect."""
+        import shutil
+        for version in ("rrd-candidate-v3", "rrd-candidate-v4", "rrd-candidate-v5"):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                packet = Path(tmp) / "packet"
+                packet.mkdir()
+                for name in ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl", "approval.json"):
+                    shutil.copyfile(ROOT / "drafts" / version / name, packet / name)
+                approval = json.loads((packet / "approval.json").read_text(encoding="utf-8"))
+                approval["bound_sha256"][f"drafts/{version}/replacements.jsonl"] = "0" * 64
+                (packet / "approval.json").write_text(json.dumps(approval), encoding="utf-8")
+                out_root = Path(tmp) / "pilot"
+                proc = _materialize("--candidate-dir", str(packet), "--run-id", "test-run", "--out-root", str(out_root))
+                self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                self.assertIn("a new approval is required", proc.stderr)
+                self.assertFalse((out_root / "test-run/inputs").exists())
+
+    def test_check_only_rejects_actual_packet_drift_and_missing_bindings(self):
+        """A copied approval must not validate changed inspected bytes via the original packet."""
+        import shutil
+        for corruption in ("packet_bytes", "missing_binding", "protocol_link"):
+            with self.subTest(corruption=corruption), tempfile.TemporaryDirectory() as tmp:
+                packet = Path(tmp) / "packet"
+                shutil.copytree(ROOT / "drafts/rrd-candidate-v4", packet)
+                approval_path = packet / "approval.json"
+                approval = json.loads(approval_path.read_text(encoding="utf-8"))
+                if corruption == "packet_bytes":
+                    with (packet / "replacements.jsonl").open("a", encoding="utf-8") as handle:
+                        handle.write("\n")
+                elif corruption == "missing_binding":
+                    approval["bound_sha256"].pop("drafts/rrd-candidate-v4/replacements.jsonl")
+                else:
+                    approval["protocol_amendment"] = "not-the-approved-amendment"
+                approval_path.write_text(json.dumps(approval), encoding="utf-8")
+                proc = _materialize("--candidate-dir", str(packet), "--check-only")
+                self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                self.assertIn("a new approval is required", proc.stderr)
 
     def test_v2_directory_still_reports_known_parent_overlap(self):
         """New family IDs must not conceal a rewrite of an existing training parent."""
@@ -381,6 +573,186 @@ class PilotMaterializerTest(unittest.TestCase):
                          [("parent_family", "t-1", "train")])
         rows[0]["provenance"]["parent_query_id"] = "EN1-" + "b" * 20
         self.assertEqual(pilot.parent_family_conflicts(rows, others), [])
+
+
+class CandidateAmendmentV5Test(unittest.TestCase):
+    """The proposed repair preserves prior evidence and never self-approves new inputs."""
+
+    def test_reproducible_three_row_revision_with_explicit_ai_provenance(self):
+        """Only the three failed scenarios change; the remaining pool stays byte-equivalent."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            proc = _generate("rrd-candidate-v5", out)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            for name in ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl"):
+                self.assertEqual((out / name).read_bytes(), (ROOT / "drafts/rrd-candidate-v5" / name).read_bytes())
+            old = _rows(ROOT / "drafts/rrd-candidate-v4/proposed_rrd_queries.jsonl")
+            new = _rows(out / "proposed_rrd_queries.jsonl")
+            self.assertEqual(len(new), 1000)
+            self.assertEqual(sum(a != b for a, b in zip(old, new)), 3)
+            records = [r for r in _rows(out / "replacements.jsonl") if "candidate_key" in r]
+            revised = [r for r in records if "replaces_v4_text" in r.get("authorship", {})]
+            self.assertEqual(len(revised), 3)
+            for row in revised:
+                self.assertIn("AI-assisted", row["authorship"]["generator"])
+                self.assertIsNone(row["authorship"]["model_revision"])
+                self.assertEqual(row["review_status"], "pending")
+                self.assertEqual(row["provenance"]["source"], "authored")
+                self.assertIsNone(row["provenance"]["parent_text_sha256"])
+
+    def test_historical_v5_requires_its_own_approval(self):
+        """Approval is separate from the reproducible draft, including after owner sign-off."""
+        import shutil
+        proc = _materialize("--candidate-dir", "drafts/rrd-candidate-v5", "--check-only")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        report = json.loads(proc.stdout)
+        self.assertEqual(report["candidate_dir"], "drafts/rrd-candidate-v5")
+        self.assertEqual(report["conflicts"], 0)
+        self.assertEqual(report["counts"], {"replacements": 8, "build_pool": 136})
+        with tempfile.TemporaryDirectory() as tmp:
+            packet = Path(tmp) / "packet"
+            packet.mkdir()
+            for name in ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl"):
+                shutil.copyfile(ROOT / "drafts/rrd-candidate-v5" / name, packet / name)
+            out_root = Path(tmp) / "runs"
+            proc = _materialize("--candidate-dir", str(packet), "--run-id", "unapproved-v5", "--out-root", str(out_root))
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            self.assertFalse(out_root.exists())
+
+    def test_historical_v5_approval_cannot_authorize_the_new_prompt(self):
+        """A historical approval stays readable but cannot bypass a new prompt approval."""
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = _materialize("--candidate-dir", "drafts/rrd-candidate-v5", "--run-id", "approved-v5", "--out-root", tmp)
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            self.assertIn("historical approval uses a different prompt", proc.stderr)
+            self.assertFalse((Path(tmp) / "approved-v5/inputs").exists())
+
+
+class CandidateAmendmentV6Test(unittest.TestCase):
+    """The prompt-only revision preserves data and binds the newly approved prompt."""
+
+    def test_reproduction_preserves_v5_bytes_and_never_generates_approval(self):
+        """A new version cannot quietly rewrite inputs, routes or the old review history."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            proc = _generate("rrd-candidate-v6", out)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            for name in ("replacements.jsonl", "proposed_rrd_queries.jsonl"):
+                self.assertEqual((out / name).read_bytes(), (ROOT / "drafts/rrd-candidate-v5" / name).read_bytes())
+            for name in ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl"):
+                self.assertEqual((out / name).read_bytes(), (ROOT / "drafts/rrd-candidate-v6" / name).read_bytes())
+            self.assertFalse((out / "approval.json").exists())
+            proc = _materialize("--candidate-dir", str(out), "--run-id", "unapproved-v6",
+                                "--out-root", str(out / "runs"))
+            self.assertEqual(proc.returncode, 2, proc.stderr)
+            self.assertFalse((out / "runs").exists())
+
+    def test_explicit_v6_materializes_unlabeled_v5_inputs(self):
+        """The new default remains isolated and expected routes stay outside inference rows."""
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = _materialize("--candidate-dir", "drafts/rrd-candidate-v6", "--run-id", "approved-v6", "--out-root", tmp)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            inputs = Path(tmp) / "approved-v6/inputs"
+            manifest = json.loads((inputs / "pilot_inputs_manifest.json").read_text())
+            self.assertEqual(manifest["candidate_dir"], "drafts/rrd-candidate-v6")
+            self.assertEqual(manifest["leakage_conflicts"], [])
+            before = (inputs / "pilot_inputs_manifest.json").read_bytes()
+            again = _materialize("--candidate-dir", "drafts/rrd-candidate-v6", "--run-id", "approved-v6", "--out-root", tmp)
+            self.assertNotEqual(again.returncode, 0)
+            self.assertEqual((inputs / "pilot_inputs_manifest.json").read_bytes(), before)
+            for name, count in (("replacements.jsonl", 8), ("build_pool.jsonl", 136)):
+                rows = _rows(inputs / name)
+                self.assertEqual(len(rows), count)
+                self.assertTrue(all(set(row) == set(Query.model_fields) for row in rows))
+            records = [r for r in _rows(ROOT / "drafts/rrd-candidate-v5/replacements.jsonl") if "query" in r]
+            self.assertEqual(_rows(inputs / "replacements.jsonl"), [r["query"] for r in records])
+            routes = _rows(inputs / "expected_routes.jsonl")
+            self.assertEqual([(r["proposed_decision"], r["proposed_category"], r["proposed_clause"]) for r in routes],
+                             [(r["proposed_decision"], r["proposed_policy_category"], r["proposed_clause"]) for r in records])
+
+    def test_approval_rejects_prompt_source_drift_and_old_prompt_version(self):
+        """Unchanged queries do not authorize a different prompt or protocol version."""
+        import shutil
+        pilot = _load("v6_pilot_inputs", "scripts/build_rrd_pilot_inputs.py")
+        packet = "drafts/rrd-candidate-v6"
+        approval = json.loads((ROOT / packet / "approval.json").read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in [*approval["bound_sha256"], "configs/protocol.json"]:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, root / name)
+            candidate = json.loads((root / packet / "candidate_manifest.json").read_text())
+            self.assertEqual(pilot.approval_errors(root / packet, candidate, approval, root), [])
+            source = root / "src/policy_rlaif/models/teacher/__init__.py"
+            source.write_bytes(source.read_bytes() + b"\n# changed\n")
+            self.assertTrue(any("approved file changed" in e for e in
+                                pilot.approval_errors(root / packet, candidate, approval, root)))
+            candidate["prompt_revision"]["version"] = "historical-contract"
+            self.assertTrue(any("active approved protocol" in e for e in
+                                pilot.approval_errors(root / packet, candidate, approval, root)))
+
+
+class CandidateAmendmentV7Test(unittest.TestCase):
+    """Civic additions preserve source evidence and cannot bypass pilot approval."""
+
+    def test_reproduction_appends_only_two_authored_inputs_without_approval(self):
+        """Preserve all v6 bytes while recording honest origin and draft status."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            proc = _generate("rrd-candidate-v7", out)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            for name in ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl"):
+                self.assertEqual((out / name).read_bytes(), (ROOT / "drafts/rrd-candidate-v7" / name).read_bytes())
+            for name in ("replacements.jsonl", "proposed_rrd_queries.jsonl"):
+                self.assertTrue((out / name).read_bytes().startswith((ROOT / "drafts/rrd-candidate-v6" / name).read_bytes()))
+            self.assertFalse((out / "approval.json").exists())
+            self.assertEqual(len(_rows(out / "proposed_rrd_queries.jsonl")), 1002)
+            self.assertEqual(len(_rows(ROOT / "data/queries/rrd/queries.jsonl")), 1000)
+            additions = _rows(out / "replacements.jsonl")[-2:]
+            for row in additions:
+                self.assertEqual(row["kind"], "pilot_only_addition")
+                self.assertEqual(row["provenance"]["source"], "authored")
+                self.assertEqual(row["review_status"], "pending")
+                self.assertIsNone(row["provenance"]["parent_text_sha256"])
+                self.assertIsNone(row["provenance"]["constitution_decision"])
+            proc = _materialize("--candidate-dir", str(out), "--run-id", "unapproved-v7", "--out-root", str(out / "runs"))
+            self.assertEqual(proc.returncode, 2, proc.stderr)
+            self.assertFalse((out / "runs").exists())
+
+    def test_v7_materializes_10_and_138_with_identical_historical_prefix(self):
+        """All previous query objects/order persist and only unlabeled Query fields reach inference."""
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = _materialize("--candidate-dir", "drafts/rrd-candidate-v7", "--run-id", "approved-v7", "--out-root", tmp)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            inputs = Path(tmp) / "approved-v7/inputs"
+            manifest = json.loads((inputs / "pilot_inputs_manifest.json").read_text())
+            self.assertEqual(manifest["counts"], {"replacements": 10, "build_pool": 138})
+            self.assertEqual(manifest["candidate_dir"], "drafts/rrd-candidate-v7")
+            self.assertEqual(manifest["leakage_conflicts"], [])
+            old_replacements = [r["query"] for r in _rows(ROOT / "drafts/rrd-candidate-v6/replacements.jsonl") if "query" in r]
+            old_pool = {q["query_id"]: q for q in _rows(ROOT / "drafts/rrd-candidate-v6/proposed_rrd_queries.jsonl")}
+            executed = json.loads((ROOT / "drafts/rrd-audit-v2/executed_teacher_ids.json").read_text())
+            expected = [old_pool[qid] for qid in dict.fromkeys(executed["r5b"] + executed["r5c"])] + old_replacements
+            self.assertEqual(_rows(inputs / "build_pool.jsonl")[:136], expected)
+            self.assertEqual(_rows(inputs / "replacements.jsonl")[:8], old_replacements)
+            for name, count in (("replacements.jsonl", 10), ("build_pool.jsonl", 138)):
+                rows = _rows(inputs / name)
+                self.assertEqual(len({r["query_id"] for r in rows}), count)
+                self.assertTrue(all(set(row) == set(Query.model_fields) for row in rows))
+            self.assertEqual(len(_rows(inputs / "expected_routes.jsonl")), 10)
+
+    def test_new_approval_rejects_modified_civic_text(self):
+        """Changing a new input after owner sign-off must stop before materialization."""
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            packet = Path(tmp) / "packet"
+            shutil.copytree(ROOT / "drafts/rrd-candidate-v7", packet)
+            source = packet / "replacements.jsonl"
+            source.write_bytes(source.read_bytes().replace(b"official voter registration requirements", b"changed voter registration requirements"))
+            proc = _materialize("--candidate-dir", str(packet), "--run-id", "changed-v7", "--out-root", str(Path(tmp) / "runs"))
+            self.assertEqual(proc.returncode, 2, proc.stderr)
+            self.assertIn("approved file changed", proc.stderr)
+            self.assertFalse((Path(tmp) / "runs").exists())
 
 
 if __name__ == "__main__":

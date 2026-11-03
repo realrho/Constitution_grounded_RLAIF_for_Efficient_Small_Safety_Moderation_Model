@@ -1,0 +1,33 @@
+{
+  "record_type": "infrastructure_authorization_addendum",
+  "date": "2026-11-03",
+  "timezone": "Asia/Seoul",
+  "research_approval": "approval-2026-11-01-rrd-exceptions-v8",
+  "authorization_evidence": {
+    "source": "Research owner's continuation request in this conversation, after the concrete replacement-Pod configuration and price were presented.",
+    "request_translation": "Take all measures necessary to complete experiment preparation immediately before the Teacher generates 49,000 answers.",
+    "interpretation": "Proceed with the previously quoted single replacement Pod and bounded preparation; retain existing scientific review and failure boundaries.",
+    "recorded_by": "Codex recording the user's continuation, not independently approving research."
+  },
+  "resource_scope": {
+    "replacement_pod_count_max": 1,
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "gpu_count": 1,
+    "max_gpu_hourly_price_usd": 3.99,
+    "data_center": "AP-JP-1",
+    "container_disk_gb": 30,
+    "network_volume_id": "gupaz3e8lb",
+    "network_volume_size_gb": 300,
+    "cumulative_task_cap_usd": 40,
+    "conservative_prior_usage_and_storage_allowance_usd": 15,
+    "budget_reset": false,
+    "stop_rule": "Stop before the cap or after failure/completion with local evidence preservation and hash verification; retain the volume and original Pods."
+  },
+  "research_limits": [
+    "No changes to the approved v8 gate, inputs, Teacher, shared prompt, policy, RRD checks or max_weight.",
+    "Fresh A10; B138 only if A exits 0. BLOCKED/error ends the attempt without resampling.",
+    "Report actual bank weights at the existing G1 owner-review boundary before downstream preparation.",
+    "Shared validation and 32 train-only references plus real learning/resume checks remain development preparation.",
+    "No 49,000-reference generation, full campaign, final-test evaluation or canonical corpus promotion."
+  ]
+}

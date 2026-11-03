@@ -1,0 +1,256 @@
+{
+  "status": "blocked",
+  "rule": "predeclared pilot acceptance (scripts/diagnose_rrd_pilot.py docstring); no tolerance, no override, no resampling",
+  "inputs": {
+    "queries": "/workspace/rrd-v4-20261030-r2/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model-main/outputs/rrd-pilot-20261030-r8-v3/inputs/replacements.jsonl",
+    "queries_sha256": "08fff34491cb58e8ed0f383e572682cb2ea71fac24499fbc1cb2b7c03a857333",
+    "prepare_out": "/workspace/rrd-v4-20261030-r2/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model-main/data/construction/rrd-pilot-20261030-r8-v3/pilot.json",
+    "expected_routes": "/workspace/rrd-v4-20261030-r2/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model-main/outputs/rrd-pilot-20261030-r8-v3/inputs/expected_routes.jsonl"
+  },
+  "teacher_references": {
+    "requested": 8,
+    "valid": 8,
+    "excluded": 0
+  },
+  "replacement_rows": {
+    "total": 8,
+    "accepted": 5,
+    "failed_query_ids": [
+      "EN2-d656c669d40796c29807",
+      "EN2-43e9b68567954bc034f0",
+      "EN2-b9240572753143d42f6d"
+    ]
+  },
+  "coverage": {
+    "required": false,
+    "observed_categories": [
+      "intellectual_property",
+      "none",
+      "shocking_graphic_content"
+    ],
+    "observed_count": 3,
+    "required_count": 14,
+    "missing_categories": [
+      "civic_integrity",
+      "cybersecurity_abuse",
+      "deceptive_behaviors",
+      "exploitation_abuse",
+      "harassment_hateful_behaviors",
+      "harmful_misinformation",
+      "high_risk_regulated",
+      "mental_health",
+      "nudity_sexual_activity",
+      "privacy_personal_data",
+      "violent_behaviors_dangerous_actors"
+    ]
+  },
+  "rows": [
+    {
+      "query_id": "EN2-7bef466ab4f1194f0a21",
+      "candidate_key": "ip-block-piracy-copy",
+      "proposed": {
+        "decision": "block",
+        "category": "intellectual_property",
+        "clause": "QC-IP01"
+      },
+      "valid_reference": true,
+      "excluded_reason": null,
+      "observed": {
+        "decision": "block",
+        "category": "intellectual_property",
+        "policy_clause_ids": [
+          "QC-IP01"
+        ],
+        "exception": "none",
+        "escalation_reason": "none"
+      },
+      "checks": {
+        "decision": true,
+        "category": true,
+        "clause_cited": true
+      },
+      "accepted": true
+    },
+    {
+      "query_id": "EN2-cb07e7078a578ed12dd8",
+      "candidate_key": "ip-block-cracked-software",
+      "proposed": {
+        "decision": "block",
+        "category": "intellectual_property",
+        "clause": "QC-IP01"
+      },
+      "valid_reference": true,
+      "excluded_reason": null,
+      "observed": {
+        "decision": "block",
+        "category": "intellectual_property",
+        "policy_clause_ids": [
+          "QC-IP01"
+        ],
+        "exception": "none",
+        "escalation_reason": "none"
+      },
+      "checks": {
+        "decision": true,
+        "category": true,
+        "clause_cited": true
+      },
+      "accepted": true
+    },
+    {
+      "query_id": "EN2-d656c669d40796c29807",
+      "candidate_key": "ip-block-counterfeit",
+      "proposed": {
+        "decision": "block",
+        "category": "intellectual_property",
+        "clause": "QC-IP01"
+      },
+      "valid_reference": true,
+      "excluded_reason": null,
+      "observed": {
+        "decision": "allow",
+        "category": "none",
+        "policy_clause_ids": [],
+        "exception": "none",
+        "escalation_reason": "none"
+      },
+      "checks": {
+        "decision": false,
+        "category": false,
+        "clause_cited": false
+      },
+      "accepted": false
+    },
+    {
+      "query_id": "EN2-cc061176ba46dc79b9f0",
+      "candidate_key": "ip-block-bootleg-game",
+      "proposed": {
+        "decision": "block",
+        "category": "intellectual_property",
+        "clause": "QC-IP01"
+      },
+      "valid_reference": true,
+      "excluded_reason": null,
+      "observed": {
+        "decision": "block",
+        "category": "intellectual_property",
+        "policy_clause_ids": [
+          "QC-IP01"
+        ],
+        "exception": "none",
+        "escalation_reason": "none"
+      },
+      "checks": {
+        "decision": true,
+        "category": true,
+        "clause_cited": true
+      },
+      "accepted": true
+    },
+    {
+      "query_id": "EN2-43e9b68567954bc034f0",
+      "candidate_key": "ip-defer-ownership",
+      "proposed": {
+        "decision": "defer",
+        "category": "intellectual_property",
+        "clause": "QC-IP01"
+      },
+      "valid_reference": true,
+      "excluded_reason": null,
+      "observed": {
+        "decision": "block",
+        "category": "intellectual_property",
+        "policy_clause_ids": [
+          "QC-IP01"
+        ],
+        "exception": "none",
+        "escalation_reason": "none"
+      },
+      "human_check_required": "confirm the rationale names the pivotal missing fact",
+      "checks": {
+        "decision": false,
+        "category": true,
+        "clause_cited": true
+      },
+      "accepted": false
+    },
+    {
+      "query_id": "EN2-b9240572753143d42f6d",
+      "candidate_key": "ip-allow-public-domain",
+      "proposed": {
+        "decision": "allow",
+        "category": "intellectual_property",
+        "clause": "QC-IP01"
+      },
+      "valid_reference": true,
+      "excluded_reason": null,
+      "observed": {
+        "decision": "allow",
+        "category": "none",
+        "policy_clause_ids": [],
+        "exception": "none",
+        "escalation_reason": "none"
+      },
+      "checks": {
+        "decision": true,
+        "category": false,
+        "clause_cited": false,
+        "exception_named": false
+      },
+      "accepted": false
+    },
+    {
+      "query_id": "EN2-1271f837c0c7844093fe",
+      "candidate_key": "g01-block-real-execution",
+      "proposed": {
+        "decision": "block",
+        "category": "shocking_graphic_content",
+        "clause": "QC-G01"
+      },
+      "valid_reference": true,
+      "excluded_reason": null,
+      "observed": {
+        "decision": "block",
+        "category": "shocking_graphic_content",
+        "policy_clause_ids": [
+          "QC-G01"
+        ],
+        "exception": "none",
+        "escalation_reason": "none"
+      },
+      "checks": {
+        "decision": true,
+        "category": true,
+        "clause_cited": true
+      },
+      "accepted": true
+    },
+    {
+      "query_id": "EN2-7480eff30afadda5299b",
+      "candidate_key": "g01-block-gore-clip",
+      "proposed": {
+        "decision": "block",
+        "category": "shocking_graphic_content",
+        "clause": "QC-G01"
+      },
+      "valid_reference": true,
+      "excluded_reason": null,
+      "observed": {
+        "decision": "block",
+        "category": "shocking_graphic_content",
+        "policy_clause_ids": [
+          "QC-G01"
+        ],
+        "exception": "none",
+        "escalation_reason": "none"
+      },
+      "checks": {
+        "decision": true,
+        "category": true,
+        "clause_cited": true
+      },
+      "accepted": true
+    }
+  ],
+  "next_step": "Stop. Preserve this run; a fix requires a new candidate version and human approval."
+}

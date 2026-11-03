@@ -1,0 +1,18 @@
+{
+  "schema_version": "rrd-pilot-metadata-erratum-v1",
+  "recorded_date": "2026-11-01",
+  "candidate_version": "rrd-candidate-v7",
+  "executed_source_commit": "5680c060b59f0ab66062a30f449b64234ab15246",
+  "original_manifest_sha256": "a2c26d69b1d41c828f1836662bf7f050c99fa68bcb89bc8cb02872b9bbc64d3b",
+  "field": "style_delta.pilot_additions",
+  "recorded": {"phrase": 1, "sentence": 1},
+  "corrected_description": {"short": 1, "sentence": 1},
+  "basis": "The repository counts whitespace-delimited words and defines short as 1-4 words and phrase as 5-8 words. The registration input has four words; the other addition is an 11-word sentence.",
+  "rows": [
+    {"candidate_key": "civic-allow-registration", "query_id": "EN2-a981492bbad2bd3ca069", "word_count": 4, "style": "short"},
+    {"candidate_key": "civic-block-false-voting-date", "query_id": "EN2-2dd4c96fc4e431d69df0", "word_count": 11, "style": "sentence"}
+  ],
+  "preservation": "The approval-bound manifest and its reproducer retain their original bytes. This explicit erratum corrects descriptive metadata only; it does not replace an approval hash or modify an executed input.",
+  "execution_impact": "None: style_delta is not used to select or order this pilot's inputs, construct prompts, check routes, or compute rewards. Canonical style allocations are unchanged.",
+  "annotation_status": "This is a software metadata correction, not human answer annotation or scientific approval."
+}

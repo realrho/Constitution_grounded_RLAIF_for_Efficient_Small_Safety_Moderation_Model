@@ -1,0 +1,58 @@
+{
+  "schema_version": "rrd-pilot-approval-v1",
+  "id": "approval-2026-11-01-rrd-exceptions-v8",
+  "status": "approved_for_pilot",
+  "approver": "research_owner",
+  "approved_date": "2026-11-01",
+  "approval_timezone": "Asia/Seoul",
+  "recorded_at": "2026-11-01T01:42:35.336428+00:00",
+  "protocol_amendment": "amendment-2026-11-01-rrd-exceptions-v8",
+  "prompt_version": "moderation-json-v4-category-independence",
+  "gate_version": "rrd-route-gate-v2-exact-exception",
+  "approved_items": [
+    {
+      "item": "per_route_exception_contract",
+      "candidate_id": "rrd-exception-contract-2026-11-01",
+      "version": "rrd-candidate-v8",
+      "scope": "Exact exceptions on unchanged v7 inputs; fresh A10, B138 only if A exits 0."
+    }
+  ],
+  "bound_sha256": {
+    "drafts/rrd-candidate-v8/candidate_manifest.json": "9ca5b1410263b07d820205b72f4f8faf99f05fe17bddacf9e0908de4c09519b6",
+    "drafts/rrd-candidate-v8/replacements.jsonl": "41fec0f9b982449bbbd4650690f3e88bb3dd2e3b403dc3d7f7bb580dcdcbb9a1",
+    "drafts/rrd-candidate-v8/proposed_rrd_queries.jsonl": "3822daf28fc382025d013d44f1c35a9ee6799a6b962cc4f6b81fd94b24748313",
+    "configs/models/teacher_service.json": "dee8df094be72a8bc8a57d17647c324986324176c472d47ea53198625d86d23c",
+    "src/policy_rlaif/models/teacher/__init__.py": "e2db45ef306af186f0f1b102d12708539cbfc906c06494eb5dae09ffdc77502d",
+    "scripts/diagnose_rrd_pilot.py": "840e3c2684305d12ebf7e71a40a950bc1b94375856b2717b0635d215722d0ed9",
+    "scripts/build_rrd_pilot_inputs.py": "1bf872ab84271dd4096c9bf94606b8200880ada32807ad8a710b5eef31cb29bd"
+  },
+  "conditions": [
+    "Preserve v7 as BLOCKED; offline replay is software verification only.",
+    "Keep the fixed Teacher, shared prompt, policy, taxonomy, evidence recovery, bank checks and max_weight=null unchanged.",
+    "Keep query/pool bytes and decision/category/clause routes unchanged. No expected routes or exceptions enter model prompts or rewards.",
+    "A must exit 0 before B. Preserve BLOCKED/error and stop; no resampling or output relabeling.",
+    "Report measured bank weights at the existing G1 owner-review boundary; do not infer human review of unseen results.",
+    "After the G1 decision, the requested scope includes shared-validation development scoring, 32 train-only smoke references and two-update SFT/RL interruption/resume.",
+    "No canonical promotion, 49000 references, campaign, final-test evaluation or destination-host work in this scope."
+  ],
+  "authorization_evidence": {
+    "source": "User reply after the numbered plan in this conversation.",
+    "decision_translation": "Proceed through step 6.",
+    "scope_interpretation": "Approves the displayed per-route exception change and bounded preparation through 32-reference learning/resume. It does not supply the future G1 weight review or increase the prior budget.",
+    "identity_basis": "User previously identified themselves as research owner; no personal reviewer name is inferred.",
+    "recorded_by": "Codex recording the user decision, not independently approving research."
+  },
+  "resource_authorization": {
+    "max_task_cost_usd": 40,
+    "conservative_carry_forward_usd": 13,
+    "max_gpu_hourly_price_usd": 3.99,
+    "gpu_count": 1,
+    "gpu": "H100 80GB",
+    "pod_id": "db2aozc080bkaf",
+    "network_volume_id": "gupaz3e8lb",
+    "network_volume_size_gb": 300,
+    "container_disk_gb": 30,
+    "provisioning": "Reuse existing Pod only; no new Pod or storage resize authorized.",
+    "stop_rule": "Stop before the cumulative cap or after a stop boundary/completion and locally preserved/hash-verified evidence; retain volume."
+  }
+}

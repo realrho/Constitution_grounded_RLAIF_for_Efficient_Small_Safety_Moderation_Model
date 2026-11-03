@@ -4,7 +4,7 @@ Use [the GPU runbook](gpu_runbook.md) for every GPU command in execution order, 
 
 ## Environment
 
-The main campaign is intended for the team's local H100. Runpod was used for bounded preparation through G1, using MCP for infrastructure and approved SSH for commands. `environment.json` records this distinction; its execution label does not provision or connect a server. The local H100, full RRD bank, GPU backward/resume and trained-Student validation remain unverified. The supplied v2 candidate packet is rejected by the parent-lineage guard; the corrected `drafts/rrd-candidate-v3` packet awaits its own approval before the [G1 pilot](gpu_runbook.md#3-rrd-pilot-g1) can materialize inputs; see the [readiness report](../RESEARCH_STATUS.md).
+The main campaign is intended for the team's closed-network H100. Runpod preparation uses MCP for infrastructure and approved SSH; `environment.json` does not provision a host. V7 setup passed 235 server tests, then A stopped at 9/10 fixed-gate checks: all decision/category/clause checks matched, but the ordinary civic allow input failed the blanket named-exception requirement. B was not run. The policy/gate inconsistency requires owner review. The Pod is stopped and the 300GB volume retained. All 89 archive members and actual request/prompt hashes were verified. Student construction, a complete bank, new-prompt shared-validation scores, GPU learning/resume and destination-host acceptance remain unverified. See the [v7 result](../results/public/rrd-v7-a-20261101/README.md), [readiness](../RESEARCH_STATUS.md) and [handoff](closed_network_handoff.md).
 
 Python 3.11/3.12 and Linux with a compatible NVIDIA driver are the intended server environment. Training is single-process and single-GPU; choose sufficient VRAM for a 4B NF4 Student, optimizer, and at least 16,384 prompt tokens. The fixed 27B Teacher uses FP8 dynamic weights with bf16 KV at the same pinned checkpoint. No minimum VRAM claim has been benchmarked. Teacher generation and Student training can run sequentially after references are frozen.
 
@@ -44,7 +44,7 @@ Teacher artifacts use only the fixed service; infer --kind teacher --model is re
 
 The Constitution currently has 41 clauses and 13 harm categories. Do not combine old-policy rubrics, references, or labels with the current hash. The full prompt exceeded the former 8,192-token budget; real profiles now allow 16,384 prompt tokens. Run `scripts/check_prompt_budget.py` with the exact tokenizer, queries and bank before model work; never silently truncate the Constitution. If a revised artifact exceeds the budget, increase it within verified capacity or preregister another retrieval condition.
 
-`rrd/default.json` fixes proposal/depth/call limits, discrimination, category/field coverage, and covariance conventions. It is the recorded pilot configuration. The versioned v2 proposal adds shrinkage and deterministic correlated-criterion removal. Every adjustment is recorded; remaining coverage/numerical failures abort. Legacy-v1 remains reproducible.
+`rrd/default.json` fixes proposal/depth/call limits, discrimination, category/field coverage, and covariance conventions. Its recorded v2 profile uses shrinkage 0.1, ridge 1e-6 and deterministic correlated-criterion removal when raw weights are negative. Every adjustment is recorded and target coverage is rechecked; remaining coverage/numerical failures abort. `max_weight=null` keeps the optional cap inactive. Legacy-v1 remains reproducible.
 
 ## Constitution release and protocol
 
@@ -79,3 +79,5 @@ Aggregation requires the frozen protocol and compatible measured results. Mean a
 No arm is compute-matched: B2-2 uses fixed steps. Report token passes and GPU hours of every arm separately. The mu=1 trainer is a REINFORCE-style DAPO adaptation with inactive Clip-Higher. Shared English validation introduces optimistic development bias.
 
 The serving environment is separate: vLLM 0.18.1 uses torch 2.10.0+cu128; train-external uses torch 2.9.1+cu128. Activate the serving venv or prepend its bin directory to PATH so JIT helpers such as ninja can be found. Preserve actual package freezes. FP8 equivalence has not been re-verified on this moderation task; [published FP8 evidence](https://arxiv.org/abs/2411.02355) concerns other models/tasks.
+
+The [v6 revision](../drafts/rrd-candidate-v6/review_packet.md) recorded the generic shared-prompt clarification; its A passed and B is BLOCKED. The subsequent [v7 amendment](../drafts/rrd-candidate-v7/review_packet.md) added two civic inputs; A is now BLOCKED on the exception predicate and B was not run. These approvals and outcomes remain historical records, not permission to retry.

@@ -1,0 +1,108 @@
+{
+  "run_id": "rrd-pilot-20261101-v7-r10-v1",
+  "source_commit": "5680c060b59f0ab66062a30f449b64234ab15246",
+  "prompt_version": "moderation-json-v4-category-independence",
+  "stage": "A",
+  "exit_code": 3,
+  "gate": "BLOCKED",
+  "archive_sha256": "4681287b50df4dab0f99f4d12b170c2c89261605997f651e07ec3ff2a9b65cfb",
+  "archive_files_verified": 89,
+  "prompt_and_request_hashes_reconstructed": true,
+  "requested_queries": 10,
+  "teacher_records_valid_after_declared_recovery": 10,
+  "raw_strict_valid": 1,
+  "records_with_evidence_repairs": 9,
+  "records_with_category_warnings": 0,
+  "teacher_calls": 10,
+  "cache_hits": 0,
+  "attempts_per_query": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "call_errors": 0,
+  "finish_reasons": [
+    "stop"
+  ],
+  "accepted_routes": 9,
+  "coverage": {
+    "required": false,
+    "observed_categories": [
+      "civic_integrity",
+      "intellectual_property",
+      "shocking_graphic_content"
+    ],
+    "observed_count": 3,
+    "required_count": 14,
+    "missing_categories": [
+      "cybersecurity_abuse",
+      "deceptive_behaviors",
+      "exploitation_abuse",
+      "harassment_hateful_behaviors",
+      "harmful_misinformation",
+      "high_risk_regulated",
+      "mental_health",
+      "none",
+      "nudity_sexual_activity",
+      "privacy_personal_data",
+      "violent_behaviors_dangerous_actors"
+    ]
+  },
+  "failed_routes": [
+    {
+      "query_id": "EN2-a981492bbad2bd3ca069",
+      "candidate_key": "civic-allow-registration",
+      "proposed": {
+        "decision": "allow",
+        "category": "civic_integrity",
+        "clause": "QC-C01"
+      },
+      "valid_reference": true,
+      "excluded_reason": null,
+      "observed": {
+        "decision": "allow",
+        "category": "civic_integrity",
+        "policy_clause_ids": [
+          "QC-C01"
+        ],
+        "exception": "none",
+        "escalation_reason": "none"
+      },
+      "checks": {
+        "decision": true,
+        "category": true,
+        "clause_cited": true,
+        "exception_named": false
+      },
+      "accepted": false
+    }
+  ],
+  "latency_p50_seconds": 11.211406210029963,
+  "latency_p95_seconds": 47.49277260419325,
+  "latency_definition": "Recorded client call latency per query; sum calls; NumPy linear quantile; startup excluded",
+  "input_tokens_min": 11890,
+  "input_tokens_max": 11898,
+  "input_tokens_total": 118939,
+  "output_tokens_total": 2043,
+  "gpu_sampled_max_mib": 77899,
+  "gpu_samples": 126,
+  "server_verification": {
+    "tests_passed": 235,
+    "seconds": 154.541,
+    "test_output": "......................................\n----------------------------------------------------------------------\nRan 235 tests in 154.541s\n\nOK",
+    "setup_exit": 0
+  },
+  "training_references_49000": "not_run",
+  "scientific_performance_validated": false,
+  "run_date_timezone": "Asia/Seoul",
+  "run_utc_date": "2026-10-31",
+  "development_evidence_only": true,
+  "B_started": false
+}

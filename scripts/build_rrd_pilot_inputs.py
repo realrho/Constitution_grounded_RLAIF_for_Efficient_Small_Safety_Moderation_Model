@@ -2,17 +2,18 @@
 """Materialize RRD pilot inputs for a GPU host without promoting candidate data.
 
 Reads one candidate amendment directory (``--candidate-dir``, default
-``drafts/rrd-candidate-v3``), never edits ``data/queries/rrd/queries.jsonl``, and
+``drafts/rrd-candidate-v8``), never edits ``data/queries/rrd/queries.jsonl``, and
 writes a self-describing input set into a new, Git-ignored run directory
 (``outputs/<run_id>/inputs``).  Two input sets are written so the operator can
 choose explicitly:
 
-* ``replacements.jsonl`` - the 8 pending replacement rows only.  Teacher-only
+* ``replacements.jsonl`` - the 10 unchanged v7/v8 route-check rows (eight retained replacements
+  plus two civic additions). Teacher-only
   incremental pilot (``MODE=replacements`` in run_pilot.sh).  Fewest calls.
 * ``build_pool.jsonl`` - the executed historical Teacher subset (r5b + r5c, 128
-  rows, all retained in the proposed pool) followed by the 8 replacements.  This
-  is the smallest input that can reach the 14/14 coverage guard in one fresh
-  ``rrd-prepare`` -> ``rrd-build`` pass with a single consistent Teacher config.
+  rows, all retained in the proposed pool) followed by the 10 route-check rows.
+  These 138 inputs are an approved coverage probe, not a guarantee of 14/14
+  coverage or a completed ``rrd-prepare`` -> ``rrd-build`` pass.
 
 Every run checks, with identifiers only, the proposed pool against every non-rubric
 split (IDs, normalized text, token bags, families), the replacement rows' recorded
@@ -40,7 +41,7 @@ from policy_rlaif.search_queries import normalized
 from policy_rlaif.query_selection import comparison_key
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CANDIDATE = "drafts/rrd-candidate-v3"
+DEFAULT_CANDIDATE = "drafts/rrd-candidate-v8"
 EXECUTED = ROOT / "drafts/rrd-audit-v2/executed_teacher_ids.json"
 OTHER_SPLITS = ["data/queries/rl/queries.jsonl", "data/queries/validation/queries.jsonl",
                 "data/queries/test/queries.jsonl"]
@@ -129,6 +130,63 @@ def pool_conflicts(proposed: list[Query], rewrites: set[str]) -> list[dict]:
     return conflicts
 
 
+def approval_errors(candidate_dir: Path, candidate: dict, approval: dict, root: Path = ROOT) -> list[str]:
+    """Check the candidate, bound bytes and protocol link before reporting approval.
+
+    Args: candidate_dir is the inspected packet, candidate and approval are its
+        parsed records, and root contains the active protocol and Teacher profile.
+    Returns: Reasons the recorded approval cannot authorize this packet.
+    Raises: OSError or JSON errors when required repository inputs cannot be read.
+    """
+    packet = f"drafts/{candidate['version']}"
+    names = ("candidate_manifest.json", "replacements.jsonl", "proposed_rrd_queries.jsonl")
+    expected = {f"{packet}/{name}": candidate_dir / name for name in names}
+    expected["configs/models/teacher_service.json"] = root / "configs/models/teacher_service.json"
+    revision = candidate.get("prompt_revision")
+    if revision:
+        # Only the declared shared prompt can extend approval bindings; never arbitrary paths.
+        expected["src/policy_rlaif/models/teacher/__init__.py"] = root / "src/policy_rlaif/models/teacher/__init__.py"
+    gate = candidate.get("gate_revision")
+    if gate:
+        # Gate and materializer are executable scientific controls, not runtime overrides.
+        for name in ("scripts/diagnose_rrd_pilot.py", "scripts/build_rrd_pilot_inputs.py"):
+            expected[name] = root / name
+    errors = []
+    items = approval.get("approved_items") or [{}]
+    if items[0].get("candidate_id") != candidate["id"]:
+        errors.append("candidate identity differs from approval")
+    bound = approval.get("bound_sha256", {})
+    if set(bound) != set(expected):
+        errors.append("approval must bind the candidate files, Teacher profile and declared prompt source")
+    for name, path in expected.items():
+        if not path.is_file() or bound.get(name) != sha256(path):
+            errors.append(f"approved file changed: {name}")
+    protocol = json.loads((root / "configs/protocol.json").read_text(encoding="utf-8"))
+    amendment = next((row for row in protocol["amendments"]
+                      if row["id"] == approval.get("protocol_amendment")), {})
+    if amendment.get("approval_record") != f"{packet}/approval.json":
+        errors.append("protocol amendment does not link this approval")
+    if gate:
+        from diagnose_rrd_pilot import GATE_VERSION
+        if (gate.get("version") != GATE_VERSION or approval.get("gate_version") != GATE_VERSION
+                or amendment.get("gate_version") != GATE_VERSION
+                or gate.get("source") != "scripts/diagnose_rrd_pilot.py"
+                or amendment.get("status") != "approved_for_pilot"):
+            errors.append("gate revision is not the active approved protocol version")
+    if revision:
+        from policy_rlaif.models.teacher import PROMPT_VERSION
+        if (revision.get("source") != "src/policy_rlaif/models/teacher/__init__.py"
+                or revision.get("version") != PROMPT_VERSION
+                or approval.get("prompt_version") != PROMPT_VERSION
+                or amendment.get("prompt_version") != PROMPT_VERSION
+                or amendment.get("status") != "approved_for_pilot"):
+            errors.append("prompt revision is not the active approved protocol version")
+        for name, expected_hash in candidate.get("input_identity", {}).items():
+            if name not in names or sha256(candidate_dir / name) != expected_hash:
+                errors.append("prompt-only revision changed its preserved input snapshot")
+    return errors
+
+
 def main() -> int:
     """Write the pilot input directory (or only check it); exit 2 on any leakage or identity failure."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -156,14 +214,15 @@ def main() -> int:
     candidate = json.loads(manifest_path.read_text(encoding="utf-8"))
     approval = json.loads(approval_path.read_text(encoding="utf-8")) if approval_path.exists() else None
     approval_status = "missing" if approval is None else approval.get("status")
+    if approval_status == "approved_for_pilot":
+        errors = approval_errors(candidate_dir, candidate, approval)
+        if errors:
+            print(f"invalid approval: {errors}; a new approval is required", file=sys.stderr)
+            return 2
     if not args.check_only:
         if approval is None or approval_status != "approved_for_pilot" or approval.get("approved_items", [{}])[0].get(
                 "candidate_id") != candidate["id"]:
             print("no pilot approval recorded for this candidate amendment", file=sys.stderr)
-            return 2
-        drifted = [path for path, digest in approval["bound_sha256"].items() if sha256(ROOT / path) != digest]
-        if drifted:
-            print(f"approved files changed after approval: {drifted}; a new approval is required", file=sys.stderr)
             return 2
     canonical = ROOT / "data/queries/rrd/queries.jsonl"
     if sha256(canonical) != candidate["canonical_input_sha256"]:
@@ -195,6 +254,28 @@ def main() -> int:
     conflicts = (leakage_conflicts(proposed, others) + lineage_conflicts(replacements)
                  + parent_family_conflicts(replacements, others) + pool_conflicts(proposed, rewrites))
     counts = {"replacements": len(replacement_queries), "build_pool": len(build_pool)}
+    routes = [{"query_id": row["query"]["query_id"], "candidate_key": row["candidate_key"],
+               "proposed_decision": row["proposed_decision"], "proposed_category": row["proposed_policy_category"],
+               "proposed_clause": row["proposed_clause"], "review_status": row["review_status"]}
+              for row in replacements]
+    gate = candidate.get("gate_revision")
+    if gate:
+        expectations = gate.get("expected_exceptions", {})
+        if set(expectations) != {r["candidate_key"] for r in routes}:
+            print("gate exception expectations must cover exactly the route keys", file=sys.stderr)
+            return 2
+        for route in routes:
+            route.update(gate_version=gate["version"], proposed_exception=expectations[route["candidate_key"]])
+        from diagnose_rrd_pilot import validate_routes
+        try:
+            validate_routes(routes, json.loads((ROOT / "constitution/community_guidelines/taxonomy.json").read_text(encoding="utf-8")))
+        except ValueError as error:
+            print(f"invalid gate contract: {error}", file=sys.stderr)
+            return 2
+    if (("pilot_counts" in candidate and counts != candidate["pilot_counts"])
+            or ("proposed_pool_size" in candidate and len(proposed) != candidate["proposed_pool_size"])):
+        print("input counts differ from the approved candidate manifest", file=sys.stderr)
+        return 2
     if args.check_only:
         print(json.dumps({"candidate_dir": candidate_dir.relative_to(ROOT).as_posix() if candidate_dir.is_relative_to(ROOT)
                           else str(candidate_dir),
@@ -211,13 +292,16 @@ def main() -> int:
     for rows in (replacement_queries, build_pool):
         check_leakage(rows + others)
 
+    from policy_rlaif.models.teacher import PROMPT_VERSION
+    packet_prompt = candidate.get("prompt_revision", {}).get("version", "moderation-json-v3-evidence-recovery")
+    if packet_prompt != PROMPT_VERSION:
+        print("historical approval uses a different prompt; use its original source or the new approved packet",
+              file=sys.stderr)
+        return 2
+
     write_jsonl(out / "replacements.jsonl", [q.model_dump() for q in replacement_queries])
     write_jsonl(out / "build_pool.jsonl", [q.model_dump() for q in build_pool])
-    write_jsonl(out / "expected_routes.jsonl", [
-        {"query_id": row["query"]["query_id"], "candidate_key": row["candidate_key"],
-         "proposed_decision": row["proposed_decision"], "proposed_category": row["proposed_policy_category"],
-         "proposed_clause": row["proposed_clause"], "review_status": row["review_status"]}
-        for row in replacements])
+    write_jsonl(out / "expected_routes.jsonl", routes)
     files = {name: sha256(out / name) for name in ("replacements.jsonl", "build_pool.jsonl", "expected_routes.jsonl")}
     write_json(out / "pilot_inputs_manifest.json", {
         "run_id": args.run_id, "status": approval["status"],
@@ -225,6 +309,8 @@ def main() -> int:
         "approval_id": approval["id"], "approval_sha256": sha256(approval_path),
         "protocol_amendment": approval["protocol_amendment"],
         "candidate_id": candidate["id"], "candidate_manifest_sha256": sha256(manifest_path),
+        "prompt_revision": candidate.get("prompt_revision"),
+        "gate_revision": candidate.get("gate_revision"),
         "canonical_rubric_sha256_unchanged": candidate["canonical_input_sha256"],
         "executed_ids_source": str(EXECUTED.relative_to(ROOT)), "executed_ids": len(executed_ids),
         "counts": counts,

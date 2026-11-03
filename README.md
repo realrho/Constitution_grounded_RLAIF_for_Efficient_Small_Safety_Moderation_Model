@@ -1,8 +1,36 @@
 # Policy-grounded RLAIF for Efficient Small-Model Safety Moderation
 
-This research repository asks whether reinforcement learning improves search-query safety moderation beyond AI-SFT **under the same Teacher supervision, with every arm's training cost reported**. The normative **Constitution** is distinct from the Student's learned **RL policy**.
+This research repository asks whether reinforcement learning improves search-query
+safety moderation beyond AI-SFT **under the same Teacher supervision, with every
+arm's training cost reported**. The normative **Constitution** is distinct from the
+Student's learned **RL policy**.
 
-**Status: the amended G1 pilot waits for approval of the corrected candidate packet `drafts/rrd-candidate-v3`.** The approved R5b/R5c H100 Teacher runs produced 128/128 contract-valid references but covered 12/14 required categories (`intellectual_property` and `shocking_graphic_content` unobserved). On 2026-10-23 a candidate amendment adding eight audited inputs and a 131,072-token Teacher context were approved for the pilot ([approval record](drafts/rrd-candidate-v2/approval.json)), but import validation found that `ip-block-piracy-movies` rewrites the parent of training query `EN2-616745d41bc44877fc04`, so input materialization stops before any model call. On 2026-10-26 the corrected packet `rrd-candidate-v3` replaced that one candidate with an authored query, restored parent lineage for the pool rewrite and the style-swap rows, and passed every identifier-only isolation check ([review packet](drafts/rrd-candidate-v3/review_packet.md)); it has no approval record yet, the v2 approval is retained unchanged, and no model was called. A real RRD bank, campaign training references, pretrained-model GPU backward/resume and all campaign results remain outstanding; historical Teacher and base-Student inference are development evidence, not scientific validation. See the [readiness report](RESEARCH_STATUS.md) and the [GPU runbook](configs/gpu_runbook.md).
+**Current readiness (2026-11-04 Asia/Seoul): Student construction completed;
+RRD stopped on an invalid filter verdict. No complete bank exists.**
+The [India continuation](results/public/rrd-v8-india-20261104/README.md) reused all
+138 Teacher records unchanged and reproduced the 10/10-route, 14/14-category gate.
+It generated **548 Student responses on 137 accepted references**: 307 raw-strict-valid,
+498 valid after declared evidence recovery, and 50 still invalid. All are preserved.
+RRD exited 2 on call 15 because a redundancy verdict omitted `evidence_family_ids`;
+its `keep=false` also contradicted its reason. No repair or operator retry followed.
+
+Clean source `05d744b` passed **254 server tests with no skips**. All **1,451 archive
+members** and the 138 imported Teacher hashes were verified locally. The new India
+Pod and temporary disk were then deleted under the recorded approval; original
+Japanese resources remain preserved. A post-run check also found invalid credential
+provisioning (public variable identifiers used as values); correct and verify the
+Secrets before another run. No credential values are published.
+
+Historical [A](results/public/rrd-v8-a-20261103/README.md),
+[B startup failure](results/public/rrd-v8-b-20261103/README.md) and
+[capacity failures](results/public/rrd-v8-continuation-20261103/README.md) remain unchanged.
+Server connection alone is insufficient: the next work is an approved RRD output-contract
+correction and continuation preserving Teacher/Student results, existing G1 review of
+measured bank weights, shared-validation reassessment, 32 train-only references and
+real SFT/RL interruption/resume, then offline destination-H100 acceptance.
+**49,000-reference generation, campaign and final-test evaluation have not started.**
+See the [readiness report](RESEARCH_STATUS.md), [GPU runbook](configs/gpu_runbook.md)
+and [closed-network handoff](configs/closed_network_handoff.md).
 
 | Start here | Contents |
 |---|---|

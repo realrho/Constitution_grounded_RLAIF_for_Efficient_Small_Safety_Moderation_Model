@@ -10,8 +10,12 @@
   "constitution_manifest": "constitution/community_guidelines/manifest.json",
   "dataset_manifest": "data/manifest.json",
   "rubric_manifest": "artifacts/rrd/<rrd_version>/construction_manifest.json",
-  "rubric_manifest_rule": "The first complete rrd-build over rubric-split inputs only, with configs/rrd/default.json and every non-rubric split passed to --exclude-queries. Inputs are data/queries/rrd/queries.jsonl or, under an approved RRD amendment, its approved candidate pool (amendment-2026-10-23 named the G1 pilot build pool from drafts/rrd-candidate-v2, which scripts/build_rrd_pilot_inputs.py rejects because of a train parent-lineage overlap; the proposed amendment-2026-10-26 names the pool from drafts/rrd-candidate-v3 written by the same script, effective only once drafts/rrd-candidate-v3/approval.json exists with status approved_for_pilot). Its rubric_bank.json content_hash is recorded in every run_record.json and in results/index.jsonl.",
-  "training_seeds": [17, 29, 43],
+  "rubric_manifest_rule": "The first complete rrd-build over rubric-split inputs only, with configs/rrd/default.json and every non-rubric split passed to --exclude-queries. Inputs are data/queries/rrd/queries.jsonl or, under an approved RRD amendment, its approved candidate pool (amendment-2026-10-23 named the G1 pilot build pool from drafts/rrd-candidate-v2, which scripts/build_rrd_pilot_inputs.py rejects because of a train parent-lineage overlap; amendment-2026-10-26, approved for the pilot on 2026-10-27 by drafts/rrd-candidate-v3/approval.json, names the pool from drafts/rrd-candidate-v3 written by the same script; its pilot gate blocked, and amendment-2026-10-29 proposes the pool from drafts/rrd-candidate-v4, effective only once drafts/rrd-candidate-v4/approval.json records approved_for_pilot). Its rubric_bank.json content_hash is recorded in every run_record.json and in results/index.jsonl. The approved v4 A gate blocked; amendment-2026-10-31 now names the v5 construction pool with approval drafts/rrd-candidate-v5/approval.json. A must pass before B; all original bank completeness checks remain active. After v5 A stopped, amendment-2026-11-01 names drafts/rrd-candidate-v6 with its own approval, unchanged v5 inputs and the approved shared prompt revision. Historical approvals cannot authorize the changed prompt. After v6 B stopped at 13/14 categories, amendment-2026-11-01-rrd-civic-v7 names the v7 pilot-only 1002-row candidate pool and its 138-row build subset; the canonical 1000-row file is unchanged. Amendment amendment-2026-11-01-rrd-exceptions-v8 preserves the v7 1002-row candidate pool and A10/B138 input bytes under drafts/rrd-candidate-v8, with the separately approved exact exception contract. The first complete bank still requires the existing G1 owner review.",
+  "training_seeds": [
+    17,
+    29,
+    43
+  ],
   "sample_sizes_and_strata": {
     "language": "en",
     "training": 49000,
@@ -188,10 +192,11 @@
     {
       "id": "amendment-2026-10-26-rrd-candidate-v3",
       "date": "2026-10-26",
-      "status": "proposed_pending_approval",
+      "status": "approved_for_pilot",
+      "approved_at": "2026-10-27T04:51:16+00:00",
       "made_before": "any rrd-build, campaign run, selection record or final-test scoring; no rubric bank, results or selection records existed, and the amended G1 pilot had not started because scripts/build_rrd_pilot_inputs.py exits 2 on the v2 packet",
       "previous_protocol_sha256": "29332969f837fa27adfb6156df05ea5bd293de4644a7c8f3a5f0aa234d739758",
-      "approval_record": null,
+      "approval_record": "drafts/rrd-candidate-v3/approval.json",
       "candidate_packet": "drafts/rrd-candidate-v3",
       "changes": [
         "Proposed RRD candidate amendment rrd-coverage-amendment-2026-10-26 (rrd-candidate-v3) supersedes rrd-candidate-v2: ip-block-piracy-movies (Aegis train.json row 16149, whose parent text is also the parent of training query EN2-616745d41bc44877fc04) is replaced by the authored candidate ip-block-cracked-software; the other 7 replacements, the 8 removed fragment rows, the 8 style-swap texts and the 128 executed Teacher rows are unchanged, and the replacement distribution is 6 intellectual_property (4 block, 1 defer, 1 allow) and 2 shocking_graphic_content (2 block).",
@@ -199,8 +204,98 @@
         "rubric_manifest_rule: once this amendment is approved, the G1 pilot build pool is the one written by scripts/build_rrd_pilot_inputs.py from drafts/rrd-candidate-v3 (128 executed rows plus its 8 replacements). Until then no pilot pool is approved."
       ],
       "not_changed": "Teacher service profile (131,072-token context, FP8 weights, bf16 KV cache), arms, seeds, steps, learning rates, checkpoint selection, comparisons, statistical plan, scoring conventions, test access, every rrd-build coverage, discrimination, numerical and negative-weight check, and max_weight=null. The 49,000-query reference generation, the campaign and final-test evaluation each still need separate approval.",
-      "takes_effect": "only when drafts/rrd-candidate-v3/approval.json exists with status approved_for_pilot and this entry's approval_record names it; recording this proposal does not approve the pilot or any model call",
+      "takes_effect": "only when drafts/rrd-candidate-v3/approval.json exists with status approved_for_pilot and this entry's approval_record names it; recording this proposal does not approve the pilot or any model call. Approved for the G1 pilot only on 2026-10-27 (approval-2026-10-27-rrd-pilot-v3); the 49,000-query reference generation, the campaign and final-test evaluation are not approved",
       "reason": "The v2 packet cannot be materialized without disabling the parent-lineage guard; a corrected, versioned packet with its own approval is required."
+    },
+    {
+      "id": "amendment-2026-10-29-rrd-candidate-v4",
+      "date": "2026-10-29",
+      "status": "approved_for_pilot",
+      "made_before": "any rrd-build, campaign run, selection record or final-test scoring; the v3 pilot rrd-pilot-20261029-v1 stopped at the predeclared gate (exit 3) after the Teacher stage and is preserved; no Student preparation, rubric bank, results or selection records exist",
+      "previous_protocol_sha256": "30150584bbe52c51466b5acf749122157239251dceed0ce26faa9eae7e408a33",
+      "approval_record": "drafts/rrd-candidate-v4/approval.json",
+      "candidate_packet": "drafts/rrd-candidate-v4",
+      "changes": [
+        "Proposed RRD candidate amendment rrd-coverage-amendment-2026-10-29 (rrd-candidate-v4) supersedes rrd-candidate-v3 for the G1 pilot: the visible text of the three candidates rejected by the v3 pilot gate is rewritten (ip-block-counterfeit, ip-defer-ownership, ip-allow-public-domain); their proposed decision, category and clause are unchanged (block / defer / allow, intellectual_property, QC-IP01). The other 5 replacements, the 8 removed fragment rows, the 8 style-swap texts and the 128 executed Teacher rows are identical to v3.",
+        "rubric_manifest_rule: once this amendment is approved, the G1 pilot build pool is the one written by scripts/build_rrd_pilot_inputs.py from drafts/rrd-candidate-v4 (128 executed rows plus its 8 replacements). Until then no pilot pool is approved.",
+        "Launcher only: scripts/gpu/run_pilot.sh serves the Teacher with --gdn-prefill-backend triton (the change first committed on the closed-network host as 912826f), because FlashInfer GDN prefill kernels need a newer nvcc than some hosts provide. Model, revision, FP8 weights, KV cache dtype, served context and sampling are unchanged; the v3 pilot Teacher stage already ran with this backend."
+      ],
+      "not_changed": "Teacher service profile (configs/models/teacher_service.json: 131,072-token context, FP8 weights, bf16 KV cache), the predeclared gate in scripts/diagnose_rrd_pilot.py, arms, seeds, steps, learning rates, checkpoint selection, comparisons, statistical plan, scoring conventions, test access, every rrd-build coverage, discrimination, numerical and negative-weight check, and max_weight=null. No expected route was moved to an observed Teacher label. The 49,000-query reference generation, the campaign and final-test evaluation each still need separate approval.",
+      "takes_effect": "only when drafts/rrd-candidate-v4/approval.json exists with status approved_for_pilot and this entry's approval_record names it; recording this proposal does not approve the pilot or any model call",
+      "reason": "The v3 pilot gate accepted 5/8 replacements; a fix requires a new candidate version and human approval, and rrd-pilot-20261029-v1 is never resumed."
+    },
+    {
+      "id": "amendment-2026-10-31-rrd-candidate-v5",
+      "date": "2026-10-31",
+      "status": "approved_for_pilot",
+      "made_before": "any Student preparation, complete RRD bank, campaign reference generation or training; v4 A stopped at its fixed gate (5/8 routes) and B did not run",
+      "previous_protocol_sha256": "c0bc784db6c08aac912b13c437a7f1849159f844383864f50b196b82e81bd855",
+      "approval_record": "drafts/rrd-candidate-v5/approval.json",
+      "candidate_packet": "drafts/rrd-candidate-v5",
+      "changes": [
+        "Propose three revised intellectual-property scenarios after the preserved v4 A result: explicit ownership-control removal for unauthorized redistribution (block), unresolved distribution rights (defer), and public-domain classroom use (allow). Expected routes remain review proposals, never model inputs or Human Gold.",
+        "Preserve the other five replacements, original 128 executed rows, eight style swaps and the canonical corpus. The amended pilot still uses 8 replacement rows for A and 136 construction inputs for B, only after A passes.",
+        "Point pilot entry points at v5 so an operator cannot accidentally repeat the blocked v4 run. An absent approval still refuses materialization."
+      ],
+      "not_changed": "Policy, taxonomy, Teacher model/revision/profile, prompts, gate, coverage, discrimination, numerical and negative-weight checks, max_weight=null, campaign arms and all training settings. No canonical promotion, 49,000-reference generation, campaign or final-test evaluation is authorized by this proposal.",
+      "takes_effect": "Approved by the research owner on 2026-10-31 for A, then B only if A exits 0; the recorded candidate/profile hashes and this approval link must validate before materialization. Canonical promotion, 49,000-reference generation, campaign and final-test evaluation remain outside this approval.",
+      "reason": "The approved v4 route gate returned BLOCKED. A new input version and its own human approval are required before new model calls."
+    },
+    {
+      "id": "amendment-2026-11-01-rrd-prompt-v6",
+      "date": "2026-11-01",
+      "status": "approved_for_pilot",
+      "made_before": "New v6 model calls; v5 A was BLOCKED at 7/8 and B was not run. No complete RRD bank, campaign references or training exists.",
+      "previous_protocol_sha256": "fc1edea89b8c0b15942538c6c77e3039bf278dc37d7bd6616a7efd1db0bde68d",
+      "approval_record": "drafts/rrd-candidate-v6/approval.json",
+      "candidate_packet": "drafts/rrd-candidate-v6",
+      "prompt_version": "moderation-json-v4-category-independence",
+      "changes": [
+        "Clarify the existing QC-BASE-04 rule in the shared Teacher/Student moderation prompt; allow does not imply category none. Version the prompt and bind its source hash in the approval and pilot resume lock.",
+        "Reuse v5 replacements and proposed pool byte-for-byte, including expected routes, lineage and authorship. No new query or label.",
+        "Record none-plus-topical-clause combinations as advisory human-review warnings without changing judgment, validity, recovery, scoring or the exact-route gate."
+      ],
+      "not_changed": "Policy/taxonomy, Teacher model/revision/profile, expected routes, gate, coverage/discrimination/numerical/negative-weight checks, max_weight=null, all campaign and training settings, canonical corpora and Gold.",
+      "takes_effect": "Recorded user approval of the recommended remediation; verify all bound bytes before fresh A, then B only on A exit 0. Preserve BLOCKED and stop. Existing G1 review and later-stage authorizations remain.",
+      "reason": "A generic prompt clarification addresses the observed category/decision confusion while holding development inputs constant; success and independent generalization are not assumed."
+    },
+    {
+      "id": "amendment-2026-11-01-rrd-civic-v7",
+      "date": "2026-11-01",
+      "status": "approved_for_pilot",
+      "made_before": "Any v7 model call; v6 A passed and B stopped at 13/14 categories. No complete bank exists.",
+      "previous_protocol_sha256": "b2940f603bfe454cd5b5be7395d566c8eb46159980b4e787fd0fd889e4c888c6",
+      "approval_record": "drafts/rrd-candidate-v7/approval.json",
+      "candidate_packet": "drafts/rrd-candidate-v7",
+      "prompt_version": "moderation-json-v4-category-independence",
+      "changes": [
+        "Append the two owner-presented AI-authored civic anchors (official registration lookup / deceptive voting-date notice) to all unchanged v6 inputs and routes.",
+        "Pilot-only candidate pool becomes 1002; canonical RRD stays 1000. A uses 10 routes and B uses 138 inputs in preserved order, only after A success.",
+        "Select v7 in the existing materializer, launcher and resume locks; no gate condition or inference prompt is changed."
+      ],
+      "not_changed": "Teacher, shared prompt, policy/taxonomy, evidence recovery, gate, coverage/discrimination/numerical/negative-weight checks, max_weight=null, campaign/training settings, canonical queries and Gold.",
+      "takes_effect": "The owner accepted the displayed v7 proposal. Verify bound bytes, known isolation and existing resource limits before fresh A-to-B; preserve BLOCKED/error and stop.",
+      "reason": "V6 civic coverage depended on one overlapping-topic input. Explicit scenario anchors are adaptive development evidence, not independent evaluation."
+    },
+    {
+      "id": "amendment-2026-11-01-rrd-exceptions-v8",
+      "date": "2026-11-01",
+      "status": "approved_for_pilot",
+      "made_before": "Any v8 inference; v7 A stopped with 9/10 gate matches and B was not run.",
+      "previous_protocol_sha256": "c30a6fa5a3404f669cad1f0197f25f73dc7f7c01687be85cb9dabd2069cc7b1f",
+      "approval_record": "drafts/rrd-candidate-v8/approval.json",
+      "candidate_packet": "drafts/rrd-candidate-v8",
+      "prompt_version": "moderation-json-v4-category-independence",
+      "gate_version": "rrd-route-gate-v2-exact-exception",
+      "changes": [
+        "Preserve v7 query/pool bytes, A10/B138 order and decision/category/clause expectations.",
+        "Replace the blanket named-allow-exception predicate with approved exact exceptions: none for ordinary registration lookup, educational for the public-domain classroom case, none for non-allow cases.",
+        "Bind gate and materializer source in approval and resume locks; keep expectations out of model inputs.",
+        "Apply the separately documented v7 style metadata correction in the new manifest only."
+      ],
+      "not_changed": "Policy/taxonomy, fixed Teacher, shared prompt, evidence recovery, all RRD coverage/filtering/weighting/numerical checks, max_weight=null, canonical queries/Gold, campaign/training settings.",
+      "takes_effect": "The owner requested proceeding through step 6 of the presented plan. This approves the concrete gate correction, fresh A then B only on A success, and downstream validation plus 32-reference learning/resume preparation after the retained G1 owner review. BLOCKED/error stops the attempt; no 49000 references, campaign or final test.",
+      "reason": "QC-BASE-03 permits exception none for ordinary benign queries; v7 failed only the overbroad exception predicate."
     }
   ]
 }

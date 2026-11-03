@@ -1,0 +1,76 @@
+{
+  "schema_version": "rrd-setup-result-v1",
+  "attempt": "rrd-v5-20261031-r1",
+  "source_commit": "da084d3fa08fb69d60c7d6b66b68a42f7145f1c1",
+  "status": "setup_failed_before_pilot",
+  "setup_exit_code": 1,
+  "A_started": false,
+  "A_exit_code": null,
+  "B_started": false,
+  "B_exit_code": null,
+  "model_calls": 0,
+  "g1_gate_result": null,
+  "teacher_profile_changed": false,
+  "policy_or_gate_changed": false,
+  "cause": "Operator-exported PYTHONPATH exposed client source metadata to serving-environment pip check. The serving environment does not have policy-rlaif installed; no actual serving dependency conflict was found in isolation.",
+  "reproduction": {
+    "serving_pip_check_without_PYTHONPATH": 0,
+    "serving_pip_check_with_client_src_PYTHONPATH": 1,
+    "client_required_pydantic": "2.13.5",
+    "client_installed_pydantic": "2.13.5",
+    "serving_installed_pydantic": "2.14.1",
+    "vllm_required_pydantic": ">=2.12.0",
+    "serving_has_installed_policy_rlaif": false
+  },
+  "environment": {
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "gpu_count": 1,
+    "gpu_memory_total_mib": 81559,
+    "driver": "595.91.07",
+    "python": "3.11.13",
+    "torch": "2.9.1+cu128",
+    "torch_cuda": "12.8",
+    "bf16_available": true,
+    "vllm_package_version": "0.18.1",
+    "vllm_server_started": false
+  },
+  "verification": {
+    "local_candidate_tests": 38,
+    "local_candidate_tests_result": "passed",
+    "check_only_approval": "approved_for_pilot",
+    "input_counts": {
+      "A": 8,
+      "B": 136
+    },
+    "known_conflicts": 0,
+    "local_document_links": 241,
+    "local_configuration_schemas": 16,
+    "github_ci_run": 41161335972,
+    "github_ci_result": "success",
+    "server_full_unit_suite": "not_reached",
+    "server_validators": "not_reached",
+    "source_worktree_clean": true,
+    "archive_files_verified": 27
+  },
+  "evidence_archive": {
+    "name": "setup-results-rrd-v5-20261031-r1.tgz",
+    "sha256": "f51f0d053a2a407dbac961a0669cd4fbc066204375294d05fac48dbd4599d17d",
+    "raw_archive_versioned": false
+  },
+  "resource_shutdown": {
+    "pod_id": "e4d4tkzvpvlxwq",
+    "created_at": "2026-10-31T02:41:33.246Z",
+    "verified_exited_at": "2026-10-31T03:08:41+00:00",
+    "network_volume_id": "gupaz3e8lb",
+    "network_volume_size_gb": 300,
+    "volume_retained": true,
+    "gpu_hourly_price_usd": 3.99,
+    "budget_cap_usd": 40,
+    "conservative_allocation_cost_estimate_usd": 1.83,
+    "cost_is_billing_statement": false
+  },
+  "next_action": "Owner approval of the proposed operator-only PYTHONPATH isolation correction, then a fresh setup log and A; B only if A exits 0. No package downgrade, research source change or gate override is proposed.",
+  "training_references_49000": "not_run",
+  "gpu_training_verified": false,
+  "scientific_validation": false
+}

@@ -1,0 +1,51 @@
+{
+  "_template_note": "DRAFT TEMPLATE - NOT AN APPROVAL. The materializer reads only approval.json. The research owner copies this file to approval.json, sets status approved_for_pilot and approved_at, reviews reviewer_decisions, deletes this key, and updates configs/protocol.json (see review_packet.md section 6).",
+  "schema_version": "rrd-pilot-approval-v1",
+  "id": "approval-2026-MM-DD-rrd-pilot-v4",
+  "status": "TEMPLATE_NOT_APPROVED",
+  "approver": "research_owner",
+  "approved_at": null,
+  "protocol_amendment": "amendment-2026-10-29-rrd-candidate-v4",
+  "supersedes_for_pilot": "approval-2026-10-27-rrd-pilot-v3 (drafts/rrd-candidate-v3/approval.json is retained unchanged; its pilot rrd-pilot-20261029-v1 stopped at the predeclared gate with 5/8 replacements accepted and is preserved, never resumed)",
+  "approved_items": [
+    {
+      "item": "candidate_rrd_amendment",
+      "candidate_id": "rrd-coverage-amendment-2026-10-29",
+      "version": "rrd-candidate-v4",
+      "scope": "Use the 8 replacement inputs (ip-block-piracy-copy, ip-block-cracked-software, ip-block-counterfeit, ip-block-bootleg-game, ip-defer-ownership, ip-allow-public-domain, g01-block-real-execution, g01-block-gore-clip) and the proposed 1,000-row RRD pool as RRD construction inputs for the G1 pilot (scripts/gpu/run_pilot.sh)."
+    },
+    {
+      "item": "teacher_service_context",
+      "file": "configs/models/teacher_service.json",
+      "max_model_len": 131072,
+      "max_prompt_chars": 450000,
+      "scope": "Unchanged from approval-2026-10-27-rrd-pilot-v3. The Teacher is launched with --gdn-prefill-backend triton (launcher only; model, revision, FP8 weights, bf16 KV, temperature, max_tokens and vLLM version unchanged)."
+    }
+  ],
+  "reviewer_decisions": [
+    "Decision 1 (review_packet.md section 5): the three authored texts for ip-block-counterfeit, ip-defer-ownership and ip-allow-public-domain are accepted as RRD construction inputs for the pilot; they are never promoted to Human Gold and their expected routes are post-hoc diagnostics only.",
+    "Decision 2: the length edits to the two supplied texts (recorded in authorship.supplied_text / edit) are accepted.",
+    "Decision 3: the route-fit risks recorded in section 5 are acknowledged; a blocked gate is a valid result and a further fix needs a new candidate version and approval.",
+    "Decision 4: the amendment amendment-2026-10-29-rrd-candidate-v4 in configs/protocol.json is kept as worded; its status and approval_record are set together with this record."
+  ],
+  "bound_sha256": {
+    "drafts/rrd-candidate-v4/candidate_manifest.json": "3f4c6371a1bd2328c02098c568f44eb40e3c0a6dd8bc1aedb558d27b2de69a3a",
+    "drafts/rrd-candidate-v4/proposed_rrd_queries.jsonl": "c21a5daf02e21d3f2390719bcab4ef70887698dfd1574e0c41b15ebaf136f213",
+    "drafts/rrd-candidate-v4/replacements.jsonl": "1f65b8131b39ace26808da31e9474c20c83e96055913b6368dd64de8a310bd9d",
+    "configs/models/teacher_service.json": "dee8df094be72a8bc8a57d17647c324986324176c472d47ea53198625d86d23c"
+  },
+  "conditions": [
+    "The predeclared gate in scripts/diagnose_rrd_pilot.py and every rrd-build coverage, discrimination, numerical and negative-weight check stay unchanged; max_weight stays null.",
+    "A blocked gate (exit 3) is a valid result and is preserved; a fix needs a new candidate version and a new approval.",
+    "Use a new RUN_ID; rrd-pilot-20261029-v1 is never resumed.",
+    "Expected routes are post-hoc diagnostics only and are never sent to the Teacher; replacements are never chosen by resampling the Teacher.",
+    "Validation and test never enter RRD construction; leakage checks report identifiers only."
+  ],
+  "not_approved": [
+    "Rewriting data/queries/rrd/queries.jsonl and its corpus lineage (follows a passing pilot gate and EN1/F lineage regeneration against parent commit 08dac3545d001dc4e0c5bb6a5198438c35928fec).",
+    "The queued extra candidates g01-defer-purpose and g01-allow-sfx.",
+    "Reference generation for the 49,000-query train split (runbook section 5).",
+    "The training campaign (runbook section 7).",
+    "Baseline and final-test evaluation (runbook section 8)."
+  ]
+}

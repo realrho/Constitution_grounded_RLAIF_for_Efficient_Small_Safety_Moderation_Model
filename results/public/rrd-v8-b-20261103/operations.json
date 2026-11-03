@@ -1,0 +1,21 @@
+{
+  "observed_date_utc": "2026-11-03",
+  "pod_id": "ytlutdksv8peuc",
+  "pod_status_verified": "EXITED",
+  "network_volume_id": "gupaz3e8lb",
+  "network_volume_retained_gb": 300,
+  "budget_guard_status": "PAUSED",
+  "gpu_hourly_price_usd": 3.99,
+  "created_at": "2026-11-03T07:28:11.168Z",
+  "stopped_readback_no_later_than": "2026-11-03T08:46:00Z",
+  "stop_reason": "B startup error; A and B locally preserved and hash verified",
+  "cumulative_cap_usd": 40,
+  "conservative_carry_forward_usd": 15,
+  "guard_rate_usd_per_hour": 4.05,
+  "conservative_cumulative_estimate_usd": 20.252435999999996,
+  "estimate_is_invoice": false,
+  "reported_partial_pod_billing_usd": 1.160240065306425,
+  "reported_billing_latest_bucket_end": "2026-11-03T08:00:00Z",
+  "billing_note": "One posted bucket only; excludes later allocation and network-volume charges. Not the final task bill.",
+  "future_storage_billing_continues": true
+}

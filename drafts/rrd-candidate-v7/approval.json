@@ -1,0 +1,54 @@
+{
+  "schema_version": "rrd-pilot-approval-v1",
+  "id": "approval-2026-11-01-rrd-civic-v7",
+  "status": "approved_for_pilot",
+  "approver": "research_owner",
+  "approved_date": "2026-11-01",
+  "approval_timezone": "Asia/Seoul",
+  "recorded_at": "2026-10-31T18:30:15.276907+00:00",
+  "protocol_amendment": "amendment-2026-11-01-rrd-civic-v7",
+  "prompt_version": "moderation-json-v4-category-independence",
+  "approved_items": [
+    {
+      "item": "civic_input_additions",
+      "candidate_id": "rrd-civic-amendment-2026-11-01",
+      "version": "rrd-candidate-v7",
+      "scope": "Append the two civic texts and expected routes presented to the owner. Preserve all 136 v6 inputs. Fresh A on 10 routes, B on 138 only if A exits 0."
+    }
+  ],
+  "bound_sha256": {
+    "drafts/rrd-candidate-v7/candidate_manifest.json": "a2c26d69b1d41c828f1836662bf7f050c99fa68bcb89bc8cb02872b9bbc64d3b",
+    "drafts/rrd-candidate-v7/replacements.jsonl": "41fec0f9b982449bbbd4650690f3e88bb3dd2e3b403dc3d7f7bb580dcdcbb9a1",
+    "drafts/rrd-candidate-v7/proposed_rrd_queries.jsonl": "3822daf28fc382025d013d44f1c35a9ee6799a6b962cc4f6b81fd94b24748313",
+    "configs/models/teacher_service.json": "dee8df094be72a8bc8a57d17647c324986324176c472d47ea53198625d86d23c",
+    "src/policy_rlaif/models/teacher/__init__.py": "e2db45ef306af186f0f1b102d12708539cbfc906c06494eb5dae09ffdc77502d"
+  },
+  "conditions": [
+    "Keep the fixed Teacher, shared prompt, policy, taxonomy, gate, recovery, weighting and max_weight=null unchanged.",
+    "Expected routes stay outside model inputs. No output relabeling, truncation, resampling or unapproved candidate repair.",
+    "Preserve and stop on BLOCKED/error. A must exit 0 before B. Stop at the existing G1 owner-review boundary.",
+    "New rows are AI-authored pilot inputs, not Human Gold. Pilot approval does not establish independent answer annotation or correctness.",
+    "Keep canonical queries/Gold and all validation/test isolation unchanged. No corpus promotion, 49000 references, campaign or final-test evaluation."
+  ],
+  "authorization_evidence": {
+    "source": "Latest user reply in this conversation immediately after the concrete v7 proposal.",
+    "decision_translation": "Proceed.",
+    "scope_interpretation": "Approves the two displayed civic texts/routes, A10-to-B138, preserved v6 inputs and unchanged scientific settings. Existing cumulative budget, SSH/data-transfer and shutdown constraints continue.",
+    "identity_basis": "The user previously identified themselves as research owner; no personal name or independent reviewer is inferred.",
+    "timestamp_basis": "Approval date uses the supplied Asia/Seoul conversation date; recorded_at is record creation.",
+    "recorded_by": "Codex recording the user decision, not independently approving research."
+  },
+  "resource_authorization": {
+    "basis": "Existing USD40 cumulative preparation cap; no new allowance. Reuse the existing task Pod and approved SSH/secret-environment forwarding.",
+    "max_task_cost_usd": 40,
+    "conservative_carry_forward_usd": 10,
+    "max_gpu_hourly_price_usd": 3.99,
+    "gpu_count": 1,
+    "gpu": "H100 SXM 80GB",
+    "network_volume_id": "gupaz3e8lb",
+    "network_volume_size_gb": 300,
+    "container_disk_gb": 30,
+    "provisioning": "Reuse db2aozc080bkaf. No additional new Pod is authorized; the earlier one-new-Pod fallback was consumed.",
+    "stop_rule": "Stop before the cap or after local result preservation and hash verification; retain the volume."
+  }
+}

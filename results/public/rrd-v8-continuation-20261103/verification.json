@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-03",
+  "timezone": "Asia/Seoul",
+  "full_local_suite": {
+    "tests": 249,
+    "seconds": 114.087,
+    "skip_events": 3,
+    "failures": 0,
+    "errors": 0
+  },
+  "final_transport_suite": {
+    "tests": 11,
+    "seconds": 7.314,
+    "failures": 0,
+    "errors": 0
+  },
+  "initial_sandbox_http_run": {
+    "tests": 10,
+    "seconds": 111.529,
+    "failure_events": 8,
+    "cause": "localhost requests timed out under sandbox networking; rerun with localhost access passed"
+  },
+  "real_parent_import": {
+    "teacher_records_identical": 138,
+    "parent_members_verified": 477,
+    "valid_references": 137,
+    "excluded": 1,
+    "routes": 10,
+    "categories": 14,
+    "no_model_calls": true,
+    "write_once_refusal_passed": true,
+    "local_only_line_ending_note": "CRLF materialized copies matched parent LF bytes after newline normalization; parent bytes imported unchanged"
+  },
+  "source_before_restart_request": "0b05519e4d36e5ee447636f062cad09ca8319d96",
+  "initial_continuation_ci": {
+    "source_commit": "bdf610f5ca9538ce3bafd5f7ddf638a94f59916c",
+    "run_id": 41654521155,
+    "tests": 250,
+    "skip_events": 1,
+    "failures": 1,
+    "failure": "Documentation scan found two link separators corrupted by a Windows default-encoding rewrite; separators replaced with ASCII and UTF-8 readback verified"
+  },
+  "repository_check": {
+    "configurations_checked": 16,
+    "local_links_checked": 378,
+    "errors": [],
+    "external_urls_checked": false,
+    "git_diff_check_passed": true
+  },
+  "post_encoding_fix_documentation_regression": {
+    "tests": 1,
+    "seconds": 1.302,
+    "failures": 0,
+    "gold_answer_reads_forbidden": true
+  },
+  "gpu_execution_this_continuation": false,
+  "scientific_validation": false,
+  "source_and_protocol_controls": "Unchanged from the approved parent except four bound operational helpers",
+  "final_test_inference_or_scoring": false
+}

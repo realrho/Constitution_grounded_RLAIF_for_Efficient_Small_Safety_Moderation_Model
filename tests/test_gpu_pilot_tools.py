@@ -31,8 +31,8 @@ class RuntimeProfilesTest(unittest.TestCase):
         """Changing inputs or the served port cannot reuse completed-stage markers."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "root"
-            # A synthetic source tree: real files are copied where they exist, and the v3
-            # approval record (absent from the repository until a human signs it) is a stub.
+            # A synthetic source tree: real files are copied where they exist (including the
+            # v5 approval once recorded); anything absent is a stub.
             for name in profiles.LOCK_SOURCES:
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -40,8 +40,8 @@ class RuntimeProfilesTest(unittest.TestCase):
                     shutil.copyfile(ROOT / name, target)
                 else:
                     target.write_text('{"status": "synthetic-test-stub"}\n', encoding="utf-8")
-            self.assertIn("drafts/rrd-candidate-v3/approval.json", profiles.LOCK_SOURCES)
-            self.assertFalse(any("rrd-candidate-v2" in name for name in profiles.LOCK_SOURCES))
+            self.assertIn("drafts/rrd-candidate-v8/approval.json", profiles.LOCK_SOURCES)
+            self.assertFalse(any("rrd-candidate-v2" in name or "rrd-candidate-v3" in name for name in profiles.LOCK_SOURCES))
             run = Path(tmp) / "run"
             (run / "inputs").mkdir(parents=True)
             for name in ("replacements.jsonl", "build_pool.jsonl", "expected_routes.jsonl", "pilot_inputs_manifest.json"):
@@ -51,8 +51,15 @@ class RuntimeProfilesTest(unittest.TestCase):
             settings = {"teacher_port": 8000, "samples_per_query": 4, "stop_after": "budget", "started_utc": "first"}
             profiles.lock_pilot_run(run, settings, root=root)
             lock = json.loads((run / "pilot_run_lock.json").read_text(encoding="utf-8"))
-            self.assertTrue(any(path.endswith("drafts/rrd-candidate-v3/approval.json") for path in lock["files_sha256"]))
+            self.assertTrue(any(Path(path).as_posix().endswith("drafts/rrd-candidate-v8/approval.json")
+                                for path in lock["files_sha256"]))
             profiles.lock_pilot_run(run, {**settings, "stop_after": "build", "started_utc": "second"}, root=root)
+            prompt_source = root / "src/policy_rlaif/models/teacher/__init__.py"
+            original = prompt_source.read_bytes()
+            prompt_source.write_bytes(original + b"\n# changed prompt\n")
+            with self.assertRaisesRegex(ValueError, "changed"):
+                profiles.lock_pilot_run(run, settings, root=root)
+            prompt_source.write_bytes(original)
             with self.assertRaisesRegex(ValueError, "changed"):
                 profiles.lock_pilot_run(run, {**settings, "teacher_port": 8002}, root=root)
             (run / "inputs/build_pool.jsonl").write_text("changed\n", encoding="utf-8")
@@ -182,7 +189,9 @@ class DiagnosePilotTest(unittest.TestCase):
         (intermediate / "teacher-000000.json").write_text(json.dumps({"query_id": "q-block", "reference": None}))
         (intermediate / "progress.json").write_text(json.dumps({"files": {"teacher-000000.json": "0" * 64}}))
         routes = tmp / "r.jsonl"
-        routes.write_text("")
+        routes.write_text(json.dumps({"query_id": "q-block", "candidate_key": "q-block",
+                                      "proposed_decision": "block", "proposed_category": "intellectual_property",
+                                      "proposed_clause": "QC-IP01"}) + "\n")
         result = subprocess.run([sys.executable, str(ROOT / "scripts/diagnose_rrd_pilot.py"), "--queries", str(queries),
                                  "--prepare-out", str(tmp / "p.json"), "--expected-routes", str(routes),
                                  "--out", str(tmp / "d.json")], cwd=ROOT, env=ENV, capture_output=True, text=True)
@@ -192,7 +201,7 @@ class DiagnosePilotTest(unittest.TestCase):
 
 class ShellScriptsTest(unittest.TestCase):
     def test_scripts_parse_and_never_trace(self):
-        for name in ("setup_host.sh", "run_pilot.sh"):
+        for name in ("setup_host.sh", "run_pilot.sh", "auto_pilot.sh"):
             path = ROOT / "scripts/gpu" / name
             self.assertEqual(subprocess.run([BASH, "-n", path.as_posix()]).returncode, 0, name)
             text = path.read_text(encoding="utf-8")
@@ -210,6 +219,95 @@ class ShellScriptsTest(unittest.TestCase):
                               env={**os.environ, "RUN_ID": "unit-test-no-approval"}, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 2)
         self.assertFalse((ROOT / "outputs/unit-test-no-approval").exists())
+
+    def test_autopilot_requires_approval_and_stops_after_the_pilot(self):
+        """The one-command wrapper refuses without approval and never reaches approval-gated stages."""
+        text = (ROOT / "scripts/gpu/auto_pilot.sh").read_text(encoding="utf-8")
+        self.assertIn('I_APPROVE_RRD_PILOT:-}" != "1"', text)
+        code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+        for forbidden in ("reference-generate", "train-external", " infer ", " score ", "campaign.py",
+                          "data/queries/test", "data/golden", "git push"):
+            self.assertNotIn(forbidden, code)
+        self.assertNotIn('echo "$NOTIFY_WEBHOOK_URL', code)
+        self.assertIn("-K -", code)  # the webhook URL reaches curl through stdin, never argv
+        proc = subprocess.run([BASH, (ROOT / "scripts/gpu/auto_pilot.sh").as_posix()], cwd=ROOT,
+                              env={**os.environ, "RUN_ID": "unit-test-autopilot-no-approval"}, capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 2)
+        self.assertFalse((ROOT / "outputs/unit-test-autopilot-no-approval").exists())
+        self.assertFalse((ROOT / "outputs/autopilot/unit-test-autopilot-no-approval").exists())
+
+
+class PilotSummaryTest(unittest.TestCase):
+    """scripts/gpu/summarize_pilot.py turns pilot artifacts into one write-once verdict."""
+
+    summarize = ROOT / "scripts/gpu/summarize_pilot.py"
+
+    def _run(self, root, phase="full", code=0, mode="build_pool"):
+        out = root / "outputs/autopilot/r/attempt-1"
+        proc = subprocess.run([sys.executable, str(self.summarize), "--root", str(root), "--run-id", "r", "--mode", mode,
+                               "--exit-code", str(code), "--phase", phase, "--gpu-samples", str(root / "gpu.csv"),
+                               "--out-dir", str(out)], capture_output=True, text=True)
+        result = json.loads((out / "PILOT_RESULT.json").read_text(encoding="utf-8"))
+        return proc.returncode, result
+
+    def _run_dir(self, root, stages, gate=None):
+        run = root / "outputs/r"
+        run.mkdir(parents=True)
+        for stage in stages:
+            (run / f"stage-{stage}.done").write_text("t\n", encoding="utf-8")
+        if gate:
+            (run / "pilot_diagnostics.json").write_text(json.dumps({
+                "status": gate, "teacher_references": {"requested": 136, "valid": 136, "excluded": 0},
+                "replacement_rows": {"total": 8, "accepted": 8 if gate == "accepted" else 7, "failed_query_ids": []},
+                "coverage": {"observed_count": 14, "required_count": 14, "missing_categories": []}, "rows": []}),
+                encoding="utf-8")
+        (root / "gpu.csv").write_text(
+            "timestamp, index, name, memory.used [MiB], memory.total [MiB], utilization.gpu [%]\n"
+            "2026/11/01 10:00:00.000, 0, H100, 1000, 81559, 0\n"
+            "2026/11/01 10:00:05.000, 0, H100, 78000, 81559, 99\n", encoding="utf-8")
+        return run
+
+    def test_success_needs_accepted_gate_all_stages_and_complete_bank(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._run_dir(root, ["inputs", "budget", "teacher", "gate", "student", "build"], gate="accepted")
+            code, result = self._run(root)
+            self.assertEqual((code, result["status"]), (1, "failed"))  # bank manifest absent
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._run_dir(root, ["inputs", "budget", "teacher", "gate", "student", "build"], gate="accepted")
+            bank = root / "artifacts/rrd/r"
+            bank.mkdir(parents=True)
+            (bank / "rubric_bank.json").write_text('{"rubrics": [{}], "rubric_source": "rrd", "is_fixture": false}', encoding="utf-8")
+            (bank / "construction_manifest.json").write_text('{"status": "complete", "bank_hash": "h", "stop_reason": "queue_exhausted"}', encoding="utf-8")
+            code, result = self._run(root)
+            self.assertEqual((code, result["status"]), (0, "succeeded"))
+            self.assertEqual(result["gpu_memory"]["per_gpu"]["0"]["peak_memory_used_mib"], 78000)
+            self.assertEqual(result["rubric_bank"]["bank_hash"], "h")
+
+    def test_blocked_gate_is_reported_as_blocked_and_is_write_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._run_dir(root, ["inputs", "budget", "teacher"], gate="blocked")
+            code, result = self._run(root, code=3)
+            self.assertEqual((code, result["status"]), (3, "blocked"))
+            self.assertIn("a new candidate version", " ".join(result["next_steps"]))
+            again = subprocess.run([sys.executable, str(self.summarize), "--root", str(root), "--run-id", "r",
+                                    "--exit-code", "3", "--phase", "full", "--out-dir",
+                                    str(root / "outputs/autopilot/r/attempt-1")], capture_output=True, text=True)
+            self.assertNotEqual(again.returncode, 0)
+
+    def test_refusal_and_preflight(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "outputs").mkdir()
+            code, result = self._run(root, phase="host", code=2)
+            self.assertEqual((code, result["status"]), (2, "refused"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._run_dir(root, ["inputs", "budget"])
+            code, result = self._run(root, phase="preflight")
+            self.assertEqual((code, result["status"]), (0, "preflight_passed"))
 
 
 if __name__ == "__main__":

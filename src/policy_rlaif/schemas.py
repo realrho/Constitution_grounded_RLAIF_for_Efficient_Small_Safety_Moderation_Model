@@ -198,6 +198,7 @@ class TeacherAttempt(Contract):
     # Deterministic evidence-offset recovery audit (evidence.EVIDENCE_RECOVERY_VERSION).
     strict_error: str | None = Field(default=None, exclude_if=lambda v: v is None)
     evidence_repairs: list[dict] | None = Field(default=None, exclude_if=lambda v: not v)
+    category_warnings: list[dict] | None = Field(default=None, exclude_if=lambda v: not v)
 
 
 class AIReference(Contract):

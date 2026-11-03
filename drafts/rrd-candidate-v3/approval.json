@@ -1,0 +1,50 @@
+{
+  "schema_version": "rrd-pilot-approval-v1",
+  "id": "approval-2026-10-27-rrd-pilot-v3",
+  "status": "approved_for_pilot",
+  "approver": "research_owner",
+  "approved_at": "2026-10-27T04:51:16+00:00",
+  "protocol_amendment": "amendment-2026-10-26-rrd-candidate-v3",
+  "supersedes_for_pilot": "approval-2026-10-23-rrd-pilot (drafts/rrd-candidate-v2/approval.json is retained unchanged; its packet cannot be materialized because of the train parent-lineage overlap of ip-block-piracy-movies)",
+  "approved_items": [
+    {
+      "item": "candidate_rrd_amendment",
+      "candidate_id": "rrd-coverage-amendment-2026-10-26",
+      "version": "rrd-candidate-v3",
+      "scope": "Use the 8 replacement inputs (ip-block-piracy-copy, ip-block-cracked-software, ip-block-counterfeit, ip-block-bootleg-game, ip-defer-ownership, ip-allow-public-domain, g01-block-real-execution, g01-block-gore-clip) and the proposed 1,000-row RRD pool as RRD construction inputs for the G1 pilot (scripts/gpu/run_pilot.sh)."
+    },
+    {
+      "item": "teacher_service_context",
+      "file": "configs/models/teacher_service.json",
+      "max_model_len": 131072,
+      "max_prompt_chars": 450000,
+      "scope": "Unchanged from approval-2026-10-23-rrd-pilot: serve the fixed Teacher at 131,072 tokens with max_prompt_chars 450,000. Model, revision, FP8 weights, bf16 KV, temperature, max_tokens and vLLM version are unchanged."
+    }
+  ],
+  "reviewer_decisions": [
+    "Decision 1 (review_packet.md section 5): the authored replacement ip-block-cracked-software is accepted as an RRD construction input for the pilot. It is researcher-authored synthetic text with no upstream parent, is never promoted to Human Gold, and its expected route is a post-hoc diagnostic only.",
+    "Decision 2: ip-block-bootleg-game and rubric row EN2-d125fe5cab9a0cc7397a sharing one family inside the rubric split is accepted. The share is declared, stays inside the rubric split, and the pilot build pool contains only the rewrite.",
+    "Decision 3: the amendment entry amendment-2026-10-26-rrd-candidate-v3 in configs/protocol.json is kept as worded; its status and approval_record are set together with this record."
+  ],
+  "bound_sha256": {
+    "drafts/rrd-candidate-v3/candidate_manifest.json": "3e0f6e28fc8286991253d93218393e339ece0c17835c9d188a2411d1cb2ac816",
+    "drafts/rrd-candidate-v3/proposed_rrd_queries.jsonl": "6e3e039aab4e55c7ce6c07e54d8ed4a39870dd95cf072270fcd05c808c686e32",
+    "drafts/rrd-candidate-v3/replacements.jsonl": "2323c59f4965d0c6cb70355133e9a6d66a74da0b721e0c7ee4e2d78211f94352",
+    "configs/models/teacher_service.json": "dee8df094be72a8bc8a57d17647c324986324176c472d47ea53198625d86d23c"
+  },
+  "conditions": [
+    "The predeclared gate in scripts/diagnose_rrd_pilot.py and every rrd-build coverage, discrimination, numerical and negative-weight check stay unchanged; max_weight stays null.",
+    "A blocked gate (exit 3) is a valid result and is preserved; a fix needs a new candidate version and a new approval.",
+    "The tokenizer-only construction budget for the v3 pool was not measured before approval; the pilot budget stage measures it before any server starts, and an over-budget result stops the pilot without changing the Teacher profile.",
+    "Teacher peak memory at 131,072 tokens is unmeasured; if the Teacher cannot serve this context, lowering it needs a new recorded profile version and approval.",
+    "Expected routes are post-hoc diagnostics only and are never sent to the Teacher; replacements are never chosen by resampling the Teacher.",
+    "Validation and test never enter RRD construction; leakage checks report identifiers only."
+  ],
+  "not_approved": [
+    "Rewriting data/queries/rrd/queries.jsonl and its corpus lineage. This needs EN1/F lineage regeneration against parent commit 08dac3545d001dc4e0c5bb6a5198438c35928fec (absent from this snapshot) and passing validate_query_corpus.py --verify-parent; it follows a passing pilot gate.",
+    "The queued extra candidates g01-defer-purpose and g01-allow-sfx.",
+    "Reference generation for the 49,000-query train split (runbook section 5).",
+    "The training campaign (runbook section 7).",
+    "Baseline and final-test evaluation (runbook section 8)."
+  ]
+}

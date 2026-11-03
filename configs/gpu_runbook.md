@@ -6,15 +6,41 @@ Every command that needs a GPU, in execution order. Run from the repository root
 
 | Step | Section | Needs GPU | Needs human approval | Status |
 |---|---|---|---|---|
+| Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | **yes**: approval of `drafts/rrd-candidate-v3` (the 2026-10-23 v2 approval is retained, but its packet is rejected by the lineage guard) | corrected packet written 2026-10-26, pending approval |
-| Train references (49,000 queries) | 5 | yes | **yes**: separate approval | needs a real bank from step 3 |
-| SFT/RL smoke with interruption and resume | 6 | yes | no (bounded) | needs references from step 5 |
+| RRD pilot (G1) | 3 | yes | recorded v8 and transport-continuation approval; original cumulative $40 cap | Student complete; RRD filter-schema failure; no bank |
+| SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
+| Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
 | Baselines B0, B1, B5 and final test | 8 | yes | **yes**: final-test evaluation | test sealed until all selection records exist |
 | Tables and figures | 9 | no | no | scripted |
 
-The last measured G1 run (R5b/R5c) produced 128/128 contract-valid Teacher references covering 12 of 14 required categories; `intellectual_property` and `shocking_graphic_content` were unobserved ([evidence](../results/public/runpod-prep-v1/r5c-summary.json)). On 2026-10-23 the research owner approved the candidate amendment that adds eight audited RRD inputs for those categories, and the Teacher context `max_model_len` 131,072 with `max_prompt_chars` 450,000 in `configs/models/teacher_service.json` (the supplied synthetic construction sizing scenario is about 103k tokens at four responses per example, not a bound on real requests). Both are recorded in `drafts/rrd-candidate-v2/approval.json` and protocol amendment `amendment-2026-10-23-rrd-coverage-and-teacher-context`. The approval covers the pilot only. Because that packet's `ip-block-piracy-movies` shares a source parent with a training query, `build_rrd_pilot_inputs.py` rejects it; the corrected packet `drafts/rrd-candidate-v3` (2026-10-26, pending protocol amendment `amendment-2026-10-26-rrd-candidate-v3`) replaces that candidate, passes `python scripts/build_rrd_pilot_inputs.py --check-only` with zero conflicts, and needs its own approval record before `run_pilot.sh` can materialize inputs. Peak Teacher memory at 131,072 tokens has **not** been measured; the future pilot must measure it. The current `nvidia-smi` snapshots are point-in-time observations, not peak-memory telemetry; collect a continuous external sampler for a peak claim.
+**Latest measured state (2026-11-04 Asia/Seoul):** the
+[India continuation](../results/public/rrd-v8-india-20261104/README.md) reused 138
+Teacher records and saved 548 Student responses after the 10/10-route and
+14/14-category input gate. RRD exited 2 at call 15: a redundancy verdict lacked
+`evidence_family_ids` and its keep flag contradicted its reason. No complete bank
+or weights exist. Results are verified locally; the new India resources were deleted,
+with original Japanese resources retained.
+
+Correct invalid Secret provisioning before further execution. An approved,
+versioned RRD response-contract correction and continuation preserving both
+Teacher and Student artifacts are needed; no retry or scientific change is
+authorized by the failure. [RUNPOD_PILOT](../RUNPOD_PILOT.md#0-required-checks)
+retains the historical execution command. Keep the cumulative $40 cap and all
+coverage, discrimination and weighting checks.
+
+Historical progression follows; these earlier failures remain unchanged.
+
+The [v4 A run](../results/public/rrd-v4-a-20261030/README.md) verified startup,
+returned 5/8 expected routes and stopped with exit 3; B was not run. Its sampled
+maximum was 77,897 MiB with a configured 131,072-token context and approximately
+11.8k-token requests, not a capacity test at the full context. The approved
+[v5 A run](../results/public/rrd-v5-a-20261031/README.md) also stopped with exit 3:
+7/8 routes matched, with the public-domain allow input assigned `none` instead of
+the required IP category. B did not run. The approved [v6 A](../results/public/rrd-v6-a-20261101/README.md) passed, but [v6 B](../results/public/rrd-v6-b-20261101/README.md) stopped at 13/14 categories (civic absent), before Student or bank build. No retry is authorized by that failure. Prepare only 32 training smoke references after
+a real bank exists; defer section 5's 49,000 references to the closed-network H100.
+See [offline transfer](closed_network_handoff.md) for additional prerequisites.
 
 ## 2. Host setup
 
@@ -34,15 +60,35 @@ bash scripts/gpu/setup_host.sh
 
 The script creates `.venv` (`pip install -e '.[train,search]'`, torch 2.9.1) and a separate serving venv `$HOME/vllm-0.18.1` (vLLM 0.18.1, torch 2.10.0; override with `VLLM_VENV`). It downloads `Qwen/Qwen3.8-27B@1d4bf0f2…` and `Qwen/Qwen3.5-4B@851bf6e8…`, records GPU, packages and commit under `outputs/host-setup-<timestamp>/`, and runs the offline tests and validators. It issues no model inference. Reruns accept `SKIP_DOWNLOAD=1` and `SKIP_TESTS=1`. Keep `outputs/host-setup-*/` with every result.
 
+The first v5 setup attempt stopped because an operator wrapper exported client
+`PYTHONPATH` into the serving environment's dependency check. Both environments
+pass `pip check` in isolation; do not downgrade packages or bypass the check.
+[Preserved evidence](../results/public/rrd-v5-setup-20261031/README.md) records that
+failure. The authorized continuation removed the shared variable from operator
+wrappers; setup then passed all 226 server tests without changing dependency pins.
+Keep serving and client environments isolated; do not export client `PYTHONPATH`
+globally across both. The later A result is BLOCKED for a semantic category mismatch.
+
 ## 3. RRD pilot (G1)
 
-**The 2026-10-23 v2 approval is retained, but its packet is rejected by import validation**: `ip-block-piracy-movies` shares its source parent with training query `EN2-616745d41bc44877fc04`. The corrected packet `drafts/rrd-candidate-v3` (2026-10-26) replaces that candidate, keeps the other seven, and passes every identifier-only check; it awaits its own approval record, so the commands below are unexecuted handoff examples that currently stop at input materialization (exit 2, `no pilot approval recorded`). Never bypass the guard. See [readiness](../RESEARCH_STATUS.md#zip-integration-findings-2026-10-23) and the [review packet](../drafts/rrd-candidate-v3/review_packet.md). The pilot reads the candidate inputs `drafts/rrd-candidate-v3` and serves the Teacher at 131,072 tokens. `build_rrd_pilot_inputs.py` refuses to run if the approval record is missing or if any approved file (candidate files, `teacher_service.json`) has changed since approval. It materializes inputs into the run directory and never modifies `data/queries/rrd/queries.jsonl`. It never runs the 49,000-query reference generation, training or final-test evaluation.
+The [v8 packet](../drafts/rrd-candidate-v8/review_packet.md) and
+[approval](../drafts/rrd-candidate-v8/approval.json) preserve v7 input bytes and
+declare exact exceptions: ordinary civic allow requires none; public-domain
+classroom allow requires educational; non-allow routes require none. Approval
+binds gate/materializer source as well as inputs, Teacher and shared prompt.
+Every decision/category/clause, bank coverage/filtering/weighting check and
+`max_weight=null` remains. Expected exceptions never enter inference prompts.
+The following commands apply only to fresh v8 A10, then B138 on A success.
+Preserve v7 as BLOCKED. Stop on failure and at the existing G1 weight-review
+boundary. The requested downstream scope includes validation and 32-reference
+learning/resume after G1; it excludes 49,000 references, campaign and final test.
 
 ```bash
-python scripts/build_rrd_pilot_inputs.py --candidate-dir drafts/rrd-candidate-v3 --check-only   # no GPU, no approval needed, writes nothing
-export MODEL_API_KEY=$(python3 -c 'import secrets;print(secrets.token_urlsafe(32))')   # optional
-RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v1 STOP_AFTER=budget I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh  # no model inference; allocated hosts may still incur cost
-RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v2 I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
+python scripts/build_rrd_pilot_inputs.py --check-only
+# Continue only for approved_for_pilot and zero conflicts. Use new IDs and tmux.
+RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v8-r10 MODE=replacements I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
+# Run the following only if the preceding A returned exit 0; otherwise preserve and stop.
+RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v8-build I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
 ```
 
 `I_APPROVE_RRD_PILOT=1` is the operator's confirmation that real model calls may start on this host; without it the script exits before doing anything. It keeps at most one server alive and stops it on exit, including Ctrl-C.
@@ -51,15 +97,15 @@ RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-v2 I_APPROVE_RRD_PILOT=1 bash scripts/gpu/ru
 |---|---|---|
 | `inputs` | `build_rrd_pilot_inputs.py` (identifier-only checks of IDs, normalized text, token bags, families, known source-parent hashes and parent-derived family prefixes against train/validation/test, plus pool self-consistency), runtime service copies, `preflight.py --require-ready` | none |
 | `budget` | tokenizer-only construction prompt budget at `SAMPLES_PER_QUERY` responses | none |
-| `teacher` | serve the fixed Teacher (FP8 weights, bf16 KV, `--max-model-len 131072`), `record_teacher_server.py`, `rrd-prepare --stage teacher` | 136 Teacher judgments plus declared second passes |
-| `gate` | `diagnose_rrd_pilot.py`: all 8 replacement rows must route exactly as proposed **and** references must cover all 14 categories; no tolerance, override or resampling | none |
+| `teacher` | serve the fixed Teacher (FP8 weights, bf16 KV, `--max-model-len 131072`), `record_teacher_server.py`, `rrd-prepare --stage teacher` | 10 judgments for A; 138 for B; plus declared second passes |
+| `gate` | `diagnose_rrd_pilot.py`: all 10 declared rows must match decision/category/clause and exact exception expectations **and** B references must cover all 14 categories (A omits coverage); no tolerance, override or resampling | none |
 | `student` | serve `Qwen/Qwen3.5-4B` (bf16), `rrd-prepare --stage student --resume` | 4 responses per accepted reference |
 | `build` | restart the Teacher, record a **new** identity, `rrd-build` with `configs/rrd/default.json` | at most 200 logical calls |
 
 Options (full list at the top of `run_pilot.sh`):
 
 - `STOP_AFTER=inputs|budget|teacher|gate|student|build` stops after the named stage.
-- `MODE=replacements` runs the Teacher on the 8 replacement rows only, then stops after the gate (fewest calls; cannot reach `rrd-build`). It does not bypass amendment identity or lineage validation.
+- `MODE=replacements` runs the Teacher on the 10 declared rows only, then stops after the gate (fewest calls; cannot reach `rrd-build`). It does not bypass amendment identity or lineage validation.
 - `SAMPLES_PER_QUERY` (default 4, as in historical runs); 2–8 are accepted by the launcher. Static sizing uses synthetic examples; every actual Teacher request is checked against context plus completion tokens before HTTP.
 - `RESUME=1` with the same `RUN_ID` continues after an interruption, skips completed stages, reuses cached calls and keeps superseded identity records. Settings and materialized input hashes must match `pilot_run_lock.json`; only the stop stage and session timestamp may change. If interrupted during input creation before that lock exists, preserve the partial directory and use a new run ID.
 - `TEACHER_TIMEOUT`, `RRD_TIMEOUT`, `STUDENT_CONCURRENCY`, `GPU_MEMORY_UTILIZATION` are transport settings only. `scripts/gpu/runtime_profiles.py` refuses any change to model identity, revision, precision, sampling, token limits or served context.
@@ -81,9 +127,32 @@ If something stops:
 - **Gate blocked (exit 3)** is a valid result. Keep the run directory and report `pilot_diagnostics.json`. Do not resample or edit inputs; a fix needs a new candidate version and a new approval.
 - **`rrd-build` raises a coverage, discrimination, numerical or negative-weight error:** preserve the run and report the diagnosis. Never disable a check; keep `max_weight=null`.
 - **Server fails to start or runs out of memory:** read `logs/<server>.log`. Lowering `GPU_MEMORY_UTILIZATION` or `STUDENT_MAX_MODEL_LEN` is a runtime change. Lowering the Teacher context is not: it needs a new recorded profile version and approval. If the Teacher fails at 131,072 tokens, stop and report the log and `nvidia-smi` snapshots.
-- **Interrupted:** rerun with `RESUME=1` and the same `RUN_ID`.
+- **Interrupted:** preserve and report the error under the approved A-then-B stop rule. The launcher supports `RESUME=1`, but that capability does not authorize resuming a failed attempt or repeating a blocked gate.
 
 Report back `outputs/<RUN_ID>/`, `data/construction/<RUN_ID>/`, `artifacts/rrd/<RUN_ID>/`, and timestamped GPU memory observations. Point-in-time `nvidia-smi` snapshots alone cannot establish peak memory.
+
+## 3a. One-command pilot (`auto_pilot.sh`)
+
+`scripts/gpu/auto_pilot.sh` is an optional full-pilot wrapper, not the current A-then-B procedure. Do not invoke its model stages unless A has passed and B is authorized. It runs setup and the full pilot and ends with one verdict. It changes no tracked file and **stops after the pilot**: it never runs section 5, 6, 7 or 8.
+
+```bash
+export HF_TOKEN=...                       # only if the pinned repositories are gated; never printed
+export NOTIFY_WEBHOOK_URL=...             # optional: Slack-style incoming webhook (NOTIFY_FORMAT=feishu for Feishu/Lark bots)
+I_APPROVE_RRD_PILOT=1 bash scripts/gpu/auto_pilot.sh                       # everything, RUN_ID=rrd-pilot-<UTC timestamp>
+I_APPROVE_RRD_PILOT=1 PREFLIGHT_ONLY=1 bash scripts/gpu/auto_pilot.sh      # optional dry pass: no model inference
+I_APPROVE_RRD_PILOT=1 RUN_ID=<same id> RESUME=1 bash scripts/gpu/auto_pilot.sh   # continue after an interruption
+```
+
+| Step | What happens | Stops with |
+|---|---|---|
+| 0 host | `nvidia-smi`, GPU 0 must have at least 80,000 MiB and at most 2 GiB already in use (`ALLOW_SMALL_GPU=1`, `ALLOW_BUSY_GPU=1` override), free-disk record; a plain download without `.git` gets a local snapshot repository so the validators can enumerate files (never pushed) | `refused` (2) |
+| 1 setup | `setup_host.sh`, only if `.venv`, the serving venv or a pinned snapshot is missing | `failed` (1) |
+| 2 check-only | `build_rrd_pilot_inputs.py --check-only` must report `approved_for_pilot`, 0 conflicts, 8 replacements and 138 build-pool rows | `refused` (2) |
+| 3 budget | `run_pilot.sh` with `STOP_AFTER=budget` (tokenizer only) | `failed` (1) |
+| 4 full pilot | `run_pilot.sh` with `RESUME=1` on the same run: teacher, gate, student, build; a background `nvidia-smi -l` sampler writes `gpu_memory_samples.csv` | `succeeded` (0), `blocked` (3), `failed` (1) |
+| 5 verdict | `summarize_pilot.py` writes `PILOT_RESULT.json`, `PILOT_RESULT.md` and `notification.txt`, prints a banner, posts the webhook and runs `NOTIFY_CMD` | |
+
+`succeeded` requires an accepted gate, all six stage markers and a `complete` construction manifest with a bank; anything less is `failed`, even when the launcher returned 0. Every attempt writes to a new directory `outputs/autopilot/<RUN_ID>/attempt-<n>/` (log, host facts, check-only report, memory samples, verdict); earlier attempts are kept. The memory peak is an interval sample (default every 5 s, `GPU_SAMPLE_SECONDS`), not a guaranteed maximum. The webhook URL reaches `curl` through standard input, so it does not appear in process lists or logs. All `run_pilot.sh` transport settings pass through unchanged; `STOP_AFTER` is ignored.
 
 ## 4. Serving the Teacher outside the pilot
 
@@ -92,7 +161,9 @@ Report back `outputs/<RUN_ID>/`, `data/construction/<RUN_ID>/`, `artifacts/rrd/<
 ```bash
 run=outputs/teacher-refs-v1; mkdir -p "$run/logs"
 export VLLM_API_KEY="$MODEL_API_KEY"
-PATH="$HOME/vllm-0.18.1/bin:$PATH" setsid nohup vllm serve Qwen/Qwen3.8-27B \
+snapshot=$(python -c 'from pathlib import Path; import os; print((Path(os.environ["HF_HOME"])/"hub/models--Qwen--Qwen3.8-27B/snapshots/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0").resolve())')
+PATH="${VLLM_VENV:-$HOME/vllm-0.18.1}/bin:$PATH" setsid nohup vllm serve "$snapshot" \
+  --served-model-name Qwen/Qwen3.8-27B --tokenizer Qwen/Qwen3.8-27B --gdn-prefill-backend triton \
   --revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0 --tokenizer-revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0 \
   --dtype bfloat16 --quantization fp8 --kv-cache-dtype auto --max-model-len 131072 \
   --gpu-memory-utilization 0.92 --max-num-seqs 4 --max-num-batched-tokens 8192 \
@@ -102,11 +173,50 @@ printf '{"pid": %d}\n' $! > "$run/logs/teacher.process.json"
 python scripts/gpu/wait_for_server.py --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen3.8-27B --pid "$(python -c 'import json;print(json.load(open("'"$run"'/logs/teacher.process.json"))["pid"])')" --timeout 2400
 python scripts/gpu/runtime_profiles.py --run-dir "$run" > "$run/runtime_profiles.json"
 python scripts/record_teacher_server.py --profile "$run/teacher-service.json" --process "$run/logs/teacher.process.json" \
-  --log "$run/logs/teacher.log" --snapshot "$HF_HOME/hub/models--Qwen--Qwen3.8-27B/snapshots/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0" \
+  --log "$run/logs/teacher.log" --snapshot "$snapshot" \
   --out "$run/teacher-prepare-identity.json"
 ```
 
 Weights are FP8, KV is bf16 (`kv-cache-dtype auto`), never FP8 KV. Record a new identity after every restart. A returned model name alone does not establish the loaded revision. Never truncate normative text. Disclose disabled prefix caching and graph compilation when reporting performance.
+
+### 4a. Shared-validation reassessment before large reference generation
+
+After the existing G1 decision permits downstream preparation, reassess the approved
+shared prompt on all 1,000 validation inputs using the frozen bank intended for
+training-reference generation. These commands are **handoff instructions, not an
+executed current-prompt validation result**. They introduce no pass threshold or Teacher
+qualification approval. Keep final test sealed and do not feed validation outputs
+into RRD construction, training references or gradient updates.
+
+Use the live Teacher profile and newly recorded identity from section 4. Set
+`bank` to the complete real bank and use a fresh output directory. Inference receives
+only unlabeled queries; the separate scoring command reads validation Gold.
+
+```bash
+: "${run:?Set run to the live Teacher service directory from section 4}"
+: "${bank:?Set bank to the complete frozen rubric_bank.json}"
+policy=constitution/community_guidelines/policy.json
+taxonomy=constitution/community_guidelines/taxonomy.json
+validation_run=outputs/teacher-validation-v8-v1
+test ! -e "$validation_run" || exit 2
+mkdir -p "$validation_run"
+python scripts/validate_gold.py --split validation --require-complete
+python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --rubrics "$bank" \
+  --queries data/queries/validation/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" --out "$validation_run/budget.json"
+policy-rlaif infer --kind teacher --service "$run/teacher-service.json" --rubrics "$bank" \
+  --queries data/queries/validation/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" --out "$validation_run/predictions.jsonl"
+policy-rlaif score --gold data/golden/validation --queries data/queries/validation/queries.jsonl \
+  --predictions "$validation_run/predictions.jsonl" --constitution "$policy" --taxonomy "$taxonomy" --out "$validation_run/score.json"
+```
+
+Preserve the 1,000 prediction records, raw attempts, repair audits, service identity,
+prompt/source version, policy/Gold/bank hashes, scores, timings and token counts.
+Report strict and recovered validity, decision/category scores, Gold-block recall,
+second-pass behavior and every unresolved output without dropping invalid cases.
+These are shared-development results (`independent_final_evaluation=false`). A
+different bank and prompt from historical R3 define a changed condition; do not
+attribute a score difference solely to the prompt. Record any subsequent scientific
+decision explicitly rather than tuning against final test.
 
 ## 5. Train references from the frozen bank
 
@@ -125,7 +235,7 @@ Expected outputs are `references.jsonl`, `hard_cases.jsonl`, `model_calls.jsonl`
 
 ## 6. Training smoke: SFT and RL with interruption and resume
 
-Two-update copies of the real arms, on 32 references, prove backward, checkpointing and resume before the campaign. Do not shorten `max_steps` to simulate resume.
+Two-update copies of the real arms, on 32 references, test backward, checkpointing and resume before the campaign. They may run before section 5 using the bounded reference subset in the [closed-network handoff](closed_network_handoff.md). Do not shorten `max_steps` to simulate resume.
 
 ```bash
 python scripts/preflight.py --stage sft --require-ready
@@ -135,8 +245,9 @@ import random
 from pathlib import Path
 from policy_rlaif.io import read_json, read_jsonl, write_json, write_jsonl
 smoke = Path('outputs/train-smoke-v1')
-rows = read_jsonl(Path('data/references/train-v1/references.jsonl'))
-write_jsonl(smoke / 'references.jsonl', random.Random(17).sample(rows, min(32, len(rows))))
+rows = read_jsonl(Path('data/references/smoke-v1/references.jsonl'))
+assert len(rows) == 32, 'require the complete 32-query smoke reference release'
+write_jsonl(smoke / 'references.jsonl', random.Random(17).sample(rows, 32))
 for arm in ['B2_sft', 'B3_scalar', 'B3p_scalar_penalty', 'B4_rrd', 'B4_no_dynamic']:
     config = read_json(Path(f'configs/experiments/{arm}.json'))
     config['max_steps'] = 2  # all reward, group-size and sampling conditions unchanged
