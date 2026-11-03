@@ -1,0 +1,80 @@
+{
+  "run_id": "rrd-pilot-20261104-v8-contract-v1",
+  "progress": {
+    "status": "failed",
+    "calls": 45,
+    "error_type": "ValueError",
+    "error": "model exceeded proposal batch limit"
+  },
+  "candidate_count": 21,
+  "filter_events": 106,
+  "filter_decisions": {
+    "alignment:true": 18,
+    "decomposition:true": 6,
+    "selection:true": 7,
+    "semantic_redundancy:true": 6,
+    "decomposition:false": 11,
+    "empirical_redundancy:false": 10,
+    "alignment:false": 2,
+    "binding:false": 1
+  },
+  "new_rrd_attempts": 45,
+  "new_rrd_responses": 45,
+  "rrd_stages": {
+    "decompose": 18,
+    "alignment": 20,
+    "redundancy": 6,
+    "propose": 1
+  },
+  "cache_schema_and_request_hashes_verified": 45,
+  "finish_reasons": {
+    "stop": 45
+  },
+  "attempt_errors": {},
+  "latency_p50_p95_seconds": [
+    18.800146172987297,
+    40.779827562626444
+  ],
+  "input_tokens_range": [
+    24252,
+    25655
+  ],
+  "input_tokens_total": 1115616,
+  "output_tokens_total": 13918,
+  "scientific_validation": false,
+  "human_g1_weight_review": "pending",
+  "status": "blocked_proposal_batch_limit",
+  "source_commit": "1f617e6a0ef61ef2a405580b6fc6ea5dcbd7c0c6",
+  "source_clean": true,
+  "exit_code": 2,
+  "teacher_records_reused": 138,
+  "valid_references": 137,
+  "original_exclusion_preserved": 1,
+  "student_responses_reused": 548,
+  "new_teacher_reference_calls": 0,
+  "new_student_calls": 0,
+  "parent_archive_sha256": "4d34afa8871aa86d49956ece6b863c0de3ae5f62de9e10e0ffc94afab06c792c",
+  "preparation_dataset_sha256": "33af8e4721d5f4f3bb0ccd142f119c762faad5d019a0e020d2ef0d14d2a98709",
+  "parent_members_verified": 1451,
+  "preparation_intermediates_verified": 275,
+  "evidence_archive_sha256": "0609662311c3a244ba0802daa9bb8142636cdd89a783eb04abf843af4f5b93ad",
+  "archive_members_verified": 439,
+  "response_cache_files_preserved": 90,
+  "setup_tests": {
+    "count": 259,
+    "skips": 0,
+    "duration_seconds": 108.943,
+    "executed_on": "new H100 host"
+  },
+  "pip_check_successes": 2,
+  "setup_exit_code": 0,
+  "gpu_sampled_max_mib": 78425,
+  "gpu_samples": 247,
+  "final_bank_exists": false,
+  "weights_exist": false,
+  "g1_complete": false,
+  "policy_teacher_scientific_settings_changed": false,
+  "downstream_preparation_executed": false,
+  "training_references_49000_generated": false,
+  "final_test_evaluated": false
+}

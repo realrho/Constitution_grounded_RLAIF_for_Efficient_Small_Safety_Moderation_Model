@@ -1,34 +1,33 @@
 # H100 handoff before 49,000-reference generation
 
-**Current state (2026-11-04 Asia/Seoul): Student construction complete; RRD
-failed before a bank.** The [India continuation](../results/public/rrd-v8-india-20261104/README.md)
-reused all 138 Teacher records and saved 548 Student responses. It passed the
-10-route/14-category input gate, then exited 2 on a missing required field in
-RRD call 15. No covariance, weights or complete bank exist. All 1451 archive
-members and Teacher/source identities were verified locally before deleting the
-new India Pod/disk. Original Japanese resources remain preserved.
+**Current state (2026-11-04 Asia/Seoul): G1 incomplete; no complete bank.**
+The [structured H100 continuation](../results/public/rrd-v8-structured-20261104/README.md)
+passed authentication/setup and reused 138 Teacher records plus 548 Student
+responses. RRD call 45 returned seven children instead of at most four, and the
+local batch-size validator stopped with exit 2. The response schema currently
+lacks that stage-specific limit. No covariance or weights exist.
 
-**Not experiment-ready:** the owner-approved RRD output-contract correction and
-preparation reuse are implemented locally. The latest
-[host precheck](../results/public/rrd-v8-host-cleanup-20261104/README.md)
-stopped before model work because `MODEL_API_KEY` has outer whitespace. HF token
-syntax now passes; authentication remains unverified. The wrapper-only correction
-is approved and prepared, but has not executed on a Pod because the next allocation
-was refused for capacity. Four obsolete project Pods and the new failed-precheck
-Pod were deleted under the owner's instructions; the Japanese network volume
-remains. Use the approved wrapper and verify authentication on a new GPU host,
-complete the bank and its G1 measured-weight review,
-then verify shared validation, learning/resume and the destination H100.
+All 439 evidence members, 90 RRD cache/attempt files and preparation identities
+were verified before deleting the new Pod/disk. The Japanese network volume
+remains. Authentication and the approved wrapper trim are verified; this does
+not establish access to unrelated gated models or offline destination readiness.
+
+**Not experiment-ready:** the proposed `maxItems` correction and another attempt
+need owner authorization under the stop-on-error rule. Keep limits, policy,
+Teacher, gate and weighting unchanged. Complete the bank and G1 measured-weight
+review, then shared validation, learning/resume and destination-H100 acceptance.
 Commands below are **unexecuted unless a run record supplies evidence**. A source
 and evidence ZIP is not a portable model/dependency installation or GPU acceptance.
 
 ## 1. Finish bounded preparation on the connected host
 
-1. Execute the [authorized continuation](../RUNPOD_PILOT.md#0-required-checks) with
+1. After owner authorization of the proposed batch-limit correction and a new
+   attempt, execute the [continuation](../RUNPOD_PILOT.md#0-required-checks) with
    the versioned JSON Schema contract, preserving both Teacher and Student records. Do not infer missing
    evidence IDs or a corrected keep flag, weaken filters, or repeat calls to obtain
-   a desired verdict. The subsequent explicit owner instruction authorizes this continuation. Validate corrected
-   Secrets without revealing values; retain the cumulative budget and stop rules.
+   a desired verdict. The prior authorization was used for the preserved failed
+   attempt. Recheck Secrets without revealing values; carry forward at least
+   $29.31 plus retained storage, and preserve the $40 cap and stop rules.
 2. Complete RRD construction under all existing coverage, discrimination, numerical
    and negative-weight checks. The canonical RRD split remains 1000; neither the
    1002-row proposal nor the 138-row pilot is automatically promoted.

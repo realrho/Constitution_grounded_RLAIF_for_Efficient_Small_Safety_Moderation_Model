@@ -8,7 +8,7 @@ Every command that needs a GPU, in execution order. Run from the repository root
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | recorded v8 and transport-continuation approval; original cumulative $40 cap | Student complete; RRD filter-schema failure; no bank |
+| RRD pilot (G1) | 3 | yes | recorded v8 and transport-continuation approval; original cumulative $40 cap | Student reused; RRD proposal-count failure; no bank |
 | SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
 | Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
@@ -16,28 +16,26 @@ Every command that needs a GPU, in execution order. Run from the repository root
 | Tables and figures | 9 | no | no | scripted |
 
 **Latest measured state (2026-11-04 Asia/Seoul):** the
-[India continuation](../results/public/rrd-v8-india-20261104/README.md) reused 138
-Teacher records and saved 548 Student responses after the 10/10-route and
-14/14-category input gate. RRD exited 2 at call 15: a redundancy verdict lacked
-`evidence_family_ids` and its keep flag contradicted its reason. No complete bank
-or weights exist. Results are verified locally; the new India resources were deleted,
-with original Japanese resources retained.
+[structured continuation](../results/public/rrd-v8-structured-20261104/README.md)
+passed authentication and 259 server tests, reused 138 Teacher records and 548
+Student responses, and passed the 10/10-route, 14/14-category input gate. New RRD
+call 45 returned seven children against the limit of four. Structural decoding
+passed, but the configured count check stopped with exit 2. No complete bank or
+weights exist. No retry or new scientific-setting change followed.
 
-The owner has now approved the versioned JSON Schema response contract and
-continuation preserving both Teacher and Student artifacts. The implementation
-is locally checked; new model execution remains pending. The latest
-[H100 check and cleanup](../results/public/rrd-v8-host-cleanup-20261104/README.md)
-removed four obsolete project Pods and preserved the network volume. The new
-host stopped before installation/model calls: HF token syntax passes, but the
-model key has outer whitespace. The owner approved the wrapper-only correction,
-but the next allocation was refused for capacity; the fix remains unexecuted on a Pod.
-The new Pod was deleted after evidence verification; carry forward $26.51 at
-cleanup plus retained storage against the $40 cap. Authentication remains unverified.
-See the exact fresh-run
-command and credential precheck in [RUNPOD_PILOT](../RUNPOD_PILOT.md#0-required-checks).
-Keep the cumulative $40 cap and all coverage, discrimination and weighting checks.
-Schema constraints do not prove correct reasoning. Preserve the first new failure;
-never default-fill a verdict or resample to get a desired decision.
+All 439 evidence members and 45 request/response/schema identities were checked
+locally. The new any-region Pod (allocated in AP-IN-1) and temporary disk were
+deleted; the Japanese 300GB volume remains. Conservative cumulative usage was
+$29.31 of $40 at cleanup; retained storage still accrues. Authentication and the
+approved process-only model-key trim are now verified for these services.
+
+The proposed correction binds the existing stage-specific proposal limit to
+JSON Schema `maxItems`; it is not applied. Obtain owner authorization for this
+correction and another bounded attempt under the stop-on-error condition.
+See [failure details](../results/public/rrd-v8-structured-20261104/rrd_failure.json)
+and the future-attempt template in [RUNPOD_PILOT](../RUNPOD_PILOT.md#0-required-checks).
+Retain every coverage, discrimination and weighting check. Schema constraints
+do not prove correct reasoning. No 49,000-reference generation or campaign ran.
 
 Historical progression follows; these earlier failures remain unchanged.
 

@@ -1,0 +1,31 @@
+{
+  "status": "failed",
+  "exit_code": 2,
+  "error": "model exceeded proposal batch limit",
+  "call_number": 45,
+  "stage": "decompose",
+  "max_candidates": 4,
+  "returned_candidates": 7,
+  "parent_candidate_id": "RRD-3305d09e849f7323",
+  "parent_evaluator_id": "evidence.v1",
+  "parent_depth": 1,
+  "returned_evaluator_ids": [
+    "decision.v1",
+    "category.v1",
+    "severity.v1",
+    "clause.v1",
+    "evidence.v1",
+    "exception.v1",
+    "escalation.v1"
+  ],
+  "request_hash": "76b82fd32601cc14a66a97467d0165592ddc5122b249870f9b269a4fa4455c71",
+  "response_hash": "995eb6d1783f72672560576eddfeaa8ed89af04edc17c50cc6e468cc227d859e",
+  "response_schema_sha256": "61f7727010627090bdb0e1a9e80a5c0c78267214f430ceaa4ee663410f6b058a",
+  "finish_reason": "stop",
+  "schema_valid": true,
+  "configured_batch_limit_valid": false,
+  "schema_has_max_items": false,
+  "proposed_correction_not_applied": "Bind candidates.maxItems to the existing stage-specific max_candidates (16 initial, 4 children) in both payload and server JSON Schema. Retain fatal local count checking, fresh cache identity, and empty batches. Do not truncate, enlarge limits or resample failed output.",
+  "automatic_retry": false,
+  "new_fix_requires_owner_authorization": true
+}
