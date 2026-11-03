@@ -29,8 +29,9 @@ implemented and locally checked. The latest
 [H100 deployment and cleanup](results/public/rrd-v8-host-cleanup-20261104/README.md)
 removed four obsolete project Pods while preserving the 300GB network volume.
 The new host passed hardware checks but stopped before installation or model calls:
-`HF_TOKEN` passes syntax, while `MODEL_API_KEY` has outer whitespace. A wrapper
-correction is proposed but awaits approval under the stop-on-error rule.
+`HF_TOKEN` passes syntax, while `MODEL_API_KEY` has outer whitespace. The owner
+approved a wrapper-only trim; the prepared fix has not executed because the next
+allocation was refused for capacity. No additional approval is needed for this fix.
 The new Pod was deleted after evidence verification; cumulative estimated usage
 at cleanup is $26.51 of $40, plus retained storage. HF authentication is unverified.
 The new RRD contract has not executed on a model. Server connection alone is insufficient: complete the

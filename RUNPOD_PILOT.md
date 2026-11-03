@@ -37,7 +37,8 @@ The subsequent [cleanup and new host check](results/public/rrd-v8-host-cleanup-2
 deleted four obsolete project Pods under the new owner instruction, retaining
 the Japanese volume. A fresh India H100 passed host checks but failed credential
 syntax: HF token syntax passes; the model key has outer whitespace only.
-The proposed wrapper-only correction is not applied and awaits explicit approval.
+The owner subsequently approved the wrapper-only correction; the next allocation
+was refused for capacity. The fix is prepared locally but has not executed on a Pod.
 The new Pod was deleted after local evidence verification. The latest cumulative
 estimate is $26.51 at cleanup plus retained storage; no model call followed.
 
@@ -50,8 +51,9 @@ records without regeneration. The launcher now checks both ports before model
 loading; nginx or other existing services must not be changed. Readiness refuses
 HTML/malformed model lists without printing their contents.
 
-The later India approval changes only infrastructure and cleanup. Retain the
-original Japanese Pod and network volume. Transfer the committed source and exact
+The later India approval changes only infrastructure and cleanup. The subsequent
+owner cleanup instruction deleted obsolete Japanese project Pods; retain their
+network volume. Transfer the committed source and exact
 parent archive to the new host, recreate the prescribed environments and pinned
 snapshots, and verify GPU, disk headroom and port ownership. Retarget the budget
 guard with the actual creation time and carry-forward before starting work.
@@ -59,10 +61,12 @@ After local result export and hash/source verification, terminate **only the new
 Pod and its temporary volume disk**, as explicitly approved. A budget-triggered
 stop must retain that disk until preservation is verified.
 
-After the pending wrapper correction or a console correction is authorized, verify it
-through the approved environment wrapper before setup or downloads. Upload only
-the hash-verified credential checker first. Do not trim values or replace failed
-authentication with public access. The latest live syntax checks failed before
+Use the [approved environment wrapper](results/public/rrd-v8-host-cleanup-20261104/approved_run_with_pod_env.py)
+before setup or downloads. Its [authorization and hash](results/public/rrd-v8-host-cleanup-20261104/wrapper_authorization.json)
+allow only outer-whitespace removal from `MODEL_API_KEY`; no repeat approval is
+needed for that change. Upload only the hash-verified wrapper and credential
+checker first. Do not alter other values or replace failed authentication with
+public access. The latest live syntax checks failed before
 the HF authentication request; console confirmation alone is not verification.
 Check the live host and remaining cumulative budget, then use a **new** ID:
 

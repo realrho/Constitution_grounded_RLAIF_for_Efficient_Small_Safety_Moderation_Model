@@ -13,9 +13,10 @@ preparation reuse are implemented locally. The latest
 [host precheck](../results/public/rrd-v8-host-cleanup-20261104/README.md)
 stopped before model work because `MODEL_API_KEY` has outer whitespace. HF token
 syntax now passes; authentication remains unverified. The wrapper-only correction
-is proposed, not applied. Four obsolete project Pods and the new failed-precheck
+is approved and prepared, but has not executed on a Pod because the next allocation
+was refused for capacity. Four obsolete project Pods and the new failed-precheck
 Pod were deleted under the owner's instructions; the Japanese network volume
-remains. After correction approval, verify authentication on a new GPU host,
+remains. Use the approved wrapper and verify authentication on a new GPU host,
 complete the bank and its G1 measured-weight review,
 then verify shared validation, learning/resume and the destination H100.
 Commands below are **unexecuted unless a run record supplies evidence**. A source

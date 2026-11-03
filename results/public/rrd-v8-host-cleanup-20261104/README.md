@@ -24,11 +24,23 @@ no internal whitespace, and would pass syntax after outer whitespace removal.
 Only these predicates were emitted. HF authentication and actual model access
 remain unverified. No value was printed, saved, trimmed or substituted.
 
-A minimal process-wrapper proposal removes outer whitespace only from
-`MODEL_API_KEY`; it is **not applied**. Explicit approval was requested under the
-owner's stop-on-error condition. Secret storage, models, policy and gates would
-remain unchanged. The first failed precheck is preserved regardless of a later
-authorized correction.
+The owner subsequently [approved](wrapper_authorization.json) removing outer
+whitespace only from `MODEL_API_KEY` in the process environment. The exact
+[approved wrapper](approved_run_with_pod_env.py) is prepared locally and syntax
+checked; it changes neither stored Secrets nor any other injected field. Its hash
+is recorded, and the same change does not need repeat approval. The first failed
+precheck remains unchanged.
+
+The [next allocation request](capacity_after_approval.json) was refused for
+unavailable capacity (HTTP 400) without creating a Pod or adding GPU cost. No
+retry followed. The approved wrapper has **not executed on a Pod** and actual
+HF authentication/model access remain unverified. Recheck capacity and cumulative
+budget on an explicitly resumed attempt, then run the credential check through
+this wrapper before installation or model calls.
+
+[Local wrapper verification](wrapper_verification.json) checks the exact approved
+diff and syntax, using synthetic values for the single normalization statement.
+It does not execute the Pod environment reader or prove authentication.
 
 All 11 archive members and checker identity were verified locally before deleting
 the new Pod and temporary disk (204, then GET 404). The budget guard is paused.

@@ -29,7 +29,8 @@ is locally checked; new model execution remains pending. The latest
 [H100 check and cleanup](../results/public/rrd-v8-host-cleanup-20261104/README.md)
 removed four obsolete project Pods and preserved the network volume. The new
 host stopped before installation/model calls: HF token syntax passes, but the
-model key has outer whitespace. A wrapper-only correction awaits explicit approval.
+model key has outer whitespace. The owner approved the wrapper-only correction,
+but the next allocation was refused for capacity; the fix remains unexecuted on a Pod.
 The new Pod was deleted after evidence verification; carry forward $26.51 at
 cleanup plus retained storage against the $40 cap. Authentication remains unverified.
 See the exact fresh-run

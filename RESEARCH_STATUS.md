@@ -52,8 +52,10 @@ were deleted; their results and 300GB network volume remain. The
 [new India host](results/public/rrd-v8-host-cleanup-20261104/README.md) passed hardware
 checks but stopped at credential syntax (exit 2): `HF_TOKEN` passes, while
 `MODEL_API_KEY` contains outer whitespace only. HF authentication was not attempted.
-A wrapper-only trim proposal is prepared, not applied, pending explicit approval
-under the stop-on-error rule. After all 11 evidence members were verified, the new
+A wrapper-only trim was subsequently approved and prepared locally. The next
+allocation was refused for capacity, so the fix has not executed on a Pod and
+authentication remains unverified. No repeat approval is needed for the same fix.
+After all 11 evidence members were verified, the new
 Pod/disk were deleted and the guard paused. Conservative cumulative usage at this
 cleanup is **$26.51 of $40**, plus subsequent retained network storage.
 
@@ -77,10 +79,10 @@ execution or new G1 result. The prior full local suite passed 255 tests with 3 s
 
 ## Remaining work, in dependency order
 
-1. Obtain approval for the prepared wrapper-only removal of outer whitespace
-   from `MODEL_API_KEY`, or have the user correct its console Value. No correction
-   has been applied. On an explicitly resumed attempt, recheck AP-IN-1 capacity
-   and carry forward cumulative usage. Verify syntax and HF authentication before
+1. On an explicitly resumed attempt, recheck AP-IN-1 capacity and carry forward
+   cumulative usage. Use the [approved wrapper](results/public/rrd-v8-host-cleanup-20261104/approved_run_with_pod_env.py)
+   to remove outer whitespace only from `MODEL_API_KEY`; stored Secrets and
+   `HF_TOKEN` stay unchanged. Verify syntax and HF authentication before
    large transfers or installation, then fixed model
    identities, ports and disk headroom before model work.
 2. Execute the authorized fresh RRD continuation using **both** the 138 Teacher
