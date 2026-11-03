@@ -3,25 +3,22 @@
 This repository runs the G1 pilot only: inputs -> budget -> teacher -> gate -> student -> build.
 Do not generate Teacher references for the 49,000 training queries (runbook section 5), run the training campaign (section 7), or run baseline/final-test evaluation (section 8).
 
-**Latest outcome (2026-11-03): v8 A passed 10/10; B passed 14/14 categories and
-10/10 routes, then exited 1 at Student startup.** Runpod nginx occupied Student
-port 8001; the model-list probe received HTML. Student inference and bank build
-were not run. [Verified evidence](results/public/rrd-v8-b-20261103/README.md)
-records 137/138 recovered-valid Teacher references and the preserved exclusion.
-The Pod is stopped, the 300GB volume retained. The
-[startup correction](results/public/rrd-v8-b-20261103/startup_correction.md) was later
-authorized, implemented and locally checked. The same Pod's restart was rejected
-for host GPU capacity at 14:21:41 UTC; no model calls followed. See the
-[continuation report](results/public/rrd-v8-continuation-20261103/README.md).
-That error ended the original continuation. The later
-[India infrastructure approval](drafts/rrd-candidate-v8/india_continuation_authorization_20261103.json)
-permits one AP-IN-1 H100 Pod with a new 300GB temporary volume disk, followed by
-Student/RRD completion using the preserved Teacher records. Creation still needs
-live stock at the approved price; no model call or new Pod is implied by approval.
-After LOW stock reappeared, one approved India creation request returned HTTP 400
-for depleted capacity. No resource was allocated. That attempt stopped without a
-retry; consult the continuation report before any later resumption.
-Keep v7 BLOCKED and all earlier evidence unchanged.
+**Latest outcome (2026-11-04 Asia/Seoul): Student completed; RRD exited 2.**
+The [India continuation](results/public/rrd-v8-india-20261104/README.md) reused all
+138 Teacher records, reproduced 10/10 routes and 14/14 categories, and saved 548
+Student responses on 137 accepted references. RRD call 15 omitted the required
+`evidence_family_ids` in a redundancy verdict. No complete bank or weights exist;
+the first failure is preserved and no operator retry followed.
+
+All 1451 archive members and Teacher/source identities were verified locally
+before deleting only the newly created India Pod and temporary disk. Original
+Japanese resources remain preserved. Post-run checks found credential values that
+were public variable identifiers; correct and verify the Secrets before any new run.
+
+**The commands below document the executed transport continuation, not approval
+to retry this RRD failure.** A new output-contract correction and reuse of both
+Teacher and Student records need a concrete reviewed continuation. Keep all
+historical outcomes, scientific checks and the cumulative $40 cap unchanged.
 
 ## 0. Required checks
 

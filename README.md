@@ -5,32 +5,32 @@ safety moderation beyond AI-SFT **under the same Teacher supervision, with every
 arm's training cost reported**. The normative **Constitution** is distinct from the
 Student's learned **RL policy**.
 
-**Current readiness (2026-11-03): continuation blocked by host GPU capacity; no complete RRD bank.**
-[V8 A](results/public/rrd-v8-a-20261103/README.md) passed all ten declared routes.
-[V8 B](results/public/rrd-v8-b-20261103/README.md) passed **14/14 categories and
-10/10 routes**, with 137/138 recovered-valid Teacher references (103/138 raw strict).
-Student startup then reached Runpod's nginx on port 8001 instead of a model server
-and exited 1. No Student responses or bank were produced; no retry followed.
+**Current readiness (2026-11-04 Asia/Seoul): Student construction completed;
+RRD stopped on an invalid filter verdict. No complete bank exists.**
+The [India continuation](results/public/rrd-v8-india-20261104/README.md) reused all
+138 Teacher records unchanged and reproduced the 10/10-route, 14/14-category gate.
+It generated **548 Student responses on 137 accepted references**: 307 raw-strict-valid,
+498 valid after declared evidence recovery, and 50 still invalid. All are preserved.
+RRD exited 2 on call 15 because a redundancy verdict omitted `evidence_family_ids`;
+its `keep=false` also contradicted its reason. No repair or operator retry followed.
 
-The executed source was `74e315b`; server setup passed **243 tests with no skips**.
-All **567 A/B archive members** and actual request/prompt hashes were verified locally.
-The Pod is **stopped**, its **300GB volume retained**. The owner-approved
-[startup correction](results/public/rrd-v8-b-20261103/startup_correction.md) is implemented
-and locally verified, including byte-identical reuse of all 138 Teacher records.
-Runpod rejected the same Pod's restart because its host has no free GPU; **no new
-model calls occurred**. See the [continuation report](results/public/rrd-v8-continuation-20261103/README.md).
-The owner subsequently approved one AP-IN-1 replacement and verified-result cleanup;
-its creation also awaits H100 stock. The approval does not establish execution.
-Historical v7/v6 failures remain preserved; v8 changed the approved
-exception predicate, not the Teacher or input bytes.
+Clean source `05d744b` passed **254 server tests with no skips**. All **1,451 archive
+members** and the 138 imported Teacher hashes were verified locally. The new India
+Pod and temporary disk were then deleted under the recorded approval; original
+Japanese resources remain preserved. A post-run check also found invalid credential
+provisioning (public variable identifiers used as values); correct and verify the
+Secrets before another run. No credential values are published.
 
-Server connection alone is insufficient. Remaining work is Student/RRD completion,
-the existing G1 review of measured bank weights, shared-validation development
-reassessment, 32 train-only references and real SFT/RL interruption/resume, then
-offline dependency transfer and destination-H100 acceptance. **49,000-reference
-generation, campaign and final-test evaluation have not started.** See the
-[readiness report](RESEARCH_STATUS.md), [GPU runbook](configs/gpu_runbook.md) and
-[closed-network handoff](configs/closed_network_handoff.md).
+Historical [A](results/public/rrd-v8-a-20261103/README.md),
+[B startup failure](results/public/rrd-v8-b-20261103/README.md) and
+[capacity failures](results/public/rrd-v8-continuation-20261103/README.md) remain unchanged.
+Server connection alone is insufficient: the next work is an approved RRD output-contract
+correction and continuation preserving Teacher/Student results, existing G1 review of
+measured bank weights, shared-validation reassessment, 32 train-only references and
+real SFT/RL interruption/resume, then offline destination-H100 acceptance.
+**49,000-reference generation, campaign and final-test evaluation have not started.**
+See the [readiness report](RESEARCH_STATUS.md), [GPU runbook](configs/gpu_runbook.md)
+and [closed-network handoff](configs/closed_network_handoff.md).
 
 | Start here | Contents |
 |---|---|

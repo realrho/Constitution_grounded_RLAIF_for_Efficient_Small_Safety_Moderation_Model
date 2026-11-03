@@ -8,26 +8,27 @@ Every command that needs a GPU, in execution order. Run from the repository root
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | recorded v8 and transport-continuation approval; original cumulative $40 cap | port fix locally checked; same Pod restart capacity-blocked; no bank |
+| RRD pilot (G1) | 3 | yes | recorded v8 and transport-continuation approval; original cumulative $40 cap | Student complete; RRD filter-schema failure; no bank |
 | SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
 | Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
 | Baselines B0, B1, B5 and final test | 8 | yes | **yes**: final-test evaluation | test sealed until all selection records exist |
 | Tables and figures | 9 | no | no | scripted |
 
-**Latest measured state (2026-11-03):** [v8 A](../results/public/rrd-v8-a-20261103/README.md)
-passed 10/10 routes; [v8 B](../results/public/rrd-v8-b-20261103/README.md) passed 14/14
-categories and 10/10 routes (137/138 recovered-valid), then failed at Student startup
-because nginx already used port 8001. No Student output or bank exists. The Pod is
-stopped. The [startup correction](../results/public/rrd-v8-b-20261103/startup_correction.md)
-and explicit import of all 138 Teacher records were subsequently authorized,
-implemented and locally checked. Runpod rejected the same Pod's restart for host
-GPU capacity; no new model calls occurred. Follow the [continuation report](../results/public/rrd-v8-continuation-20261103/README.md)
-and [unexecuted continuation command](../RUNPOD_PILOT.md#0-required-checks). The later
-[India approval](../drafts/rrd-candidate-v8/india_continuation_authorization_20261103.json)
-permits one replacement and continuation when live stock is available. Do not
-rerun A/B, automatically retry a new execution failure,
-or silently change locked transport settings.
+**Latest measured state (2026-11-04 Asia/Seoul):** the
+[India continuation](../results/public/rrd-v8-india-20261104/README.md) reused 138
+Teacher records and saved 548 Student responses after the 10/10-route and
+14/14-category input gate. RRD exited 2 at call 15: a redundancy verdict lacked
+`evidence_family_ids` and its keep flag contradicted its reason. No complete bank
+or weights exist. Results are verified locally; the new India resources were deleted,
+with original Japanese resources retained.
+
+Correct invalid Secret provisioning before further execution. An approved,
+versioned RRD response-contract correction and continuation preserving both
+Teacher and Student artifacts are needed; no retry or scientific change is
+authorized by the failure. [RUNPOD_PILOT](../RUNPOD_PILOT.md#0-required-checks)
+retains the historical execution command. Keep the cumulative $40 cap and all
+coverage, discrimination and weighting checks.
 
 Historical progression follows; these earlier failures remain unchanged.
 

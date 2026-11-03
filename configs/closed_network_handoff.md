@@ -1,53 +1,38 @@
 # H100 handoff before 49,000-reference generation
 
-**Current state (2026-11-03): v8 A passed; B reached 14/14 categories and 10/10
-routes, then failed during Student server readiness.** See the
-[B evidence](../results/public/rrd-v8-b-20261103/README.md). Runpod nginx occupied
-port 8001 and returned HTML; Student inference and RRD build did not run.
-The Pod is stopped and the 300GB network volume retained. All 567 A/B archive
-members and actual request/prompt identities were verified locally.
+**Current state (2026-11-04 Asia/Seoul): Student construction complete; RRD
+failed before a bank.** The [India continuation](../results/public/rrd-v8-india-20261104/README.md)
+reused all 138 Teacher records and saved 548 Student responses. It passed the
+10-route/14-category input gate, then exited 2 on a missing required field in
+RRD call 15. No covariance, weights or complete bank exist. All 1451 archive
+members and Teacher/source identities were verified locally before deleting the
+new India Pod/disk. Original Japanese resources remain preserved.
 
-The [transport/readiness correction](../results/public/rrd-v8-b-20261103/startup_correction.md)
-is now authorized, implemented and locally checked. Runpod rejected the same Pod's
-restart because its host had no free GPU. This continuation made no model calls;
-see the [current report](../results/public/rrd-v8-continuation-20261103/README.md).
-The stop-on-error rule remains. The explicit import preserves all 138 Teacher
-records, including the exclusion, without resampling or changing policy, Teacher,
-query/gate or weighting settings. The later
-[India addendum](../drafts/rrd-candidate-v8/india_continuation_authorization_20261103.json)
-authorizes one replacement and post-verification cleanup. When LOW stock reappeared,
-one creation request still failed for depleted capacity; no new Pod was allocated.
-Stop on a new error; no automatic retry of
-a failed model run is authorized.
-
-**Not experiment-ready:** a real bank, its existing G1 measured-weight review,
-shared-validation reassessment, 32-reference learning/resume and destination-host
-acceptance remain. Commands below are instructions, **unexecuted unless a run
-record explicitly supplies evidence**. A ZIP or passing CPU tests is not GPU evidence.
+**Not experiment-ready:** repair and review the RRD output contract, correct
+credential provisioning, complete the bank and its G1 measured-weight review,
+then verify shared validation, learning/resume and the destination H100.
+Commands below are **unexecuted unless a run record supplies evidence**. A source
+and evidence ZIP is not a portable model/dependency installation or GPU acceptance.
 
 ## 1. Finish bounded preparation on the connected host
 
-1. Obtain live stock for the already-approved India configuration. Use the
-   implemented startup correction and explicit import
-   from [the preserved B result](../results/public/rrd-v8-b-20261103/README.md), as
-   documented in [RUNPOD_PILOT](../RUNPOD_PILOT.md#0-required-checks).
-   Do not repeat A or resample the 138 Teacher records to obtain a different result.
-   Keep historical locks unchanged; any transport migration needs explicit provenance.
-2. Complete Student preparation and `rrd-build`. The 14-category Teacher/gate
-   pass is already measured; it is not a complete bank. Stop and preserve any new
-   failure. The canonical RRD split remains 1000 and is not automatically promoted
-   from the 1002-row proposal or 138-row pilot.
-3. Inspect `construction_manifest.json` (`status=complete`, `is_fixture=false`),
-   rubric criteria/evaluator mappings, covariance diagnostics, retained targets,
-   normalized WU weights and filtering/call ledgers. A dominant weight above 0.5
-   must be reported for the owner's existing G1 distribution decision; do not cap
-   or renormalize it differently to advance. Retain the first complete bank under
-   the amended protocol. A canonical 1,000-row corpus promotion is a separate action.
-4. After the G1 decision permits downstream preparation, perform the shared-validation
-   development reassessment in [runbook section 4a](gpu_runbook.md#4a-shared-validation-reassessment-before-large-reference-generation). Then generate **only 32**
-   train-split smoke references with that bank; then run section 6 of the
-   [GPU runbook](gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume).
-   This avoids making 49,000 generation a prerequisite for testing learning/resume.
+1. Review a strict schema-constrained RRD response contract and approve a new
+   continuation preserving both Teacher and Student records. Do not infer missing
+   evidence IDs or a corrected keep flag, weaken filters, or repeat calls to obtain
+   a desired verdict. The failed run does not authorize a retry. Validate corrected
+   Secrets without revealing values; retain the cumulative budget and stop rules.
+2. Complete RRD construction under all existing coverage, discrimination, numerical
+   and negative-weight checks. The canonical RRD split remains 1000; neither the
+   1002-row proposal nor the 138-row pilot is automatically promoted.
+3. Require `construction_manifest.json` with `status=complete` and `is_fixture=false`.
+   Verify all files and inspect retained targets, covariance, weight adjustments,
+   maximum and top-three weights at the existing G1 owner-review boundary. Keep
+   `max_weight=null`; disclose a dominant weight above 0.5 without silently capping it.
+4. After G1 permits downstream preparation, run the shared-validation development
+   reassessment in [section 4a](gpu_runbook.md#4a-shared-validation-reassessment-before-large-reference-generation),
+   generate **only 32** train-only smoke references, then verify the
+   [two-update SFT/RL interruption/resume](gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume).
+   Generating 49,000 references is not a prerequisite to testing learning.
 
 Use the Teacher server and fresh identity from runbook section 4. Choose new
 paths for later attempts; never overwrite an earlier run:

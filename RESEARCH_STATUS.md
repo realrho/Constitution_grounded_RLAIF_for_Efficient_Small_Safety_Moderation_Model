@@ -1,89 +1,71 @@
 # Research readiness
 
-**Verdict (2026-11-03): continuation blocked by host GPU capacity; no complete G1 bank.**
-The approved v8 correction passed fresh A10 and B's full-pool gate from clean
-source `74e315b9308ade3ae7c3598a9930cc75ee2f2248`. [A](results/public/rrd-v8-a-20261103/README.md)
-exited 0. [B](results/public/rrd-v8-b-20261103/README.md) reached **14/14 categories
-and 10/10 routes** but exited 1 before Student inference. Runpod nginx occupied
-port 8001, returned HTML to the model-list probe, and triggered an unhandled
-`JSONDecodeError`. No Student output, RRD weighting result or complete bank exists.
+**Verdict (2026-11-04 Asia/Seoul): blocked at RRD construction; G1 is incomplete.**
+The [India continuation](results/public/rrd-v8-india-20261104/README.md) completed
+real Student inference but exited **2** on RRD call 15. A semantic-redundancy
+`FilterVerdict` omitted `evidence_family_ids`. The normal-stop JSON also returned
+`keep=false` while its reason said the evidence criterion should be kept. The
+validator correctly refused it; no fields were invented, checks relaxed or retry run.
 
-The owner then approved the port/readiness correction and reuse of all 138 Teacher
-records. That correction is implemented and locally checked. Runpod rejected the
-same Pod's restart at 14:21:41 UTC because its host had no free GPU. Readback
-confirmed EXITED; no replacement, automatic retry or model call followed. See the
-[continuation report](results/public/rrd-v8-continuation-20261103/README.md).
-
-The subsequent [India infrastructure approval](drafts/rrd-candidate-v8/india_continuation_authorization_20261103.json)
-permits one AP-IN-1 H100, a 300GB temporary volume disk, and deletion of only those
-new resources after local result/hash verification. The original Japanese Pod and
-300GB network volume remain preserved. India stock fell to NONE, then returned LOW
-at 14:52:21 UTC. One creation request was rejected with HTTP 400 because no instance
-remained available. Complete list readback confirmed no new Pod. No new resource,
-retry or model call occurred; the failed creation is preserved in the continuation report.
-
-## Verified in the preserved A/B preparation attempt
+## Verified in the latest continuation
 
 | Area | Actual evidence and limit |
 |---|---|
-| Host/setup | H100 80GB HBM3 (81559 MiB), driver 595.91.07, Python 3.11.13, vLLM 0.18.1; 125.487 GiB measured quota headroom before A |
-| Server checks | 243 tests in 243.351 s, no skips; both environments passed `pip check`; 16 configurations and 342 local links passed before execution |
-| A Teacher/gate | 10/10 routes; raw strict 1/10, recovered 10/10, nine evidence repairs; ten uncached calls |
-| B Teacher/gate | 14/14 categories and 10/10 routes; raw strict 103/138, recovered 137/138, 34 evidence repairs; 138 uncached calls |
-| Excluded output | `EN2-5e51dedf2ade91d133fd`: rationale over the existing 500-character limit; original bytes retained, no truncation/replacement |
-| B timing/memory | Client latency p50/p95 7.727/12.061 s, startup excluded; sampled maximum 77899 MiB, not a continuous peak or full-context capacity guarantee |
-| Preservation | 90 A + 477 B archive members verified locally, including intermediate hashes, actual request/prompt reconstruction, raw/recovered validity and exact route predicates |
-| Current local data checks | 56000-query corpus and known family/parent isolation; 49000/1000/1000/5000 counts; byte-identical canonical/Gold query snapshots; complete validation Gold 1000/1000 |
-| Final-test boundary | Final-test label bytes were hashed only in this local identity check; no final-test inference/scoring, label inspection for tuning, or allocation change |
-| Operations | Pod `ytlutdksv8peuc` verified EXITED, 300GB volume retained, budget guard paused; [billing and stop record](results/public/rrd-v8-b-20261103/operations.json) |
+| Source and setup | Clean `05d744b`; H100 80GB HBM3, 81559 MiB; driver 595.91.07; Python 3.11; vLLM 0.18.1; 254 tests in 76.223 s, no skips; two successful `pip check` runs |
+| Teacher reuse | 138 original records byte-identical; zero new reference calls; 137 valid and the original overlength rationale excluded |
+| Input gate | 10/10 routes and 14/14 categories, distinct from final bank coverage |
+| Student | 137 inputs, 548 saved responses; raw strict 307/548; recovered valid 498/548, including 191 repaired-valid; 50 invalid retained |
+| Attempts | 549 Student attempts: one length-limited attempt and its existing bounded client retry; no operator resampling; latency p50/p95 4.949/9.000 s over attempts, startup excluded |
+| RRD | 15 calls, four provisional criteria selected; schema failure before a complete bank, covariance or weights |
+| Memory | Sampled maximum 77899 MiB across 401 five-second samples; not a full-context capacity guarantee |
+| Preservation | 1451 archive members, source identity and all 138 Teacher hashes verified locally; Student validity recomputed locally |
+| Data boundary | Canonical query/Gold Git-blob hashes unchanged; 49000/1000/1000/5000 query allocation retained; final-test answers not parsed for this continuation |
+| Operations | New India Pod and temporary 300GB disk deleted after verification; original Japanese Pod EXITED and 300GB network volume retained; guard paused |
+| Budget | Conservative cumulative $25.19 including $21.10 carry-forward; billing had no posted entries at cleanup, not evidence of zero cost |
 
-The seven v8 approval-bound files and unchanged v7 input bytes were rechecked.
-The current local result registry contains **zero campaign records**. Local tests
-and a GPU-host setup suite do not establish pretrained-model backward/resume or
-scientific performance. The inherited validation labels are AI-assisted human
-annotation; structural validation is not an independent semantic audit.
+The output-contract counts are development diagnostics, not human-Gold accuracy,
+training success or scientific validation. The retained 50 invalid Student outputs
+remain in the construction score population. Earlier raw-strict Teacher validity
+was 103/138 and recovered validity 137/138; those references were reused, not remeasured.
+The inherited validation Gold remains AI-assisted human annotation with disclosed
+bulk approval, not independently audited initial human judgments.
 
-The subsequent local continuation checks passed 249 tests with three skip events;
-the final credential-safe exception-message change passed all 11 transport/import
-tests. The real parent import verified 477 members and all 138 Teacher records,
-reproducing 137 valid / 1 excluded and the 10-route/14-category gate without model
-calls. These checks do not establish live Student inference or RRD construction.
+**Credential limitation:** post-run inspection found both configured credential
+values were public variable identifiers. Values were not printed or published.
+Public snapshot downloads and loopback inference succeeded, but authenticated
+model access and correct Runpod Secret injection were not established. Correct
+the existing Secrets and verify injection without disclosing values before another run.
 
 ## Remaining work, in dependency order
 
-1. Obtain live AP-IN-1 H100 stock within the recorded India approval and price cap.
-   The [port/readiness correction](results/public/rrd-v8-b-20261103/startup_correction.md)
-   is already authorized and locally checked. The India replacement and continuation
-   are now approved; no repeat approval is needed for that unchanged scope. Stop
-   on a new execution error or BLOCKED result. Verify the live host,
-   ports and remaining cumulative $40 budget, then reuse the preserved 138 Teacher
-   records through the explicit import command in [RUNPOD_PILOT](RUNPOD_PILOT.md).
-2. Complete Student construction and `rrd-build`, preserving every filter,
-   discrimination, coverage, numerical and negative-weight check. The unchanged
-   weighting uses shrinkage 0.1, logged correlated-criterion removal, a final
-   target-coverage check and `max_weight=null`.
-3. Report the first real bank's criteria, covariance diagnostics, weight adjustments,
-   maximum and top-three weights at the **existing G1 owner-review boundary**.
-   No approval of unseen weights is inferred. A dominant weight above 0.5 must be
-   disclosed, not silently capped.
-4. After that decision, reassess the shared 1000-query validation set for development,
-   generate only 32 train-only smoke references, and verify two-update SFT/RL
-   interruption/resume. These remain unexecuted with the current prompt/bank.
-5. Package code/evidence plus separate pinned model snapshots and Linux Python 3.11
-   wheelhouses; verify serving, learning and resume on the destination H100.
-   The source/results ZIP alone is not an offline installation or host acceptance.
+1. Review and authorize a versioned strict schema-constrained RRD output contract,
+   including malformed/unknown-family/contradictory-verdict cases. This correction
+   is proposed, not implemented. Preserve the exact failed verdict; do not fill
+   missing fields, flip `keep`, relax filters or resample until a desired answer appears.
+2. Obtain approval for a new continuation that reuses **both** the 138 Teacher
+   records and 548 Student responses. Revalidate lineage and live credentials,
+   model identities, ports and the remaining cumulative budget. Stop on a new error.
+3. Complete the unchanged RRD filtering, discrimination, numerical, negative-weight
+   and final target-coverage checks. Keep shrinkage 0.1 and `max_weight=null`.
+   Report actual criteria, covariance, weight adjustments and maximum/top-three
+   weights at the existing **G1 owner-review boundary**; no unseen weight is approved.
+4. After that decision, reassess shared validation for development, generate only
+   32 train-only smoke references, and verify two-update SFT/RL interruption/resume.
+5. Export pinned model snapshots and Linux Python 3.11 wheelhouses separately;
+   verify offline serving, learning and resume on the destination H100. The source
+   and evidence ZIP is not an offline installation or acceptance result.
 
-**Server connection alone is not sufficient.** The present scope stops before
-49,000-reference generation; campaign and final-test work require their existing
-later authorization. Final test remains sealed during development. See the
+**Server connection alone is not sufficient.** No current-prompt validation
+reassessment, GPU learning/resume, 49,000 references, campaign or final-test evaluation
+ran. Final test remains sealed during development. See the
 [runbook](configs/gpu_runbook.md) and [handoff](configs/closed_network_handoff.md).
 
-Historical R5b/R5c covered 12/14; v4 A passed 5/8 routes; v5 A passed 7/8; v6 A
-passed 8/8 before B stopped at 13/14. V7 A passed all decision/category/clause
-checks but failed its blanket named-exception predicate (9/10). The owner-approved
-v8 exact-exception rule resolves that contract mismatch on unchanged input bytes;
-it does not retroactively change v7 or demonstrate improved Teacher accuracy.
-All versioned approvals and raw evidence are preserved.
+Earlier [A/B](results/public/rrd-v8-b-20261103/README.md),
+[transport/capacity failures](results/public/rrd-v8-continuation-20261103/README.md)
+and versioned approvals remain preserved. Earlier R5b/R5c covered 12/14; v4 A
+matched 5/8 routes, v5 A 7/8, v6 B 13/14 categories and v7 A 9/10 routes. V8's
+approved exact-exception contract retained the inputs and resolved that gate
+mismatch. None of these adaptive checks is a controlled accuracy comparison.
 
 ## Historical ZIP integration findings (2026-10-23)
 

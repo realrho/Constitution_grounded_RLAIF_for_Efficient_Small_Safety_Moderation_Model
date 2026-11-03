@@ -30,9 +30,11 @@ predicate and remains BLOCKED under that original gate. The separately approved
 in a fresh GPU run. A's success is not full-pool coverage, a bank, a trained
 Student, or a final evaluation; its raw strict validity remains 1/10.
 
-[V8 B (2026-11-03)](rrd-v8-b-20261103/README.md) passed 14/14 categories and 10/10 routes, then failed at Student startup because nginx occupied port 8001. No Student output or bank exists; results preserved, Pod stopped.
+[V8 B (2026-11-03)](rrd-v8-b-20261103/README.md) passed 14/14 categories and 10/10 routes, then failed at Student startup because nginx occupied port 8001. That run produced no Student output or bank; results were preserved and the Pod stopped.
 
 The [authorized continuation](rrd-v8-continuation-20261103/README.md) implements and
 locally verifies the port/readiness correction and exact reuse of all 138 Teacher
 records. Runpod rejected the same Pod's restart for host GPU capacity. No new model
 calls occurred, and no automatic retry or replacement Pod followed. G1 remains incomplete.
+
+The later [India continuation](rrd-v8-india-20261104/README.md) completed 548 Student responses while reusing all 138 Teacher records. RRD exited 2 at call 15 on a missing required filter field; no bank or weights were produced. All 1451 archive members were verified before deleting the new India resources. Credential provisioning also needs correction before another run. No operator retry, learning, campaign or final-test work followed.
