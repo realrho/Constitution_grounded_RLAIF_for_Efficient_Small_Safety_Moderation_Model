@@ -12,7 +12,33 @@ import json
 import os
 import time
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
+from urllib.parse import urlsplit
+
+
+class NoRedirect(HTTPRedirectHandler):
+    """Keep the local bearer token from following an unrelated endpoint redirect."""
+
+    def redirect_request(self, request, file_pointer, code, message, headers, new_url):
+        """Refuse redirects; the normal HTTP-error path reports the failure."""
+        return None
+
+
+def model_ids(body: bytes) -> list[str]:
+    """Parse a bounded model list without disclosing a malformed response body.
+
+    Args: body is the endpoint response. Returns nonempty model IDs.
+    Raises ValueError for HTML, oversized/invalid JSON or an invalid model-list schema.
+    """
+    try:
+        value = json.loads(body) if len(body) <= 1024 * 1024 else None
+    except (ValueError, UnicodeError):
+        value = None
+    if (not isinstance(value, dict) or not isinstance(value.get('data'), list)
+            or not value['data'] or any(not isinstance(item, dict)
+                or not isinstance(item.get('id'), str) or not item['id'] for item in value['data'])):
+        raise ValueError('wrong serving endpoint: expected a JSON model list; check port ownership')
+    return [item['id'] for item in value['data']]
 
 
 def main() -> int:
@@ -24,6 +50,11 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=1800)
     parser.add_argument("--api-key-env", default="MODEL_API_KEY")
     args = parser.parse_args()
+    url = urlsplit(args.base_url)
+    if (url.scheme != 'http' or url.hostname not in {'127.0.0.1', 'localhost', '::1'}
+            or url.username or url.password or url.query or url.fragment):
+        parser.error('readiness probe requires an HTTP loopback URL without credentials or query parameters')
+    opener = build_opener(ProxyHandler({}), NoRedirect())
     headers = {}
     if secret := os.environ.get(args.api_key_env):
         headers["Authorization"] = "Bearer " + secret
@@ -35,14 +66,20 @@ def main() -> int:
             print(f"serving process {args.pid} exited before becoming ready; see its log")
             return 1
         try:
-            with urlopen(Request(args.base_url.rstrip("/") + "/models", headers=headers), timeout=10) as response:
-                ids = [item["id"] for item in json.loads(response.read())["data"]]
+            with opener.open(Request(args.base_url.rstrip("/") + "/models", headers=headers), timeout=10) as response:
+                ids = model_ids(response.read(1024 * 1024 + 1))
             if args.model in ids:
                 print(f"ready: {args.model}")
                 return 0
-            print(f"server lists a different model: {ids}")
+            print('server lists a different model; check the configured endpoint and process')
+            return 1
+        except ValueError as error:
+            print(str(error))
             return 1
         except HTTPError as error:
+            if 300 <= error.code < 400:
+                print('serving endpoint redirected; refusing to forward the local bearer token')
+                return 1
             if error.code in (401, 403):
                 print(f"server rejected the bearer token from ${args.api_key_env} (HTTP {error.code})")
                 return 1

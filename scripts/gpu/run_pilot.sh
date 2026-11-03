@@ -22,7 +22,8 @@
 #   SAMPLES_PER_QUERY   Student responses per query (historical runs: 4)       default: 4
 #   TEACHER_MAX_MODEL_LEN  served Teacher context; must equal teacher_service.json max_model_len
 #   STUDENT_MAX_MODEL_LEN  served Student context                              default: 16384
-#   TEACHER_PORT / STUDENT_PORT                                                default: 8000 / 8001
+#   TEACHER_PORT / STUDENT_PORT                                                default: 8000 / 18001
+#   TEACHER_PARENT_ARCHIVE  exact approved failed B archive; imports Teacher records without calls
 #   TEACHER_TIMEOUT / RRD_TIMEOUT  per-request seconds                          default: 600 / 1800
 #   STUDENT_CONCURRENCY (1-4)                                                  default: 4
 #   GPU_MEMORY_UTILIZATION                                                     default: 0.92
@@ -55,7 +56,7 @@ MODE="${MODE:-build_pool}"
 STOP_AFTER="${STOP_AFTER:-build}"
 SAMPLES_PER_QUERY="${SAMPLES_PER_QUERY:-4}"
 TEACHER_PORT="${TEACHER_PORT:-8000}"
-STUDENT_PORT="${STUDENT_PORT:-8001}"
+STUDENT_PORT="${STUDENT_PORT:-18001}"
 TEACHER_TIMEOUT="${TEACHER_TIMEOUT:-600}"
 RRD_TIMEOUT="${RRD_TIMEOUT:-1800}"
 STUDENT_CONCURRENCY="${STUDENT_CONCURRENCY:-4}"
@@ -77,6 +78,12 @@ case "$MODE" in build_pool|replacements) ;; *) echo "MODE must be build_pool or 
 [[ -x "$PY" && -x "$CLI" ]] || { echo "missing .venv; run scripts/gpu/setup_host.sh first" >&2; exit 2; }
 command -v nvidia-smi >/dev/null || { echo "nvidia-smi not found; run on the NVIDIA GPU host" >&2; exit 2; }
 [[ -x "$VLLM" ]] || { echo "missing $VLLM; run scripts/gpu/setup_host.sh or set VLLM_VENV" >&2; exit 2; }
+# Reject an occupied Student port before an expensive Teacher preparation run.
+"$PY" scripts/gpu/check_server_ports.py "$TEACHER_PORT" "$STUDENT_PORT"
+if [[ -n "${TEACHER_PARENT_ARCHIVE:-}" ]]; then
+  [[ "$MODE" == build_pool && "${RESUME:-0}" != 1 ]] || {
+    echo "approved Teacher import requires a fresh build_pool continuation" >&2; exit 2; }
+fi
 
 TEACHER_MODEL=$("$PY" -c 'import json;print(json.load(open("configs/models/teacher_service.json"))["model"])')
 TEACHER_REVISION=$("$PY" -c 'import json;print(json.load(open("configs/models/teacher_service.json"))["revision"])')
@@ -133,6 +140,7 @@ trap 'exit 130' INT TERM
 SERVER_NAME=""
 start_server() {  # name port model revision max_len api_model extra-args... (sets SERVER_PID, SERVER_NAME)
   local base=$1 name=$1 port=$2 model=$3 revision=$4 max_len=$5 api_model=$6; shift 6
+  "$PY" scripts/gpu/check_server_ports.py "$port"
   local attempt=1
   # Server logs are write-once: a restart after RESUME=1 gets a new suffix, the old log is kept.
   while [[ -e "$RUN/logs/$name.log" ]]; do attempt=$((attempt + 1)); name="$base-a$attempt"; done
@@ -231,12 +239,18 @@ stop_here budget
 
 # ---- teacher -------------------------------------------------------------------------------
 if ! done_stage teacher; then
-  supersede_identity "$RUN/teacher-prepare-identity.json"
-  start_teacher teacher-prepare "$RUN/teacher-prepare-identity.json" "$RUN/teacher-service.json"
-  log "Teacher preparation on $MODE"
-  if [[ -f "${DATASET%.json}.prepare/progress.json" ]]; then prepare teacher --resume; else prepare teacher; fi
-  nvidia-smi > "$RUN/logs/nvidia-smi-teacher.txt"
-  stop_server
+  if [[ -n "${TEACHER_PARENT_ARCHIVE:-}" ]]; then
+    "$PY" scripts/gpu/import_pilot_teacher.py --archive "$TEACHER_PARENT_ARCHIVE" --run-dir "$RUN" \
+      > "$RUN/logs/teacher-import.log"
+    log "reused approved parent Teacher records; no Teacher reference calls"
+  else
+    supersede_identity "$RUN/teacher-prepare-identity.json"
+    start_teacher teacher-prepare "$RUN/teacher-prepare-identity.json" "$RUN/teacher-service.json"
+    log "Teacher preparation on $MODE"
+    if [[ -f "${DATASET%.json}.prepare/progress.json" ]]; then prepare teacher --resume; else prepare teacher; fi
+    nvidia-smi > "$RUN/logs/nvidia-smi-teacher.txt"
+    stop_server
+  fi
   mark teacher
 fi
 stop_here teacher

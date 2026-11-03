@@ -15,6 +15,29 @@ Keep v7 BLOCKED and all earlier evidence unchanged.
 
 ## 0. Required checks
 
+The owner subsequently authorized a transport-only continuation of the failed v8 B
+([record](drafts/rrd-candidate-v8/continuation_authorization_20261103.json)). It uses
+the **same Pod**, a free Student port **18001**, and the preserved 138 Teacher
+records without regeneration. The launcher now checks both ports before model
+loading; nginx or other existing services must not be changed. Readiness refuses
+HTML/malformed model lists without printing their contents.
+
+After checking the live host and remaining cumulative budget, use a **new** ID:
+
+```bash
+RUN_ID=rrd-pilot-20261103-v8-student-v1 STUDENT_PORT=18001 \
+  TEACHER_PARENT_ARCHIVE=/workspace/rrd-v8-20261103-r1/pilot-results-rrd-pilot-20261103-v8-build-v1.tgz \
+  I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
+```
+
+This command is unexecuted until a continuation result records otherwise. The
+importer validates all parent members, exact query/answer identity and fixed
+settings, writes a new lock with only the permitted transport/path changes,
+preserves the parent archive/locks, and reruns the gate offline. It refuses reuse
+of the destination or ordinary `RESUME=1` with changed settings. Only Student
+preparation and RRD proposal/filter calls follow; no new Teacher reference call
+is permitted. Stop on error/BLOCKED and report the measured first bank at G1.
+
 1. **Approval record.** The owner approved v8 exact exceptions on unchanged v7 inputs for A10 then B138 only on A success. Verify `drafts/rrd-candidate-v8/approval.json`, including gate/materializer source hashes and the corresponding approved amendment in `configs/protocol.json`. Keep the v6 shared prompt unchanged. The template alone is not approval. Missing or invalid approval must stop the pilot.
 2. **Data transfer permission.** The research owner confirmed permission to upload the query and policy data to Runpod for this G1 pilot. This does not authorize other experiments or public release of working outputs.
 3. **New RUN_ID.** Never reuse `rrd-pilot-20261029-v1`, `rrd-pilot-20261030-r8-v3`, `rrd-pilot-20261031-v5-r8-v1`, `rrd-pilot-20261101-v6-r8-v1`, `rrd-pilot-20261101-v6-build-v1`, `rrd-pilot-20261101-v7-r10-v1`, `rrd-pilot-20261103-v8-r10-v1` or `rrd-pilot-20261103-v8-build-v1`. Preserve successful A and failed or BLOCKED B alike.

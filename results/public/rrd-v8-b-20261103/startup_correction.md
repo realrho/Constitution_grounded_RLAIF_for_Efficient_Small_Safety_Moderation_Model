@@ -1,9 +1,12 @@
 # Proposed Student startup correction
 
-Status: **proposed, not applied or GPU-tested**. The failed B result is preserved.
+Status: **authorized on 2026-11-03; implemented and locally checked; GPU continuation pending**.
+The [continuation record](../../../drafts/rrd-candidate-v8/continuation_authorization_20261103.json)
+binds the parent archive and implementation. The failed B result is preserved.
 The [v8 execution conditions](../../../drafts/rrd-candidate-v8/review_packet.md) require
 "BLOCKED/error ends this attempt" and preservation without automatic retry.
-This document is a reviewable next action, not permission to resume.
+The owner's later explicit authorization permits the bounded continuation below;
+it does not waive a new failure, the cumulative budget, or the G1 review boundary.
 
 ## Concrete changes
 
