@@ -1,0 +1,49 @@
+{
+  "executed_for_this_publication": true,
+  "archive_checks": [
+    {
+      "attempt": 2,
+      "sha256": "ad81f328e67f3785c05f5141f4a2d44fd7925d1a5879ea294beaea4ab605ce5c",
+      "members_verified": 10
+    },
+    {
+      "attempt": 3,
+      "sha256": "8369014158c0df9cc493e32f794fb86ef2dbb7430d95a113775cf06a0015b524",
+      "members_verified": 11
+    }
+  ],
+  "repository_errors": [],
+  "local_links_checked": 402,
+  "configurations_checked": 16,
+  "registered_campaign_results": 0,
+  "diff_check_passed": true,
+  "runtime_scientific_configs_data_unchanged_from": "f290bbd109e0ab812f833c3768fc5f84ad00c040",
+  "full_unit_suite_rerun": false,
+  "prior_unit_suite": "255 tests, 3 skips on the preceding contract implementation; not rerun for this documentation-only publication.",
+  "new_model_execution": false,
+  "scientific_validation": false,
+  "external_documentation_urls_checked": false,
+  "unchanged_parent_archive_members_reverified": 1451,
+  "manuscripts": {
+    "build_command": "python scripts/build_paper.py --language all",
+    "build_passed": true,
+    "changed_pages_visually_checked": {
+      "en": [
+        19,
+        20
+      ],
+      "ko": [
+        19,
+        20
+      ]
+    },
+    "pages": {
+      "en": 23,
+      "ko": 22
+    },
+    "sha256": {
+      "en": "4273da964d04f13e48dfd830e6884b4fe12dbc1c80c4c0fce3e708377c4cf62d",
+      "ko": "54cb750706423e4d12572edf7470a37aab8eeae40cec0168435989b3c3f33cef"
+    }
+  }
+}

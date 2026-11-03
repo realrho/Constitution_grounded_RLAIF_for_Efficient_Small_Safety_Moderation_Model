@@ -25,9 +25,14 @@ Historical [A](results/public/rrd-v8-a-20261103/README.md),
 [B startup failure](results/public/rrd-v8-b-20261103/README.md) and
 [capacity failures](results/public/rrd-v8-continuation-20261103/README.md) remain unchanged.
 The owner-approved RRD JSON Schema contract and exact Teacher/Student reuse are
-implemented and locally checked; the [new allocation attempt](results/public/rrd-v8-contract-20261104/README.md)
-was rejected for capacity. New GPU execution and live credential verification are
-pending. Server connection alone is insufficient: complete the
+implemented and locally checked. After an initial capacity refusal, two
+[authorized H100 deployments](results/public/rrd-v8-secret-precheck-20261104/README.md)
+succeeded but stopped at the credential precheck before installation or model calls.
+The last live credential check found internal whitespace. Both new Pods were deleted
+after evidence verification; cumulative estimated usage is $26.11 of $40 at cleanup,
+plus subsequent retained storage. The user reported a further correction, but the
+next allocation was refused for capacity; the corrected values remain unverified.
+The new RRD contract has not executed on a model. Server connection alone is insufficient: complete the
 RRD continuation, existing G1 review of
 measured bank weights, shared-validation reassessment, 32 train-only references and
 real SFT/RL interruption/resume, then offline destination-H100 acceptance.

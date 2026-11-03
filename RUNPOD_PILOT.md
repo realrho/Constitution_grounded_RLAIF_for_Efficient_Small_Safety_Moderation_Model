@@ -23,8 +23,15 @@ validation. The RRD prompt version is `moderation-rrd-v3-json-schema`; the moder
 prompt and all scientific settings remain unchanged. Structural constraints do
 not guarantee correct reasoning or agreement between a verdict and its explanation.
 The failed bank is preserved; a new run starts construction from the frozen dataset.
-The [new allocation attempt](results/public/rrd-v8-contract-20261104/README.md)
-was refused for unavailable capacity; these new-contract GPU commands remain unexecuted.
+The [initial allocation attempt](results/public/rrd-v8-contract-20261104/README.md)
+was refused for unavailable capacity. Two later
+[H100 deployments](results/public/rrd-v8-secret-precheck-20261104/README.md) succeeded,
+but both stopped at the credential precheck before installation or model calls.
+The last live check found internal whitespace. Both new Pods and temporary disks
+were deleted after evidence verification. The new-contract model commands remain
+unexecuted; carry forward at least $26.11 at cleanup plus retained storage against $40.
+After another user-reported Secret correction, the next allocation was refused for
+capacity without creating a Pod. The corrected values remain unverified; no retry followed.
 
 ## 0. Required checks
 
@@ -44,9 +51,11 @@ After local result export and hash/source verification, terminate **only the new
 Pod and its temporary volume disk**, as explicitly approved. A budget-triggered
 stop must retain that disk until preservation is verified.
 
-After capacity becomes available, verify Secret injection through the approved
-environment wrapper before setup or downloads. The user confirmed checking the
-console values; actual new-Pod injection and authenticated access remain unverified.
+On the next explicitly resumed allocation, verify the reported Secret correction
+through the approved environment wrapper before setup or downloads. Upload only
+the hash-verified credential checker first. Do not trim values or replace failed
+authentication with public access. The latest live syntax checks failed before
+the HF authentication request; console confirmation alone is not verification.
 Check the live host and remaining cumulative budget, then use a **new** ID:
 
 ```bash

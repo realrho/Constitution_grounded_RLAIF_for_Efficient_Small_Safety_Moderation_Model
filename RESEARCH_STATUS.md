@@ -7,7 +7,7 @@ real Student inference but exited **2** on RRD call 15. A semantic-redundancy
 `keep=false` while its reason said the evidence criterion should be kept. The
 validator correctly refused it; no fields were invented, checks relaxed or retry run.
 
-## Verified in the latest continuation
+## Verified in the completed Student continuation
 
 | Area | Actual evidence and limit |
 |---|---|
@@ -33,10 +33,18 @@ bulk approval, not independently audited initial human judgments.
 **Credential limitation:** post-run inspection found both configured credential
 values were public variable identifiers. Values were not printed or published.
 Public snapshot downloads and loopback inference succeeded, but authenticated
-model access and correct Runpod Secret injection were not established. Correct
-the existing Secrets and verify injection without disclosing values before another run.
-The user subsequently confirmed checking the console values. Secret names are
-registered; their actual new-Pod injection/authentication has not yet been tested.
+model access and correct Runpod Secret injection were not established.
+Two subsequent [authorized H100 deployments](results/public/rrd-v8-secret-precheck-20261104/README.md)
+tested injection and stopped at the credential syntax precheck (exit 2): the first
+still received public identifiers; after the user reported correcting them, the
+second received distinct values with internal whitespace. Neither reached HF
+authentication, installation, model download or inference. No values were printed,
+trimmed or substituted. The user subsequently reported another value correction;
+the next authorized allocation was refused for capacity (HTTP 400), creating no
+Pod. That correction remains unverified; no automatic retry followed.
+Both new Pods and temporary disks were deleted after local archive/hash verification;
+original resources remain. Conservative cumulative usage at cleanup is **$26.11
+of $40**, plus subsequent retained storage; this is not settled billing.
 
 ## Authorized response-contract correction
 
@@ -50,16 +58,20 @@ criteria/weighting checks are unchanged. A write-once importer rechecks the exac
 The prior failed bank remains evidence, not an input of the new RRD construction.
 JSON Schema constrains structure; explanation/decision consistency and scientific
 validity still require review. No new GPU result is established by these changes.
-The [authorized allocation attempt](results/public/rrd-v8-contract-20261104/README.md)
-was rejected for capacity after a LOW stock reading; no new Pod or model call
-resulted and no retry followed. The full local suite passed 255 tests with 3 skips
+The [initial allocation attempt](results/public/rrd-v8-contract-20261104/README.md)
+was rejected for capacity after a LOW stock reading. Later deployments succeeded
+but stopped at the credential checks above; the new contract still has no model
+execution or new G1 result. The prior full local suite passed 255 tests with 3 skips
 (uncached tokenizer class and two Linux-only launcher checks on Windows).
 
 ## Remaining work, in dependency order
 
-1. Obtain live capacity for the already approved AP-IN-1 H100 configuration.
-   Verify the new Pod's Secret injection/authentication, fixed model identities,
-   ports, disk headroom and cumulative budget before model work.
+1. On an explicitly resumed attempt, recheck live capacity for the approved
+   AP-IN-1 H100 configuration and carry forward cumulative usage. The user has
+   reported correcting the values; verify an issued Hugging Face token and a
+   distinct random model API key of at least 32 characters without whitespace.
+   Verify injection and HF authentication before large transfers or installation, then fixed model
+   identities, ports and disk headroom before model work.
 2. Execute the authorized fresh RRD continuation using **both** the 138 Teacher
    records and 548 Student responses. Do not fill missing fields, flip `keep`,
    relax filters or resample until a desired answer appears. Stop on a new error.
