@@ -24,6 +24,7 @@
 #   STUDENT_MAX_MODEL_LEN  served Student context                              default: 16384
 #   TEACHER_PORT / STUDENT_PORT                                                default: 8000 / 18001
 #   TEACHER_PARENT_ARCHIVE  exact approved failed B archive; imports Teacher records without calls
+#   PREPARATION_PARENT_ARCHIVE  approved complete preparation; reuses Teacher + Student without calls
 #   TEACHER_TIMEOUT / RRD_TIMEOUT  per-request seconds                          default: 600 / 1800
 #   STUDENT_CONCURRENCY (1-4)                                                  default: 4
 #   GPU_MEMORY_UTILIZATION                                                     default: 0.92
@@ -80,10 +81,12 @@ command -v nvidia-smi >/dev/null || { echo "nvidia-smi not found; run on the NVI
 [[ -x "$VLLM" ]] || { echo "missing $VLLM; run scripts/gpu/setup_host.sh or set VLLM_VENV" >&2; exit 2; }
 # Reject an occupied Student port before an expensive Teacher preparation run.
 "$PY" scripts/gpu/check_server_ports.py "$TEACHER_PORT" "$STUDENT_PORT"
-if [[ -n "${TEACHER_PARENT_ARCHIVE:-}" ]]; then
+if [[ -n "${TEACHER_PARENT_ARCHIVE:-}${PREPARATION_PARENT_ARCHIVE:-}" ]]; then
   [[ "$MODE" == build_pool && "${RESUME:-0}" != 1 ]] || {
     echo "approved Teacher import requires a fresh build_pool continuation" >&2; exit 2; }
 fi
+[[ -z "${TEACHER_PARENT_ARCHIVE:-}" || -z "${PREPARATION_PARENT_ARCHIVE:-}" ]] || {
+  echo "choose exactly one parent archive mode" >&2; exit 2; }
 
 TEACHER_MODEL=$("$PY" -c 'import json;print(json.load(open("configs/models/teacher_service.json"))["model"])')
 TEACHER_REVISION=$("$PY" -c 'import json;print(json.load(open("configs/models/teacher_service.json"))["revision"])')
@@ -239,7 +242,11 @@ stop_here budget
 
 # ---- teacher -------------------------------------------------------------------------------
 if ! done_stage teacher; then
-  if [[ -n "${TEACHER_PARENT_ARCHIVE:-}" ]]; then
+  if [[ -n "${PREPARATION_PARENT_ARCHIVE:-}" ]]; then
+    "$PY" scripts/gpu/import_pilot_preparation.py --archive "$PREPARATION_PARENT_ARCHIVE" --run-dir "$RUN" \
+      > "$RUN/logs/preparation-import.log"
+    log "reused 138 Teacher records and 548 Student responses; no preparation model calls"
+  elif [[ -n "${TEACHER_PARENT_ARCHIVE:-}" ]]; then
     "$PY" scripts/gpu/import_pilot_teacher.py --archive "$TEACHER_PARENT_ARCHIVE" --run-dir "$RUN" \
       > "$RUN/logs/teacher-import.log"
     log "reused approved parent Teacher records; no Teacher reference calls"
@@ -278,12 +285,16 @@ fi
 
 # ---- student -------------------------------------------------------------------------------
 if ! done_stage student; then
-  start_server student "$STUDENT_PORT" "$STUDENT_MODEL" "$STUDENT_REVISION" "$STUDENT_MAX_MODEL_LEN" "$STUDENT_MODEL" \
-    --max-num-seqs "$STUDENT_CONCURRENCY"
-  log "Student preparation ($SAMPLES_PER_QUERY responses per accepted reference)"
-  prepare student --resume
-  nvidia-smi > "$RUN/logs/nvidia-smi-student.txt"
-  stop_server
+  if [[ -f "$RUN/preparation_import.json" ]]; then
+    log "Student preparation already imported byte-for-byte; no Student server or sampling"
+  else
+    start_server student "$STUDENT_PORT" "$STUDENT_MODEL" "$STUDENT_REVISION" "$STUDENT_MAX_MODEL_LEN" "$STUDENT_MODEL" \
+      --max-num-seqs "$STUDENT_CONCURRENCY"
+    log "Student preparation ($SAMPLES_PER_QUERY responses per accepted reference)"
+    prepare student --resume
+    nvidia-smi > "$RUN/logs/nvidia-smi-student.txt"
+    stop_server
+  fi
   mark student
 fi
 stop_here student

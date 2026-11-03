@@ -23,12 +23,13 @@ Teacher records and saved 548 Student responses after the 10/10-route and
 or weights exist. Results are verified locally; the new India resources were deleted,
 with original Japanese resources retained.
 
-Correct invalid Secret provisioning before further execution. An approved,
-versioned RRD response-contract correction and continuation preserving both
-Teacher and Student artifacts are needed; no retry or scientific change is
-authorized by the failure. [RUNPOD_PILOT](../RUNPOD_PILOT.md#0-required-checks)
-retains the historical execution command. Keep the cumulative $40 cap and all
-coverage, discrimination and weighting checks.
+The owner has now approved the versioned JSON Schema response contract and
+continuation preserving both Teacher and Student artifacts. The implementation
+is locally checked; new GPU execution remains pending. See the exact fresh-run
+command and credential precheck in [RUNPOD_PILOT](../RUNPOD_PILOT.md#0-required-checks).
+Keep the cumulative $40 cap and all coverage, discrimination and weighting checks.
+Schema constraints do not prove correct reasoning. Preserve the first new failure;
+never default-fill a verdict or resample to get a desired decision.
 
 Historical progression follows; these earlier failures remain unchanged.
 

@@ -15,10 +15,14 @@ before deleting only the newly created India Pod and temporary disk. Original
 Japanese resources remain preserved. Post-run checks found credential values that
 were public variable identifiers; correct and verify the Secrets before any new run.
 
-**The commands below document the executed transport continuation, not approval
-to retry this RRD failure.** A new output-contract correction and reuse of both
-Teacher and Student records need a concrete reviewed continuation. Keep all
-historical outcomes, scientific checks and the cumulative $40 cap unchanged.
+**Current authorization:** the owner approved the versioned response-contract
+correction and reuse of both completed preparation stages in the
+[new continuation record](drafts/rrd-candidate-v8/structured_continuation_authorization_20261104.json).
+RRD requests now use server-side JSON Schema decoding and still undergo local
+validation. The RRD prompt version is `moderation-rrd-v3-json-schema`; the moderation
+prompt and all scientific settings remain unchanged. Structural constraints do
+not guarantee correct reasoning or agreement between a verdict and its explanation.
+The failed bank is preserved; a new run starts construction from the frozen dataset.
 
 ## 0. Required checks
 
@@ -38,22 +42,27 @@ After local result export and hash/source verification, terminate **only the new
 Pod and its temporary volume disk**, as explicitly approved. A budget-triggered
 stop must retain that disk until preservation is verified.
 
-After the capacity blocker is resolved and continuation is permitted, check the
-live host and remaining cumulative budget, then use a **new** ID:
+After capacity becomes available, verify Secret injection through the approved
+environment wrapper before setup or downloads. The user confirmed checking the
+console values; actual new-Pod injection and authenticated access remain unverified.
+Check the live host and remaining cumulative budget, then use a **new** ID:
 
 ```bash
-RUN_ID=rrd-pilot-20261103-v8-student-v1 STUDENT_PORT=18001 \
-  TEACHER_PARENT_ARCHIVE=/workspace/rrd-v8-20261103-r1/pilot-results-rrd-pilot-20261103-v8-build-v1.tgz \
+python3.11 scripts/gpu/check_credentials.py
+RUN_ID=rrd-pilot-20261104-v8-contract-v1 STUDENT_PORT=18001 \
+  PREPARATION_PARENT_ARCHIVE=/workspace/pilot-results-rrd-pilot-20261104-v8-student-v1.tgz \
   I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
 ```
 
 This command is unexecuted until a continuation result records otherwise. The
-importer validates all parent members, exact query/answer identity and fixed
-settings, writes a new lock with only the permitted transport/path changes,
-preserves the parent archive/locks, and reruns the gate offline. It refuses reuse
-of the destination or ordinary `RESUME=1` with changed settings. Only Student
-preparation and RRD proposal/filter calls follow; no new Teacher reference call
-is permitted. Stop on error/BLOCKED and report the measured first bank at G1.
+importer validates all 1451 parent members, exact query/answer identity and fixed
+settings. It copies the dataset and all 275 preparation intermediates byte-for-byte,
+preserves the original preparation lock, raw cache/attempt evidence in the parent
+archive, and reruns the gate offline. It refuses existing destinations and
+`RESUME=1`. Only new RRD proposal/filter calls follow; neither Teacher references
+nor Student responses are regenerated. Stop on error/BLOCKED and report the first
+bank at G1. Export `artifacts/rrd/.model-cache/rrd/` alongside the run directories:
+that request cache is outside `artifacts/rrd/<RUN_ID>/` and must not be omitted again.
 
 1. **Approval record.** The owner approved v8 exact exceptions on unchanged v7 inputs for A10 then B138 only on A success. Verify `drafts/rrd-candidate-v8/approval.json`, including gate/materializer source hashes and the corresponding approved amendment in `configs/protocol.json`. Keep the v6 shared prompt unchanged. The template alone is not approval. Missing or invalid approval must stop the pilot.
 2. **Data transfer permission.** The research owner confirmed permission to upload the query and policy data to Runpod for this G1 pilot. This does not authorize other experiments or public release of working outputs.

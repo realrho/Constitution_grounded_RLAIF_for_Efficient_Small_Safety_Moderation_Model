@@ -35,16 +35,30 @@ values were public variable identifiers. Values were not printed or published.
 Public snapshot downloads and loopback inference succeeded, but authenticated
 model access and correct Runpod Secret injection were not established. Correct
 the existing Secrets and verify injection without disclosing values before another run.
+The user subsequently confirmed checking the console values. Secret names are
+registered; their actual new-Pod injection/authentication has not yet been tested.
+
+## Authorized response-contract correction
+
+The owner approved [RRD continuation](drafts/rrd-candidate-v8/structured_continuation_authorization_20261104.json)
+preserving all 138 Teacher records and 548 Student responses. The implementation
+uses JSON Schema decoding only for RRD proposals/filters, versions the RRD prompt
+and request-cache identity, and retains local schema/evidence validation without
+fallback or response repair. The moderation prompt, scientific settings and
+criteria/weighting checks are unchanged. A write-once importer rechecks the exact
+1451-member parent archive and preserves completed preparation byte-for-byte.
+The prior failed bank remains evidence, not an input of the new RRD construction.
+JSON Schema constrains structure; explanation/decision consistency and scientific
+validity still require review. No new GPU result is established by these changes.
 
 ## Remaining work, in dependency order
 
-1. Review and authorize a versioned strict schema-constrained RRD output contract,
-   including malformed/unknown-family/contradictory-verdict cases. This correction
-   is proposed, not implemented. Preserve the exact failed verdict; do not fill
-   missing fields, flip `keep`, relax filters or resample until a desired answer appears.
-2. Obtain approval for a new continuation that reuses **both** the 138 Teacher
-   records and 548 Student responses. Revalidate lineage and live credentials,
-   model identities, ports and the remaining cumulative budget. Stop on a new error.
+1. Obtain live capacity for the already approved AP-IN-1 H100 configuration.
+   Verify the new Pod's Secret injection/authentication, fixed model identities,
+   ports, disk headroom and cumulative budget before model work.
+2. Execute the authorized fresh RRD continuation using **both** the 138 Teacher
+   records and 548 Student responses. Do not fill missing fields, flip `keep`,
+   relax filters or resample until a desired answer appears. Stop on a new error.
 3. Complete the unchanged RRD filtering, discrimination, numerical, negative-weight
    and final target-coverage checks. Keep shrinkage 0.1 and `max_weight=null`.
    Report actual criteria, covariance, weight adjustments and maximum/top-three

@@ -24,8 +24,10 @@ Secrets before another run. No credential values are published.
 Historical [A](results/public/rrd-v8-a-20261103/README.md),
 [B startup failure](results/public/rrd-v8-b-20261103/README.md) and
 [capacity failures](results/public/rrd-v8-continuation-20261103/README.md) remain unchanged.
-Server connection alone is insufficient: the next work is an approved RRD output-contract
-correction and continuation preserving Teacher/Student results, existing G1 review of
+The owner-approved RRD JSON Schema contract and exact Teacher/Student reuse are
+implemented and locally checked; new GPU execution is pending capacity and live
+credential verification. Server connection alone is insufficient: complete the
+RRD continuation, existing G1 review of
 measured bank weights, shared-validation reassessment, 32 train-only references and
 real SFT/RL interruption/resume, then offline destination-H100 acceptance.
 **49,000-reference generation, campaign and final-test evaluation have not started.**

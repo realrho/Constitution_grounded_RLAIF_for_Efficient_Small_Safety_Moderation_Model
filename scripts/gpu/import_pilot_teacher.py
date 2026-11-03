@@ -30,10 +30,12 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def read_archive(path: Path, expected_hash: str) -> dict[str, bytes]:
+def read_archive(path: Path, expected_hash: str, *,
+                 manifest_name: str = 'operator/B-evidence-manifest.json') -> dict[str, bytes]:
     """Validate exact regular members and their manifest before any extraction.
 
-    Args: path is the approved parent TGZ; expected_hash is owner-bound metadata.
+    Args: path is the approved parent TGZ; expected_hash is owner-bound metadata;
+        manifest_name identifies the exact recorded member manifest.
     Returns member bytes. Raises ValueError on drift, links, unsafe/duplicate paths
     or oversized contents. Nothing from the archive is executed or extracted here.
     """
@@ -50,7 +52,6 @@ def read_archive(path: Path, expected_hash: str) -> dict[str, bytes]:
                     or member.size > 64 * 1024**2 or total > 512 * 1024**2):
                 raise ValueError('unsafe or oversized parent archive member')
             contents[member.name] = source.extractfile(member).read()
-    manifest_name = 'operator/B-evidence-manifest.json'
     manifest = json.loads(contents[manifest_name])
     if set(contents) != set(manifest['files_sha256']) | {manifest_name}:
         raise ValueError('parent member set differs from the evidence manifest')

@@ -8,18 +8,19 @@ RRD call 15. No covariance, weights or complete bank exist. All 1451 archive
 members and Teacher/source identities were verified locally before deleting the
 new India Pod/disk. Original Japanese resources remain preserved.
 
-**Not experiment-ready:** repair and review the RRD output contract, correct
-credential provisioning, complete the bank and its G1 measured-weight review,
+**Not experiment-ready:** the owner-approved RRD output-contract correction and
+preparation reuse are implemented locally. Verify credential provisioning on the
+new GPU host, complete the bank and its G1 measured-weight review,
 then verify shared validation, learning/resume and the destination H100.
 Commands below are **unexecuted unless a run record supplies evidence**. A source
 and evidence ZIP is not a portable model/dependency installation or GPU acceptance.
 
 ## 1. Finish bounded preparation on the connected host
 
-1. Review a strict schema-constrained RRD response contract and approve a new
-   continuation preserving both Teacher and Student records. Do not infer missing
+1. Execute the [authorized continuation](../RUNPOD_PILOT.md#0-required-checks) with
+   the versioned JSON Schema contract, preserving both Teacher and Student records. Do not infer missing
    evidence IDs or a corrected keep flag, weaken filters, or repeat calls to obtain
-   a desired verdict. The failed run does not authorize a retry. Validate corrected
+   a desired verdict. The subsequent explicit owner instruction authorizes this continuation. Validate corrected
    Secrets without revealing values; retain the cumulative budget and stop rules.
 2. Complete RRD construction under all existing coverage, discrimination, numerical
    and negative-weight checks. The canonical RRD split remains 1000; neither the
