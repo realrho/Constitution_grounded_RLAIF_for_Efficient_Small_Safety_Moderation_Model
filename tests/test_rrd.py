@@ -22,14 +22,16 @@ class ScriptedService:
 
     model, revision, is_mock = "unit-test-model", "fixture", True
 
-    def __init__(self, malformed=False, misaligned=False):
+    def __init__(self, malformed=False, misaligned=False, over_limit_stage=None):
         """Store fault modes and an empty call ledger."""
         self.calls, self.malformed, self.misaligned = [], malformed, misaligned
+        self.schemas, self.over_limit_stage = [], over_limit_stage
 
     def generate(self, system, payload, seed, *, response_schema=None):
         """Emit deterministic protocol responses; never issue a network request."""
         if response_schema != payload["response_schema"]:
             raise ValueError("construction must send its validation schema to structured decoding")
+        self.schemas.append((payload["stage"], response_schema))
         self.calls.append({"stage": payload["stage"], "seed": seed, "is_mock": True})
         if self.malformed:
             return '{"unexpected": true}', {}
@@ -43,6 +45,11 @@ class ScriptedService:
         else:
             response = dict(keep=not self.misaligned, reason="Executable reference-field agreement.",
                             evidence_family_ids=[payload["examples"][0]["query"]["family_id"]])
+        if payload["stage"] == self.over_limit_stage:
+            response = {"candidates": [dict(criterion="Match the reference decision field.",
+                evaluator_id="decision.v1", clause_ids=["FIX-1"], positive_case="Same decision.",
+                negative_case="Different decision.", rationale="Unit fixture only.")]
+                * (payload["max_candidates"] + 1)}
         return json.dumps(response), {"input_tokens": None, "output_tokens": None}
 
 
@@ -149,6 +156,32 @@ class RRDTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "hash mismatch"):
                 construct_bank(self.dataset, self.policy, self.taxonomy, self.config,
                                ScriptedService(), output, resume=True)
+
+    def test_stage_limits_reach_decoding_and_empty_children_remain_valid(self):
+        """Initial and child batches have distinct limits; empty decompositions still complete."""
+        service = ScriptedService()
+        config = self.config.model_copy(update={"initial_candidates": 3, "max_children": 2})
+        with tempfile.TemporaryDirectory() as directory:
+            bank = construct_bank(self.dataset, self.policy, self.taxonomy, config, service, Path(directory))
+        self.assertEqual(len(bank.rubrics), 3)
+        batches = [(stage, schema["properties"]["candidates"])
+                   for stage, schema in service.schemas if stage in {"propose", "decompose"}]
+        self.assertEqual({stage for stage, _ in batches}, {"propose", "decompose"})
+        for stage, candidates in batches:
+            self.assertEqual(candidates["maxItems"], 3 if stage == "propose" else 2)
+            self.assertEqual(candidates.get("minItems", 0), 0)
+
+    def test_oversized_batches_still_fail_without_truncation_or_retry(self):
+        """Even a server ignoring either bound cannot bypass the local count guard."""
+        for stage in ("propose", "decompose"):
+            with self.subTest(stage=stage), tempfile.TemporaryDirectory() as directory:
+                service = ScriptedService(over_limit_stage=stage)
+                output = Path(directory)
+                with self.assertRaisesRegex(ValueError, "model exceeded proposal batch limit"):
+                    construct_bank(self.dataset, self.policy, self.taxonomy, self.config, service, output)
+                self.assertEqual(sum(call["stage"] == stage for call in service.calls), 1)
+                self.assertEqual(read_json(output / "progress.json")["status"], "failed")
+                self.assertFalse((output / "construction_manifest.json").exists())
 
     def test_leakage_and_failed_calls(self):
         """Construction family leakage and malformed service output cannot create a bank."""

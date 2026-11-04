@@ -18,7 +18,7 @@ from policy_rlaif.rrd.construction import ConstructionDataset, ConstructionSampl
 from policy_rlaif.schemas import digest, validate_output
 
 ROOT = Path(__file__).resolve().parents[2]
-AUTHORIZATION = ROOT / 'drafts/rrd-candidate-v8/structured_continuation_authorization_20261104.json'
+AUTHORIZATION = ROOT / 'drafts/rrd-candidate-v8/batch_limit_continuation_authorization_20261104.json'
 
 
 def validate_records(contents: dict[str, bytes], parent_id: str, queries: list,

@@ -216,7 +216,11 @@ def construct_bank(dataset: ConstructionDataset, policy: PolicySnapshot, taxonom
         if call_count >= config.max_calls:
             raise RuntimeError("construction model-call budget exhausted")
         call_count += 1
-        request = {**shared, "stage": stage, "response_schema": schema.model_json_schema(), **payload}
+        response_schema = schema.model_json_schema()
+        if schema is Proposals:
+            # Decode within the existing stage limit; retain the independent count check.
+            response_schema["properties"]["candidates"]["maxItems"] = payload["max_candidates"]
+        request = {**shared, "stage": stage, "response_schema": response_schema, **payload}
         raw, usage = service.generate(SYSTEM, request, config.seed + call_count - 1,
                                       response_schema=request["response_schema"])
         result = schema.model_validate_json(raw)
