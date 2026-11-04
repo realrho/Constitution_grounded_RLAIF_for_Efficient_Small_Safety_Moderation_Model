@@ -32,4 +32,5 @@ The imported RRD tools (`audit_rrd_pool.py`, `build_rrd_candidate_amendment.py`,
 | `offline/fetch_baselines.py` | Download protocol-listed Guard snapshots at pinned revisions, check upstream Git/LFS identities and export a private TAR |
 | `offline/build_bundle.py` | Assemble a new private folder from explicit archives; verify copy/readback hashes and disclose missing system prerequisites |
 | `offline/setup.sh`, `offline/bootstrap.py` | Check transfer/host identity, restore source/cache/evidence and install two offline environments without modifying drivers |
-| `offline/run.py` | Execute one acceptance/reference/SFT/RL/final/export unit with durable logs, receipts and verified checkpoint resumes |
+| `gpu/setup_experiment.sh`, `gpu/setup_experiment.py` | Primary connected-H100 setup: inspect driver/tools, install locked client/serving environments and download four pinned models directly; no model inference |
+| `gpu/run_experiment.py` | Execute one acceptance/reference/SFT/RL/final/export unit with durable logs, receipts and verified checkpoint resumes; fresh Git-only acceptance can create its own 32-input smoke release |

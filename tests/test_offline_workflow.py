@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 def module(name):
     """Load an operator script without invoking its command-line entry point."""
-    spec = importlib.util.spec_from_file_location("offline_" + name, ROOT / "scripts/offline" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location("offline_" + name, ROOT / "scripts/gpu/run_experiment.py" if name == "run" else ROOT / "scripts/offline" / f"{name}.py")
     value = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(value)
     return value

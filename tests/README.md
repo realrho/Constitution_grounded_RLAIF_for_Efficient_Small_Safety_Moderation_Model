@@ -7,6 +7,12 @@ stable cache identity across Teacher restarts, missing-baseline refusal before
 final-test inference and verified result export. Synthetic artifacts and mocked
 execution do not validate the offline installer or complete units on a pretrained GPU.
 
+`test_connected_setup.py` checks the four-model inventory, CUDA-specific dependency
+locks, Git/LFS download hashes, refusal before installation on host failure, the
+Git-only 32-query smoke identity, preservation of partial answers, optional-reference
+tampering and serving-venv exclusion from Git. It uses synthetic metadata and mocked
+processes; network installation and target GPU execution remain separate checks.
+
 `test_transfer_archive.py` checks TAR/TGZ integrity and safe extraction: corrupt
 payloads, wrong outer hashes, extra/duplicate members, case aliases, traversal,
 Windows device paths and symlinks are rejected. Existing destination files remain

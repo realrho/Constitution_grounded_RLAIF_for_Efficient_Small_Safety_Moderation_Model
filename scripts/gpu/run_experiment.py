@@ -1,4 +1,4 @@
-"""Run one explicit offline research unit, preserving frozen design and durable results.
+"""Run one explicit local-GPU research unit, preserving frozen design and durable results.
 
 Units: acceptance, references, sft, rl, final, export. No command chains across
 these boundaries. --execute acknowledges the requested unit, not research approval
@@ -15,6 +15,7 @@ import math
 import os
 from pathlib import Path
 import re
+import secrets
 import shutil
 import signal
 import socket
@@ -45,6 +46,26 @@ def write(path: Path, value: dict) -> None:
     temporary = path.with_suffix(path.suffix + ".building")
     temporary.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
     temporary.replace(path)
+
+
+def training_smoke_queries(root: Path = ROOT) -> list:
+    """Recover the 32 original smoke input IDs from public evidence, never their answers.
+
+    Returns unchanged train Query objects in the recorded order. Raises ValueError
+    if identity, split, count or dataset hash differs. Allocation is never modified.
+    """
+    from policy_rlaif.experiment import load_queries
+    from policy_rlaif.schemas import digest
+    evidence = read(root / "results/public/rrd-v8-development-resume-20261104/reference-integrity.json")
+    ids = evidence["accepted_query_ids"]
+    queries = load_queries(root / "data/queries/rl/queries.jsonl")
+    by_id = {query.query_id: query for query in queries}
+    if len(ids) != 32 or len(set(ids)) != 32 or not set(ids) <= set(by_id):
+        raise ValueError("smoke input ID inventory differs from the recorded 32")
+    chosen = [by_id[query_id] for query_id in ids]
+    if any(query.split != "train" for query in chosen) or digest([query.model_dump() for query in chosen]) != evidence["dataset_hash"]:
+        raise ValueError("smoke inputs differ from the recorded train-only snapshot")
+    return chosen
 
 
 def reference_accounting(release: Path, queries: Path, bank: Path, *, expected_count: int, cache_dir: Path) -> dict:
@@ -105,14 +126,16 @@ class Workflow:
 
     def __init__(self, run_id: str, resume: bool):
         """Bind installation/source identity; fail before model calls on incompatible resume."""
-        self.base = ROOT / "outputs/offline" / run_id
+        self.base = ROOT / "outputs/experiments" / run_id
         self.resume = resume
-        self.installation = read(ROOT / "outputs/offline-installation.json")
+        self.installation = read(ROOT / "outputs/experiment-installation.json")
         self.env = os.environ.copy()
         self.env.update(HF_HOME=self.installation["hf_home"], HF_HUB_OFFLINE="1",
                         TRANSFORMERS_OFFLINE="1", PIP_NO_INDEX="1")
         self.env.pop("PYTHONPATH", None)
         self.env.pop("PYTHONHOME", None)
+        # A local-only service needs no external API credential or copied Runpod secret.
+        self.env.setdefault("MODEL_API_KEY", secrets.token_urlsafe(32))
         self.bank = ROOT / "artifacts/rrd/releases/rrd-v8-description-v1/rubric_bank.json"
         self.policy = ROOT / "constitution/community_guidelines/policy.json"
         self.taxonomy = ROOT / "constitution/community_guidelines/taxonomy.json"
@@ -122,9 +145,9 @@ class Workflow:
         if dirty:
             raise ValueError("tracked worktree changed; commit/freeze source before running")
         lock = {"source_commit": head, "protocol_sha256": sha(ROOT / "configs/protocol.json"),
-                "bank_sha256": sha(self.bank), "installation_sha256": sha(ROOT / "outputs/offline-installation.json")}
+                "bank_sha256": sha(self.bank), "installation_sha256": sha(ROOT / "outputs/experiment-installation.json")}
         if head != self.installation["source_commit"]:
-            raise ValueError("source differs from the installed transfer commit")
+            raise ValueError("source differs from the installed commit")
         path = self.base / "operator_lock.json"
         if path.exists():
             if read(path) != lock:
@@ -348,10 +371,7 @@ class Workflow:
                   "invalid": sum(row.get("error") is not None for row in rows)})
         if sha(prediction) != read(self.base / "smoke-teacher-complete.json")["sha256"]:
             raise ValueError("smoke predictions changed")
-        refs = Path(self.installation["smoke_references"])
-        rows = [json.loads(line) for line in refs.read_text().splitlines()]
-        if len(rows) != 32 or any(row["query"]["split"] != "train" for row in rows):
-            raise ValueError("require exactly 32 train-only smoke references")
+        refs = self.smoke_references()
         arms = ["B2_sft", "B3_scalar", "B3p_scalar_penalty", "B4_rrd", "B4_no_dynamic"]
         for arm in arms:
             config = self.base / "smoke" / f"{arm}.json"
@@ -365,6 +385,48 @@ class Workflow:
             if arm == "B2_sft":
                 self.once("smoke-b2-profile", self.script("campaign.py", "profile", "--checkpoint", self.base / "smoke/B2_sft/final",
                           "--out", self.base / "smoke/student-b2.json"), [self.base / "smoke/student-b2.json"])
+
+    def smoke_references(self) -> Path:
+        """Reuse supplied smoke answers or create one fresh 32-input acceptance release.
+
+        A clean Git clone needs no private archive. Fresh Teacher calls happen only
+        in the explicitly executed acceptance unit; old evidence is never replaced.
+        Partial outputs or fewer than 32 accepted references stop without resampling.
+        """
+        from policy_rlaif.io import write_jsonl
+        from policy_rlaif.schemas import AIReference
+        queries = training_smoke_queries()
+        existing = self.installation.get("smoke_references")
+        if existing:
+            refs = Path(existing)
+            if sha(refs) != self.installation["smoke_references_sha256"]:
+                raise ValueError("supplied smoke reference bytes changed after setup")
+        else:
+            inputs = self.base / "smoke-train-queries.jsonl"
+            expected = [query.model_dump() for query in queries]
+            if inputs.exists():
+                if [json.loads(line) for line in inputs.read_text().splitlines()] != expected:
+                    raise ValueError("smoke input snapshot changed")
+            else:
+                write_jsonl(inputs, queries)
+            release = self.base / "smoke-reference-release"
+            refs = release / "references.jsonl"
+            service = self.base / "teacher-smoke-references-service.json"
+            command = self.cli("reference-generate", "--queries", inputs, "--teacher", service,
+                               "--rubrics", self.bank, "--out", release, *self.common())
+            outputs = [release / name for name in ["references.jsonl", "hard_cases.jsonl", "reference_manifest.json", "model_calls.jsonl"]]
+            if not self.receipt("smoke-references", command, outputs):
+                if release.exists():
+                    raise ValueError("partial smoke references; preserve and inspect before any retry")
+                with self.teacher("smoke-references"):
+                    self.once("smoke-references", command, outputs)
+            reference_accounting(release, inputs, self.bank, expected_count=32, cache_dir=Path(self.env["HF_HOME"]) / "hub")
+        rows = [AIReference.model_validate_json(line) for line in refs.read_text(encoding="utf-8").splitlines()]
+        expected = {query.query_id: query for query in queries}
+        if (len(rows) != 32 or len({row.query.query_id for row in rows}) != 32
+                or any(row.is_mock or row.query != expected.get(row.query.query_id) for row in rows)):
+            raise ValueError("acceptance requires the original 32 train inputs with valid non-mock references; inspect hard cases")
+        return refs
 
     def references(self) -> None:
         """Generate the train release once; preserve failed attempts and reuse exact request caches."""
@@ -515,7 +577,10 @@ class Workflow:
             raise ValueError("choose a new export path")
         sources = [self.base, ROOT / "outputs/campaign", ROOT / "results/selection", ROOT / "results/runs",
                    ROOT / "results/comparisons", ROOT / "results/summaries", ROOT / "results/index.jsonl",
-                   ROOT / "paper/figures/generated", ROOT / "data/references/.model-cache"]
+                   ROOT / "paper/figures/generated", ROOT / "data/references/.model-cache",
+                   ROOT / "outputs/experiment-installation.json"]
+        if evidence := getattr(self, "installation", {}).get("setup_evidence"):
+            sources.append(Path(evidence))
         # Failed attempts can contain useful raw answers even without a frozen release.
         sources.extend((ROOT / "data/references").glob(f"{self.base.name}-train-*"))
         files = []
@@ -564,7 +629,7 @@ def main() -> None:
                          "training_inputs": 49000, "final_test_inputs": 5000}, indent=2))
         return
     if args.stage == "status":
-        base = ROOT / "outputs/offline" / args.run_id
+        base = ROOT / "outputs/experiments" / args.run_id
         print(json.dumps({s: read(base / f"{s}.json") if (base / f"{s}.json").exists() else {"status": "not_started"} for s in STAGES}, indent=2))
         return
     if not args.execute or sys.platform != "linux":
@@ -572,7 +637,7 @@ def main() -> None:
     if args.stage == "export" and args.archive is None:
         parser.error("export requires --archive /path/on/storage/results.tar")
     import fcntl
-    lock_path = ROOT / "outputs/offline/.execution.lock"
+    lock_path = ROOT / "outputs/experiments/.execution.lock"
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     with lock_path.open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

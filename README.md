@@ -4,16 +4,16 @@ Compare fixed Teacher supervision, AI-SFT, scalar RLAIF and structured RRD rewar
 for English search-query moderation. The Constitution is the normative policy;
 the Student learns a separate model policy.
 
-**Bounded H100 preparation is complete; acceptance on the destination offline H100
+**Bounded H100 preparation is complete; acceptance on the independent H100 server
 is pending.** The 49,000-query Teacher-reference release and main campaign have not
 run. Validation measurements are development evidence, not final-test performance.
 
 | Start here | Purpose |
 |---|---|
-| [Offline H100 guide — Korean HTML](docs/h100_experiment_guide_ko.html) | Completed results, transfer, commands, completion checks and resume procedure; download/open in a browser |
+| [H100 setup and experiment guide — Korean HTML](docs/h100_experiment_guide_ko.html) | Completed results, online setup, commands, completion checks and resume procedure; download/open in a browser |
 | [Research status](RESEARCH_STATUS.md) | Current measurements and remaining limitations |
 | [GPU runbook](configs/gpu_runbook.md) | Canonical commands, frozen campaign and evaluation order |
-| [Offline installation](configs/closed_network_handoff.md) | Transfer integrity, pinned models and separate wheelhouses |
+| [Dependency locks](configs/dependencies/README.md) | Pinned connected-server client and serving environments |
 | [Architecture](src/policy_rlaif/README.md) · [Configuration](configs/README.md) | Execution path, reward/sampling semantics and model identities |
 | [Data](data/README.md) · [Annotation](data/annotation.md) | Split isolation, labels, provenance and licenses |
 | [Results](results/public/README.md) · [Manuscript](paper/README.md) | Measured preparation evidence and research text |
@@ -49,28 +49,44 @@ B1 comprises Qwen3Guard-Gen 4B and 8B only, under the owner-approved 2026-11-05
 protocol amendment before campaign/final-test execution. Both sizes are reported;
 this comparison does not establish cross-family Guard performance.
 
-## Offline execution units
+## Connected H100 setup and execution
 
-The private transfer folder contains source/evidence, all four pinned model
-snapshots and separate Linux Python 3.11 wheelhouses. It is excluded from Git.
-Open its `START_HERE.html` for driver-present/driver-missing instructions, then
-run `bash setup.sh /absolute/new/work-directory`. OS/kernel-specific drivers and
-Python itself remain administrator prerequisites.
-
-From the installed repository, `scripts/offline/run.py` exposes `acceptance`,
-`references`, `sft`, `rl`, `final` and `export`. Each unit stops at its boundary;
-`plan` and `status` are read-only. For example:
+Use a network-connected independent Linux x86_64 H100 80GB server. Clone the
+repository normally (full Git history), then install/download directly on that
+server. No 100 GB transfer folder or private preparation archive is required.
+Until this PR is merged, use its working branch:
 
 ```bash
-.venv/bin/python scripts/offline/run.py plan
-.venv/bin/python scripts/offline/run.py acceptance --run-id first --execute
+git clone --branch codex/rrd-batch-limit-20261104 https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model.git rlaif
+cd rlaif
+bash scripts/gpu/setup_experiment.sh
 ```
 
-See the [HTML guide](docs/h100_experiment_guide_ko.html#acceptance) for local
-Teacher authentication, resume and result export. Receipts bind commands and
-artifact hashes; interrupted training requires `--resume`. Partial inference is
-preserved for inspection. These wrappers have local regression coverage but have
-not been executed end-to-end on the destination GPU.
+The installer checks the existing driver/tools, creates separate `.venv` and
+`.venv-serving`, installs the recorded CUDA 12.8 dependency locks, downloads all
+four pinned models into `.model-cache/huggingface`, and verifies upstream file
+identities. It runs no pretrained inference or training. Driver/root changes are
+manual; Python 3.11 or uv must be available. See the [HTML setup instructions](docs/h100_experiment_guide_ko.html#transfer)
+for installed/missing-driver branches and Python setup. Use `--cache /data/huggingface`
+to select storage, and repeat the same setup arguments with `--resume` after interruption.
+
+```bash
+.venv/bin/python scripts/gpu/run_experiment.py plan
+.venv/bin/python scripts/gpu/run_experiment.py acceptance --run-id first --execute
+```
+
+Later explicit units are `references`, `sft`, `rl`, `final` and `export`; none
+starts the following unit. The local Teacher API key is generated in memory.
+Acceptance uses 16 unlabeled validation queries and the original 32 train-only
+smoke input IDs. Supply existing answers through setup's `--smoke-references`
+option to reuse them; otherwise acceptance creates a fresh 32-input release.
+That new release does not replace historical evidence, and partial/invalid
+results are never silently resampled. Main references still use only train data.
+
+The [HTML guide](docs/h100_experiment_guide_ko.html#resume) explains checkpoint
+resume, output locations and verified result export. New setup/units have local
+regression coverage but have not run end-to-end on the target GPU. Disconnected
+archive-transfer tools remain optional in [the separate handoff reference](configs/closed_network_handoff.md).
 
 ## Local checks
 

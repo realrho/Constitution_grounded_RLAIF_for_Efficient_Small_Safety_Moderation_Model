@@ -155,10 +155,11 @@ def install(bundle: Path, work: Path) -> None:
     state = {"source_commit": observed, "bundle_sha256": file_hash(bundle / "bundle.json"),
              "hf_home": str(work / "models"), "serving_venv": str(repo / ".venv-serving"),
              "smoke_references": str(work / "evidence/repository/data/references/development-v8-20261104-r2/references.jsonl"),
+             "smoke_references_sha256": file_hash(work / "evidence/repository/data/references/development-v8-20261104-r2/references.jsonl"),
              "baseline_coverage": manifest["baseline_coverage"], "gpu_acceptance_complete": False}
     (repo / "outputs").mkdir(exist_ok=True)
-    (repo / "outputs/offline-installation.json").write_text(json.dumps(state, indent=2) + "\n")
-    print(f"Installed. Next: cd {repo}\n.venv/bin/python scripts/offline/run.py acceptance --run-id first --execute")
+    (repo / "outputs/experiment-installation.json").write_text(json.dumps(state, indent=2) + "\n")
+    print(f"Installed. Next: cd {repo}\n.venv/bin/python scripts/gpu/run_experiment.py acceptance --run-id first --execute")
 
 
 if __name__ == "__main__":

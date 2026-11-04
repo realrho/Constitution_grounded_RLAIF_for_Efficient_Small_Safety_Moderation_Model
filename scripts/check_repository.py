@@ -55,7 +55,7 @@ def inspect(root: Path = ROOT) -> dict:
                 elif relative.startswith("paper/ko/"):
                     reason = "Korean manuscript mirror"
                 elif relative == "docs/h100_experiment_guide_ko.html":
-                    reason = "Requested Korean offline H100 operator guide"
+                    reason = "Requested Korean H100 operator guide"
                 elif relative in {"tests/test_contracts.py", "tests/test_evidence.py"} and ('"\uac00\U0001f600' in line):
                     reason = "Unicode code-point test data"
                 elif relative == ".gitignore" and line.startswith("\uc5f0\uad6c \uacc4\ud68d\uc11c/"):

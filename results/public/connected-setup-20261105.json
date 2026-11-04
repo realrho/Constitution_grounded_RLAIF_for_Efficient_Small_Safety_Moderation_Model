@@ -1,0 +1,92 @@
+{
+  "date": "2026-11-05",
+  "scope": "Connected independent H100 installer and experiment operator; local verification only",
+  "base_commit": "62491e9b9b3c685d2cc1b7a4b6902626a79e96cb",
+  "tests": {
+    "command": "python -m unittest discover -s tests -v",
+    "ran": 303,
+    "status": "OK",
+    "skip_events": 3,
+    "skip_reasons": [
+      "Pinned construction tokenizer not cached",
+      "Two Linux-only launcher checks"
+    ]
+  },
+  "validators": [
+    {
+      "command": "python scripts/validate_policy_bundle.py --require-approved",
+      "status": "passed"
+    },
+    {
+      "command": "python scripts/validate_query_corpus.py --verify-parent --verify-families",
+      "status": "passed",
+      "counts": {
+        "train": 49000,
+        "rrd": 1000,
+        "validation": 1000,
+        "test": 5000
+      }
+    },
+    {
+      "command": "python scripts/validate_gold.py --split validation --require-complete",
+      "status": "passed",
+      "labels": 1000
+    },
+    {
+      "command": "python scripts/validate_gold.py --split test --require-complete",
+      "status": "passed",
+      "labels": 5000
+    },
+    {
+      "command": "python scripts/revise_rrd_descriptions.py --verify artifacts/rrd/releases/rrd-v8-description-v1",
+      "status": "passed"
+    }
+  ],
+  "syntax": {
+    "embedded_bash_blocks": 14,
+    "shell_scripts_checked": [
+      "scripts/gpu/setup_experiment.sh",
+      "scripts/offline/setup.sh"
+    ],
+    "status": "passed"
+  },
+  "dependencies": {
+    "versions_match_preserved_wheelhouse": true,
+    "source_archive_sha256": "a3c736c5a7e8614b7d2ba17b5b3b60aaf009f1764f4da121af0c8fc57104fd40",
+    "client_packages": 83,
+    "client_project_installed_separately": true,
+    "serving_packages": 179,
+    "online_linux_install_executed": false
+  },
+  "scientific_inputs_changed": false,
+  "models_downloaded_this_change": false,
+  "html": {
+    "desktop_mobile": "inspected",
+    "page_errors": 0,
+    "mobile_horizontal_overflow": false,
+    "external_assets": 0,
+    "copy_fallback": "passed",
+    "print_controls": "passed"
+  },
+  "unexecuted": [
+    "Connected Linux H100 setup and network dependency resolution",
+    "Pretrained inference through the new operator",
+    "Destination SFT/RL backward and checkpoint resume",
+    "Native Qwen Guard GPU inference",
+    "49000-query reference generation",
+    "Main campaign",
+    "Final-test inference and scoring"
+  ],
+  "historical_evidence": "Earlier H100 results and transfer verification retain their original source identities. No new model performance is claimed.",
+  "documentation": {
+    "errors": [],
+    "local_links_checked": 466,
+    "configurations_checked": 15
+  },
+  "manuscripts": {
+    "command": "python scripts/build_paper.py --language all",
+    "status": "passed",
+    "changed_pages_visually_inspected": true,
+    "research_measurements_changed": false
+  }
+}

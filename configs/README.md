@@ -4,25 +4,22 @@ Use [the GPU runbook](gpu_runbook.md) for every GPU command in execution order, 
 
 ## Environment
 
-The destination is the team's offline H100. Use the [offline installation](closed_network_handoff.md)
-and [HTML walkthrough](../docs/h100_experiment_guide_ko.html). `environment.json`
+The destination is the team's network-connected independent H100. Use the
+[dependency locks](dependencies/README.md) and [HTML walkthrough](../docs/h100_experiment_guide_ko.html).
+Archive installation is [optional for disconnected hosts](closed_network_handoff.md). `environment.json`
 is an inspection record; it does not provision a host. Current execution evidence
 and remaining acceptance work are in [research status](../RESEARCH_STATUS.md).
 
 The verified GPU setup uses Python 3.11 and Linux with a compatible NVIDIA driver; local CPU checks also used Python 3.12. Training is single-process and single-GPU; choose sufficient VRAM for a 4B NF4 Student, optimizer, and at least 16,384 prompt tokens. The fixed 27B Teacher uses FP8 dynamic weights with bf16 KV at the same pinned checkpoint. No minimum VRAM claim has been benchmarked. Teacher generation and Student training can run sequentially after references are frozen.
 
 ```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[train,search]'
-python -m pip check
-nvidia-smi
-python -m pip freeze > outputs/server-packages.txt
+bash scripts/gpu/setup_experiment.sh
+.venv/bin/python scripts/gpu/run_experiment.py plan
 ```
 
-Create `outputs/` first if using a new checkout. The `train` extra pins torch, Transformers, Accelerate, PEFT, and bitsandbytes. Select the torch CUDA wheel appropriate to the server using official PyTorch installation instructions while preserving the pinned version; a CPU wheel cannot run these experiments. Preserve the package freeze, driver/GPU identity, source commit and diff with every run. `requirements-cpu.lock` is a minimal CPU contract environment, not the GPU dependency lock.
+Start from a fresh full clone with Python 3.11 or uv and the system tools listed in the HTML. Setup creates both environments, downloads the fixed models, checks installed versions and CUDA, and preserves host/package/download records under `outputs/experiment-setup/`. It runs no model inference. `requirements-cpu.lock` is a minimal CPU contract environment, not the GPU dependency lock.
 
-Supply `HF_TOKEN` for gated models when needed and `MODEL_API_KEY` for the model service through the server's secret environment. Do not put tokens in JSON, command history, URLs, or Git. Keep the tracked `environment.json` dataset locations stable and pass host-specific artifact paths and service URLs through ignored runtime configuration copies. This file is an inspection record, not an SSH client.
+Supply `HF_TOKEN` through the environment when model access requires it. The experiment wrapper creates a local `MODEL_API_KEY` in memory; direct manual service commands still require that environment variable. Do not put tokens in JSON, command history, URLs, or Git. Keep the tracked `environment.json` dataset locations stable and pass host-specific artifact paths and service URLs through ignored runtime configuration copies. This file is an inspection record, not an SSH client.
 
 ## Model profiles
 
@@ -37,7 +34,7 @@ Supply `HF_TOKEN` for gated models when needed and `MODEL_API_KEY` for the model
 
 Model revisions are immutable commits. Qwen3.8 uses the configured Qwen3.5-compatible architecture; the generic HF loader reads the model config. Weight loading, NF4 kernels, actual memory, and native Guard behavior require GPU verification. Adapter metadata must name the same base ID/revision and contain `adapter_model.safetensors`.
 
-Services must expose `/v1/chat/completions`, support JSON-object responses, seeds, `chat_template_kwargs.enable_thinking=false`, and report model identity and usage. Load the pinned revision and record server launch settings. A returned model name alone cannot establish weight identity. Use HTTPS or a localhost SSH tunnel. The maintained `scripts/gpu/setup_host.sh` installs the pinned separate vLLM environment; its executed version is recorded in the latest pilot. RRD additionally requires JSON Schema decoding with stage-specific array limits. Generic JSON-object support alone is insufficient. Repeat host acceptance on the offline destination.
+Services must expose `/v1/chat/completions`, support JSON-object responses, seeds, `chat_template_kwargs.enable_thinking=false`, and report model identity and usage. Load the pinned revision and record server launch settings. A returned model name alone cannot establish weight identity. Use HTTPS or a localhost SSH tunnel. The connected `scripts/gpu/setup_experiment.sh` installs the pinned separate vLLM environment; `setup_host.sh` is retained for historical pilot reproduction. RRD additionally requires JSON Schema decoding with stage-specific array limits. Generic JSON-object support alone is insufficient. Repeat host acceptance on the independent destination.
 
 Teacher artifacts use only the fixed service; infer --kind teacher --model is rejected. Use runtime profile copies and scripts/record_teacher_server.py to bind observed startup evidence. Keep authentication values only in the process environment. Teacher validation is development evidence, with no mandatory pass/approval procedure.
 

@@ -1,5 +1,7 @@
 # Measured research evidence
 
+Latest software check: [connected H100 setup](connected-setup-20261105.json), with no new GPU execution.
+
 Current preparation: [revised-bank validation and training/resume](rrd-v8-development-resume-20261104/README.md).
 Use [research status](../../RESEARCH_STATUS.md) for the readiness verdict and the
 [H100 guide](../../docs/h100_experiment_guide_ko.html) for execution. Earlier records

@@ -1,7 +1,7 @@
 # Research readiness
 
 **2026-11-05 — conditionally ready.** Source-host bounded preparation and verified
-export are complete. Destination offline H100 acceptance, the full Teacher-reference
+export are complete. Destination H100 acceptance, the full Teacher-reference
 release and campaign execution remain outstanding. Server connection alone is
 insufficient. No main-campaign or final-test performance has been measured.
 
@@ -54,23 +54,27 @@ reported; Guard-family generalization is outside this scope. Initial preparation
 results retain their original protocol hashes. No training/data/reward setting
 was changed by this amendment.
 
-The private one-folder transfer now includes all four approved models and separate
-Python 3.11 wheelhouses. Host OS/kernel driver packages and Python itself remain
-administrator prerequisites. New offline scripts implement one-command setup,
-explicit execution units, receipts/resume and hashed private result export. Local
-tests verify orchestration; new units and Qwen Guard native inference have not
-been run on the destination GPU. The HTML covers installed and missing drivers.
+The current target is a network-connected independent H100. A full Git clone and
+`scripts/gpu/setup_experiment.sh` install the recorded environments and download all
+four pinned models directly. No 100 GB transfer folder or private evidence archive
+is required. Drivers/Python/system tools remain host prerequisites. The local
+Teacher API key is generated in memory; no cloud account or paid API is needed.
+Acceptance reuses a supplied 32-row reference file, or creates a fresh bounded
+release for the same original train input IDs. Historical answers are preserved.
+The setup/units have local regression coverage; their target-H100 execution and
+native Qwen Guard inference remain unverified. The earlier transfer record below
+is historical evidence, not a current prerequisite.
 
 | Order | Action | Completion evidence |
 |---|---|---|
-| 1 | Transfer and install on offline Linux H100 80GB | Hashes, pinned environments, CUDA/device identity, local validators |
+| 1 | Clone and install on connected Linux H100 80GB | Hashes, pinned environments, CUDA/device identity, local validators |
 | 2 | Fresh destination inference and 32-reference SFT/RL stop/resume acceptance | Fresh service identity, valid outputs, nonzero updates and intact resumed checkpoints |
 | 3 | Separately authorized 49,000-query Teacher generation | Every source ID accounted for in accepted references or preserved hard cases; all accepted target lengths fit; frozen manifest |
 | 4 | Authorized campaign on seeds 17/29/43 | Complete training budgets and full validation grid; rule-based checkpoint selection |
 | 5 | Final evaluation after decisions are frozen | Selection-bound test inference/scoring, registered results and paired comparisons |
 
 Follow the [Korean HTML guide](docs/h100_experiment_guide_ko.html),
-[offline installation](configs/closed_network_handoff.md) and
+[dependency locks](configs/dependencies/README.md) and
 [canonical commands](configs/gpu_runbook.md). Existing preparation authorization
 excludes full-reference generation, campaign training and final-test evaluation.
 No additional Teacher qualification split or qualification approval is required.
@@ -108,3 +112,16 @@ The [local verification record](results/public/offline-transfer-20261105.json)
 separates these checks from unexecuted destination/GPU work. The only scientific
 scope change is the approved B1 restriction; existing data, policy, Teacher,
 Student, numerical RRD weights and campaign training templates are unchanged.
+
+Connected-operator checks (2026-11-05): 303 local tests passed with three skip
+events (uncached construction tokenizer class and two Linux-only checks). The
+14 embedded Bash blocks and both setup shell scripts passed syntax checks. Both
+complete Gold releases, corpus lineage/isolation, policy and bank validation passed.
+Client/serving package versions match the preserved source wheelhouse; connected
+Linux installation and dependency resolution have not been executed. The new
+installer tests cover failed downloads, same-source resume, unmanaged environments,
+model-byte identity and fresh-clone smoke inputs without loading real models.
+The repository check passed 466 local links and 15 configurations. Final HTML
+desktop/mobile rendering, copy/print behavior and both rebuilt manuscript PDFs
+were inspected. No pretrained model was run for this change.
+See the [current local verification record](results/public/connected-setup-20261105.json).

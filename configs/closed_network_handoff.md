@@ -1,4 +1,10 @@
-# Offline H100 installation and transfer
+> **Optional only.** The current target is a network-connected independent H100.
+> Use `bash scripts/gpu/setup_experiment.sh` after a full Git clone; no model or
+> dependency archive is required. The [HTML guide](../docs/h100_experiment_guide_ko.html#transfer)
+> is the primary setup path. This document preserves the alternative for hosts
+> that truly cannot download files, and records the earlier private transfer set.
+
+# Optional disconnected H100 installation and transfer
 
 Use the [Korean HTML guide](../docs/h100_experiment_guide_ko.html) for a complete
 operator walkthrough and [readiness](../RESEARCH_STATUS.md) for current evidence.
@@ -6,12 +12,14 @@ All destination commands below are unexecuted acceptance procedures.
 
 ## One-folder installation and execution
 
-The current private `H100_TRANSFER_20261105/` set includes a current-commit source
+The earlier private `H100_TRANSFER_20261105/` set includes source commit `62491e9`
 and evidence ZIP, the complete 46-file Teacher/Student TAR, a 28-file Qwen Guard
 4B/8B TAR, the 292-file dependency TAR, `setup.sh`, verifier/bootstrap helpers,
 `bundle.json`, `SHA256SUMS`, `README.txt` and standalone `START_HERE.html`.
 All four models belong to the approved scope; Llama Guard was removed by
 `amendment-2026-11-05-qwen-only-guards`. Historical code/citations remain preserved.
+That existing archive has not been rebuilt for connected setup. Use its bundled
+guide for its original paths; commands below describe the current optional tooling.
 
 OS/kernel-specific drivers, Python itself and system build tools are excluded.
 The HTML distinguishes working installed drivers from missing/broken drivers and
@@ -22,16 +30,16 @@ package cannot be assumed to work across Linux distributions/kernels.
 # From the transfer folder. Parent exists; the workspace itself must be new.
 bash setup.sh /srv/rlaif-work
 cd /srv/rlaif-work/repository
-.venv/bin/python scripts/offline/run.py plan
+.venv/bin/python scripts/gpu/run_experiment.py plan
 ```
 
 Setup checks outer/payload hashes and source commit, restores snapshots and smoke
 references, and installs isolated client/serving environments without indexes.
-It does not run models. `scripts/offline/run.py` then executes one explicit unit:
+It does not run models. `scripts/gpu/run_experiment.py` then executes one explicit unit:
 `acceptance`, `references`, `sft`, `rl`, `final`, or `export`. Follow the
 [guide](../docs/h100_experiment_guide_ko.html#acceptance) for the local API-key
 environment, exact commands, authorization boundaries and failure handling.
-Each unit saves logs/status/receipts under `outputs/offline/<run-id>/`.
+Each unit saves logs/status/receipts under `outputs/experiments/<run-id>/`.
 
 Resume within the existing workspace. Reference generation reuses a stable profile
 and exact request cache; every process attestation stays in its own session directory.

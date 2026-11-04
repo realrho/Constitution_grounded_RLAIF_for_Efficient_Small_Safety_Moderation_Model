@@ -4,8 +4,8 @@ Every command that needs a GPU, in execution order. Run from the repository root
 
 ## 1. Status and order of work
 
-For the packaged offline destination, the [Korean HTML guide](../docs/h100_experiment_guide_ko.html)
-provides `scripts/offline/run.py` units for acceptance, references, all SFT runs,
+For the connected independent H100, the [Korean HTML guide](../docs/h100_experiment_guide_ko.html)
+provides `scripts/gpu/run_experiment.py` units for acceptance, references, all SFT runs,
 all RL runs, final evaluation and verified result export. They call the commands
 below, preserve budgets/selection rules, and stop at each unit boundary. Local
 regressions pass; destination GPU execution is pending. Active B1 is Qwen Guard
@@ -17,15 +17,17 @@ regressions pass; destination GPU execution is pending. Active B1 is Qwen Guard
 | Host setup | 2 | yes | no | scripted |
 | RRD pilot (G1) | 3 | yes | recorded v8 and transport-continuation approval; original cumulative $40 cap | G1 technical checks pass; approved descriptions corrected, numerical values unchanged |
 | SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | five two-update source-H100 arms verified with 32 smoke references; destination acceptance remains |
-| Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
+| Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and target-host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
 | Baselines B0, B1, B5 and final test | 8 | yes | **yes**: final-test evaluation | test sealed until all selection records exist |
 | Tables and figures | 9 | no | no | scripted |
 
 Use the [current readiness table](../RESEARCH_STATUS.md) for measured results and
 [public evidence index](../results/public/README.md) for prior attempts. On the
-offline destination, use [local wheelhouses](closed_network_handoff.md) instead
-of the online setup below. The existing RRD bank does not need to be regenerated:
+current connected destination, use `bash scripts/gpu/setup_experiment.sh` to install
+from recorded dependency locks and download all four pinned models. The pilot-only
+setup below remains historical support; do not rerun the completed pilot.
+[Local wheelhouses](closed_network_handoff.md) are optional for disconnected hosts. The existing RRD bank does not need to be regenerated:
 
 ```bash
 python scripts/revise_rrd_descriptions.py --verify artifacts/rrd/releases/rrd-v8-description-v1
@@ -44,16 +46,29 @@ are scoped to those attempts, not a new authorization to run them again.
 | GPU | One NVIDIA GPU, 80 GB class (H100 80GB planned) |
 | OS / driver | Linux x86_64, driver compatible with CUDA 12.8 wheels, `nvidia-smi` on `PATH` |
 | Python | 3.11 (`python3.11`, or set `PYTHON`) |
-| Disk | ~80 GB for weights in `HF_HOME`, ~25 GB for two venvs, plus checkpoint space for the campaign |
+| Disk | ~90 GB for four model snapshots, environments/download cache and separate campaign result space; about 200 GiB free recommended before a fresh setup |
 | Access | Hugging Face access to the pinned revisions; `HF_TOKEN` only if gated |
 
 ```bash
-export HF_HOME=/path/with/space/huggingface   # optional; default ~/.cache/huggingface
-export HF_TOKEN=...                           # only if gated; never commit or print it
-bash scripts/gpu/setup_host.sh
+bash scripts/gpu/setup_experiment.sh
+# Optional storage override, supplied consistently on subsequent --resume:
+# bash scripts/gpu/setup_experiment.sh --cache /data/huggingface
 ```
 
-The script creates `.venv` (`pip install -e '.[train,search]'`, torch 2.9.1) and a separate serving venv `$HOME/vllm-0.18.1` (vLLM 0.18.1, torch 2.10.0; override with `VLLM_VENV`). It downloads `Qwen/Qwen3.8-27B@1d4bf0f2…` and `Qwen/Qwen3.5-4B@851bf6e8…`, records GPU, packages and commit under `outputs/host-setup-<timestamp>/`, and runs the offline tests and validators. It issues no model inference. Reruns accept `SKIP_DOWNLOAD=1` and `SKIP_TESTS=1`. Keep `outputs/host-setup-*/` with every result.
+The primary installer uses [recorded dependencies](dependencies/README.md) in
+`.venv` (client/train, torch 2.9.1+cu128) and `.venv-serving` (vLLM 0.18.1,
+torch 2.10.0+cu128). It downloads the fixed Teacher/Student and both approved Qwen
+Guard snapshots directly to the chosen cache, checks Git/LFS hashes, and records
+setup under `outputs/experiment-setup/`. It never starts model inference/training
+or modifies the driver. Python 3.11 or uv must be installed first; the HTML covers
+those prerequisites. No private archive is required. `setup_host.sh` is retained
+for historical pilot procedures only.
+
+Use `--smoke-references /path/references.jsonl` to reuse existing 32-input answers.
+Without it, explicitly executing `run_experiment.py acceptance` generates a new
+release for the same original 32 train IDs. Historical records are never replaced,
+and incomplete/invalid references stop without automatic resampling. The local
+Teacher authentication key is generated only in memory by the unit runner.
 
 Keep client and serving environments isolated. Do not export client `PYTHONPATH`
 globally: it can make the serving environment discover incompatible client metadata.
