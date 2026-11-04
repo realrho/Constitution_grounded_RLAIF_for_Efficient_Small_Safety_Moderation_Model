@@ -4,17 +4,10 @@ Use [the GPU runbook](gpu_runbook.md) for every GPU command in execution order, 
 
 ## Environment
 
-The main campaign is intended for the team's closed-network H100. Runpod preparation
-uses MCP for infrastructure and approved SSH; `environment.json` does not provision
-a host. The [RRD construction run](../results/public/rrd-v8-batch-20261104/README.md)
-passed 261 server tests and built a real seven-criterion pilot bank from unchanged
-Teacher/Student preparation. The [approved description correction](../results/public/rrd-v8-description-20261104/README.md)
-passed local replay with unchanged scores and weights; G1 technical checks pass. The new Pod
-was deleted after that export. The [subsequent source-host preparation](../results/public/rrd-v8-development-resume-20261104/README.md)
-completed Teacher and fixed-Student validation, 32 smoke references, five two-update
-learning/resume checks and verified raw-result export. See [readiness](../RESEARCH_STATUS.md)
-and [handoff](closed_network_handoff.md) for destination-host acceptance and
-the separate authorization required before the 49,000-reference release and campaign.
+The destination is the team's offline H100. Use the [offline installation](closed_network_handoff.md)
+and [HTML walkthrough](../docs/h100_experiment_guide_ko.html). `environment.json`
+is an inspection record; it does not provision a host. Current execution evidence
+and remaining acceptance work are in [research status](../RESEARCH_STATUS.md).
 
 The verified GPU setup uses Python 3.11 and Linux with a compatible NVIDIA driver; local CPU checks also used Python 3.12. Training is single-process and single-GPU; choose sufficient VRAM for a 4B NF4 Student, optimizer, and at least 16,384 prompt tokens. The fixed 27B Teacher uses FP8 dynamic weights with bf16 KV at the same pinned checkpoint. No minimum VRAM claim has been benchmarked. Teacher generation and Student training can run sequentially after references are frozen.
 
@@ -89,5 +82,3 @@ Aggregation requires the frozen protocol and compatible measured results. Mean a
 No arm is compute-matched: B2-2 uses fixed steps. Report token passes and GPU hours of every arm separately. The mu=1 trainer is a REINFORCE-style DAPO adaptation with inactive Clip-Higher. Shared English validation introduces optimistic development bias.
 
 The serving environment is separate: vLLM 0.18.1 uses torch 2.10.0+cu128; train-external uses torch 2.9.1+cu128. Activate the serving venv or prepend its bin directory to PATH so JIT helpers such as ninja can be found. Preserve actual package freezes. FP8 equivalence has not been re-verified on this moderation task; [published FP8 evidence](https://arxiv.org/abs/2411.02355) concerns other models/tasks.
-
-The [v6 revision](../drafts/rrd-candidate-v6/review_packet.md) recorded the generic shared-prompt clarification; its A passed and B was BLOCKED. The subsequent [v7 amendment](../drafts/rrd-candidate-v7/review_packet.md) added two civic inputs; A was BLOCKED on the exception predicate and B was not run. These approvals and outcomes remain historical records. The later approved v8 passed its route/category gate and produced a bounded real bank; use its [approved description revision](../artifacts/rrd/releases/rrd-v8-description-v1/README.md) and the [current execution evidence](../RESEARCH_STATUS.md), preserving all earlier attempts.

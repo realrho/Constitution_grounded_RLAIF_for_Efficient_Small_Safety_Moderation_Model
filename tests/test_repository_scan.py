@@ -33,3 +33,23 @@ class RepositoryScanTests(unittest.TestCase):
         self.assertEqual(report["errors"], [])
         self.assertGreater(report["local_links_checked"], 0)
         self.assertGreater(report["configurations_checked"], 0)
+
+    def test_operator_html_checks_local_fragments(self):
+        """Reject a broken guide anchor without opening answer releases or changing files."""
+        spec = importlib.util.spec_from_file_location("repository_html_check", ROOT / "scripts/check_repository.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        original_read_text = Path.read_text
+
+        def with_broken_anchor(path, *args, **kwargs):
+            """Inject a missing fragment into the guide while retaining its real content."""
+            text = original_read_text(path, *args, **kwargs)
+            if path.name == "h100_experiment_guide_ko.html":
+                text += '<a href="#missing-regression-anchor">Broken</a>'
+            return text
+
+        with patch.object(Path, "read_text", with_broken_anchor):
+            report = module.inspect(ROOT)
+        self.assertEqual(report["errors"], [
+            "docs/h100_experiment_guide_ko.html: missing anchor: #missing-regression-anchor"
+        ])

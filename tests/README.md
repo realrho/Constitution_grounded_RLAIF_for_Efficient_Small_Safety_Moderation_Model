@@ -22,4 +22,4 @@ Tests cover contracts, constitution-release/fixture gates, RRD weights/filtering
 
 On restricted Windows hosts, use a fresh writable temporary directory for `TMP` and `TEMP`; if atomic replacement is blocked by the sandbox, rerun with normal local temporary-file access and record the failure separately. Set `OMP_NUM_THREADS=1` and `MKL_NUM_THREADS=1` for tiny-model CPU tests if thread oversubscription is costly. Optional tensor/model tests skip without their libraries; record skips explicitly.
 
-These checks do not load the real 4B/27B weights or verify CUDA/NF4 kernels, production serving, model quality, or research claims. Use [the current GPU runbook](../configs/gpu_runbook.md) for those checks; the earlier smoke runbook is historical.
+These checks do not load the real 4B/27B weights or verify CUDA/NF4 kernels, production serving, model quality, or research claims. Use [the current GPU runbook](../configs/gpu_runbook.md) for those checks.

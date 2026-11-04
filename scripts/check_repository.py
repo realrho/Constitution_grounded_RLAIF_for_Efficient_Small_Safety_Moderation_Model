@@ -18,7 +18,7 @@ KOREAN = re.compile(r"[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]")
 
 def anchors(text: str) -> set[str]:
     """Return explicit HTML IDs and GitHub-style heading anchors, including duplicate suffixes."""
-    found = set(re.findall(r'<a\s+id=[\"\']([^\"\']+)', text))
+    found = set(re.findall(r'\bid=[\"\']([^\"\']+)', text))
     counts = {}
     for heading in re.findall(r"^#{1,6}\s+(.+)$", text, flags=re.MULTILINE):
         slug = re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
@@ -40,7 +40,7 @@ def inspect(root: Path = ROOT) -> dict:
     errors, retained = [], []
     link_count = 0
     for path in files:
-        if path.suffix not in {".md", ".py", ".tex", ".json", ".jsonl", ".txt", ".toml", ".yml", ".yaml", ".bib", ".csv", ".ipynb"} and path.name != ".gitignore":
+        if path.suffix not in {".md", ".html", ".py", ".tex", ".json", ".jsonl", ".txt", ".toml", ".yml", ".yaml", ".bib", ".csv", ".ipynb"} and path.name != ".gitignore":
             continue
         relative = path.relative_to(root).as_posix()
         # Answer releases are research data; only the dedicated Gold validator may inspect them.
@@ -54,6 +54,8 @@ def inspect(root: Path = ROOT) -> dict:
                     reason = "Original author names; verified romanizations were not supplied"
                 elif relative.startswith("paper/ko/"):
                     reason = "Korean manuscript mirror"
+                elif relative == "docs/h100_experiment_guide_ko.html":
+                    reason = "Requested Korean offline H100 operator guide"
                 elif relative in {"tests/test_contracts.py", "tests/test_evidence.py"} and ('"\uac00\U0001f600' in line):
                     reason = "Unicode code-point test data"
                 elif relative == ".gitignore" and line.startswith("\uc5f0\uad6c \uacc4\ud68d\uc11c/"):
@@ -64,11 +66,13 @@ def inspect(root: Path = ROOT) -> dict:
                     retained.append({"path": relative, "line": number, "reason": reason})
                 else:
                     errors.append(f"{relative}:{number}: untranslated Korean explanatory text")
-        if path.suffix != ".md":
+        if path.suffix not in {".md", ".html"}:
             continue
         # Code examples are not navigation links; bracket syntax inside JSON is also ignored.
         prose = re.sub(r"^```.*?^```\s*$", "", text, flags=re.MULTILINE | re.DOTALL)
-        for target in re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)", prose):
+        targets = (re.findall(r'\b(?:href|src)=[\"\']([^\"\']+)', text)
+                   if path.suffix == ".html" else re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)", prose))
+        for target in targets:
             target = target.strip().strip("<>")
             if urlsplit(target).scheme or target.startswith("//"):
                 continue
@@ -77,7 +81,7 @@ def inspect(root: Path = ROOT) -> dict:
             link_count += 1
             if not resolved.exists():
                 errors.append(f"{relative}: broken local link: {target}")
-            elif fragment and resolved.suffix == ".md" and fragment not in anchors(resolved.read_text(encoding="utf-8")):
+            elif fragment and resolved.suffix in {".md", ".html"} and fragment not in anchors(resolved.read_text(encoding="utf-8")):
                 errors.append(f"{relative}: missing anchor: {target}")
     profiles = [(p, ExperimentConfig) for p in (root / "configs/experiments").glob("*.json") if p.name != "registry.json"]
     profiles += [(p, ServiceConfig if p.stem.endswith("_service") else ModelConfig) for p in (root / "configs/models").glob("*.json")]

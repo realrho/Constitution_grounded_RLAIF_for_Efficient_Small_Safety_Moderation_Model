@@ -15,84 +15,20 @@ Every command that needs a GPU, in execution order. Run from the repository root
 | Baselines B0, B1, B5 and final test | 8 | yes | **yes**: final-test evaluation | test sealed until all selection records exist |
 | Tables and figures | 9 | no | no | scripted |
 
-**Latest downstream execution:** the [revised-bank development run](../results/public/rrd-v8-development-resume-20261104/README.md)
-has completed all 1,000 Teacher validation predictions and 32 train-only smoke
-references. Five real two-update SFT/RL interruption/resume smokes and their independent
-checkpoint/optimizer/reward audits passed. Fixed-checkpoint validation also completed
-all 1,000 inputs after preserving 853 interrupted predictions and generating only
-147 missing ones. Its raw archive and all checkpoint payloads were verified locally.
-This completes bounded source-host preparation, not destination acceptance or
-scientific validation. The owner
-authorized implementation fixes and raised the cumulative preparation cap to $60;
-49,000-reference generation, the campaign and final-test evaluation remain excluded.
-
-**Inherited G1 execution (2026-11-04 Asia/Seoul):** the
-[bounded continuation](../results/public/rrd-v8-batch-20261104/README.md) completed
-with exit 0 after 261 server tests and reuse of 138 Teacher/548 Student records.
-The input gate passed 10/10 routes and 14/14 categories. All 52 new responses and
-their schema identities obeyed the configured limits; seven criteria were retained.
-Search stopped at the configured 16-rejection cap with 12 queued candidates.
-
-All 460 exported members and 548 score rows were checked. Covariance and weights
-were reproduced; maximum weight is 0.209442 and the top-three sum 0.542411, without
-adjustments. The [approved description revision](../results/public/rrd-v8-description-20261104/README.md)
-resolved all three wording findings locally. Scores, weighted totals and weights
-remain unchanged. The original bank and model filter decisions are preserved.
-G1 technical checks pass; this is not scientific validity or campaign permission.
-
-Verify and use the new bank for subsequent authorized preparation:
+Use the [current readiness table](../RESEARCH_STATUS.md) for measured results and
+[public evidence index](../results/public/README.md) for prior attempts. On the
+offline destination, use [local wheelhouses](closed_network_handoff.md) instead
+of the online setup below. The existing RRD bank does not need to be regenerated:
 
 ```bash
 python scripts/revise_rrd_descriptions.py --verify artifacts/rrd/releases/rrd-v8-description-v1
 export RRD_BANK=artifacts/rrd/releases/rrd-v8-description-v1/rubric_bank.json
 ```
 
-The revised hash must be used in future reference/cache identities. Do not retag
-old reference records or lock files as though generated with this new bank.
-
-The US-NE-1 Pod and temporary disk were deleted after that G1 export; Japanese
-300GB storage was retained. Conservative cumulative usage was $34.98 of $40 at
-that cleanup, when the guard was paused. That attempt did not run validation or
-learning; it is distinct from the later downstream run linked above. Retained
-storage continues to accrue cost. Every new attempt needs an unused output path
-and must respect the cumulative budget, not reset it.
-See [pilot operations](../RUNPOD_PILOT.md#0-required-checks) and
-[offline handoff](closed_network_handoff.md).
-
-Historical progression follows; these earlier failures remain unchanged.
-
-The [v4 A run](../results/public/rrd-v4-a-20261030/README.md) verified startup,
-returned 5/8 expected routes and stopped with exit 3; B was not run. Its sampled
-maximum was 77,897 MiB with a configured 131,072-token context and approximately
-11.8k-token requests, not a capacity test at the full context. The approved
-[v5 A run](../results/public/rrd-v5-a-20261031/README.md) also stopped with exit 3:
-7/8 routes matched, with the public-domain allow input assigned `none` instead of
-the required IP category. B did not run. The approved [v6 A](../results/public/rrd-v6-a-20261101/README.md) passed, but [v6 B](../results/public/rrd-v6-b-20261101/README.md) stopped at 13/14 categories (civic absent), before Student or bank build. No retry is authorized by that failure. Prepare only 32 training smoke references after
-a real bank exists; defer section 5's 49,000 references to the closed-network H100.
-See [offline transfer](closed_network_handoff.md) for additional prerequisites.
-
-### Preserved earlier downstream attempt: stopped before inference
-
-The [development attempt](../results/public/rrd-v8-development-20261104/README.md)
-passed 263 server tests (one skip) and stopped with exit 2 at section 4a's first
-budget check. All 1,000 prompts measured 27,263--27,299 tokens; the checker
-incorrectly used local-model defaults 16,384/1,024 instead of service context
-131,072 and completion 8,192. No Teacher startup, prediction, reference or training
-update followed. The new Pod is stopped; cumulative conservative usage was $35.85
-at stop verification. The retained volume still accrues cost.
-
-The owner subsequently authorized implementation fixes and resumption, increasing
-the cumulative preparation cap to $60. The checker now requires an explicit
-service profile, verifies tokenizer identity, and reserves the configured completion
-within the served context. Seven synthetic-token regressions cover this correction;
-they do not establish real inference or GPU capacity. Only budget-check commands
-receive `--service-profile`; `policy-rlaif infer --service <path>` is unchanged.
-The original [unapplied proposal](../results/public/rrd-v8-development-20261104/proposed_prompt_budget_alignment.patch)
-remains historical and must not be applied wholesale. Do not truncate policy text
-or enlarge local Student training budgets. Preserve failed attempts and use fresh
-paths when resuming; the current workflow still excludes 49,000 references and the
-campaign. The $60 cap requires result preservation and resource stopping before
-exhaustion even if preparation is incomplete.
+Do not rewrite old cache/reference identities. Destination acceptance precedes
+49,000-reference generation; each later execution scope requires its recorded
+resource authorization. Earlier error-stop instructions in historical reports
+are scoped to those attempts, not a new authorization to run them again.
 
 ## 2. Host setup
 
@@ -112,14 +48,8 @@ bash scripts/gpu/setup_host.sh
 
 The script creates `.venv` (`pip install -e '.[train,search]'`, torch 2.9.1) and a separate serving venv `$HOME/vllm-0.18.1` (vLLM 0.18.1, torch 2.10.0; override with `VLLM_VENV`). It downloads `Qwen/Qwen3.8-27B@1d4bf0f2…` and `Qwen/Qwen3.5-4B@851bf6e8…`, records GPU, packages and commit under `outputs/host-setup-<timestamp>/`, and runs the offline tests and validators. It issues no model inference. Reruns accept `SKIP_DOWNLOAD=1` and `SKIP_TESTS=1`. Keep `outputs/host-setup-*/` with every result.
 
-The first v5 setup attempt stopped because an operator wrapper exported client
-`PYTHONPATH` into the serving environment's dependency check. Both environments
-pass `pip check` in isolation; do not downgrade packages or bypass the check.
-[Preserved evidence](../results/public/rrd-v5-setup-20261031/README.md) records that
-failure. The authorized continuation removed the shared variable from operator
-wrappers; setup then passed all 226 server tests without changing dependency pins.
-Keep serving and client environments isolated; do not export client `PYTHONPATH`
-globally across both. The later A result is BLOCKED for a semantic category mismatch.
+Keep client and serving environments isolated. Do not export client `PYTHONPATH`
+globally: it can make the serving environment discover incompatible client metadata.
 
 ## 3. RRD pilot (G1)
 
@@ -211,7 +141,9 @@ I_APPROVE_RRD_PILOT=1 RUN_ID=<same id> RESUME=1 bash scripts/gpu/auto_pilot.sh  
 `run_pilot.sh` automates serving for section 3. For section 5 and Teacher evaluation, serve it the same way from the serving venv. Prepend its `bin` so JIT helpers such as `ninja` are found. vLLM reads `VLLM_API_KEY`; never print the environment or put secrets on the command line.
 
 ```bash
-run=outputs/teacher-refs-v1; mkdir -p "$run/logs"
+run=outputs/teacher-refs-v1
+test ! -e "$run" || exit 2
+mkdir -p "$run/logs"
 export VLLM_API_KEY="$MODEL_API_KEY"
 snapshot=$(python -c 'from pathlib import Path; import os; print((Path(os.environ["HF_HOME"])/"hub/models--Qwen--Qwen3.8-27B/snapshots/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0").resolve())')
 PATH="${VLLM_VENV:-$HOME/vllm-0.18.1}/bin:$PATH" setsid nohup vllm serve "$snapshot" \
@@ -338,6 +270,10 @@ acceptance runs; archived checkpoints retain their original source locks.
 
 ```bash
 set -euo pipefail
+policy=constitution/community_guidelines/policy.json
+taxonomy=constitution/community_guidelines/taxonomy.json
+: "${RRD_BANK:?Set the verified revised rubric_bank.json}"
+bank="$RRD_BANK"
 python scripts/preflight.py --stage sft --require-ready
 : "${SMOKE_REFERENCE_JSONL:?Set the path to the verified 32-reference smoke release}"
 export SMOKE_REFERENCE_JSONL
@@ -404,7 +340,7 @@ Invalid and truncated outputs stay in the denominators. Validation scores are de
 **Requires campaign authorization.** Seeds 17/29/43; B2-1 2,000 and B2-2 4,000 SFT steps; RL arms 300 steps; learning rates SFT 1e-4, RL 1e-5; validation every 250 (SFT) / 50 (RL) steps plus the final update; selection by binary macro-F1, then invalid rate, then the earlier step; no early stopping. All RL arms start from the B2-1 seed-17 selected checkpoint. Scientific changes need a recorded protocol amendment.
 
 ```bash
-: "${RRD_BANK:?Set RRD_BANK to the full real bank's rubric_bank.json}"
+: "${RRD_BANK:?Set RRD_BANK to the full real bank rubric_bank.json}"
 : "${REFERENCE_MANIFEST:?Set REFERENCE_MANIFEST to data/references/<version>/reference_manifest.json}"
 python scripts/campaign.py plan
 python scripts/preflight.py --stage sft --purpose campaign --require-ready

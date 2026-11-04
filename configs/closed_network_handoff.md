@@ -1,105 +1,21 @@
-# H100 handoff before 49,000-reference generation
+# Offline H100 installation and transfer
 
-**Current state (2026-11-04): G1 technical checks pass after the authorized
-description correction.** The [revised bank](../artifacts/rrd/releases/rrd-v8-description-v1/README.md)
-and [verification](../results/public/rrd-v8-description-20261104/README.md) resolve the
-three wording findings without changing scores or weights. The full original
-bank, model outputs and bounded-search history remain preserved. No GPU/model
-call was made for this revision; historical $34.98/$40 usage is not current billing.
-Commands below are **unexecuted unless a run record supplies evidence**.
+Use the [Korean HTML guide](../docs/h100_experiment_guide_ko.html) for a complete
+operator walkthrough and [readiness](../RESEARCH_STATUS.md) for current evidence.
+All destination commands below are unexecuted acceptance procedures.
 
-The [subsequent attempt](../results/public/rrd-v8-development-20261104/README.md)
-measured all validation prompts but stopped before inference on a checker/profile
-budget mismatch. No revised-bank predictions, smoke references or learning/resume
-result existed at that stop. The owner then authorized implementation fixes and
-[resumption](../results/public/rrd-v8-development-resume-20261104/README.md), explicitly
-increasing the cumulative cap to $60. The checker is corrected with seven local
-regressions. The resumed source-host run completed 1,000 Teacher validation inputs
-and all 32 fixed training smoke references; all five two-update SFT/RL resume smokes and their independent integrity/reward audits passed.
-Teacher decision accuracy is 85.2%, but defer recall is only 3/76 and 49 Gold-block
-queries were predicted allow. The linked report records AI-assisted Gold limitations.
-Neither a technically valid bank nor successful GPU execution resolves answer quality.
+## 1. Transfer scope
 
-## 1. Finish bounded preparation on the connected host
-
-1. Verify the revised artifact and use its new bank hash. Keep the original
-   complete construction and old reference identities; do not rewrite past results.
-   G1 still reflects a bounded search with 12 queued candidates and 50 invalid
-   zero-score rows, not independently established answer quality.
-2. Preserve the completed [shared-validation development reassessment](gpu_runbook.md#4a-shared-validation-reassessment-before-large-reference-generation)
-   and **32 train-only smoke references**, together with the completed
-   [two-update SFT/RL learning and interruption/resume](gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume)
-   under a bounded resource authorization. These checks do not require 49,000 references.
-3. Transfer pinned snapshots and separate Python 3.11 wheelhouses; verify offline
-   serving, learning and resume on the destination H100. A source/evidence ZIP is
-   not an offline installation or acceptance result.
-4. Freeze the intended campaign inputs and obtain the separately required
-   execution authorization. This correction does not promote the canonical RRD
-   corpus or permit 49,000-reference generation, the campaign or final-test use.
-
-Source-side bounded preparation is complete, including all 1,000 fixed-checkpoint
-validation predictions and a verified full raw-run archive. Reuse the preserved
-32-reference release. Extract the received archive into a fresh directory
-with `scripts/verify_transfer.py` and set `SMOKE_REFERENCE_JSONL` to
+Transfer committed source, the frozen bank and its original construction records,
+private raw evidence, both pinned model snapshots and separate Python 3.11
+wheelhouses. Preserve the existing 32-reference smoke release: after verifying
+and extracting the raw TGZ, set `SMOKE_REFERENCE_JSONL` to
 `<extracted>/repository/data/references/development-v8-20261104-r2/references.jsonl`.
-Runbook section 6 accepts this explicit path; no new Teacher sampling is needed.
-The [interruption record](../results/public/rrd-v8-development-resume-20261104/infrastructure-interruption.json)
-preserves the original failure and completed recovery. Check the separate
-[raw transfer verification](../results/public/rrd-v8-development-resume-20261104/raw-transfer-verification.json).
-The raw TGZ contains `repository/outputs/development-v8-20261104-r2/` and
-`repository/data/references/development-v8-20261104-r2/`; keep their relative
-structure and immutable original identities. The completed Student records are
-in `checkpoint-validation-recovery-r3/`, alongside the unchanged interrupted run.
-
-The following is a **new-release template**, not a requirement to regenerate the
-completed smoke inputs. Use the Teacher server and fresh identity from runbook
-section 4 only when a new release is actually needed. Choose new paths for later
-attempts; never overwrite an earlier run:
-
-```bash
-export RRD_BANK=artifacts/rrd/releases/rrd-v8-description-v1/rubric_bank.json
-python - <<'PY'
-import hashlib, os, random
-from pathlib import Path
-from policy_rlaif.experiment import load_queries
-from policy_rlaif.io import read_json, write_json, write_jsonl
-from policy_rlaif.schemas import RubricBank
-source = Path('data/queries/rl/queries.jsonl')
-out = Path('outputs/train-smoke-inputs-v1')
-assert not out.exists(), 'choose a new smoke input directory'
-queries = load_queries(source)
-bank_path = Path(os.environ['RRD_BANK'])
-bank = RubricBank.model_validate(read_json(bank_path))
-assert len(queries) == 49000 and all(q.split == 'train' for q in queries)
-assert not bank.is_fixture and bank.rubric_source == 'rrd'
-assert not ({q.family_id for q in queries} & set(bank.construction_family_ids))
-selected = random.Random(17).sample(sorted(queries, key=lambda q: q.query_id), 32)
-write_jsonl(out / 'queries.jsonl', selected)
-write_json(out / 'selection.json', {
-    'purpose': 'training_smoke_only', 'count': 32, 'seed': 17,
-    'source_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
-    'bank_hash': bank.content_hash, 'query_ids': [q.query_id for q in selected],
-    'queries_sha256': hashlib.sha256((out / 'queries.jsonl').read_bytes()).hexdigest()})
-PY
-policy=constitution/community_guidelines/policy.json
-taxonomy=constitution/community_guidelines/taxonomy.json
-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json \
-  --rubrics "$RRD_BANK" --queries outputs/train-smoke-inputs-v1/queries.jsonl \
-  --constitution "$policy" --taxonomy "$taxonomy" --out outputs/train-smoke-inputs-v1/prompt_budget.json
-policy-rlaif reference-generate --queries outputs/train-smoke-inputs-v1/queries.jsonl \
-  --constitution "$policy" --taxonomy "$taxonomy" --rubrics "$RRD_BANK" \
-  --teacher outputs/teacher-refs-v1/teacher-service.json --out data/references/smoke-v1
-# Stop the Teacher process, then use runbook section 6 with bank="$RRD_BANK".
-export SMOKE_REFERENCE_JSONL="$PWD/data/references/smoke-v1/references.jsonl"
-```
-
-Require 32 aligned references or explicitly report invalid/hard cases and stop;
-do not substitute validation/test rows or silently discard failures. Preserve
-checkpoint-1, checkpoint-2, optimizer/RNG state, locks and metrics for every smoke
-arm. Completion requires successful resume to the configured second step. The
-32-query release is a separate smoke artifact, never a complete training release.
-Use the 16-query unlabeled validation subset for an additional inference/timing
-check; full validation Gold is development evidence only. Do not score final test.
+Run [training acceptance](gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume)
+in fresh output directories; do not regenerate these smoke answers or use their
+checkpoints as campaign initialization. The raw TGZ also contains
+`repository/outputs/development-v8-20261104-r2/`; keep its original structure and
+identity locks. `checkpoint-validation-recovery-r3/` holds completed validation.
 
 ## 2. Package code and evidence
 
