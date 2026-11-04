@@ -69,11 +69,18 @@ incorrectly used local-model defaults 16,384/1,024 instead of service context
 update followed. The new Pod is stopped; cumulative conservative usage was $35.85
 at stop verification. The retained volume still accrues cost.
 
-Do not bypass the check, truncate policy text or silently raise local training
-budgets. The [unapplied correction proposal](../results/public/rrd-v8-development-20261104/proposed_prompt_budget_alignment.patch)
-adds explicit service-profile limits and identity checks. It needs review,
-regression checks and permission to resume after this error. The commands below
-remain the recorded workflow and are blocked at that preflight until corrected.
+The owner subsequently authorized implementation fixes and resumption, increasing
+the cumulative preparation cap to $60. The checker now requires an explicit
+service profile, verifies tokenizer identity, and reserves the configured completion
+within the served context. Seven synthetic-token regressions cover this correction;
+they do not establish real inference or GPU capacity. Only budget-check commands
+receive `--service-profile`; `policy-rlaif infer --service <path>` is unchanged.
+The original [unapplied proposal](../results/public/rrd-v8-development-20261104/proposed_prompt_budget_alignment.patch)
+remains historical and must not be applied wholesale. Do not truncate policy text
+or enlarge local Student training budgets. Preserve failed attempts and use fresh
+paths when resuming; the current workflow still excludes 49,000 references and the
+campaign. The $60 cap requires result preservation and resource stopping before
+exhaustion even if preparation is incomplete.
 
 ## 2. Host setup
 
@@ -234,7 +241,7 @@ validation_run=outputs/teacher-validation-v8-v1
 test ! -e "$validation_run" || exit 2
 mkdir -p "$validation_run"
 python scripts/validate_gold.py --split validation --require-complete
-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --rubrics "$bank" \
+python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json --rubrics "$bank" \
   --queries data/queries/validation/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" --out "$validation_run/budget.json"
 policy-rlaif infer --kind teacher --service "$run/teacher-service.json" --rubrics "$bank" \
   --queries data/queries/validation/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" --out "$validation_run/predictions.jsonl"
@@ -258,7 +265,7 @@ decision explicitly rather than tuning against final test.
 ```bash
 policy=constitution/community_guidelines/policy.json; taxonomy=constitution/community_guidelines/taxonomy.json
 bank=artifacts/rrd/<pilot RUN_ID>/rubric_bank.json
-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --rubrics "$bank" \
+python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json --rubrics "$bank" \
   --queries data/queries/rl/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" --out outputs/teacher-refs-v1/budget.json
 policy-rlaif reference-generate --queries data/queries/rl/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" \
   --rubrics "$bank" --teacher outputs/teacher-refs-v1/teacher-service.json --out data/references/train-v1

@@ -1,14 +1,18 @@
 # Research readiness
 
 **Verdict (2026-11-04): G1 technical checks pass with the owner-authorized
-description revision; downstream preparation is blocked at the prompt-budget checker.** The
+description revision; the budget-checker integration is corrected and GPU resumption is pending.** The
 [local correction](results/public/rrd-v8-description-20261104/README.md) resolves all
 three wording/scoring findings without changing calculations or weights. It is
 separate from the preserved H100 run and does not establish training success or
 scientific performance. The user's scoped authorization covers these descriptions
 and preservation of weights, not a campaign or final-test access.
 
-## Latest bounded preparation attempt
+The owner [authorized implementation fixes and resumption](results/public/rrd-v8-development-resume-20261104/README.md)
+and explicitly increased the cumulative cap to $60. The service-budget correction
+passes seven synthetic-token regressions; no new GPU success follows from them.
+
+## Preserved bounded preparation failure
 
 The [2026-11-04 development attempt](results/public/rrd-v8-development-20261104/README.md)
 used clean `7faa372` on a new AP-JP-1 H100 with the retained 300GB volume.

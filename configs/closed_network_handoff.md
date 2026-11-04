@@ -11,10 +11,11 @@ Commands below are **unexecuted unless a run record supplies evidence**.
 The [subsequent attempt](../results/public/rrd-v8-development-20261104/README.md)
 measured all validation prompts but stopped before inference on a checker/profile
 budget mismatch. No revised-bank predictions, smoke references or learning/resume
-result exists. Review the unapplied fix and retain the cumulative $40 cap before
-another attempt; approximately $4.15 remained at stop verification, before ongoing
-storage cost. Cached environments reduced setup cost but do not establish that
-all remaining stages fit this budget.
+result existed at that stop. The owner then authorized implementation fixes and
+[resumption](../results/public/rrd-v8-development-resume-20261104/README.md), explicitly
+increasing the cumulative cap to $60. The checker is corrected with seven local
+regressions; actual resumption results must still be recorded. Cached environments
+reduce setup cost but do not establish that all remaining stages fit the budget.
 
 ## 1. Finish bounded preparation on the connected host
 
@@ -63,7 +64,7 @@ write_json(out / 'selection.json', {
 PY
 policy=constitution/community_guidelines/policy.json
 taxonomy=constitution/community_guidelines/taxonomy.json
-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service \
+python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json \
   --rubrics "$RRD_BANK" --queries outputs/train-smoke-inputs-v1/queries.jsonl \
   --constitution "$policy" --taxonomy "$taxonomy" --out outputs/train-smoke-inputs-v1/prompt_budget.json
 policy-rlaif reference-generate --queries outputs/train-smoke-inputs-v1/queries.jsonl \

@@ -85,7 +85,7 @@ The 16-query subset covers four sources and three styles, selecting long inputs 
 inference_inputs=outputs/gpu-smoke/validation-inputs/queries.jsonl
 python scripts/check_prompt_budget.py --model configs/models/student.json --experiment "$smoke_inputs/B2_sft.json" --queries "$smoke_inputs/train.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/student-training-budget.json
 python scripts/check_prompt_budget.py --model configs/models/student.json --queries "$inference_inputs" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/student-inference-budget.json
-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --queries "$inference_inputs" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/teacher-bootstrap-budget.json
+python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json --queries "$inference_inputs" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/teacher-bootstrap-budget.json
 policy-rlaif infer --kind teacher --service configs/models/teacher_service.json --queries "$inference_inputs" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out outputs/gpu-smoke/teacher-inference.jsonl
 policy-rlaif infer --kind student --model configs/models/student.json --queries "$inference_inputs" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out outputs/gpu-smoke/student-inference.jsonl
 ```
@@ -117,7 +117,7 @@ policy-rlaif rrd-prepare --stage student --resume --queries "$smoke_inputs/rubri
 # Restart the verified fixed Teacher before construction:
 policy-rlaif rrd-build --dataset data/construction/smoke-v1.json --exclude-queries data/queries/rl/queries.jsonl data/queries/validation/queries.jsonl data/queries/test/queries.jsonl --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --config configs/rrd/default.json --service configs/models/teacher_service.json --out artifacts/rrd/smoke-v1
 rubric_bank=artifacts/rrd/smoke-v1/rubric_bank.json
-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --rubrics "$rubric_bank" --queries "$smoke_inputs/train.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/teacher-final-bank-budget.json
+python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json --rubrics "$rubric_bank" --queries "$smoke_inputs/train.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/teacher-final-bank-budget.json
 policy-rlaif reference-generate --queries "$smoke_inputs/train.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --rubrics "$rubric_bank" --teacher configs/models/teacher_service.json --out data/references/smoke-v1
 references_file=data/references/smoke-v1/references.jsonl
 ```

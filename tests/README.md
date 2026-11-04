@@ -1,5 +1,10 @@
 # Verification
 
+`test_prompt_budget.py` drives the budget CLI with synthetic token counts to check
+explicit service-profile limits, model/revision identity, context overflow,
+conflicting options and unchanged local-model budgets. These regressions reproduce
+the observed 27,299-token/default-16,384 mismatch without loading model weights.
+
 The imported pilot tests cover deterministic candidate reproduction, known source-parent leakage even when new family IDs differ, exact routing diagnostics, context overflow before HTTP, resume input/settings drift, and provenance-only strata. Reproduction does not establish semantic isolation: the supplied v2 candidate must be rejected by the executable materializer. Tokenizer-specific construction sizing tests require the pinned Teacher tokenizer in the local cache and explicitly skip when unavailable. Synthetic sizing is not a worst-case capacity proof. Bash launcher checks use Git Bash on Windows and Bash on Linux.
 
 Two preparation regressions check that general repository scans never open Gold answer files (`test_repository_scan.py`) and that missing reference categories stop RRD construction before any proposal-model call while preserving failure artifacts (`test_rrd.py`). These are software checks; they do not establish a real RRD bank or pretrained-model GPU training.
