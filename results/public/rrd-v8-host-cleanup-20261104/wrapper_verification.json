@@ -1,0 +1,18 @@
+{
+  "exact_approved_patch_verified": true,
+  "approved_wrapper_sha256": "d6d9921ff3c30c92d0819265d5ba33ceaad2af77ed0baae5772884430e40abe6",
+  "ast_parse_passed": true,
+  "synthetic_normalization_cases_passed": 3,
+  "hf_token_and_hf_home_unchanged": true,
+  "internal_whitespace_not_removed": true,
+  "no_real_credentials_or_proc_read": true,
+  "full_suite_rerun": false,
+  "executed_on_pod": false,
+  "authentication_verified": false,
+  "new_model_calls": 0,
+  "local_links_checked": 415,
+  "configurations_checked": 16,
+  "repository_errors": [],
+  "diff_check_passed": true,
+  "runtime_scientific_configs_data_unchanged": true
+}

@@ -1,0 +1,108 @@
+{
+  "status": "blocked_at_credential_precheck_pending_wrapper_correction",
+  "source_commit": "3ef410609efc93602e224aa442bbf750a9c77dd0",
+  "date_timezone": "2026-11-04 Asia/Seoul",
+  "prior_resource_cleanup": {
+    "authorization": "Explicit user request to delete unnecessary previously deployed GPUs on 2026-11-04 Asia/Seoul",
+    "deleted_after_preservation": [
+      "ytlutdksv8peuc",
+      "e4d4tkzvpvlxwq",
+      "db2aozc080bkaf",
+      "ay89nan6rp98cz"
+    ],
+    "delete_statuses": [
+      204,
+      204,
+      204,
+      204
+    ],
+    "absent_from_complete_pod_listing": true,
+    "preserved_network_volume": {
+      "id": "gupaz3e8lb",
+      "size_gb": 300
+    },
+    "unrelated_pod_preserved": "zt6rlfnkafylt9"
+  },
+  "new_pod": {
+    "pod_id": "e2q53ir3erxp46",
+    "created_at": "2026-11-03T18:16:15.027Z",
+    "run_id": "host-precheck-v8-contract-20261104-r5",
+    "stage": "early_credential_precheck",
+    "exit_code": 2,
+    "checker_source_commit": "3ef410609efc93602e224aa442bbf750a9c77dd0",
+    "checker_sha256": "5e30b475454df113cde7a6da7218f7dd067f1f8c247671feee5843fa9b3195a7",
+    "repository_uploaded": false,
+    "parent_archive_uploaded": false,
+    "installation_started": false,
+    "model_download_started": false,
+    "new_teacher_reference_calls": 0,
+    "new_student_calls": 0,
+    "new_rrd_calls": 0,
+    "initial_gpu_memory_used_mib": 0,
+    "credential_values_disclosed": false,
+    "carry_forward_usd": 26.2,
+    "guard_rate_usd_per_hour": 4.1,
+    "cumulative_cap_usd": 40,
+    "automatic_retry": false,
+    "secret_values_absent_from_evidence": true
+  },
+  "credential_diagnosis": {
+    "field_status": {
+      "HF_TOKEN": {
+        "present": true,
+        "is_public_variable_identifier": false,
+        "unexpanded_reference": false,
+        "contains_whitespace": false
+      },
+      "MODEL_API_KEY": {
+        "present": true,
+        "is_public_variable_identifier": false,
+        "unexpanded_reference": false,
+        "contains_whitespace": true
+      }
+    },
+    "hf_token_syntax_valid": true,
+    "model_key_syntax_valid": false,
+    "credentials_distinct": true,
+    "installation_started": false,
+    "model_execution_started": false,
+    "values_disclosed": false
+  },
+  "format_diagnosis": {
+    "HF_TOKEN": {
+      "outer_whitespace": false,
+      "internal_whitespace_after_trim": false,
+      "looks_like_name_assignment": false,
+      "wrapped_in_quotes": false,
+      "format_valid_after_outer_whitespace_removal": true
+    },
+    "MODEL_API_KEY": {
+      "outer_whitespace": true,
+      "internal_whitespace_after_trim": false,
+      "looks_like_name_assignment": false,
+      "wrapped_in_quotes": false,
+      "format_valid_after_outer_whitespace_removal": true
+    }
+  },
+  "evidence_archive_sha256": "46a02f55a9f3b5dd5998f2447a95d527fa70cc2dd32467b47725957b3abd34f9",
+  "archive_members_verified": 11,
+  "all_member_hashes_verified": true,
+  "checker_identity_verified": true,
+  "new_pod_terminated_after_verified_export": true,
+  "delete_status": 204,
+  "get_status_after_delete": 404,
+  "cleanup_verified_at_utc": "2026-11-03T18:20:46Z",
+  "elapsed_seconds_upper_bound": 270.973,
+  "cumulative_conservative_estimate_at_cleanup_usd": 26.51,
+  "billing_caveat": "Elapsed-time estimate, not settled billing; retained Japanese network volume continues to accrue.",
+  "budget_cap_usd": 40,
+  "budget_reset": false,
+  "guard_status": "PAUSED",
+  "proposed_correction": "Remove only outer whitespace from MODEL_API_KEY in the approved process environment wrapper. Proposal prepared but not applied; waiting for explicit owner authorization under the stop-on-error rule.",
+  "hf_authentication_attempted": false,
+  "model_calls": 0,
+  "new_g1_result": false,
+  "teacher_records_preserved": 138,
+  "student_responses_preserved": 548,
+  "scientific_validation": false
+}

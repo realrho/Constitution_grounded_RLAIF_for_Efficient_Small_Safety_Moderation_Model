@@ -1,0 +1,7 @@
+{
+  "local-tests-unsandboxed.log": "a13bd39fb8bec95d4368e16f036d8ee566fad6dd88c86cca0d984db25df2517a",
+  "local-reuse-verification.json": "3c82db970353894d94486ea4cad6c99c3167886513f8cac62186eddda0fc1a08",
+  "local-import.json": "05430a02c4ff63bac98fe315f2f9b2b78b199e001529f24a01c0d7584062d72c",
+  "local-gate.json": "5a6bd7a7732a5b900df5b6e9c9a60af49a261b9b9c2e6f14aed5a9a8c71f96cf",
+  "copied-pilot.json": "33af8e4721d5f4f3bb0ccd142f119c762faad5d019a0e020d2ef0d14d2a98709"
+}

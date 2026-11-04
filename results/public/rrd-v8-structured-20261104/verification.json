@@ -1,0 +1,57 @@
+{
+  "executed_during_this_attempt": true,
+  "repository_check": {
+    "errors": [],
+    "local_links_checked": 421,
+    "configurations_checked": 16,
+    "external_urls_checked": false
+  },
+  "server_setup": {
+    "tests": 259,
+    "skips": 0,
+    "seconds": 108.943,
+    "pip_check_successes": 2
+  },
+  "archive_verification": {
+    "members": 439,
+    "all_hashes_verified": true,
+    "parent_archive_members": 1451,
+    "teacher_records_byte_identical": 138,
+    "student_responses_byte_identical": 548,
+    "preparation_files_verified": 275,
+    "response_cache_and_attempt_files": 90,
+    "request_response_schema_identities_verified": 45,
+    "structured_responses_valid": 45,
+    "configured_batch_count_failure_preserved": true
+  },
+  "campaign_registry": {
+    "records": 0
+  },
+  "git_diff_check_passed": true,
+  "protected_runtime_data_and_research_paths_unchanged": true,
+  "pdf_build": {
+    "languages": [
+      "en",
+      "ko"
+    ],
+    "pages": {
+      "en": 23,
+      "ko": 22
+    },
+    "visual_pages_reviewed_per_language": [
+      1,
+      19,
+      20
+    ],
+    "undefined_citations_or_missing_glyphs": false
+  },
+  "not_verified": [
+    "Complete RRD bank and measured weights",
+    "Human approval of the future G1 bank",
+    "Current-prompt shared-validation reassessment",
+    "GPU SFT/RL learning and interruption/resume",
+    "Offline destination acceptance",
+    "Scientific performance"
+  ],
+  "annotation_provenance_changed": false
+}

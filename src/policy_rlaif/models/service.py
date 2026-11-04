@@ -207,19 +207,30 @@ class JSONModelService:
             self.calls.extend(calls)
         return [result for result, _ in completed]
 
-    def generate(self, system: str, payload: dict, seed: int, *, temperature: float | None = None) -> tuple[str, dict]:
-        """Serialize identical cache requests; execute distinct requests concurrently."""
+    def generate(self, system: str, payload: dict, seed: int, *, temperature: float | None = None,
+                 response_schema: dict | None = None) -> tuple[str, dict]:
+        """Generate JSON, optionally constrained by the supplied JSON Schema.
+
+        Args: system/payload/seed identify the request; temperature overrides the
+            profile; response_schema enables server-side structured decoding.
+        Returns raw text and usage. Transport/validation errors propagate without
+        falling back to unconstrained output. Ordinary calls retain their cache keys.
+        """
         if temperature is not None and not 0 <= temperature <= 2:
             raise ValueError("temperature must lie in [0,2]")
-        key = digest({"cache": str(self.cache.resolve()), "system": system, "payload": payload,
+        identity = {"cache": str(self.cache.resolve()), "system": system, "payload": payload,
                       "seed": seed, "temperature": self.config.temperature if temperature is None else temperature,
-                      "config": self.config.model_dump(exclude={"max_concurrency"})})
+                      "config": self.config.model_dump(exclude={"max_concurrency"})}
+        if response_schema is not None:
+            identity["response_schema"] = response_schema
+        key = digest(identity)
         with self._locks_guard:
             lock = self._request_locks.setdefault(key, threading.Lock())
         with lock:
-            return self._generate(system, payload, seed, temperature=temperature)
+            return self._generate(system, payload, seed, temperature=temperature, response_schema=response_schema)
 
-    def _generate(self, system: str, payload: dict, seed: int, *, temperature: float | None = None) -> tuple[str, dict]:
+    def _generate(self, system: str, payload: dict, seed: int, *, temperature: float | None = None,
+                  response_schema: dict | None = None) -> tuple[str, dict]:
         """Return raw response and usage, caching successful requests by full identity.
 
         Args: system is trusted task text; payload is JSON-quoted task data; seed is
@@ -235,6 +246,10 @@ class JSONModelService:
                 "temperature": self.config.temperature if temperature is None else temperature, "max_tokens": self.config.max_tokens,
                 "seed": seed, "response_format": {"type": "json_object"},
                 "chat_template_kwargs": {"enable_thinking": False}}
+        if response_schema is not None:
+            # Bind decoding and cache identity to the same schema used by the caller.
+            body["response_format"] = {"type": "json_schema", "json_schema": {
+                "name": response_schema.get("title", "structured_response"), "schema": response_schema}}
         key = digest({"config": self.config.model_dump(exclude={"max_concurrency"}), "body": body})
         path = self.cache / (key + ".json")
         if path.exists():
@@ -264,6 +279,8 @@ class JSONModelService:
                      "kv_cache_dtype": self.config.kv_cache_dtype, "vllm_version": self.config.vllm_version}
             if input_tokens_checked is not None:
                 audit["input_tokens_checked"] = input_tokens_checked
+            if response_schema is not None:
+                audit["response_schema_sha256"] = digest(response_schema)
             try:
                 request = Request(self.config.base_url.rstrip("/") + "/chat/completions",
                                   data=json.dumps(body).encode(), headers=headers, method="POST")
@@ -298,7 +315,9 @@ class JSONModelService:
                 self.calls.append(audit)
                 write_json(self.cache / (key + ".attempts.json"), attempts)
                 write_json(path, {"request_hash": key, "response_hash": digest(raw), "raw": raw,
-                                  "usage": usage, "messages": body["messages"], "sampling": {"seed": seed, "temperature": body["temperature"]}, "audit": audit})
+                                  "usage": usage, "messages": body["messages"],
+                                  **({"response_format": body["response_format"]} if response_schema is not None else {}),
+                                  "sampling": {"seed": seed, "temperature": body["temperature"]}, "audit": audit})
                 return raw, usage
             except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
                 # Do not record arbitrary server bodies, which may contain credentials or HTML.

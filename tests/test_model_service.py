@@ -88,6 +88,30 @@ class ModelServiceTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "integrity"):
                 service.generate("system", {"query": "data"}, 1)
 
+    def test_structured_decoding_is_bound_to_cache_and_keeps_ordinary_calls(self):
+        """Schema changes cannot reuse another contract's cache or change ordinary JSON calls."""
+        from policy_rlaif.rrd.construction import FilterVerdict, Proposals
+        from policy_rlaif.schemas import digest
+        response = {"model": "test-model", "choices": [{"finish_reason": "stop", "message": {"content": '{}'}}]}
+        with tempfile.TemporaryDirectory() as directory, patch("policy_rlaif.models.service.build_opener") as opener:
+            opener.return_value.open.return_value = Response(response)
+            service = JSONModelService(self.config(), Path(directory))
+            for schema in [None, FilterVerdict.model_json_schema(), Proposals.model_json_schema()]:
+                service.generate("system", {}, 17, response_schema=schema)
+                request = json.loads(opener.return_value.open.call_args.args[0].data)
+                expected = {"type": "json_object"} if schema is None else {
+                    "type": "json_schema", "json_schema": {"name": schema["title"], "schema": schema}}
+                self.assertEqual(request["response_format"], expected)
+                key = digest({"config": service.config.model_dump(exclude={"max_concurrency"}), "body": request})
+                self.assertTrue((Path(directory) / (key + ".json")).exists())
+                service.generate("system", {}, 17, response_schema=schema)
+                self.assertTrue(service.calls[-1]["cache_hit"])
+            self.assertEqual(opener.return_value.open.call_count, 3)
+            self.assertIn("evidence_family_ids", FilterVerdict.model_json_schema()["required"])
+            # Structured decoding does not replace local validation or invent missing fields.
+            with self.assertRaises(ValueError):
+                FilterVerdict.model_validate_json('{"keep": false, "reason": "missing evidence"}')
+
     def test_missing_model_and_truncation_are_bounded(self):
         """Malformed server results are attempted at most max_attempts, with a failure ledger."""
         for response in ({"choices": [{"finish_reason": "stop", "message": {"content": '{}'}}]},
@@ -99,6 +123,19 @@ class ModelServiceTest(unittest.TestCase):
                     service.generate("system", {}, 1)
                 self.assertEqual(opener.return_value.open.call_count, 2)
                 self.assertEqual(len(list(Path(directory).glob("*.attempts.json"))), 1)
+
+    def test_unsupported_schema_stops_without_unconstrained_fallback(self):
+        """A server rejecting structured decoding must not trigger another output mode."""
+        from urllib.error import HTTPError
+        from policy_rlaif.rrd.construction import FilterVerdict
+        with tempfile.TemporaryDirectory() as directory, patch("policy_rlaif.models.service.build_opener") as opener:
+            opener.return_value.open.side_effect = HTTPError('http://localhost', 400, 'unsupported', {}, None)
+            service = JSONModelService(self.config(), Path(directory))
+            with self.assertRaisesRegex(RuntimeError, 'HTTP 400'):
+                service.generate('system', {}, 17, response_schema=FilterVerdict.model_json_schema())
+            self.assertEqual(opener.return_value.open.call_count, 1)
+            self.assertEqual(json.loads(opener.return_value.open.call_args.args[0].data)['response_format']['type'], 'json_schema')
+            self.assertEqual(len(service.calls), 1)
 
     def test_restarted_failures_preserve_attempt_cost_ledger(self):
         """Repeating an interrupted request cannot erase previously incurred attempts."""

@@ -1,0 +1,43 @@
+{
+  "deployment_authorization": "Owner explicitly authorized any region on 2026-11-04 Asia/Seoul; all other approved limits retained.",
+  "region_constraint": null,
+  "actual_data_center": "AP-IN-1",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "gpu_count": 1,
+  "hourly_gpu_usd": 3.99,
+  "temporary_persistent_disk_gb": 300,
+  "container_disk_gb": 30,
+  "created_at_utc": "2026-11-03T19:19:53.179Z",
+  "credential_precheck": {
+    "credentials_ready": true,
+    "hf_authenticated": true,
+    "model_key_syntax_valid": true,
+    "model_access_verified": false
+  },
+  "model_key_outer_trim_authorized_and_executed": true,
+  "stored_secret_values_modified": false,
+  "wrapper_sha256": "d6d9921ff3c30c92d0819265d5ba33ceaad2af77ed0baae5772884430e40abe6",
+  "secret_values_absent_from_exported_evidence": true,
+  "pinned_snapshots_downloaded": true,
+  "loopback_authenticated_serving_verified": true,
+  "unrelated_gated_model_entitlements_verified": false,
+  "pod_id": "0umxadpynt0911",
+  "terminate_status": 204,
+  "get_after_terminate_status": 404,
+  "cleanup_verified_at_utc": "2026-11-03T19:59:28Z",
+  "retained_volume": {
+    "id": "gupaz3e8lb",
+    "size_gb": 300,
+    "data_center": "AP-JP-1"
+  },
+  "unrelated_stopped_pod_preserved": "zt6rlfnkafylt9",
+  "guard_status": "PAUSED",
+  "elapsed_seconds_upper_bound": 2374.821,
+  "carry_forward_usd": 26.6,
+  "conservative_rate_per_hour_usd": 4.1,
+  "cumulative_conservative_estimate_at_cleanup_usd": 29.31,
+  "budget_cap_usd": 40,
+  "budget_reset": false,
+  "billing_record_count": 0,
+  "billing_caveat": "No posted billing rows at cleanup; elapsed-time estimate is not settled billing. Retained Japanese network storage continues to accrue."
+}

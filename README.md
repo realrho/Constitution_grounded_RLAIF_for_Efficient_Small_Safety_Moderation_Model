@@ -5,32 +5,31 @@ safety moderation beyond AI-SFT **under the same Teacher supervision, with every
 arm's training cost reported**. The normative **Constitution** is distinct from the
 Student's learned **RL policy**.
 
-**Current readiness (2026-11-04 Asia/Seoul): Student construction completed;
-RRD stopped on an invalid filter verdict. No complete bank exists.**
-The [India continuation](results/public/rrd-v8-india-20261104/README.md) reused all
-138 Teacher records unchanged and reproduced the 10/10-route, 14/14-category gate.
-It generated **548 Student responses on 137 accepted references**: 307 raw-strict-valid,
-498 valid after declared evidence recovery, and 50 still invalid. All are preserved.
-RRD exited 2 on call 15 because a redundancy verdict omitted `evidence_family_ids`;
-its `keep=false` also contradicted its reason. No repair or operator retry followed.
+**Current readiness (2026-11-04 Asia/Seoul): G1 incomplete; structured RRD
+construction stopped on a proposal batch-limit violation.** The
+[latest H100 continuation](results/public/rrd-v8-structured-20261104/README.md)
+verified authentication and passed **259 server tests with no skips**. It reused
+all **138 Teacher records and 548 Student responses** unchanged, reproducing the
+10/10-route and 14/14-category input gate with no new preparation calls.
 
-Clean source `05d744b` passed **254 server tests with no skips**. All **1,451 archive
-members** and the 138 imported Teacher hashes were verified locally. The new India
-Pod and temporary disk were then deleted under the recorded approval; original
-Japanese resources remain preserved. A post-run check also found invalid credential
-provisioning (public variable identifiers used as values); correct and verify the
-Secrets before another run. No credential values are published.
+The new JSON Schema contract executed for 45 RRD calls. Call 45 returned **seven
+children against the limit of four**; local validation stopped the run with exit 2.
+Seven criteria had been selected provisionally, but no complete bank, covariance
+or weights exist. The schema currently lacks the stage-specific array-size limit.
+The proposed correction is documented but **not applied or rerun** under the
+stop-on-error rule. Schema validity does not establish semantic correctness.
 
-Historical [A](results/public/rrd-v8-a-20261103/README.md),
-[B startup failure](results/public/rrd-v8-b-20261103/README.md) and
-[capacity failures](results/public/rrd-v8-continuation-20261103/README.md) remain unchanged.
-Server connection alone is insufficient: the next work is an approved RRD output-contract
-correction and continuation preserving Teacher/Student results, existing G1 review of
-measured bank weights, shared-validation reassessment, 32 train-only references and
-real SFT/RL interruption/resume, then offline destination-H100 acceptance.
-**49,000-reference generation, campaign and final-test evaluation have not started.**
-See the [readiness report](RESEARCH_STATUS.md), [GPU runbook](configs/gpu_runbook.md)
-and [closed-network handoff](configs/closed_network_handoff.md).
+All **439 archive members**, including 90 RRD response-cache/attempt files, were
+verified before deleting the new Pod and temporary disk. The Japanese 300GB
+network volume remains. Conservative cumulative usage at cleanup was **$29.31
+of $40**, not settled billing. Historical failures and approvals remain preserved.
+
+**Server connection alone is insufficient.** Resolve the bounded-contract failure,
+complete RRD and the existing G1 measured-weight review, reassess shared validation,
+verify 32 train-only references and SFT/RL interruption/resume, then accept the
+offline destination H100. **49,000-reference generation, the campaign and final-test
+evaluation have not started.** See [readiness](RESEARCH_STATUS.md), the
+[runbook](configs/gpu_runbook.md) and [handoff](configs/closed_network_handoff.md).
 
 | Start here | Contents |
 |---|---|

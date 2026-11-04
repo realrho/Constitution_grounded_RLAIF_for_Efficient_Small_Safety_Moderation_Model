@@ -26,8 +26,10 @@ class ScriptedService:
         """Store fault modes and an empty call ledger."""
         self.calls, self.malformed, self.misaligned = [], malformed, misaligned
 
-    def generate(self, system, payload, seed):
+    def generate(self, system, payload, seed, *, response_schema=None):
         """Emit deterministic protocol responses; never issue a network request."""
+        if response_schema != payload["response_schema"]:
+            raise ValueError("construction must send its validation schema to structured decoding")
         self.calls.append({"stage": payload["stage"], "seed": seed, "is_mock": True})
         if self.malformed:
             return '{"unexpected": true}', {}

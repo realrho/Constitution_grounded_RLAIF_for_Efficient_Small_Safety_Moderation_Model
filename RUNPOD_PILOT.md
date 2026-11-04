@@ -3,22 +3,27 @@
 This repository runs the G1 pilot only: inputs -> budget -> teacher -> gate -> student -> build.
 Do not generate Teacher references for the 49,000 training queries (runbook section 5), run the training campaign (section 7), or run baseline/final-test evaluation (section 8).
 
-**Latest outcome (2026-11-04 Asia/Seoul): Student completed; RRD exited 2.**
-The [India continuation](results/public/rrd-v8-india-20261104/README.md) reused all
-138 Teacher records, reproduced 10/10 routes and 14/14 categories, and saved 548
-Student responses on 137 accepted references. RRD call 15 omitted the required
-`evidence_family_ids` in a redundancy verdict. No complete bank or weights exist;
-the first failure is preserved and no operator retry followed.
+**Latest outcome (2026-11-04 Asia/Seoul): structured RRD exited 2; G1 incomplete.**
+The [new H100 continuation](results/public/rrd-v8-structured-20261104/README.md)
+passed authentication and 259 server tests, then reused all 138 Teacher records
+and 548 Student responses. The input gate again passed 10/10 routes and 14/14
+categories. RRD call 45 returned seven children where `max_candidates=4`.
+The schema did not constrain array length; local validation correctly stopped.
+No complete bank, covariance or weights exist, and no retry followed.
 
-All 1451 archive members and Teacher/source identities were verified locally
-before deleting only the newly created India Pod and temporary disk. Original
-Japanese resources remain preserved. Post-run checks found credential values that
-were public variable identifiers; correct and verify the Secrets before any new run.
+All 439 export members and 45 request/response/schema identities were verified.
+The new Pod and temporary disk were deleted; the Japanese 300GB volume remains.
+Conservative cumulative cost was $29.31 of $40 at cleanup; retained storage still
+accrues. The guard is paused. The owner-authorized model-key trim executed only
+in the process wrapper; stored Secrets remained unchanged.
 
-**The commands below document the executed transport continuation, not approval
-to retry this RRD failure.** A new output-contract correction and reuse of both
-Teacher and Student records need a concrete reviewed continuation. Keep all
-historical outcomes, scientific checks and the cumulative $40 cap unchanged.
+The [response-contract authorization](drafts/rrd-candidate-v8/structured_continuation_authorization_20261104.json)
+was used for this attempt. The proposed stage-specific `maxItems` correction and
+another GPU continuation now require authorization under the stop-on-error rule.
+Do not change scientific settings, repair/truncate answers or automatically retry.
+Historical [Student](results/public/rrd-v8-india-20261104/README.md),
+[credential](results/public/rrd-v8-secret-precheck-20261104/README.md) and
+[cleanup](results/public/rrd-v8-host-cleanup-20261104/README.md) evidence is preserved.
 
 ## 0. Required checks
 
@@ -29,8 +34,11 @@ records without regeneration. The launcher now checks both ports before model
 loading; nginx or other existing services must not be changed. Readiness refuses
 HTML/malformed model lists without printing their contents.
 
-The later India approval changes only infrastructure and cleanup. Retain the
-original Japanese Pod and network volume. Transfer the committed source and exact
+The later India approval changes only infrastructure and cleanup. The latest
+owner instruction allowed any region; Runpod selected AP-IN-1 for the completed
+structured-contract attempt. That Pod is now deleted. The subsequent
+owner cleanup instruction deleted obsolete Japanese project Pods; retain their
+network volume. Transfer the committed source and exact
 parent archive to the new host, recreate the prescribed environments and pinned
 snapshots, and verify GPU, disk headroom and port ownership. Retarget the budget
 guard with the actual creation time and carry-forward before starting work.
@@ -38,22 +46,32 @@ After local result export and hash/source verification, terminate **only the new
 Pod and its temporary volume disk**, as explicitly approved. A budget-triggered
 stop must retain that disk until preservation is verified.
 
-After the capacity blocker is resolved and continuation is permitted, check the
-live host and remaining cumulative budget, then use a **new** ID:
+Use the [approved environment wrapper](results/public/rrd-v8-host-cleanup-20261104/approved_run_with_pod_env.py)
+before setup or downloads. Its [authorization and hash](results/public/rrd-v8-host-cleanup-20261104/wrapper_authorization.json)
+allow only outer-whitespace removal from `MODEL_API_KEY`; no repeat approval is
+needed for that change. Upload only the hash-verified wrapper and credential
+checker first. Do not alter other values or replace failed authentication with
+public access. The latest run passed live syntax, HF authentication and local
+serving checks; repeat them on any later host. The following is a **template for
+a future authorized attempt**, not permission to rerun this failure. Check the
+live host and remaining cumulative budget, then choose an unused ID:
 
 ```bash
-RUN_ID=rrd-pilot-20261103-v8-student-v1 STUDENT_PORT=18001 \
-  TEACHER_PARENT_ARCHIVE=/workspace/rrd-v8-20261103-r1/pilot-results-rrd-pilot-20261103-v8-build-v1.tgz \
+python3.11 scripts/gpu/check_credentials.py
+RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-approved-next-v1 STUDENT_PORT=18001 \
+  PREPARATION_PARENT_ARCHIVE=/workspace/pilot-results-rrd-pilot-20261104-v8-student-v1.tgz \
   I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
 ```
 
-This command is unexecuted until a continuation result records otherwise. The
-importer validates all parent members, exact query/answer identity and fixed
-settings, writes a new lock with only the permitted transport/path changes,
-preserves the parent archive/locks, and reruns the gate offline. It refuses reuse
-of the destination or ordinary `RESUME=1` with changed settings. Only Student
-preparation and RRD proposal/filter calls follow; no new Teacher reference call
-is permitted. Stop on error/BLOCKED and report the measured first bank at G1.
+The original continuation ran with ID `rrd-pilot-20261104-v8-contract-v1`; never
+reuse it. This future-attempt template is unexecuted. The importer validates all 1451 parent members, exact query/answer identity and fixed
+settings. It copies the dataset and all 275 preparation intermediates byte-for-byte,
+preserves the original preparation lock, raw cache/attempt evidence in the parent
+archive, and reruns the gate offline. It refuses existing destinations and
+`RESUME=1`. Only new RRD proposal/filter calls follow; neither Teacher references
+nor Student responses are regenerated. Stop on error/BLOCKED and report the first
+bank at G1. Export `artifacts/rrd/.model-cache/rrd/` alongside the run directories:
+that request cache is outside `artifacts/rrd/<RUN_ID>/` and must not be omitted again.
 
 1. **Approval record.** The owner approved v8 exact exceptions on unchanged v7 inputs for A10 then B138 only on A success. Verify `drafts/rrd-candidate-v8/approval.json`, including gate/materializer source hashes and the corresponding approved amendment in `configs/protocol.json`. Keep the v6 shared prompt unchanged. The template alone is not approval. Missing or invalid approval must stop the pilot.
 2. **Data transfer permission.** The research owner confirmed permission to upload the query and policy data to Runpod for this G1 pilot. This does not authorize other experiments or public release of working outputs.
@@ -143,4 +161,4 @@ Verify local archive download and SHA-256 before stopping the Pod, subject to th
 
 ## 4. Operator handoff
 
-Read this guide, `configs/gpu_runbook.md` section 3, and `drafts/rrd-candidate-v8/review_packet.md` first. Verify the committed approval and hashes; never invent approval. Execute the prescribed A-then-B sequence only. Expected routes are post-hoc diagnostics and must not enter model prompts. Validation/test inputs must not enter RRD construction. Preserve BLOCKED and error outputs without changing the research design. Report the ten declared routes, gate verdict, coverage for B only, recorded Teacher latency, sampled GPU memory, Student/build status, and result archive SHA-256. Report unavailable measurements as unavailable.
+Read this guide, `configs/gpu_runbook.md` section 3, and `drafts/rrd-candidate-v8/review_packet.md` first. Verify the committed approval and hashes; never invent approval. For fresh v8 inputs use A then B only on A success. For the explicitly authorized response-contract continuation, follow section 0: reuse the completed preparation and run only new RRD construction. Expected routes are post-hoc diagnostics and must not enter model prompts. Validation/test inputs must not enter RRD construction. Preserve BLOCKED and error outputs without changing the research design. Report the ten declared routes, gate verdict, coverage for B only, recorded Teacher latency, sampled GPU memory, Student/build status, and result archive SHA-256. Distinguish reused measurements from new calls and report unavailable measurements as unavailable.

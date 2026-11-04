@@ -1,0 +1,64 @@
+{
+  "schema_version": "rrd-structured-continuation-approval-v1",
+  "status": "approved_rrd_response_contract_continuation",
+  "decision_date": "2026-11-04",
+  "timezone": "Asia/Seoul",
+  "approver": "research_owner",
+  "identity_basis": "Existing self-identification in this conversation; no personal name inferred",
+  "authorization_evidence": {
+    "source": "Explicit user instruction in this conversation",
+    "request_translation": "Approve the RRD response-contract correction and continuation. Check Secrets, reuse the existing 138 Teacher records and 548 Student responses, proceed through G1, and preserve the cumulative $40 cap and stop-on-error condition.",
+    "recorded_by": "Codex recording the user decision; implementation hashes recorded after the authorized fix, not claimed to have been separately inspected by the owner"
+  },
+  "parent_run_id": "rrd-pilot-20261104-v8-student-v1",
+  "parent_source_commit": "05d744bfe6c9f23773f8e245acadcb870911ea96",
+  "parent_archive_sha256": "4d34afa8871aa86d49956ece6b863c0de3ae5f62de9e10e0ffc94afab06c792c",
+  "teacher_records": 138,
+  "valid_references": 137,
+  "excluded_references": 1,
+  "student_responses": 548,
+  "rrd_prompt_version": "moderation-rrd-v3-json-schema",
+  "implementation_sha256": {
+    "src/policy_rlaif/models/service.py": "3f5aa4e369fa23e0a64e661936f1c2cd6f7dbfcf3ea0058a0932240ef3733813",
+    "src/policy_rlaif/rrd/construction.py": "5787460a00dce78ad5b5bb2e7877bd3f08f0e23145887d2f013eabd19fa62c35",
+    "scripts/gpu/import_pilot_teacher.py": "bcbb3b29e5db10282e7478cd938a8361261a3669f58621986206c2e8f5a8e4c9",
+    "scripts/gpu/import_pilot_preparation.py": "59341ee8c442c420f5aaf7e5fac7cf9bbe1103dee10239f7f6f8763f6e5621e5",
+    "scripts/gpu/run_pilot.sh": "785c08d350767aa0f94534a7ea3766612757f3cce1cde42f3050301aecd93a75",
+    "scripts/gpu/check_credentials.py": "5e30b475454df113cde7a6da7218f7dd067f1f8c247671feee5843fa9b3195a7"
+  },
+  "resource_scope": {
+    "data_center": "AP-IN-1",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "gpu_count": 1,
+    "max_gpu_hourly_price_usd": 3.99,
+    "temporary_pod_volume_gb": 300,
+    "container_disk_gb": 30,
+    "preserve_network_volume_id": "gupaz3e8lb",
+    "preserve_original_pods": true,
+    "cumulative_cap_usd": 40,
+    "budget_reset": false,
+    "guard_rate_usd_per_hour": 4.1,
+    "last_verified_cumulative_upper_estimate_usd": 25.191448,
+    "last_cleanup_utc": "2026-11-03T16:14:29Z",
+    "carry_forward_rule": "Add retained storage elapsed since last cleanup, round upward, compare reported billing, and bind the guard to the actual new Pod creation before model work.",
+    "cleanup": "After local export and hash verification terminate only the newly allocated India Pod and its temporary disk. A budget stop retains the disk until export is verified."
+  },
+  "conditions": [
+    "Start a fresh run and a fresh RRD bank; preserve the original failed run and all raw outputs.",
+    "Reuse the complete preparation byte-for-byte, including invalid Student outputs and the excluded Teacher record; no new reference or Student generation.",
+    "Only RRD proposal/filter calls use JSON Schema decoding. Keep Teacher moderation prompt, model profiles, sampling, policy, data, gate, coverage, discrimination and weighting unchanged.",
+    "Never repair a filter response, fill missing evidence, invert a keep flag, or resample to obtain a desired verdict.",
+    "JSON Schema ensures structure only; it does not establish correct reasoning or scientific validity.",
+    "Stop on a new error or BLOCKED result; report the first G1 outcome without approving unseen criteria or weights.",
+    "No 49000-reference generation, learning, campaign, final-test evaluation or validation reassessment."
+  ],
+  "credential_evidence": {
+    "secret_names_registered": [
+      "HF_TOKEN",
+      "MODEL_API_KEY"
+    ],
+    "user_confirmed_console_check": true,
+    "actual_pod_injection_verified": false,
+    "next_check": "check_credentials.py on the new Pod before installation/download/model calls; no values printed or saved."
+  }
+}

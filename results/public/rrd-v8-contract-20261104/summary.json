@@ -1,0 +1,127 @@
+{
+  "status": "capacity_blocked_before_new_gpu_execution",
+  "observed_utc": "2026-11-03T17:30:55Z",
+  "report_date_timezone": "2026-11-04 Asia/Seoul",
+  "implementation_commit": "d14cc27051c572778ec7e05aa33fe63222585d69",
+  "authorization": "drafts/rrd-candidate-v8/structured_continuation_authorization_20261104.json",
+  "authorization_sha256": "dc491250a17d5cb18c9740ad5a57bba8d90c4847b61e9f6fc4794e0bf2c3ca1c",
+  "response_contract": {
+    "rrd_prompt_version": "moderation-rrd-v3-json-schema",
+    "api_response_format": "json_schema",
+    "local_schema_validation_retained": true,
+    "ordinary_teacher_student_request_format_unchanged": true,
+    "semantic_correctness_established": false,
+    "new_gpu_execution_verified": false
+  },
+  "reuse": {
+    "parent_run_id": "rrd-pilot-20261104-v8-student-v1",
+    "parent_source_commit": "05d744bfe6c9f23773f8e245acadcb870911ea96",
+    "parent_archive_sha256": "4d34afa8871aa86d49956ece6b863c0de3ae5f62de9e10e0ffc94afab06c792c",
+    "parent_members_verified": 1451,
+    "dataset_sha256": "33af8e4721d5f4f3bb0ccd142f119c762faad5d019a0e020d2ef0d14d2a98709",
+    "teacher_records": 138,
+    "valid_references": 137,
+    "excluded_references": 1,
+    "student_responses": 548,
+    "copied_intermediates": 275,
+    "dataset_and_intermediate_bytes_verified_after_copy": true,
+    "local_gate_routes_accepted": 10,
+    "local_gate_categories_observed": 14,
+    "new_teacher_reference_calls": 0,
+    "new_student_calls": 0,
+    "new_rrd_calls": 0,
+    "local_platform_note": "Windows materialization emitted CRLF. Original local files were preserved; LF conversion was proven byte-identical to parent Linux inputs before testing the unchanged strict importer. Canonical inputs were not edited.",
+    "old_failed_rrd_bank_reused": false
+  },
+  "local_verification": {
+    "unit_tests_run": 255,
+    "skips": 3,
+    "duration_seconds": 78.521,
+    "result": "OK (skipped=3)",
+    "skip_reasons": [
+      "Pinned construction tokenizer absent from local cache (test class)",
+      "Two Linux launcher/symlink tests on Windows"
+    ],
+    "first_attempt": "Interrupted after Windows sandbox denied Git Bash and localhost fixtures; full suite rerun outside the sandbox.",
+    "model_service_rrd_tests": "Schema-bound caching, ordinary JSON compatibility, unsupported-schema refusal, missing-field rejection, original RRD guards and fixture bank/resume checked.",
+    "import_tests": "Missing/extra records, changed hashes, relabelled responses and credential placeholders rejected.",
+    "git_diff_check": "passed",
+    "model_evaluation_or_training": false,
+    "local_links_checked": 392,
+    "configurations_checked": 16,
+    "policy_bundle": "passed",
+    "query_corpus": "56000 inputs; lineage/family/exact isolation passed",
+    "pilot_input_preflight": "approved_for_pilot; conflicts=0",
+    "final_test_answers_parsed_in_this_continuation": false,
+    "result_registry": "0 campaign records",
+    "paper": "Both 22-page PDFs rebuilt; changed pages visually checked"
+  },
+  "operations": {
+    "data_center": "AP-IN-1",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "gpu_count": 1,
+    "gpu_hourly_price_usd": 3.99,
+    "container_disk_gb": 30,
+    "temporary_persistent_disk_gb": 300,
+    "availability_observations": [
+      "NONE",
+      "LOW"
+    ],
+    "allocation_attempts": 1,
+    "allocation_error_status": 400,
+    "allocation_error": "There are no longer any instances available with the requested specifications. Please refresh and try again.",
+    "new_pod_created": false,
+    "automatic_retry": false,
+    "new_gpu_cost_usd": 0,
+    "existing_pod_statuses": {
+      "ytlutdksv8peuc": "EXITED",
+      "e4d4tkzvpvlxwq": "EXITED",
+      "db2aozc080bkaf": "EXITED",
+      "zt6rlfnkafylt9": "EXITED",
+      "ay89nan6rp98cz": "EXITED"
+    },
+    "original_resources_preserved": true,
+    "budget_guard_status": "PAUSED",
+    "original_network_volume": "gupaz3e8lb",
+    "cumulative_cap_usd": 40,
+    "budget_reset": false,
+    "last_cleanup_upper_estimate_usd": 25.191448,
+    "prior_india_posted_billing_usd": 4.035235624294728,
+    "next_allocation_carry_forward_floor_usd": 25.3,
+    "carry_forward_note": "Floor includes upward rounding and retained Japanese storage through this check. Add subsequent retained-storage elapsed time and compare billing; never reset at allocation."
+  },
+  "credentials": {
+    "secret_names_registered": [
+      "HF_TOKEN",
+      "MODEL_API_KEY"
+    ],
+    "user_confirmed_console_check": true,
+    "new_pod_injection_verified": false,
+    "hf_authentication_verified": false,
+    "values_printed_or_published": false,
+    "reason": "No new Pod was allocated; check_credentials.py must succeed on the next host before downloads or model calls."
+  },
+  "g1": {
+    "complete": false,
+    "new_result": false,
+    "real_bank_created": false,
+    "weights_created": false,
+    "last_measured_outcome": "Original RRD run failed on call 15; preserved without repair."
+  },
+  "not_executed": [
+    "new schema-constrained RRD model calls",
+    "validation reassessment",
+    "GPU learning/resume",
+    "49000-reference generation",
+    "campaign",
+    "final-test evaluation"
+  ],
+  "implementation_sha256": {
+    "src/policy_rlaif/models/service.py": "3f5aa4e369fa23e0a64e661936f1c2cd6f7dbfcf3ea0058a0932240ef3733813",
+    "src/policy_rlaif/rrd/construction.py": "5787460a00dce78ad5b5bb2e7877bd3f08f0e23145887d2f013eabd19fa62c35",
+    "scripts/gpu/import_pilot_teacher.py": "bcbb3b29e5db10282e7478cd938a8361261a3669f58621986206c2e8f5a8e4c9",
+    "scripts/gpu/import_pilot_preparation.py": "59341ee8c442c420f5aaf7e5fac7cf9bbe1103dee10239f7f6f8763f6e5621e5",
+    "scripts/gpu/run_pilot.sh": "785c08d350767aa0f94534a7ea3766612757f3cce1cde42f3050301aecd93a75",
+    "scripts/gpu/check_credentials.py": "5e30b475454df113cde7a6da7218f7dd067f1f8c247671feee5843fa9b3195a7"
+  }
+}
