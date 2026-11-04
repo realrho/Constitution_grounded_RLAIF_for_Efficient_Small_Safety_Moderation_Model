@@ -4,6 +4,8 @@
 payloads, wrong outer hashes, extra/duplicate members, case aliases, traversal,
 Windows device paths and symlinks are rejected. Existing destination files remain
 untouched. These checks verify transfer handling, not model quality or GPU execution.
+Reordered manifests must not trigger a backward gzip read for every payload;
+self-referential manifest payload entries are rejected rather than skipped.
 
 `test_prompt_budget.py` drives the budget CLI with synthetic token counts to check
 explicit service-profile limits, model/revision identity, context overflow,

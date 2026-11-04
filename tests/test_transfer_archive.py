@@ -7,6 +7,7 @@ import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location("verify_transfer", Path(__file__).parents[1]/"scripts/verify_transfer.py")
 MODULE = importlib.util.module_from_spec(SPEC)
@@ -22,10 +23,13 @@ class TransferArchiveTest(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
 
-    def archive(self, *, name="hub/model/config.json", payload=b"{}", expected=b"{}", extra=None, link=False, gzip=False):
+    def archive(self, *, name="hub/model/config.json", payload=b"{}", expected=b"{}",
+                extra=None, link=False, gzip=False, manifest_self_entry=False):
         """Write a fixture, optionally altering its member type, bytes or membership."""
         path = self.root/("transfer.tgz" if gzip else "transfer.tar")
         records = [{"path": name, "size": len(expected), "sha256": hashlib.sha256(expected).hexdigest()}]
+        if manifest_self_entry:
+            records.append({"path": "export-manifest.json", "size": 0, "sha256": "0"*64})
         with tarfile.open(path, "w:gz" if gzip else "w") as archive:
             item = tarfile.TarInfo(name)
             if link:
@@ -59,6 +63,14 @@ class TransferArchiveTest(unittest.TestCase):
         target = self.root/"output"
         with self.assertRaisesRegex(ValueError, "outer archive"):
             MODULE.verify_transfer(path, "0"*64, target)
+        self.assertFalse(target.exists())
+
+    def test_manifest_cannot_skip_a_self_referential_payload(self):
+        """The manifest is metadata, never an unchecked member of its own payload list."""
+        path, checksum = self.archive(manifest_self_entry=True, gzip=True)
+        target = self.root/"output"
+        with self.assertRaisesRegex(ValueError, "membership"):
+            MODULE.verify_transfer(path, checksum, target)
         self.assertFalse(target.exists())
 
     def test_wrong_payload_hash_writes_nothing(self):
@@ -97,6 +109,35 @@ class TransferArchiveTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must be new"):
             MODULE.verify_transfer(path, checksum, target)
         self.assertEqual((target/"keep.txt").read_text(), "user data")
+
+    def test_reordered_manifest_does_not_rewind_each_gzip_payload(self):
+        """Keep decompression linear even when manifest and archive orders differ."""
+        path = self.root/"reordered.tgz"
+        payloads = [(name, (name*100).encode()) for name in ("zeta", "alpha", "mu", "beta")]
+        records = [{"path": name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                   for name, data in reversed(payloads)]
+        with tarfile.open(path, "w:gz") as archive:
+            for name, data in [*payloads, ("export-manifest.json", json.dumps({"files": records}).encode())]:
+                member = tarfile.TarInfo(name)
+                member.size = len(data)
+                archive.addfile(member, io.BytesIO(data))
+        offsets = []
+        original_extractfile = tarfile.TarFile.extractfile
+
+        def observe_payload_reads(archive, member):
+            """Record requested payload offsets without changing TAR IO behavior."""
+            info = archive.getmember(member) if isinstance(member, str) else member
+            if info.name != "export-manifest.json":
+                offsets.append(info.offset_data)
+            return original_extractfile(archive, member)
+
+        with patch.object(tarfile.TarFile, "extractfile", observe_payload_reads):
+            MODULE.verify_transfer(path, hashlib.sha256(path.read_bytes()).hexdigest(), self.root/"restored")
+        # One restart between complete verification and extraction is sufficient;
+        # repeated backward payload reads imply repeated gzip decompression.
+        self.assertLessEqual(sum(right < left for left, right in zip(offsets, offsets[1:])), 1)
+        for name, data in payloads:
+            self.assertEqual((self.root/"restored"/name).read_bytes(), data)
 
 
 if __name__ == "__main__":

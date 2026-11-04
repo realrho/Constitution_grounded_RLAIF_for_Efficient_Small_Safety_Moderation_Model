@@ -39,7 +39,8 @@ def verify_transfer(path: Path, expected_sha256: str, destination: Path | None =
     Returns: Measured checksum, member count and byte count, plus extraction path.
     Raises: ValueError on an unsafe, altered or incomplete archive or existing target;
         filesystem, TAR and JSON errors propagate. No existing file is overwritten.
-    Memory is bounded by the manifest/member index and one streaming file buffer.
+    Physical-order passes keep decompression linear in archive size. Memory is
+    bounded by the manifest/member index and one streaming file buffer.
     """
     if not re.fullmatch(r"[0-9a-fA-F]{64}", expected_sha256):
         raise ValueError("expected SHA-256 must contain 64 hexadecimal characters")
@@ -64,14 +65,21 @@ def verify_transfer(path: Path, expected_sha256: str, destination: Path | None =
             manifest = json.load(archive.extractfile("export-manifest.json"))
             entries = manifest["files"]
             records = {entry["path"]: entry for entry in entries}
-            if len(records) != len(entries) or set(names) != set(records) | {"export-manifest.json"}:
+            if (len(records) != len(entries) or "export-manifest.json" in records
+                    or set(names) != set(records) | {"export-manifest.json"}):
                 raise ValueError("archive membership differs from manifest")
             total = 0
-            for name, record in records.items():
-                if (name == "export-manifest.json" or type(record["size"]) is not int
+            # A manifest may sort paths differently from the TAR. Traversing its
+            # order makes gzip repeatedly decompress earlier checkpoints on seek.
+            # Read physical member order so each verification pass stays linear.
+            for member in members:
+                name = member.name
+                if name == "export-manifest.json":
+                    continue
+                record = records[name]
+                if (type(record["size"]) is not int
                         or record["size"] < 0 or not re.fullmatch(r"[0-9a-f]{64}", record["sha256"])):
                     raise ValueError("invalid payload manifest record")
-                member = archive.getmember(name)
                 with archive.extractfile(member) as payload:
                     actual = hashlib.file_digest(payload, "sha256").hexdigest()
                 if member.size != record["size"] or actual != record["sha256"]:
