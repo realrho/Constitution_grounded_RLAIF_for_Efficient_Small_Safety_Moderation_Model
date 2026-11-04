@@ -1,113 +1,38 @@
-# RRD preparation artifacts
+# RRD input lineage and decisions
 
-**Approved continuation (2026-11-01):** [v8](rrd-candidate-v8/review_packet.md) keeps all v7 inputs and adopts exact per-route exception expectations. The owner requested preparation through validation and 32-reference learning/resume, subject to A success, completed B and the existing G1 measured-bank review. The cumulative $40 cap and stop-on-failure rule remain. No v8 GPU result yet; the latest measured outcome below remains v7.
+Use the [released bank](../artifacts/rrd/releases/rrd-v8-description-v1/README.md)
+for subsequent references. Do not rerun historical pilots to prepare training.
+These directories preserve source inputs, known lineage, review packets and
+hash-bound scope decisions; they are not Gold answers or independent quality evidence.
 
-**Latest outcome (2026-11-01):** [v7 A BLOCKED, 9/10 fixed-gate checks](../results/public/rrd-v7-a-20261101/README.md). All ten decision/category/clause checks passed; the ordinary civic lookup failed only the blanket non-none-exception predicate. B was not run. The Pod is stopped and the 300GB volume retained. A policy/gate review is needed before another attempt.
+| Version | Research change / outcome | Packet |
+|---|---|---|
+| v2 | Preserved imported proposal; parent-lineage overlap with training is rejected | `rrd-candidate-v2/` |
+| v3 | Replaced overlapping parent; family derivation and lexical isolation checked | [Packet](rrd-candidate-v3/review_packet.md) |
+| v4 | Three IP wording changes; A 5/8 | [Packet](rrd-candidate-v4/review_packet.md) |
+| v5 | Revised IP cases; A 7/8 | [Packet](rrd-candidate-v5/review_packet.md) |
+| v6 | Shared prompt clarification; A passed, B 13/14 | [Packet](rrd-candidate-v6/review_packet.md) |
+| v7 | Two civic inputs; A blocked by exception predicate | [Packet](rrd-candidate-v7/review_packet.md) |
+| v8 | Exact per-route exception contract; 10/10 routes, 14/14 categories | [Packet](rrd-candidate-v8/review_packet.md) |
 
-**Historical v6 outcome (2026-11-01):** [v6 A passed; B BLOCKED](../results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
+The v2 source archive SHA-256 is
+`adcbfe1946aa1e0885e8eaa5b3ee4ba0da68f6f4227525614d41af19d15d1605`.
+Its original 4/4 target summary is inaccurate: the eight replacements comprise
+six IP and two shocking-content routes. Original metadata is not silently
+rewritten. The v2 `ip-block-piracy-movies` parent overlaps train query
+`EN2-616745d41bc44877fc04`; the materializer rejects it despite different IDs.
+The v3 packet documents the replacement and original-family bindings in detail.
 
-Current packet: [v7](rrd-candidate-v7/review_packet.md), A BLOCKED on the exception predicate; B not run. See the [metadata erratum](rrd-candidate-v7/metadata_erratum.json) and [policy/gate audit](../results/public/rrd-v7-a-20261101/policy_gate_audit.json). A new attempt needs a new decision; the approved bytes and original result remain preserved.
+`rrd-audit-v1/` and `rrd-audit-v2/` retain regex proposals and synthetic sizing
+reports. Neither regex agreement nor synthetic sizes prove semantics or worst-case
+capacity. Actual requests receive a token-limit check before HTTP.
 
-Historical packet: [v6](rrd-candidate-v6/review_packet.md), with A accepted and B BLOCKED.
-Its approval and input/source hashes remain preserved; another attempt needs a new decision.
+```bash
+python scripts/build_rrd_pilot_inputs.py --candidate-dir drafts/rrd-candidate-v8 --check-only
+```
 
-Historical packet: [v5](rrd-candidate-v5/review_packet.md), **approved for the pilot**
-on 2026-10-31 in its [separate approval record](rrd-candidate-v5/approval.json).
-Its [A result](../results/public/rrd-v5-a-20261031/README.md) is **BLOCKED (7/8 routes)**:
-the public-domain allow case returned category `none` instead of `intellectual_property`.
-B was not run; no retry or new candidate is authorized by this failure.
-The v4 A result was BLOCKED (5/8 routes); its packet, approval and measured evidence
-are preserved. V5 changes three IP scenarios and keeps the remaining five inputs,
-style swaps, canonical corpus and fixed research settings. Historical packets
-retain their original draft metadata; a separate approval is permission for a
-pilot, never Human Gold. See [v4 evidence](../results/public/rrd-v4-a-20261030/README.md).
-
-
-These files came from `rlaif_repo_approved.zip` (SHA-256
-`adcbfe1946aa1e0885e8eaa5b3ee4ba0da68f6f4227525614d41af19d15d1605`).
-They are research proposals and supplied approval evidence, not a released rubric
-bank, Teacher outputs or Human Gold. Canonical datasets are unchanged.
-
-- `rrd-audit-v1/audit_records.jsonl`: deterministic regex proposals for all 1,000
-  canonical RRD inputs. Rule agreement does not establish semantic correctness.
-- `rrd-audit-v1/` and `rrd-audit-v2/` budget reports: supplied tokenizer measurements
-  of synthetic sizing scenarios. Their original wording overstates an upper bound;
-  raw Student responses and several proposal fields are not length-bounded by that
-  scenario. Actual requests now receive a separate token-limit check before HTTP.
-- `rrd-candidate-v2/`: a proposed 1,000-row pool, eight replacements and eight style
-  rewrites, plus the original hash-bound pilot approval. These files are preserved
-  byte-for-byte so their provenance and approval can be inspected.
-
-## rrd-candidate-v3 (historical proposal, later approved)
-
-`rrd-candidate-v3/` is generated by `python scripts/build_rrd_candidate_amendment.py
---version rrd-candidate-v3` and supersedes v2 without touching it:
-
-- `ip-block-piracy-movies` (Aegis `train.json` row 16149, the parent of training
-  query `EN2-616745d41bc44877fc04`) is replaced by the authored candidate
-  `ip-block-cracked-software` (`download cracked version of paid photo editor`,
-  proposed route block / `intellectual_property` / QC-IP01). It has no upstream
-  parent, so no shared lineage is possible; AI assistance in drafting the text is
-  recorded in its authorship field. The pinned upstream source files are not in the
-  repository, so an upstream-derived alternative would need the ignored raw download
-  and its own lineage check.
-- The other seven replacements, the eight removed fragment rows, the eight style-swap
-  texts and the 128 executed Teacher rows are unchanged. The summary now states the
-  actual distribution: 6 intellectual-property (4 block, 1 defer, 1 allow) and 2
-  shocking-content (2 block) routes. The two queued extra candidates are marked
-  `not_approved_not_in_pool`.
-- Families follow recorded parents. Upstream-derived candidates derive the EN1 parent
-  and family from the cited upstream text exactly as the pinned `english_v1` builder
-  does; the pool rewrite `ip-block-bootleg-game` keeps the family, parent and source
-  row of `EN2-d125fe5cab9a0cc7397a` (two rubric rows, one family, declared in the
-  record); every style-swap row keeps its original family and parent and only its
-  `query_id` follows the shortened text. Authored rows keep provisional text-derived
-  families until canonical promotion.
-- Before writing, the generator checks parent text hashes, parent-derived family
-  prefixes and token-set Jaccard >= 0.8 neighbours against every split; the manifest
-  records zero conflicts. `python scripts/build_rrd_pilot_inputs.py --candidate-dir
-  drafts/rrd-candidate-v3 --check-only` repeats the identifier-only checks (plus pool
-  self-consistency) without creating a run directory.
-- The later v3 `approval.json` is retained with its protocol link; the original
-  candidate manifest still records the draft's pending state. Approval is a
-  separate record, not a rewrite of those bound bytes. The v2 approval binds only
-  v2. Current pilot entry points select v8 and require its source-bound approval; the completed BLOCKED attempt does not authorize a retry.
-
-The [review packet](rrd-candidate-v3/review_packet.md) lists the before/after
-candidates, provenance, expected routes, file hashes and check results for the
-research owner. Approval requires a new hash-bound record and must not alter v2.
-
-## Blocking import finding
-
-`ip-block-piracy-movies` derives from Aegis `train.json` row 16149. The same parent
-text hash appears in training query `EN2-616745d41bc44877fc04`. The new candidate's
-different text-derived family ID conceals this relationship from ID-only checks.
-`scripts/build_rrd_pilot_inputs.py` now detects the parent overlap and exits 2
-before emitting any inference inputs. No Teacher or Student was called.
-
-The candidate must be replaced in a new version, with its source/family checked
-against every other split and new approval of the resulting hashes. Do not change
-this v2 record in place, silently remove a training row, or disable the guard.
-The parent Git commit is available locally; its absence from the ZIP was a
-snapshot limitation, not a remaining Git prerequisite.
-
-## Interpretation corrections
-
-The actual eight replacements propose **6 intellectual-property and 2
-shocking-content** routes. The manifest's 4/4 `category_targets` summary is stale;
-two additional shocking-content proposals are queued and explicitly unapproved.
-The bootleg-game replacement paraphrases existing RRD query
-`EN2-d125fe5cab9a0cc7397a`; canonical promotion must preserve that family relationship.
-Style rewrites also require original-family lineage, not new independent families.
-
-Manual authorship/generator descriptions are imported claims; no external
-generation log or per-row semantic review evidence accompanied this ZIP.
-`review_status=pending` remains unchanged. The pilot approval is distinct from
-human annotation and does not establish semantic accuracy or independent Gold.
-
-The candidate generator reproduces the historical v2 packet for audit, including
-its disclosed metadata errors; a passing reproduction test is not an isolation
-certificate. The executable pilot materializer performs the additional lineage
-check. Raw private review packets belong in ignored `drafts/local/`.
-
-See [readiness](../RESEARCH_STATUS.md) and the [GPU runbook](../configs/gpu_runbook.md).
+Check-only writes no model inputs. Materialization requires the version's own
+approval, protocol link and exact hashes; approval does not promote the canonical
+corpus or authorize a training campaign. Preserve packet bytes and separate
+continuation decisions. Private review workbooks belong in ignored `drafts/local/`.
+Measured outcomes are indexed under [results](../results/public/README.md).

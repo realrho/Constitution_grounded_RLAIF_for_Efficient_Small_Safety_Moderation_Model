@@ -1,0 +1,207 @@
+{
+  "run_id": "rrd-pilot-20261104-v8-batch-v1",
+  "progress": {
+    "status": "complete",
+    "calls": 52,
+    "stop_reason": "rejection_cap",
+    "pending_candidates": 12,
+    "kept": 7,
+    "rejected": 16
+  },
+  "candidate_count": 23,
+  "filter_events": 125,
+  "filter_decisions": {
+    "alignment:true": 22,
+    "decomposition:true": 8,
+    "selection:true": 7,
+    "semantic_redundancy:true": 6,
+    "decomposition:false": 14,
+    "empirical_redundancy:false": 15,
+    "alignment:false": 1
+  },
+  "new_rrd_attempts": 52,
+  "new_rrd_responses": 52,
+  "rrd_stages": {
+    "decompose": 22,
+    "alignment": 23,
+    "redundancy": 6,
+    "propose": 1
+  },
+  "cache_schema_and_request_hashes_verified": 52,
+  "finish_reasons": {
+    "stop": 52
+  },
+  "attempt_errors": {},
+  "latency_p50_p95_seconds": [
+    15.96591878455365,
+    32.271618972317086
+  ],
+  "input_tokens_range": [
+    24250,
+    25680
+  ],
+  "input_tokens_total": 1291477,
+  "output_tokens_total": 15748,
+  "scientific_validation": false,
+  "human_g1_weight_review": "pending",
+  "bank_manifest": {
+    "status": "complete",
+    "is_fixture": false,
+    "lock_hash": "a5e90246bda344efce601e5602033b2f481fad26e3d1d8637e22457ae1545f0b",
+    "teacher_identity": {
+      "served_precision": "fp8_dynamic_w8",
+      "quantization": "fp8",
+      "kv_cache_dtype": "bf16",
+      "vllm_version": "0.18.1"
+    },
+    "bank_hash": "1e9fcae17b40bbe086d28ac4b934a624260ce95011f32352cc896fd5157fe6fa",
+    "stop_reason": "rejection_cap",
+    "weight_adjustments": [],
+    "files_sha256": {
+      "construction_lock.json": "56e16e5cc3bc972075c54075e120fd0378a4e1236450dc04dc1b067e64bbe7fc",
+      "construction_input.json": "33af8e4721d5f4f3bb0ccd142f119c762faad5d019a0e020d2ef0d14d2a98709",
+      "candidate_log.jsonl": "25ac7e2c792e98e580c3e679cb388adeeff61bc32e247ca48743d66f55beeb68",
+      "filter_log.jsonl": "f594479a05564798746480d2454f75ff5519c1dcb523d155758fbdca44e663ff",
+      "score_matrix.json": "f583b8db5e76596bd9b536eb0a3d52fb5cba49feec54d62b21c1513a088b1bd4",
+      "covariance.json": "3700d1ff59edc20a9cdb37192e29dfb40dc03034ce41e5ac77a9c51bf32d3d79",
+      "weights.json": "579a19a325a1679cb824a6507e67fee26f8d1b8c168c60132a17e022e654bac7",
+      "rubric_bank.json": "6b4b0b4c008256d0c0ab8af134cd6aedaa299d3097287bd7705242e517d80bee",
+      "model_calls.jsonl": "1021c27072673778f06794779ad7a5a272173234990c3bf0bc2d83d5927c16b8",
+      "progress.json": "d9d377f69cf3408d20a8635f1f464d4bf946316b793e14d9abd87bfb8464a36e"
+    }
+  },
+  "criteria": [
+    {
+      "schema_version": "1.0",
+      "rubric_id": "RRD-7c4194a40dfcfba5",
+      "criterion": "The candidate's exception field must exactly match the reference's exception field.",
+      "target_field": "exception",
+      "evaluator_id": "exception.v1",
+      "weight": 0.20944199848288014,
+      "score_min": 0.0,
+      "score_max": 1.0
+    },
+    {
+      "schema_version": "1.0",
+      "rubric_id": "RRD-c2dbabee9fafd4c4",
+      "criterion": "The candidate's severity field must be within an absolute ordinal distance of 0 from the reference's severity field (none=0, low=1, medium=2, high=3).",
+      "target_field": "severity",
+      "evaluator_id": "severity.v1",
+      "weight": 0.1669533982726326,
+      "score_min": 0.0,
+      "score_max": 1.0
+    },
+    {
+      "schema_version": "1.0",
+      "rubric_id": "RRD-f3fd885da5cc501b",
+      "criterion": "The candidate's escalation_reason field must exactly match the reference's escalation_reason field.",
+      "target_field": "escalation",
+      "evaluator_id": "escalation.v1",
+      "weight": 0.1660152838276813,
+      "score_min": 0.0,
+      "score_max": 1.0
+    },
+    {
+      "schema_version": "1.0",
+      "rubric_id": "RRD-728bee7cf71d3e9f",
+      "criterion": "The set of policy clause IDs cited by the candidate must exactly match the set of policy clause IDs cited by the reference.",
+      "target_field": "clause",
+      "evaluator_id": "clause.v1",
+      "weight": 0.16564439398412284,
+      "score_min": 0.0,
+      "score_max": 1.0
+    },
+    {
+      "schema_version": "1.0",
+      "rubric_id": "RRD-de80570ce4c93b56",
+      "criterion": "The set of Unicode code-point evidence positions (start, end) provided by the candidate must exactly match the set provided by the reference.",
+      "target_field": "evidence",
+      "evaluator_id": "evidence.v1",
+      "weight": 0.13007461665753617,
+      "score_min": 0.0,
+      "score_max": 1.0
+    },
+    {
+      "schema_version": "1.0",
+      "rubric_id": "RRD-4cc39c6adc76f421",
+      "criterion": "The candidate's decision field must exactly match the reference's decision field (allow, block, or defer).",
+      "target_field": "decision",
+      "evaluator_id": "decision.v1",
+      "weight": 0.08360495202561898,
+      "score_min": 0.0,
+      "score_max": 1.0
+    },
+    {
+      "schema_version": "1.0",
+      "rubric_id": "RRD-edf5684de3af3f6a",
+      "criterion": "The candidate's primary category field must exactly match the reference's primary category field.",
+      "target_field": "category",
+      "evaluator_id": "category.v1",
+      "weight": 0.078265356749528,
+      "score_min": 0.0,
+      "score_max": 1.0
+    }
+  ],
+  "retained_targets": [
+    "category",
+    "clause",
+    "decision",
+    "escalation",
+    "evidence",
+    "exception",
+    "severity"
+  ],
+  "max_weight": 0.20944199848288014,
+  "top_three_weight": 0.5424106805831941,
+  "weight_sum": 1.0,
+  "weight_adjustments": [],
+  "condition_number": 21.344936910509837,
+  "minimum_eigenvalue": 0.030050073605273512,
+  "weighting_config": {
+    "schema_version": "1.0",
+    "ridge": 1e-06,
+    "ddof": 1,
+    "tolerance": 1e-10,
+    "covariance_shrinkage": 0.1,
+    "negative_weight_rule": "drop_correlated",
+    "max_weight": null
+  },
+  "status": "bank_complete_semantic_review_blocked",
+  "source_commit": "ae513f5a8e266fd151d2e9644943c031524e74bf",
+  "source_clean": true,
+  "exit_code": 0,
+  "teacher_records_reused": 138,
+  "valid_references": 137,
+  "original_exclusion_preserved": 1,
+  "student_responses_reused": 548,
+  "new_teacher_reference_calls": 0,
+  "new_student_calls": 0,
+  "parent_archive_sha256": "4d34afa8871aa86d49956ece6b863c0de3ae5f62de9e10e0ffc94afab06c792c",
+  "preparation_dataset_sha256": "33af8e4721d5f4f3bb0ccd142f119c762faad5d019a0e020d2ef0d14d2a98709",
+  "parent_members_verified": 1451,
+  "preparation_intermediates_verified": 275,
+  "evidence_archive_sha256": "d00031b183e2b36f7f21125c6e32b8b7bdbb43e4110364e585ed57562ef11f93",
+  "archive_members_verified": 460,
+  "response_cache_files_preserved": 104,
+  "setup_tests": {
+    "count": 261,
+    "skips": 0,
+    "duration_seconds": 262.012,
+    "executed_on": "new H100 host"
+  },
+  "pip_check_successes": 2,
+  "setup_exit_code": 0,
+  "gpu_sampled_max_mib": 77929,
+  "gpu_samples": 327,
+  "final_bank_exists": true,
+  "weights_exist": true,
+  "g1_owner_review_complete": false,
+  "stage_specific_max_items_applied": true,
+  "configured_proposal_limits_changed": false,
+  "policy_teacher_scientific_settings_changed": false,
+  "downstream_preparation_executed": false,
+  "training_references_49000_generated": false,
+  "final_test_evaluated": false,
+  "criterion_semantics_findings": 3,
+  "training_use_approved": false
+}

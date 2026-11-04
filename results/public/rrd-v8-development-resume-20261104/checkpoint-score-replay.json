@@ -1,0 +1,37 @@
+{
+  "status": "numerically_agree",
+  "queries": 1000,
+  "metadata_and_denominators_equal": true,
+  "metric_absolute_tolerance": 1e-12,
+  "different_float_fields": {
+    "category_macro_f1": {
+      "server": 0.43789625814627486,
+      "local": 0.4378962581462749,
+      "absolute_difference": 5.551115123125783e-17
+    },
+    "severity_agreement": {
+      "server": 0.8569999999999998,
+      "local": 0.857,
+      "absolute_difference": 2.220446049250313e-16
+    },
+    "clause_agreement": {
+      "server": 0.500748484848485,
+      "local": 0.5007484848484849,
+      "absolute_difference": 1.1102230246251565e-16
+    },
+    "evidence_agreement": {
+      "server": 0.3846060386560047,
+      "local": 0.3846060386560049,
+      "absolute_difference": 2.220446049250313e-16
+    }
+  },
+  "max_absolute_difference": 2.220446049250313e-16,
+  "initial_exact_float_comparison": "failed; original score files retained",
+  "local_python": "3.12.14",
+  "server_python": "3.11.17",
+  "local_source": "656743c",
+  "gpu_source": "ae028c0",
+  "canonical_server_score_changed": false,
+  "weights_loaded": false,
+  "final_test_accessed": false
+}

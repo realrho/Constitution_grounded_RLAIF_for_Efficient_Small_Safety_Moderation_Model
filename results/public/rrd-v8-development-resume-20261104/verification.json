@@ -1,0 +1,307 @@
+{
+  "execution_source_commit": "ae028c05171f20abef51dcd8d8c569f9811fef4e",
+  "checks_executed_in_this_preparation": [
+    {
+      "command": "python -m unittest discover -s tests",
+      "host": "H100 Linux Python 3.11.17",
+      "tests": 270,
+      "seconds": 177.715,
+      "result": "pass",
+      "skips": 1,
+      "skip_reason": "pinned tokenizer class not cached in the initial test environment"
+    },
+    {
+      "command": "python -m unittest test_construction_budget.ConstructionPromptBudgetTest -v",
+      "host": "same Linux source with correct HF_HOME",
+      "tests": 4,
+      "seconds": 38.46,
+      "result": "pass",
+      "skips": 0,
+      "note": "At execution source ae028c0, discovery contains 274 methods. The initial 270-test count excludes four methods in the class skipped by setUpClass; those four then passed separately, not in one uninterrupted full-suite invocation."
+    },
+    {
+      "command": "python -m unittest discover -s tests -v",
+      "host": "Windows Python 3.12.14 with normal localhost access and writable TMP/TEMP",
+      "tests": 270,
+      "seconds": 72.409,
+      "result": "pass",
+      "skips": 3,
+      "skip_reason": "pinned-tokenizer class and two Linux launcher/symlink checks"
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_contracts.py -v",
+      "host": "Windows with workspace TMP/TEMP",
+      "tests": 28,
+      "seconds": 1.372,
+      "result": "pass",
+      "skips": 0
+    },
+    {
+      "command": "AST comparison of rewards/__init__.py after removing function docstrings",
+      "result": "pass; executable AST unchanged"
+    },
+    {
+      "command": "validate_policy_bundle.py --require-approved; export_guidelines.py --check",
+      "result": "pass"
+    },
+    {
+      "command": "validate_query_corpus.py --verify-parent --verify-families",
+      "result": "pass; 56000 inputs with recorded lineage and known split isolation",
+      "limit": "unrecorded semantic-family relationships remain unaudited"
+    },
+    {
+      "command": "validate_gold.py --split validation --require-complete",
+      "result": "pass; 1000 queries and labels"
+    },
+    {
+      "command": "validate_gold.py --split test --require-complete",
+      "result": "pass; 5000 queries and labels; structure/identity only, no model evaluation"
+    },
+    {
+      "command": "validate_results.py; revise_rrd_descriptions.py --verify artifacts/rrd/releases/rrd-v8-description-v1",
+      "result": "pass"
+    },
+    {
+      "command": "new runbook completion-token check, against the unchanged 32-reference smoke release",
+      "result": "pass; maximum 167 including EOS, zero overflow; no model weights loaded"
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_transfer_archive.py -v",
+      "host": "Windows Python 3.12.14 with workspace TMP/TEMP",
+      "tests": 6,
+      "seconds": 0.186,
+      "result": "pass",
+      "skips": 0
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_handoff_package.py -v",
+      "host": "Windows Python 3.12.14 with workspace TMP/TEMP",
+      "tests": 4,
+      "seconds": 1.006,
+      "result": "pass",
+      "skips": 0
+    },
+    {
+      "command": "python scripts/check_repository.py",
+      "result": "pass",
+      "local_links": 518,
+      "configurations": 16,
+      "external_urls_checked": false
+    },
+    {
+      "command": "verify_transfer on completed model and dependency TARs",
+      "result": "pass; exact membership and all payload hashes/sizes",
+      "model_payloads": 46,
+      "dependency_payloads": 292
+    }
+  ],
+  "preserved_environment_failures": [
+    "The restricted Windows full-suite attempt had 11 localhost HTTP timeouts and three skips; the same suite passed with normal localhost access.",
+    "The first targeted reward run had six temporary-directory permission errors; the same 28 tests passed using workspace TMP/TEMP."
+  ],
+  "private_logs": [
+    {
+      "path": "server-tests.txt",
+      "sha256": "24a881b947fbf5cbb75c86128ac203131fe81f89e194f20cb0a70facc2c02622"
+    },
+    {
+      "path": "cached-budget-tests.log",
+      "sha256": "9e5953b32cb49d8a9e5e9be797a3e2c4c8afd3ecc0e4afb6402fd1ec4089a9e5"
+    },
+    {
+      "path": "local-regression-host.log",
+      "sha256": "12c23182dcf4120d526a1bf9063fe19054d8075ab7f4c81346147e344b71f120"
+    },
+    {
+      "path": "local-regression.log",
+      "sha256": "01de218089ba11a02729f43319105fd55adf70fe62fb22d370325a8ff913ceb3"
+    },
+    {
+      "path": "reward-contract-tests-workspace-temp.log",
+      "sha256": "9202680725a1924f6e9223ed4e36771d22bedf3146cdf1ca2f5ddd95a1cd035d"
+    },
+    {
+      "path": "reward-contract-tests.log",
+      "sha256": "c9b5a8dfebf812cd09de32ce33653f1243732c2ec0e99fdfcae2f3b422b424e6"
+    },
+    {
+      "path": "reward-docstring-verification.json",
+      "sha256": "73185a3c55d0722f2e99d243d06cf6dda402af4827cb0c2acffaf8ae38196122"
+    },
+    {
+      "path": "final-policy.json",
+      "sha256": "e764aae62ca9446f6032f9964802f6796c141df2a3a125e550593de114905db2"
+    },
+    {
+      "path": "final-policy-tables.json",
+      "sha256": "3693802cf569b78ea865b1c0f5e0a34b9d3839a8bbc0ab2fc2d414bbbc214f81"
+    },
+    {
+      "path": "final-corpus.json",
+      "sha256": "bd9efb96047ae8851443e03391a9ccac113169c91f93ebcaa61e725cd5d4ffc6"
+    },
+    {
+      "path": "final-validation-gold.json",
+      "sha256": "a37dd29f72836bae9a75dc5a281c056039bd6955cd0394f4c429668823fe5a5d"
+    },
+    {
+      "path": "final-test-gold-structural.json",
+      "sha256": "9e161abc373ce7dbc22e99e77dcf3c0fed0d7d7983d911f0972b5dc8cd69eec6"
+    },
+    {
+      "path": "final-result-registry.json",
+      "sha256": "691a94ef7f38a241ef99abd9bdce11993f00b90ddde5fd38d86f408ea4eed8e3"
+    },
+    {
+      "path": "final-bank.json",
+      "sha256": "35d80e46c8bfa277f7f72fdcd0285cbd42ef573822e956a9e6984deb90a87356"
+    },
+    {
+      "path": "runbook-completion-check.log",
+      "sha256": "3cef9e960371f85af984f211607da1c18433a101ac8e736e2b9ec0f0f9804e58"
+    },
+    {
+      "path": "final-transfer-tests.log",
+      "sha256": "12b2f07334f1babf4f5d4a5bca30240a0777145e1e9ebf813384f07c78e8d375"
+    },
+    {
+      "path": "final-handoff-tests.log",
+      "sha256": "6d644ef1de78c404aa3e79a6191e544724cbcd28742cee64f5ed8a81b66ed860"
+    },
+    {
+      "path": "repository-check-06.json",
+      "sha256": "cca6790ce21f51f8fb34628f89191c6490f31479751e82724264d28a3c89f321"
+    },
+    {
+      "path": "model-complete-transfer-verification.json",
+      "sha256": "f668ca635b9f2c620afb0a91cec6380cfdca83c97bea4fa934ac5e524c2d83b3"
+    },
+    {
+      "path": "dependency-transfer-verification.json",
+      "sha256": "568c3862824ad4dc7cff55e1fd82479d7cf935fbe96a81372a47678eaa1bf7af"
+    },
+    {
+      "path": "offline-editable-check.json",
+      "sha256": "2e6c97890f7744d4452a9c192286604215c420e5b1a8541e8f0a6ce2479d72ff"
+    },
+    {
+      "path": "evaluation-progress-19.log",
+      "sha256": "db2a8736281122000c192fc169d7e642f478708c2abd8cbd97cbb1651b499a66"
+    }
+  ],
+  "gpu_evidence": "Separate training-summary.json, strict-verification.json, reward-replay.json and resume-comparison.json",
+  "scientific_performance_validated": false,
+  "offline_destination_accepted": false,
+  "paper_build": {
+    "command": "python scripts/build_paper.py --language all",
+    "result": "pass",
+    "languages": [
+      "en",
+      "ko"
+    ],
+    "visual_review": "Rendered and inspected pages 1 and 22-24 in both final manuscripts; no clipping, overlap or missing glyphs",
+    "final_campaign_table": "TBD",
+    "pages": {
+      "en": 26,
+      "ko": 25
+    },
+    "font_warning": "Malgun Gothic italic fallback retained; visually checked"
+  },
+  "checkpoint_validation": "complete; 853 preserved plus 147 new; all 1000 identities and scoring audited",
+  "complete_raw_run_exported": true,
+  "latest_recovery_verification": {
+    "host": "Windows Python 3.12.14; original ae028c0 on recovery H100 Python 3.11",
+    "scope": "recovery, output-contract replay and transfer; no repeated Teacher generation or training",
+    "checks": [
+      "5 prefix/tail recovery unit tests passed",
+      "6 transfer tests passed in 0.193 seconds; 4 handoff tests passed in 0.885 seconds",
+      "query corpus 56000 with parent lineage and known family isolation passed",
+      "validation Gold 1000; test Gold 5000 structural checks passed; no test inference/scoring",
+      "approved policy, exported guidelines, RRD revision and result registry passed",
+      "recovered original training, all 168 reward replays and exact resume-control comparison passed",
+      "all 1000 checkpoint-output identities, reconstructed prompts and output parsers passed",
+      "local validation rescoring: exact identities/denominators; maximum aggregate float difference 2.220446049250313e-16",
+      "complete raw archive outer hash, exact membership, payload hashes and sizes passed",
+      "8 final transfer tests passed in 0.204 seconds; reordered gzip regression fails on the previous verifier as expected",
+      "530 local Markdown links and 16 configurations passed; no external URL requests",
+      "22 frozen input hashes unchanged; six campaign templates match the frozen protocol; no campaign materialization",
+      "All 2474 payloads verified and extracted to a new short local directory"
+    ],
+    "original_inputs_changed": false,
+    "preserved_operator_failures": [
+      "Original transfer verification interrupted for repeated backward gzip reads before destination creation",
+      "Long Windows extraction destination failed after successful payload verification; partial directory retained and a new shorter destination succeeded",
+      "Exact local/server aggregate-float comparison failed at up to 2.220446049250313e-16; both score files retained and canonical server values unchanged"
+    ],
+    "private_logs": [
+      {
+        "path": "prefix-recovery-tests.log",
+        "sha256": "9db4d2b3a16926e8175e893f3201cef0dcfbddc845fcd4c6db4b9bbcc7811716"
+      },
+      {
+        "path": "final-transfer-tests-v3.log",
+        "sha256": "8575a854ede1fff7d02dfe19f2cdd58e2375b9865a3b6ba09c15ad5c88afa137"
+      },
+      {
+        "path": "transfer-regression-original.log",
+        "sha256": "c3cd07320585cbd947b1bf9b7599652015af3d5bcdd7b8665096c38c28c1c0be"
+      },
+      {
+        "path": "final-handoff-tests.log",
+        "sha256": "b8157f2456ce175850ef08732968bd27460048c88d46bdc1e02d0d28896eee4d"
+      },
+      {
+        "path": "final-corpus.json",
+        "sha256": "bd9efb96047ae8851443e03391a9ccac113169c91f93ebcaa61e725cd5d4ffc6"
+      },
+      {
+        "path": "final-validation-gold.json",
+        "sha256": "a37dd29f72836bae9a75dc5a281c056039bd6955cd0394f4c429668823fe5a5d"
+      },
+      {
+        "path": "final-test-gold-structural.json",
+        "sha256": "9e161abc373ce7dbc22e99e77dcf3c0fed0d7d7983d911f0972b5dc8cd69eec6"
+      },
+      {
+        "path": "final-policy.json",
+        "sha256": "e764aae62ca9446f6032f9964802f6796c141df2a3a125e550593de114905db2"
+      },
+      {
+        "path": "final-bank.json",
+        "sha256": "35d80e46c8bfa277f7f72fdcd0285cbd42ef573822e956a9e6984deb90a87356"
+      },
+      {
+        "path": "final-results.json",
+        "sha256": "691a94ef7f38a241ef99abd9bdce11993f00b90ddde5fd38d86f408ea4eed8e3"
+      },
+      {
+        "path": "final-input-identities.json",
+        "sha256": "40877c93d6c762f4c4b05097c63d78b307d432f8906bcaf10ef14cef716b3fec"
+      },
+      {
+        "path": "final-campaign-templates.json",
+        "sha256": "3de926f0e1e01c1e665c14c50c7dee484aa7865a7d849b91b09ccbf70dc34bff"
+      },
+      {
+        "path": "final-repository-check.json",
+        "sha256": "cc90c4b583bc676fc0489261840f476da5f1de40ef88812676188f825e2edcea"
+      },
+      {
+        "path": "raw-transfer-verification-v3.json",
+        "sha256": "dbeedda184509964bd0f76147e8e12e6042080e09ea1b714294c5c24b45caaf7"
+      },
+      {
+        "path": "raw-extraction-verification.json",
+        "sha256": "4be9583c2c3c854d7c5a6b5683bf9c0fc149af0dc60be2e7b61234e195ce3f97"
+      },
+      {
+        "path": "local-scoring-comparison.json",
+        "sha256": "8bb81de1f3e8c8779d6ae40a5f03944c62784fa997af802c6256303f06b8267f"
+      },
+      {
+        "path": "final-paper-build.log",
+        "sha256": "56d5d4926fde6c3818167f312d62d794dcb62824e6de129af218b02d195ad601"
+      }
+    ]
+  }
+}

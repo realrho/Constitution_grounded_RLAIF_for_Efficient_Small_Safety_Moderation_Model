@@ -1,5 +1,10 @@
 # Public RRD releases
 
-Publish only complete real `rrd-build` banks and provenance under `<version>/`. No empirical bank is currently available.
+The [v8 description revision](rrd-v8-description-v1/README.md) is a verified,
+owner-authorized derivative of a complete real pilot. It preserves original bank
+and construction-manifest snapshots, exact changes, authorization and new hashes.
+The private full ledger is still required for numerical replay and handoff.
 
-Verify Constitution/taxonomy hashes, Teacher revision, construction snapshot, every evaluator/criterion/weight, filtering evidence and numerical diagnostics. Retain the completed manifest and configuration. Keep query-bearing candidate, response and score logs in private storage; never label manual or fixture examples as measured RRD outputs.
+Publish only complete real banks or explicitly identified, verified derivatives;
+never rewrite the original model proposals, scoring or weights. Keep query-bearing
+logs private. Scoped description approval is not campaign or final-test approval.

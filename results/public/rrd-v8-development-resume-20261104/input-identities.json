@@ -1,0 +1,147 @@
+{
+  "scope": "observed input identities; no new allocation, policy approval or campaign authorization",
+  "execution_source_commit": "ae028c05171f20abef51dcd8d8c569f9811fef4e",
+  "counts": {
+    "rl": 49000,
+    "rrd": 1000,
+    "validation": 1000,
+    "test": 5000
+  },
+  "files": [
+    {
+      "path": "data/manifest.json",
+      "sha256": "ae0134a41e4631ba445d6af0fa26fceb0eec7c7f97c60c62373a8be0c6e842a9",
+      "bytes": 3615,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "data/queries/rl/queries.jsonl",
+      "sha256": "ecac8fa569b0edf162e0ec8b6478161574a3b2e50a39055fdc4e97a82bd7e97c",
+      "bytes": 9701111,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "data/queries/rrd/queries.jsonl",
+      "sha256": "eaf978bf964427da2ceae24d9d782cd4c8a0751fd04b9cb92351ef517f4e5565",
+      "bytes": 197296,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "data/queries/validation/queries.jsonl",
+      "sha256": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+      "bytes": 204634,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "data/queries/test/queries.jsonl",
+      "sha256": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
+      "bytes": 970167,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "data/golden/validation/release.json",
+      "sha256": "52826efe8e198165dd441a87d6a52b772c30d6549a4166597eacc354e13916a0",
+      "bytes": 3161,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "data/golden/validation/queries.jsonl",
+      "sha256": "9d3d07030ec60f8494613b712128f06e0a06f237123f32bb5d43f216ea1f4661",
+      "bytes": 204634,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "data/golden/test/release.json",
+      "sha256": "a08cb34bfc773925ae38cf8fec3a746f2148029dbd873481a97fa4fe079a07b5",
+      "bytes": 2710,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "data/golden/test/queries.jsonl",
+      "sha256": "1e4765f5b06cca2a30d436aa1c152219c25c37e6b39387e1531c442f7a9e8541",
+      "bytes": 970167,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "constitution/community_guidelines/policy.json",
+      "sha256": "1c0a9286bc1fe838abf61ab4f5f9899631ab7481fe42b1cc9dd3be43e0bdcee8",
+      "bytes": 131474,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "constitution/community_guidelines/taxonomy.json",
+      "sha256": "9253a71f4f83edc78c331b5063b240fbeab2a3d1c4f2708c3c4a38397f39d930",
+      "bytes": 1035,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "configs/protocol.json",
+      "sha256": "89fc3d3bde27eb356f6c4ff0cbfa0731b98f3a64e767d8f4aa8d2199b1871737",
+      "bytes": 25803,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "configs/models/teacher.json",
+      "sha256": "990790922cbe72a612d725b2c4d8c060611fbba6060d6ac6cd6363792c308a2a",
+      "bytes": 224,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "configs/models/teacher_service.json",
+      "sha256": "dee8df094be72a8bc8a57d17647c324986324176c472d47ea53198625d86d23c",
+      "bytes": 468,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "configs/models/student.json",
+      "sha256": "b7fe227c9ed42430696cadb72d9c5d19511236da347e84fc1810292495851a9d",
+      "bytes": 245,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "artifacts/rrd/releases/rrd-v8-description-v1/rubric_bank.json",
+      "sha256": "6313d2e5e9d553d3e4de7087073371a5b1b3c6fe683367d6e566a7460b9b47e9",
+      "bytes": 26154,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "configs/experiments/B2_sft.json",
+      "sha256": "3e7189c12c60acbf8781496ec5acab792a4e4979e59aa97215a1e0655fda7679",
+      "bytes": 454,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "configs/experiments/B3_scalar.json",
+      "sha256": "f8a762f1f3b610ab96872de0376bbacddf3f383d4e0ee1466a26ccb3c4633a4a",
+      "bytes": 453,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "configs/experiments/B3p_scalar_penalty.json",
+      "sha256": "6ef9d5f3d729323844e66255cb83e1f2332340630dae4b7c8949d2d87ef847e0",
+      "bytes": 496,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "configs/experiments/B4_no_dynamic.json",
+      "sha256": "fb9856c61977ad0740ebd0b1656dff23a4c259de348e5caad0d29ad2d98b2d66",
+      "bytes": 463,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "configs/experiments/B4_rrd.json",
+      "sha256": "3eb3d7a0b9487d04d8edd8550a3726f09a49b33173e39eca971bb38937b3b015",
+      "bytes": 455,
+      "matches_execution_commit": true
+    },
+    {
+      "path": "configs/experiments/registry.json",
+      "sha256": "04b6bd7dd7d035896580b361671d84537f6109b67eee9295146f904e3b7af205",
+      "bytes": 2894,
+      "matches_execution_commit": true
+    }
+  ],
+  "answer_labels_read": false,
+  "campaign_reference_release_complete": false,
+  "main_experiment_inputs_fully_materialized": false
+}

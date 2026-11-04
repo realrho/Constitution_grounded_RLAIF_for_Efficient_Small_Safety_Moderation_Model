@@ -1,92 +1,70 @@
-# H100 handoff before 49,000-reference generation
+> **Optional only.** The current target is a network-connected independent H100.
+> Use `bash scripts/gpu/setup_experiment.sh` after a full Git clone; no model or
+> dependency archive is required. The [HTML guide](../docs/h100_experiment_guide_ko.html#transfer)
+> is the primary setup path. This document preserves the alternative for hosts
+> that truly cannot download files, and records the earlier private transfer set.
 
-**Current state (2026-11-04 Asia/Seoul): G1 incomplete; no complete bank.**
-The [structured H100 continuation](../results/public/rrd-v8-structured-20261104/README.md)
-passed authentication/setup and reused 138 Teacher records plus 548 Student
-responses. RRD call 45 returned seven children instead of at most four, and the
-local batch-size validator stopped with exit 2. The response schema currently
-lacks that stage-specific limit. No covariance or weights exist.
+# Optional disconnected H100 installation and transfer
 
-All 439 evidence members, 90 RRD cache/attempt files and preparation identities
-were verified before deleting the new Pod/disk. The Japanese network volume
-remains. Authentication and the approved wrapper trim are verified; this does
-not establish access to unrelated gated models or offline destination readiness.
+Use the [Korean HTML guide](../docs/h100_experiment_guide_ko.html) for a complete
+operator walkthrough and [readiness](../RESEARCH_STATUS.md) for current evidence.
+All destination commands below are unexecuted acceptance procedures.
 
-**Not experiment-ready:** the proposed `maxItems` correction and another attempt
-need owner authorization under the stop-on-error rule. Keep limits, policy,
-Teacher, gate and weighting unchanged. Complete the bank and G1 measured-weight
-review, then shared validation, learning/resume and destination-H100 acceptance.
-Commands below are **unexecuted unless a run record supplies evidence**. A source
-and evidence ZIP is not a portable model/dependency installation or GPU acceptance.
+## One-folder installation and execution
 
-## 1. Finish bounded preparation on the connected host
+The earlier private `H100_TRANSFER_20261105/` set includes source commit `62491e9`
+and evidence ZIP, the complete 46-file Teacher/Student TAR, a 28-file Qwen Guard
+4B/8B TAR, the 292-file dependency TAR, `setup.sh`, verifier/bootstrap helpers,
+`bundle.json`, `SHA256SUMS`, `README.txt` and standalone `START_HERE.html`.
+All four models belong to the approved scope; Llama Guard was removed by
+`amendment-2026-11-05-qwen-only-guards`. Historical code/citations remain preserved.
+That existing archive has not been rebuilt for connected setup. Use its bundled
+guide for its original paths; commands below describe the current optional tooling.
 
-1. After owner authorization of the proposed batch-limit correction and a new
-   attempt, execute the [continuation](../RUNPOD_PILOT.md#0-required-checks) with
-   the versioned JSON Schema contract, preserving both Teacher and Student records. Do not infer missing
-   evidence IDs or a corrected keep flag, weaken filters, or repeat calls to obtain
-   a desired verdict. The prior authorization was used for the preserved failed
-   attempt. Recheck Secrets without revealing values; carry forward at least
-   $29.31 plus retained storage, and preserve the $40 cap and stop rules.
-2. Complete RRD construction under all existing coverage, discrimination, numerical
-   and negative-weight checks. The canonical RRD split remains 1000; neither the
-   1002-row proposal nor the 138-row pilot is automatically promoted.
-3. Require `construction_manifest.json` with `status=complete` and `is_fixture=false`.
-   Verify all files and inspect retained targets, covariance, weight adjustments,
-   maximum and top-three weights at the existing G1 owner-review boundary. Keep
-   `max_weight=null`; disclose a dominant weight above 0.5 without silently capping it.
-4. After G1 permits downstream preparation, run the shared-validation development
-   reassessment in [section 4a](gpu_runbook.md#4a-shared-validation-reassessment-before-large-reference-generation),
-   generate **only 32** train-only smoke references, then verify the
-   [two-update SFT/RL interruption/resume](gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume).
-   Generating 49,000 references is not a prerequisite to testing learning.
-
-Use the Teacher server and fresh identity from runbook section 4. Choose new
-paths for later attempts; never overwrite an earlier run:
+OS/kernel-specific drivers, Python itself and system build tools are excluded.
+The HTML distinguishes working installed drivers from missing/broken drivers and
+gives an administrator-only offline Ubuntu/Debian package procedure. One driver
+package cannot be assumed to work across Linux distributions/kernels.
 
 ```bash
-export RRD_BANK=artifacts/rrd/<successful-B-RUN_ID>/rubric_bank.json
-python - <<'PY'
-import hashlib, os, random
-from pathlib import Path
-from policy_rlaif.experiment import load_queries
-from policy_rlaif.io import read_json, write_json, write_jsonl
-from policy_rlaif.schemas import RubricBank
-source = Path('data/queries/rl/queries.jsonl')
-out = Path('outputs/train-smoke-inputs-v1')
-assert not out.exists(), 'choose a new smoke input directory'
-queries = load_queries(source)
-bank_path = Path(os.environ['RRD_BANK'])
-bank = RubricBank.model_validate(read_json(bank_path))
-assert len(queries) == 49000 and all(q.split == 'train' for q in queries)
-assert not bank.is_fixture and bank.rubric_source == 'rrd'
-assert not ({q.family_id for q in queries} & set(bank.construction_family_ids))
-selected = random.Random(17).sample(sorted(queries, key=lambda q: q.query_id), 32)
-write_jsonl(out / 'queries.jsonl', selected)
-write_json(out / 'selection.json', {
-    'purpose': 'training_smoke_only', 'count': 32, 'seed': 17,
-    'source_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
-    'bank_hash': bank.content_hash, 'query_ids': [q.query_id for q in selected],
-    'queries_sha256': hashlib.sha256((out / 'queries.jsonl').read_bytes()).hexdigest()})
-PY
-policy=constitution/community_guidelines/policy.json
-taxonomy=constitution/community_guidelines/taxonomy.json
-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service \
-  --rubrics "$RRD_BANK" --queries outputs/train-smoke-inputs-v1/queries.jsonl \
-  --constitution "$policy" --taxonomy "$taxonomy" --out outputs/train-smoke-inputs-v1/prompt_budget.json
-policy-rlaif reference-generate --queries outputs/train-smoke-inputs-v1/queries.jsonl \
-  --constitution "$policy" --taxonomy "$taxonomy" --rubrics "$RRD_BANK" \
-  --teacher outputs/teacher-refs-v1/teacher-service.json --out data/references/smoke-v1
-# Stop the Teacher process, then use runbook section 6 with bank="$RRD_BANK".
+# From the transfer folder. Parent exists; the workspace itself must be new.
+bash setup.sh /srv/rlaif-work
+cd /srv/rlaif-work/repository
+.venv/bin/python scripts/gpu/run_experiment.py plan
 ```
 
-Require 32 aligned references or explicitly report invalid/hard cases and stop;
-do not substitute validation/test rows or silently discard failures. Preserve
-checkpoint-1, checkpoint-2, optimizer/RNG state, locks and metrics for every smoke
-arm. Completion requires successful resume to the configured second step. The
-32-query release is a separate smoke artifact, never a complete training release.
-Use the 16-query unlabeled validation subset for an additional inference/timing
-check; full validation Gold is development evidence only. Do not score final test.
+Setup checks outer/payload hashes and source commit, restores snapshots and smoke
+references, and installs isolated client/serving environments without indexes.
+It does not run models. `scripts/gpu/run_experiment.py` then executes one explicit unit:
+`acceptance`, `references`, `sft`, `rl`, `final`, or `export`. Follow the
+[guide](../docs/h100_experiment_guide_ko.html#acceptance) for exact commands,
+authorization boundaries and failure handling. The operator generates its local
+API key in memory.
+Each unit saves logs/status/receipts under `outputs/experiments/<run-id>/`.
+
+Resume within the existing workspace. Reference generation reuses a stable profile
+and exact request cache; every process attestation stays in its own session directory.
+Only its active identity pointer changes. A request interrupted before cache
+publication may repeat; server-side exactly-once execution is not claimed.
+Partial evaluation prefixes are never automatically overwritten or resampled.
+
+`export` writes a verified TAR and SHA-256 sidecar. It omits checkpoint binaries
+unless `--include-checkpoints` is supplied. Keep the original transfer set too:
+result exports do not duplicate models/wheels. Raw exports remain private.
+Local wrapper tests and the source-H100 evidence do not validate the destination.
+
+## 1. Transfer scope
+
+Transfer committed source, the frozen bank and its original construction records,
+private raw evidence, both pinned model snapshots and separate Python 3.11
+wheelhouses. Preserve the existing 32-reference smoke release: after verifying
+and extracting the raw TGZ, set `SMOKE_REFERENCE_JSONL` to
+`<extracted>/repository/data/references/development-v8-20261104-r2/references.jsonl`.
+Run [training acceptance](gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume)
+in fresh output directories; do not regenerate these smoke answers or use their
+checkpoints as campaign initialization. The raw TGZ also contains
+`repository/outputs/development-v8-20261104-r2/`; keep its original structure and
+identity locks. `checkpoint-validation-recovery-r3/` holds completed validation.
 
 ## 2. Package code and evidence
 
@@ -104,10 +82,19 @@ used Python 3.12.14; GPU environments must still use the pinned Python 3.11 setu
 
 ```bash
 python scripts/package_handoff.py --out output/h100-handoff-v1.zip \
-  --bank "${RRD_BANK%/*}" --evidence output/pilot-results-<RUN_ID>.tgz
+  --bank <original-complete-bank-directory> \
+  --revision artifacts/rrd/releases/rrd-v8-description-v1 \
+  --evidence output/pilot-results-<RUN_ID>.tgz
 python scripts/package_handoff.py --verify output/h100-handoff-v1.zip
 sha256sum output/h100-handoff-v1.zip
 ```
+
+With `--bank`, `complete_real_bank` means that technical manifest/schema checks
+passed; it does **not** authorize a campaign. With `--revision`, the package
+verifies the correction against that original bank and includes both. Use the
+manifest's `effective_bank_path` and `effective_bank_hash` for the revised artifact;
+`bank_hash` still identifies the preserved original construction. The source and
+revision must agree, and neither directory may be overwritten.
 
 Without `--bank`, the package is an **evidence-only blocked handoff**; its manifest
 says `blocked_no_complete_bank`. This is useful for review, not permission to
@@ -124,7 +111,8 @@ cd repository
 git bundle verify ../repository.bundle
 git rev-parse HEAD          # must match source_commit in handoff.json
 git status --short         # must be empty
-# If present, copy ../rrd/ into a NEW artifacts/rrd/<release>/ directory.
+# Preserve ../rrd/ as the original build and ../rrd_revision/ as its separate revision.
+# Use handoff.json effective_bank_path; never overwrite the original bank.
 ```
 
 Keep raw request/response archives private. Only reviewed summaries and complete
@@ -144,6 +132,19 @@ virtual environments are not portable replacements.
 - Preserve the two pinned snapshot directories **and their referenced blobs**,
   tokenizer/configuration assets and license/access records. Transfer the required
   model cache subtrees, not the whole HF_HOME (which may contain a token file).
+  On the measured source host, snapshot links resolve to the shared
+  `hub/blobs/<prefix>/<Xet hash>` store outside the individual `models--...`
+  directories. Copying only those model directories would leave broken links.
+  Use the source-host `host/model-transfer-manifest-v2.json` in the private result
+  archive to transfer every listed snapshot and resolved blob, or materialize
+  each listed snapshot file as a regular file at the same revision path. Verify
+  its measured SHA-256 on arrival. Do not assume a Xet blob's filename equals its
+  file SHA-256; [Hugging Face documents the shared cache layout](https://huggingface.co/docs/huggingface_hub/guides/manage-cache).
+  The separate [complete upstream check](../results/public/rrd-v8-development-resume-20261104/model-complete-upstream-verification.json)
+  matched all 20 weight files and 26 metadata files to public LFS or Git identities
+  at the two pinned revisions. The original core-only inventory is retained; v2
+  adds exact cached processor/provenance files that its first whitelist omitted.
+  These transfer checks do not establish destination GPU acceptance.
 - Maintain separate training/client (torch 2.9.1) and serving (vLLM 0.18.1,
   torch 2.10.0) wheelhouses. Save installed name/version lists, download all
   transitive wheels plus build tools, and hash every transfer file. Check editable
@@ -152,8 +153,9 @@ virtual environments are not portable replacements.
   tools and any required OS libraries through the organization's approved process.
   Measure free space for snapshots, two environments and all retained checkpoints.
   The pilot's 120 GiB free-space check is not a full campaign storage estimate.
-- Guard baseline models in runbook section 8 require their own snapshots and
-  access; they are unnecessary for the current pre-49,000 preparation.
+- Both approved Qwen Guard snapshots are included in the separate baseline TAR.
+  Their native GPU inference still needs destination verification; snapshot integrity
+  does not establish successful baseline execution.
 
 Recreate each venv with `pip install --no-index --find-links <its-wheelhouse>` and
 the exported exact requirements, then run `pip check`. Do not run the online
@@ -162,6 +164,56 @@ indexes. Reuse the same pinned versions and independently verify the environment
 Set `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` after staging the complete cache;
 bind vLLM to `127.0.0.1`. Inject a new local `MODEL_API_KEY` through the process
 environment, never copy a Runpod secret into the handoff or Git.
+
+The source-host [offline installation check](../results/public/rrd-v8-development-resume-20261104/offline-install-result.json)
+recreated both environments in separate directories using downloaded wheels and
+disabled package indexes: 84 client packages including the repository, and 179
+serving packages. Exact installed versions, `pip check` and CPU imports passed;
+Torch reported 2.9.1+cu128 and 2.10.0+cu128 respectively. This was performed on the
+connected source host with CUDA hidden, not on the destination or in a physically
+isolated network. Build tools are separately pinned (setuptools 80.9.0 and wheel
+0.45.1), leaving the runtime environments' recorded versions unchanged.
+
+For a received model or wheelhouse TAR, use the standard-library-only verifier
+before installation. Obtain the expected outer hash from the approved transfer
+record. These destination commands are **templates, not executed acceptance**:
+
+```bash
+# From the restored repository. Both destination directories must be new.
+set -euo pipefail
+python3.11 scripts/verify_transfer.py --archive <model-cache.tar> \
+  --sha256 <verified-model-archive-sha256> --destination output/offline-model-cache
+python3.11 scripts/verify_transfer.py --archive <dependency-archive.tar> \
+  --sha256 <verified-dependency-archive-sha256> --destination output/offline-dependencies
+export HF_HOME="$PWD/output/offline-model-cache"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PIP_NO_INDEX=1
+wheelhouse="$PWD/output/offline-dependencies/offline-dependencies-v2"
+test ! -e .venv
+python3.11 -m venv .venv
+.venv/bin/python -m pip install --no-index --find-links "$wheelhouse/client/wheels" \
+  -r "$wheelhouse/client/requirements.txt"
+# Runtime dependencies already match the exported lock. Build isolation uses local tools.
+.venv/bin/python -m pip install --no-index --no-deps --find-links "$wheelhouse/build-tools" -e .
+.venv/bin/python -m pip check
+test ! -e .venv-serving
+python3.11 -m venv .venv-serving
+.venv-serving/bin/python -m pip install --no-index --find-links "$wheelhouse/serving/wheels" \
+  -r "$wheelhouse/serving/requirements.txt"
+.venv-serving/bin/python -m pip check
+export VLLM_VENV="$PWD/.venv-serving"
+```
+
+Use `requirements.txt` for installation. `download-requirements.txt` records the
+connected download provenance and contains the pinned spaCy model's GitHub URL;
+it is not the offline installation input. The verifier rejects changed payloads,
+extra or duplicate members, links and unsafe paths before creating extraction
+output. It never merges into an existing directory. Keep room for both transfer
+archives and unpacked files, plus the two venvs and future checkpoints.
+Payloads are checked in physical TAR order so reordered manifests do not cause
+repeated gzip decompression. On Windows, use a short extraction destination:
+the source desktop's first long destination exceeded the host's path limit;
+an isolated short destination passed with the same unchanged archive. Preserve
+any incomplete extraction and select a new destination rather than merging it.
 
 ## 4. Accept the destination host, then request the next scope
 
@@ -172,6 +224,15 @@ smoke tests on the destination. Source-server success does not validate another
 driver, GPU or offline installation. Identity logs and service profiles contain
 host-specific paths: preserve old evidence and create fresh runtime profiles;
 never edit historical hashes to make paths appear current.
+
+Archived smoke checkpoints are locked to the execution source commit recorded in
+their training locks (`ae028c0` for the revised-bank preparation). Even a Python
+docstring change alters the source-byte lock. The final handoff also contains the
+later reporting commit; do not bypass resume checks or rewrite lock hashes to
+resume old checkpoints under that changed source. Use the preserved execution
+commit and compatible original identities for exact replay, or run a fresh bounded
+acceptance test from the handoff's current source and new output paths. The current
+preparation checkpoints are smoke artifacts, not the campaign's B2 initialization.
 
 Only after the bank, destination smoke, licensing/access and resource authorization
 are accepted may section 5 generate the 49,000-reference release. Validate that

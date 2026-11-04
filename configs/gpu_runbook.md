@@ -4,50 +4,40 @@ Every command that needs a GPU, in execution order. Run from the repository root
 
 ## 1. Status and order of work
 
+For the connected independent H100, the [Korean HTML guide](../docs/h100_experiment_guide_ko.html)
+provides `scripts/gpu/run_experiment.py` units for acceptance, references, all SFT runs,
+all RL runs, final evaluation and verified result export. They call the commands
+below, preserve budgets/selection rules, and stop at each unit boundary. Local
+regressions pass; destination GPU execution is pending. Active B1 is Qwen Guard
+4B/8B only under the 2026-11-05 amendment; report both comparisons separately.
+
 | Step | Section | Needs GPU | Needs human approval | Status |
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | recorded v8 and transport-continuation approval; original cumulative $40 cap | Student reused; RRD proposal-count failure; no bank |
-| SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
-| Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
+| RRD pilot (G1) | 3 | yes | recorded v8 and transport-continuation approval; original cumulative $40 cap | G1 technical checks pass; approved descriptions corrected, numerical values unchanged |
+| SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | five two-update source-H100 arms verified with 32 smoke references; destination acceptance remains |
+| Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and target-host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
 | Baselines B0, B1, B5 and final test | 8 | yes | **yes**: final-test evaluation | test sealed until all selection records exist |
 | Tables and figures | 9 | no | no | scripted |
 
-**Latest measured state (2026-11-04 Asia/Seoul):** the
-[structured continuation](../results/public/rrd-v8-structured-20261104/README.md)
-passed authentication and 259 server tests, reused 138 Teacher records and 548
-Student responses, and passed the 10/10-route, 14/14-category input gate. New RRD
-call 45 returned seven children against the limit of four. Structural decoding
-passed, but the configured count check stopped with exit 2. No complete bank or
-weights exist. No retry or new scientific-setting change followed.
+Use the [current readiness table](../RESEARCH_STATUS.md) for measured results and
+[public evidence index](../results/public/README.md) for prior attempts. On the
+current connected destination, use `bash scripts/gpu/setup_experiment.sh` to install
+from recorded dependency locks and download all four pinned models. The pilot-only
+setup below remains historical support; do not rerun the completed pilot.
+[Local wheelhouses](closed_network_handoff.md) are optional for disconnected hosts. The existing RRD bank does not need to be regenerated:
 
-All 439 evidence members and 45 request/response/schema identities were checked
-locally. The new any-region Pod (allocated in AP-IN-1) and temporary disk were
-deleted; the Japanese 300GB volume remains. Conservative cumulative usage was
-$29.31 of $40 at cleanup; retained storage still accrues. Authentication and the
-approved process-only model-key trim are now verified for these services.
+```bash
+python scripts/revise_rrd_descriptions.py --verify artifacts/rrd/releases/rrd-v8-description-v1
+export RRD_BANK=artifacts/rrd/releases/rrd-v8-description-v1/rubric_bank.json
+```
 
-The proposed correction binds the existing stage-specific proposal limit to
-JSON Schema `maxItems`; it is not applied. Obtain owner authorization for this
-correction and another bounded attempt under the stop-on-error condition.
-See [failure details](../results/public/rrd-v8-structured-20261104/rrd_failure.json)
-and the future-attempt template in [RUNPOD_PILOT](../RUNPOD_PILOT.md#0-required-checks).
-Retain every coverage, discrimination and weighting check. Schema constraints
-do not prove correct reasoning. No 49,000-reference generation or campaign ran.
-
-Historical progression follows; these earlier failures remain unchanged.
-
-The [v4 A run](../results/public/rrd-v4-a-20261030/README.md) verified startup,
-returned 5/8 expected routes and stopped with exit 3; B was not run. Its sampled
-maximum was 77,897 MiB with a configured 131,072-token context and approximately
-11.8k-token requests, not a capacity test at the full context. The approved
-[v5 A run](../results/public/rrd-v5-a-20261031/README.md) also stopped with exit 3:
-7/8 routes matched, with the public-domain allow input assigned `none` instead of
-the required IP category. B did not run. The approved [v6 A](../results/public/rrd-v6-a-20261101/README.md) passed, but [v6 B](../results/public/rrd-v6-b-20261101/README.md) stopped at 13/14 categories (civic absent), before Student or bank build. No retry is authorized by that failure. Prepare only 32 training smoke references after
-a real bank exists; defer section 5's 49,000 references to the closed-network H100.
-See [offline transfer](closed_network_handoff.md) for additional prerequisites.
+Do not rewrite old cache/reference identities. Destination acceptance precedes
+49,000-reference generation; each later execution scope requires its recorded
+resource authorization. Earlier error-stop instructions in historical reports
+are scoped to those attempts, not a new authorization to run them again.
 
 ## 2. Host setup
 
@@ -56,25 +46,32 @@ See [offline transfer](closed_network_handoff.md) for additional prerequisites.
 | GPU | One NVIDIA GPU, 80 GB class (H100 80GB planned) |
 | OS / driver | Linux x86_64, driver compatible with CUDA 12.8 wheels, `nvidia-smi` on `PATH` |
 | Python | 3.11 (`python3.11`, or set `PYTHON`) |
-| Disk | ~80 GB for weights in `HF_HOME`, ~25 GB for two venvs, plus checkpoint space for the campaign |
+| Disk | ~90 GB for four model snapshots, environments/download cache and separate campaign result space; about 200 GiB free recommended before a fresh setup |
 | Access | Hugging Face access to the pinned revisions; `HF_TOKEN` only if gated |
 
 ```bash
-export HF_HOME=/path/with/space/huggingface   # optional; default ~/.cache/huggingface
-export HF_TOKEN=...                           # only if gated; never commit or print it
-bash scripts/gpu/setup_host.sh
+bash scripts/gpu/setup_experiment.sh
+# Optional storage override, supplied consistently on subsequent --resume:
+# bash scripts/gpu/setup_experiment.sh --cache /data/huggingface
 ```
 
-The script creates `.venv` (`pip install -e '.[train,search]'`, torch 2.9.1) and a separate serving venv `$HOME/vllm-0.18.1` (vLLM 0.18.1, torch 2.10.0; override with `VLLM_VENV`). It downloads `Qwen/Qwen3.8-27B@1d4bf0f2…` and `Qwen/Qwen3.5-4B@851bf6e8…`, records GPU, packages and commit under `outputs/host-setup-<timestamp>/`, and runs the offline tests and validators. It issues no model inference. Reruns accept `SKIP_DOWNLOAD=1` and `SKIP_TESTS=1`. Keep `outputs/host-setup-*/` with every result.
+The primary installer uses [recorded dependencies](dependencies/README.md) in
+`.venv` (client/train, torch 2.9.1+cu128) and `.venv-serving` (vLLM 0.18.1,
+torch 2.10.0+cu128). It downloads the fixed Teacher/Student and both approved Qwen
+Guard snapshots directly to the chosen cache, checks Git/LFS hashes, and records
+setup under `outputs/experiment-setup/`. It never starts model inference/training
+or modifies the driver. Python 3.11 or uv must be installed first; the HTML covers
+those prerequisites. No private archive is required. `setup_host.sh` is retained
+for historical pilot procedures only.
 
-The first v5 setup attempt stopped because an operator wrapper exported client
-`PYTHONPATH` into the serving environment's dependency check. Both environments
-pass `pip check` in isolation; do not downgrade packages or bypass the check.
-[Preserved evidence](../results/public/rrd-v5-setup-20261031/README.md) records that
-failure. The authorized continuation removed the shared variable from operator
-wrappers; setup then passed all 226 server tests without changing dependency pins.
-Keep serving and client environments isolated; do not export client `PYTHONPATH`
-globally across both. The later A result is BLOCKED for a semantic category mismatch.
+Use `--smoke-references /path/references.jsonl` to reuse existing 32-input answers.
+Without it, explicitly executing `run_experiment.py acceptance` generates a new
+release for the same original 32 train IDs. Historical records are never replaced,
+and incomplete/invalid references stop without automatic resampling. The local
+Teacher authentication key is generated only in memory by the unit runner.
+
+Keep client and serving environments isolated. Do not export client `PYTHONPATH`
+globally: it can make the serving environment discover incompatible client metadata.
 
 ## 3. RRD pilot (G1)
 
@@ -166,7 +163,9 @@ I_APPROVE_RRD_PILOT=1 RUN_ID=<same id> RESUME=1 bash scripts/gpu/auto_pilot.sh  
 `run_pilot.sh` automates serving for section 3. For section 5 and Teacher evaluation, serve it the same way from the serving venv. Prepend its `bin` so JIT helpers such as `ninja` are found. vLLM reads `VLLM_API_KEY`; never print the environment or put secrets on the command line.
 
 ```bash
-run=outputs/teacher-refs-v1; mkdir -p "$run/logs"
+run=outputs/teacher-refs-v1
+test ! -e "$run" || exit 2
+mkdir -p "$run/logs"
 export VLLM_API_KEY="$MODEL_API_KEY"
 snapshot=$(python -c 'from pathlib import Path; import os; print((Path(os.environ["HF_HOME"])/"hub/models--Qwen--Qwen3.8-27B/snapshots/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0").resolve())')
 PATH="${VLLM_VENV:-$HOME/vllm-0.18.1}/bin:$PATH" setsid nohup vllm serve "$snapshot" \
@@ -190,8 +189,9 @@ Weights are FP8, KV is bf16 (`kv-cache-dtype auto`), never FP8 KV. Record a new 
 
 After the existing G1 decision permits downstream preparation, reassess the approved
 shared prompt on all 1,000 validation inputs using the frozen bank intended for
-training-reference generation. These commands are **handoff instructions, not an
-executed current-prompt validation result**. They introduce no pass threshold or Teacher
+training-reference generation. A matching source-host execution is recorded in the
+[revised-bank development report](../results/public/rrd-v8-development-resume-20261104/README.md);
+commands below still require fresh paths and host verification when repeated. They introduce no pass threshold or Teacher
 qualification approval. Keep final test sealed and do not feed validation outputs
 into RRD construction, training references or gradient updates.
 
@@ -208,7 +208,7 @@ validation_run=outputs/teacher-validation-v8-v1
 test ! -e "$validation_run" || exit 2
 mkdir -p "$validation_run"
 python scripts/validate_gold.py --split validation --require-complete
-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --rubrics "$bank" \
+python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json --rubrics "$bank" \
   --queries data/queries/validation/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" --out "$validation_run/budget.json"
 policy-rlaif infer --kind teacher --service "$run/teacher-service.json" --rubrics "$bank" \
   --queries data/queries/validation/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" --out "$validation_run/predictions.jsonl"
@@ -227,12 +227,16 @@ decision explicitly rather than tuning against final test.
 
 ## 5. Train references from the frozen bank
 
-**Requires separate approval** (49,000 Teacher judgments plus second passes). The bank must be a complete `rrd-build` output from section 3. Validation and test never enter this step.
+**Requires separate approval** (49,000 Teacher judgments plus second passes). Use the
+approved description revision bound to the preserved complete construction, not
+the original bank with the three unresolved descriptions. Validation and test never
+enter this step. This section has not been executed for 49,000 queries.
 
 ```bash
 policy=constitution/community_guidelines/policy.json; taxonomy=constitution/community_guidelines/taxonomy.json
-bank=artifacts/rrd/<pilot RUN_ID>/rubric_bank.json
-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --rubrics "$bank" \
+: "${RRD_BANK:?Set RRD_BANK to the verified effective revised bank}"
+bank="$RRD_BANK"
+python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json --rubrics "$bank" \
   --queries data/queries/rl/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" --out outputs/teacher-refs-v1/budget.json
 policy-rlaif reference-generate --queries data/queries/rl/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" \
   --rubrics "$bank" --teacher outputs/teacher-refs-v1/teacher-service.json --out data/references/train-v1
@@ -240,19 +244,70 @@ policy-rlaif reference-generate --queries data/queries/rl/queries.jsonl --consti
 
 Expected outputs are `references.jsonl`, `hard_cases.jsonl`, `model_calls.jsonl` and `reference_manifest.json`, with consistent Teacher, constitution and bank hashes. The command refuses overlap with construction IDs, families or text. Hard cases are kept, not dropped. An interrupted run reuses its request cache (`data/references/.model-cache/`) when restarted into a new empty directory. Stop the Teacher before training to free GPU memory.
 
+The current reference-generation loop is sequential. The validation service's
+concurrency-four throughput is not an estimate for this command. Reconcile every
+input into an accepted reference or preserved hard case; never substitute held-out
+queries to reach a count. Before campaign materialization, check every accepted
+reference's serialized answer against the unchanged Student completion cap. This
+CPU/tokenizer check does not load model weights or alter answers:
+
+```bash
+export REFERENCE_JSONL=data/references/train-v1/references.jsonl
+python - <<'PY'
+import os
+from pathlib import Path
+from transformers import AutoTokenizer
+from policy_rlaif.io import read_json
+from policy_rlaif.schemas import AIReference, ExperimentConfig
+config = ExperimentConfig.model_validate(read_json(Path('configs/experiments/B2_sft.json')))
+tokenizer = AutoTokenizer.from_pretrained(config.model, revision=config.model_revision, trust_remote_code=False)
+assert tokenizer.eos_token_id is not None
+count = maximum = overflows = 0
+with Path(os.environ['REFERENCE_JSONL']).open(encoding='utf-8') as source:
+    for line in source:
+        reference = AIReference.model_validate_json(line)
+        assert reference.query.split == 'train'
+        # This is the exact target serialization used by the SFT runtime, including EOS.
+        length = len(tokenizer.encode(reference.output.model_dump_json(), add_special_tokens=False)) + 1
+        count += 1
+        maximum = max(maximum, length)
+        overflows += length > config.max_completion_length
+print({'references': count, 'maximum_completion_tokens': maximum, 'overflows': overflows})
+assert count and not overflows, 'Preserve the release; investigate overflow without truncating answers'
+PY
+```
+
+Run the Student prompt-budget check over the full training input snapshot as well.
+The 32-reference smoke cannot establish completion lengths for future answers.
+
 ## 6. Training smoke: SFT and RL with interruption and resume
 
 Two-update copies of the real arms, on 32 references, test backward, checkpointing and resume before the campaign. They may run before section 5 using the bounded reference subset in the [closed-network handoff](closed_network_handoff.md). Do not shorten `max_steps` to simulate resume.
 
+Reuse the verified 32-reference release when transferring this preparation to a
+new host. Set `SMOKE_REFERENCE_JSONL` to its extracted `references.jsonl`; preserve
+the accompanying manifest and integrity report. The loader still checks the
+reference, policy, bank and model identities. These commands start fresh bounded
+acceptance runs; archived checkpoints retain their original source locks.
+
 ```bash
+set -euo pipefail
+policy=constitution/community_guidelines/policy.json
+taxonomy=constitution/community_guidelines/taxonomy.json
+: "${RRD_BANK:?Set the verified revised rubric_bank.json}"
+bank="$RRD_BANK"
 python scripts/preflight.py --stage sft --require-ready
-smoke=outputs/train-smoke-v1; mkdir -p "$smoke"
+: "${SMOKE_REFERENCE_JSONL:?Set the path to the verified 32-reference smoke release}"
+export SMOKE_REFERENCE_JSONL
+smoke=outputs/train-smoke-v1
+test ! -e "$smoke"
+mkdir -p "$smoke"
 python - <<'PY'
-import random
+import os, random
 from pathlib import Path
 from policy_rlaif.io import read_json, read_jsonl, write_json, write_jsonl
 smoke = Path('outputs/train-smoke-v1')
-rows = read_jsonl(Path('data/references/smoke-v1/references.jsonl'))
+rows = read_jsonl(Path(os.environ['SMOKE_REFERENCE_JSONL']))
 assert len(rows) == 32, 'require the complete 32-query smoke reference release'
 write_jsonl(smoke / 'references.jsonl', random.Random(17).sample(rows, 32))
 for arm in ['B2_sft', 'B3_scalar', 'B3p_scalar_penalty', 'B4_rrd', 'B4_no_dynamic']:
@@ -307,7 +362,7 @@ Invalid and truncated outputs stay in the denominators. Validation scores are de
 **Requires campaign authorization.** Seeds 17/29/43; B2-1 2,000 and B2-2 4,000 SFT steps; RL arms 300 steps; learning rates SFT 1e-4, RL 1e-5; validation every 250 (SFT) / 50 (RL) steps plus the final update; selection by binary macro-F1, then invalid rate, then the earlier step; no early stopping. All RL arms start from the B2-1 seed-17 selected checkpoint. Scientific changes need a recorded protocol amendment.
 
 ```bash
-: "${RRD_BANK:?Set RRD_BANK to the full real bank's rubric_bank.json}"
+: "${RRD_BANK:?Set RRD_BANK to the full real bank rubric_bank.json}"
 : "${REFERENCE_MANIFEST:?Set REFERENCE_MANIFEST to data/references/<version>/reference_manifest.json}"
 python scripts/campaign.py plan
 python scripts/preflight.py --stage sft --purpose campaign --require-ready
@@ -356,7 +411,7 @@ Evaluation-only arms have no checkpoint and are recorded once, without `--seed`,
 | Arm | Inference |
 |---|---|
 | B0 | `--kind student --model configs/models/student.json` |
-| B1 | `--kind qwen_guard --model configs/models/qwen_guard_4b.json`, `--kind qwen_guard --model configs/models/qwen_guard_8b.json`, `--kind llama_guard --model configs/models/llama_guard_12b.json` |
+| B1 | `--kind qwen_guard --model configs/models/qwen_guard_4b.json`, `--kind qwen_guard --model configs/models/qwen_guard_8b.json` |
 | B5 | `--kind teacher --service <runtime teacher-service.json>` with the frozen bank (section 4) |
 
 Use `--protocol configs/protocol.json` for their test inference and scoring, then score validation and test and run `record_run.py --arm <arm> --score validation=... --score test=... --predictions test=...`.

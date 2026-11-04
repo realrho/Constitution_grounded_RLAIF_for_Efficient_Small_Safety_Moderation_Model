@@ -1,9 +1,0 @@
-{
-  "model": "meta-llama/Llama-Guard-4-12B",
-  "revision": "87acb4b94e930c3d679e6e7ee9d57e2feab9ea71",
-  "architecture": "image_text_to_text",
-  "dtype": "bfloat16",
-  "quantization": "none",
-  "use_lora": false,
-  "device": "cuda:0"
-}

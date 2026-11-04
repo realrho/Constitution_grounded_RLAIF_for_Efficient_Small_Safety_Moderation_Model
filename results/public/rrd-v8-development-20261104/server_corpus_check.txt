@@ -1,0 +1,5 @@
+train: 49,000; formats={'short': 34300, 'phrase': 9800, 'sentence': 4900}; lineage and exact isolation verified
+rubric: 1,000; formats={'short': 700, 'phrase': 200, 'sentence': 100}; lineage and exact isolation verified
+validation: 1,000; formats={'short': 700, 'phrase': 200, 'sentence': 100}; lineage and exact isolation verified
+test: 5,000; formats={'short': 3501, 'phrase': 1000, 'sentence': 499}; lineage and exact isolation verified
+PASS: 56,000 query candidates; Gold completeness is checked separately; unrecorded semantic overlap remains unaudited

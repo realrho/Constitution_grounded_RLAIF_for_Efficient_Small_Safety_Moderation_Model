@@ -1,0 +1,39 @@
+{
+  "server_suite": {
+    "command": "HF_HUB_OFFLINE=1 python -m unittest discover -s tests",
+    "run": 263,
+    "skipped": 1,
+    "seconds": 132.216,
+    "status": "OK",
+    "source_commit": "7faa372a11506c9c2202145d7bbae63add6b03c9"
+  },
+  "publication_checks": {
+    "repository_errors": [],
+    "configurations": 16,
+    "local_links": 484,
+    "protected_source_data_and_bank_paths_unchanged": 10,
+    "unapplied_patch": "Python syntax and git apply --check passed; no functional tests or runtime application",
+    "secret_pattern_scan": "passed",
+    "private_export_payload_files_verified": 34,
+    "private_export_archive_members_verified": 35
+  },
+  "pdf": {
+    "build_command": "python scripts/build_paper.py --language all",
+    "english_pages": 24,
+    "korean_pages": 24,
+    "visually_inspected_english_pages": [
+      21,
+      22,
+      23
+    ],
+    "visually_inspected_korean_pages": [
+      20,
+      21,
+      22
+    ],
+    "missing_glyph_or_citation_diagnostics": false
+  },
+  "new_model_generation_calls": 0,
+  "training_smoke_verified": false,
+  "scientific_performance_verified": false
+}

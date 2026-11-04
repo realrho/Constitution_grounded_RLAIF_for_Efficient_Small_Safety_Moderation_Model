@@ -1,0 +1,33 @@
+{
+  "authorization_source": "Explicit user instruction in the current Codex conversation",
+  "recorded_date": "2026-11-04",
+  "scope": [
+    "shared_validation_1000_with_revised_bank",
+    "32_train_only_smoke_references",
+    "two_update_sft_and_rl_stop_resume_smoke",
+    "preserve_evidence_and_update_documentation_and_existing_pr"
+  ],
+  "excluded": [
+    "49000_reference_generation",
+    "campaign",
+    "final_test_evaluation",
+    "research_parameter_changes"
+  ],
+  "budget": {
+    "cumulative_limit_usd": 40,
+    "not_reset": true,
+    "carry_forward_usd": 35.1,
+    "guard_rate_usd_per_hour": 4.1,
+    "stop_lookahead_minutes": 5,
+    "job_deadline_utc": "2026-11-04T05:47:36Z"
+  },
+  "error_policy": "Stop the sequence at the first failed command; preserve all outputs; no automatic retry or correction",
+  "source_commit": "7faa372a11506c9c2202145d7bbae63add6b03c9",
+  "bank_hash": "7210a91e8558fac14a40f0e3bc9cc194251f8fd28aa90c23de8f60e2357534a2",
+  "runtime": {
+    "teacher_concurrency": 4,
+    "rationale": "Scheduling-only override supported by runtime_profiles.py; matches unchanged server max_num_seqs=4",
+    "model_sampling_policy_weights_unchanged": true,
+    "environment_reuse": "Pinned environments reused read-only; only client invocations bind this source through PYTHONPATH, never the vLLM environment"
+  }
+}

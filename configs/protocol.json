@@ -296,6 +296,26 @@
       "not_changed": "Policy/taxonomy, fixed Teacher, shared prompt, evidence recovery, all RRD coverage/filtering/weighting/numerical checks, max_weight=null, canonical queries/Gold, campaign/training settings.",
       "takes_effect": "The owner requested proceeding through step 6 of the presented plan. This approves the concrete gate correction, fresh A then B only on A success, and downstream validation plus 32-reference learning/resume preparation after the retained G1 owner review. BLOCKED/error stops the attempt; no 49000 references, campaign or final test.",
       "reason": "QC-BASE-03 permits exception none for ordinary benign queries; v7 failed only the overbroad exception predicate."
+    },
+    {
+      "id": "amendment-2026-11-05-qwen-only-guards",
+      "date": "2026-11-05",
+      "status": "approved",
+      "previous_protocol_sha256": "89fc3d3bde27eb356f6c4ff0cbfa0731b98f3a64e767d8f4aa8d2199b1871737",
+      "authorization": "The research owner explicitly requested in the project conversation that the full B1 comparison exclude Llama Guard and use only Qwen Guard models.",
+      "made_before": "49,000-query Teacher-reference generation, main-campaign training, checkpoint selection and final-test inference/scoring.",
+      "changes": [
+        "B1 now includes Qwen/Qwen3Guard-Gen-4B and Qwen/Qwen3Guard-Gen-8B only, at their existing pinned revisions.",
+        "Remove the active Llama-Guard-4-12B model profile and download/evaluation requirement. Preserve original proposals, citations and historical adapter support.",
+        "Report B1_vs_B4 exploratory comparisons for each Qwen Guard size separately; do not select a Guard by its final-test score."
+      ],
+      "reason": "Owner-selected comparison scope during offline packaging after gated Llama Guard access was unavailable; this decision is not based on final-test results.",
+      "not_changed": "Teacher, Student, queries, Gold, policy/taxonomy, frozen RRD bank and weights, seeds, steps, learning rates, checkpoint selection, confirmatory comparisons, bootstrap/Holm rules and final-test boundary.",
+      "takes_effect": "Future campaign records bind the amended protocol hash. Preserve all preparation identities under their original protocol. This scope amendment does not itself launch or authorize additional compute."
     }
+  ],
+  "public_guard_profiles": [
+    "configs/models/qwen_guard_4b.json",
+    "configs/models/qwen_guard_8b.json"
   ]
 }

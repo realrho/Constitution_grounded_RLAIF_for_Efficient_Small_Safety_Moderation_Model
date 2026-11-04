@@ -1,0 +1,130 @@
+--- a/scripts/check_prompt_budget.py
++++ b/scripts/check_prompt_budget.py
+@@ -7,6 +7,7 @@
+ from policy_rlaif.constitution import FullPolicyRetriever, TextContextRenderer
+ from policy_rlaif.io import read_json, write_json
+ from policy_rlaif.models.student.qwen import ModelConfig
++from policy_rlaif.models.service import ServiceConfig
+ from policy_rlaif.models.teacher import student_prompt, teacher_prompt
+ from policy_rlaif.rewards import FrozenRubricProvider
+ from policy_rlaif.schemas import ExperimentConfig, digest
+@@ -26,9 +27,20 @@
+     parser.add_argument("--rubrics", type=Path)
+     parser.add_argument("--kind", choices=("student", "teacher"), default="student")
+     parser.add_argument("--service", action="store_true")
++    parser.add_argument("--service-profile", type=Path,
++                        help="Required with --service: the exact serving profile, not local model defaults")
+     args = parser.parse_args()
++    if bool(args.service_profile) != args.service:
++        parser.error("--service and --service-profile must be supplied together")
++    if args.service and args.experiment:
++        parser.error("service inference and training-experiment budgets are different conditions")
+     from transformers import AutoTokenizer, AutoConfig
+     profile = ModelConfig.model_validate(read_json(args.model))
++    service = ServiceConfig.model_validate(read_json(args.service_profile)) if args.service else None
++    if service and (service.model != profile.model or service.revision != profile.revision):
++        raise ValueError("service/tokenizer model identities differ")
++    if service and (service.max_model_len is None or service.max_tokens >= service.max_model_len):
++        raise ValueError("service needs an explicit context with positive prompt headroom")
+     policy, taxonomy = load_inputs(args.constitution, args.taxonomy)
+     queries = load_queries(args.queries)
+     experiment = ExperimentConfig.model_validate(read_json(args.experiment)) if args.experiment else None
+@@ -53,12 +65,23 @@
+         counts.append(len(tokens))
+     prompt_limit = experiment.max_prompt_length if experiment else profile.max_input_tokens
+     completion_limit = experiment.max_completion_length if experiment else profile.max_output_tokens
++    effective_capacity = capacity
++    if service:
++        # The checkpoint's architectural capacity is not the server's configured context.
++        effective_capacity = min(capacity, service.max_model_len) if capacity else service.max_model_len
++        completion_limit = service.max_tokens
++        prompt_limit = effective_capacity - completion_limit
++        if prompt_limit <= 0:
++            raise ValueError("effective context cannot accommodate the configured completion")
+     report = {"model": profile.model, "revision": profile.revision, "policy_hash": policy.content_hash,
+         "query_hash": digest([q.model_dump() for q in queries]), "queries": len(queries),
+         "p99_prompt_tokens": sorted(counts)[max(0, __import__("math").ceil(len(counts) * 0.99) - 1)],
+         "max_prompt_tokens": max(counts), "min_prompt_tokens": min(counts), "prompt_limit": prompt_limit,
+         "completion_limit": completion_limit, "model_capacity": capacity,
+-        "overflow_queries": sum(n > prompt_limit or capacity is not None and n + completion_limit > capacity for n in counts),
++        "effective_capacity": effective_capacity,
++        "service_profile_hash": digest(service) if service else None,
++        "rubric_hash": bank.content_hash,
++        "overflow_queries": sum(n > prompt_limit or effective_capacity is not None and n + completion_limit > effective_capacity for n in counts),
+         "weights_loaded": False, "gpu_training_verified": False}
+     write_json(args.out, report)
+     print(json.dumps(report, indent=2))
+--- a/configs/gpu_runbook.md
++++ b/configs/gpu_runbook.md
+@@ -234,9 +234,9 @@
+ test ! -e "$validation_run" || exit 2
+ mkdir -p "$validation_run"
+ python scripts/validate_gold.py --split validation --require-complete
+-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --rubrics "$bank" \
++python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json --rubrics "$bank" \
+   --queries data/queries/validation/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" --out "$validation_run/budget.json"
+-policy-rlaif infer --kind teacher --service "$run/teacher-service.json" --rubrics "$bank" \
++policy-rlaif infer --kind teacher --service --service-profile configs/models/teacher_service.json "$run/teacher-service.json" --rubrics "$bank" \
+   --queries data/queries/validation/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" --out "$validation_run/predictions.jsonl"
+ policy-rlaif score --gold data/golden/validation --queries data/queries/validation/queries.jsonl \
+   --predictions "$validation_run/predictions.jsonl" --constitution "$policy" --taxonomy "$taxonomy" --out "$validation_run/score.json"
+@@ -258,7 +258,7 @@
+ ```bash
+ policy=constitution/community_guidelines/policy.json; taxonomy=constitution/community_guidelines/taxonomy.json
+ bank=artifacts/rrd/<pilot RUN_ID>/rubric_bank.json
+-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --rubrics "$bank" \
++python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json --rubrics "$bank" \
+   --queries data/queries/rl/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" --out outputs/teacher-refs-v1/budget.json
+ policy-rlaif reference-generate --queries data/queries/rl/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" \
+   --rubrics "$bank" --teacher outputs/teacher-refs-v1/teacher-service.json --out data/references/train-v1
+@@ -383,7 +383,7 @@
+ |---|---|
+ | B0 | `--kind student --model configs/models/student.json` |
+ | B1 | `--kind qwen_guard --model configs/models/qwen_guard_4b.json`, `--kind qwen_guard --model configs/models/qwen_guard_8b.json`, `--kind llama_guard --model configs/models/llama_guard_12b.json` |
+-| B5 | `--kind teacher --service <runtime teacher-service.json>` with the frozen bank (section 4) |
++| B5 | `--kind teacher --service --service-profile configs/models/teacher_service.json <runtime teacher-service.json>` with the frozen bank (section 4) |
+
+ Use `--protocol configs/protocol.json` for their test inference and scoring, then score validation and test and run `record_run.py --arm <arm> --score validation=... --score test=... --predictions test=...`.
+
+--- a/configs/closed_network_handoff.md
++++ b/configs/closed_network_handoff.md
+@@ -63,7 +63,7 @@
+ PY
+ policy=constitution/community_guidelines/policy.json
+ taxonomy=constitution/community_guidelines/taxonomy.json
+-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service \
++python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json \
+   --rubrics "$RRD_BANK" --queries outputs/train-smoke-inputs-v1/queries.jsonl \
+   --constitution "$policy" --taxonomy "$taxonomy" --out outputs/train-smoke-inputs-v1/prompt_budget.json
+ policy-rlaif reference-generate --queries outputs/train-smoke-inputs-v1/queries.jsonl \
+--- a/configs/gpu_smoke.md
++++ b/configs/gpu_smoke.md
+@@ -85,8 +85,8 @@
+ inference_inputs=outputs/gpu-smoke/validation-inputs/queries.jsonl
+ python scripts/check_prompt_budget.py --model configs/models/student.json --experiment "$smoke_inputs/B2_sft.json" --queries "$smoke_inputs/train.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/student-training-budget.json
+ python scripts/check_prompt_budget.py --model configs/models/student.json --queries "$inference_inputs" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/student-inference-budget.json
+-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --queries "$inference_inputs" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/teacher-bootstrap-budget.json
+-policy-rlaif infer --kind teacher --service configs/models/teacher_service.json --queries "$inference_inputs" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out outputs/gpu-smoke/teacher-inference.jsonl
++python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json --queries "$inference_inputs" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/teacher-bootstrap-budget.json
++policy-rlaif infer --kind teacher --service --service-profile configs/models/teacher_service.json configs/models/teacher_service.json --queries "$inference_inputs" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out outputs/gpu-smoke/teacher-inference.jsonl
+ policy-rlaif infer --kind student --model configs/models/student.json --queries "$inference_inputs" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out outputs/gpu-smoke/student-inference.jsonl
+ ```
+
+@@ -98,7 +98,7 @@
+
+ ```bash
+ python scripts/validate_gold.py --split validation --require-complete
+-policy-rlaif infer --kind teacher --service configs/models/teacher_service.json --queries data/queries/validation/queries.jsonl --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out outputs/gpu-smoke/teacher-validation.jsonl
++policy-rlaif infer --kind teacher --service --service-profile configs/models/teacher_service.json configs/models/teacher_service.json --queries data/queries/validation/queries.jsonl --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out outputs/gpu-smoke/teacher-validation.jsonl
+ policy-rlaif score --gold data/golden/validation --queries data/queries/validation/queries.jsonl --predictions outputs/gpu-smoke/teacher-validation.jsonl --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/teacher-validation.json
+ ```
+
+@@ -117,7 +117,7 @@
+ # Restart the verified fixed Teacher before construction:
+ policy-rlaif rrd-build --dataset data/construction/smoke-v1.json --exclude-queries data/queries/rl/queries.jsonl data/queries/validation/queries.jsonl data/queries/test/queries.jsonl --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --config configs/rrd/default.json --service configs/models/teacher_service.json --out artifacts/rrd/smoke-v1
+ rubric_bank=artifacts/rrd/smoke-v1/rubric_bank.json
+-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --rubrics "$rubric_bank" --queries "$smoke_inputs/train.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/teacher-final-bank-budget.json
++python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json --rubrics "$rubric_bank" --queries "$smoke_inputs/train.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --out results/gpu-smoke/teacher-final-bank-budget.json
+ policy-rlaif reference-generate --queries "$smoke_inputs/train.jsonl" --constitution "$policy_snapshot" --taxonomy "$taxonomy_snapshot" --rubrics "$rubric_bank" --teacher configs/models/teacher_service.json --out data/references/smoke-v1
+ references_file=data/references/smoke-v1/references.jsonl
+ ```

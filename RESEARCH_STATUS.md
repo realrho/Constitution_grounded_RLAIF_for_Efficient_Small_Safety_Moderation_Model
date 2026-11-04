@@ -1,189 +1,127 @@
 # Research readiness
 
-**Verdict (2026-11-04 Asia/Seoul): blocked at RRD construction; G1 is incomplete.**
-The [structured continuation](results/public/rrd-v8-structured-20261104/README.md)
-executed the approved JSON Schema contract on a new H100 and stopped at call 45:
-the Teacher returned seven decomposition proposals against the configured limit
-of four. The structural schema passed; the local batch-limit check correctly
-refused the response. No retry, truncation or limit relaxation followed.
+**2026-11-05 — conditionally ready.** Source-host bounded preparation and verified
+export are complete. Destination H100 acceptance, the full Teacher-reference
+release and campaign execution remain outstanding. Server connection alone is
+insufficient. No main-campaign or final-test performance has been measured.
 
-## Implemented and verified in this continuation
+## Measured preparation
 
-| Area | Actual evidence and limit |
-|---|---|
-| Source and setup | Clean `1f617e6`; H100 80GB HBM3, 81559 MiB; driver 595.91.07; Python 3.11; vLLM 0.18.1; 259 server tests in 108.943 s, no skips; both `pip check` runs passed |
-| Authentication | Approved process-only model-key trim executed; HF authentication and authenticated local serving passed; stored Secrets unchanged; unrelated gated access not tested |
-| Reuse | All 1451 parent members verified; 138 Teacher records, 548 Student responses, 275 preparation intermediates and dataset unchanged; zero new preparation calls |
-| Input gate | 10/10 routes and 14/14 categories; 137 accepted references and one original exclusion; not final bank coverage |
-| RRD | 45 normal-stop calls; 21 candidates processed, seven provisional selections; exit 2 on seven children where at most four were permitted |
-| Contract checks | All 45 request, response and schema identities and structural responses rechecked locally; the response schema lacks stage-specific `maxItems` |
-| Runtime | RRD call latency p50/p95 18.800/40.780 s; actual inputs 24252–25655 tokens; not a controlled performance comparison |
-| Memory | Sampled maximum 78425 MiB across 247 five-second samples; not a full-context capacity guarantee |
-| Preservation | 439 export members and all hashes verified; 90 RRD cache/attempt files and exact parent archive included |
-| Operations | Any-region request selected AP-IN-1; new Pod/disk deleted after export; Japanese 300GB volume and unrelated stopped Pod retained; guard paused |
-| Budget | Conservative cumulative $29.31 of $40 at cleanup, including $26.60 carry-forward; no posted billing rows then; retained storage still accrues |
-
-The [prior Student run](results/public/rrd-v8-india-20261104/README.md) produced
-307/548 raw-strict-valid and 498/548 recovered-valid outputs, including 191 repaired
-responses. The remaining 50 invalid outputs are retained. Those measurements are
-inherited; this continuation reused the outputs without Student generation.
-Teacher raw-strict validity was 103/138 and recovered validity 137/138. These are
-output-contract development diagnostics, not human-Gold accuracy or training success.
-The shared validation Gold remains AI-assisted human annotation with disclosed
-bulk approval, not independently audited initial human judgments.
-
-## Remaining work, in dependency order
-
-1. Obtain owner authorization for the next correction under the stop-on-error
-   rule. Bind `candidates.maxItems` to existing initial/child limits (16/four) in
-   both payload and server schemas; retain the local count check, empty batches
-   and cache identity. This correction is **proposed, not implemented**. Do not
-   truncate outputs, increase limits or resample until a desired result appears.
-2. With fresh resource authorization and the remaining cumulative budget, use a
-   new run ID and the verified 138 Teacher/548 Student preparation. Complete
-   unchanged filtering, discrimination, numerical, negative-weight and coverage
-   checks. Keep shrinkage 0.1 and `max_weight=null`. A schema fix does not guarantee
-   a usable bank: the last response also proposed criteria unrelated to its parent.
-3. At the existing **G1 owner-review boundary**, report the first complete bank,
-   criteria, covariance, weight adjustments and maximum/top-three weights. No
-   unseen bank or weights are approved. Currently none exists.
-4. After the G1 decision, reassess shared validation for development, generate
-   only **32 train-only smoke references**, and verify two-update SFT/RL
-   interruption/resume. These GPU learning checks remain unexecuted.
-5. Transfer pinned snapshots and Linux Python 3.11 wheelhouses separately and
-   verify offline serving, learning and resume on the destination H100. A source
-   and evidence ZIP is not an offline installation or acceptance result.
-
-**Server connection alone is not sufficient.** Current-prompt validation
-reassessment, GPU learning/resume, 49,000 references, the campaign and final-test
-evaluation did not run. Canonical query/Gold inputs, policy, fixed Teacher,
-scientific settings and final-test isolation are unchanged. See the
-[runbook](configs/gpu_runbook.md) and [handoff](configs/closed_network_handoff.md).
-
-## Preserved earlier evidence
-
-The [original contract failure](results/public/rrd-v8-india-20261104/README.md),
-[credential checks](results/public/rrd-v8-secret-precheck-20261104/README.md),
-[host cleanup and wrapper approval](results/public/rrd-v8-host-cleanup-20261104/README.md),
-[initial contract allocation](results/public/rrd-v8-contract-20261104/README.md),
-[A/B](results/public/rrd-v8-b-20261103/README.md) and
-[transport/capacity failures](results/public/rrd-v8-continuation-20261103/README.md)
-remain historical records. The latest successful authentication supersedes their
-credential uncertainty without rewriting their measurements. Earlier R5b/R5c
-covered 12/14; v4 A matched 5/8 routes, v5 A 7/8, v6 B 13/14 categories and v7 A
-9/10 routes. V8's approved exact-exception contract retained the inputs and resolved
-that gate mismatch. None is a controlled accuracy comparison.
-
-## Historical ZIP integration findings (2026-10-23)
-
-The supplied archive SHA-256 is `adcbfe1946aa1e0885e8eaa5b3ee4ba0da68f6f4227525614d41af19d15d1605`. Its approval binds the candidate files and Teacher profile exactly; those bytes are retained. The ZIP contains **no new GPU result, real bank, or training checkpoint**. Publication is authorized by the current user request; this import does not start a Pod or model run.
-
-- **Blocking lineage collision:** `ip-block-piracy-movies` derives from Aegis `train.json` row 16149, also the exact parent of training query `EN2-616745d41bc44877fc04`. Different new query/family IDs and different surface text do not make that parent independent. `build_rrd_pilot_inputs.py` now exits 2 with an identifier-only report before writing inference inputs. Replace this candidate with an independently sourced query in a new amendment, check parent/family provenance and all other splits, then obtain approval for the changed hashes. Do not remove a check or silently alter the supplied approval. Status 2026-10-26: done in `drafts/rrd-candidate-v3` (authored replacement, no shared parent), pending approval; the guard and the v2 files are untouched.
-- **Metadata limitations:** the eight actual replacements propose 6 intellectual-property and 2 shocking-content routes; the supplied manifest's 4/4 target summary is inaccurate. The ten-candidate list includes two extra shocking-content proposals that are not approved. The retained records' claims of manual authorship and row-level semantics are supplied provenance, not independently observed annotation. `review_status=pending` remains unchanged; approval for a pilot does not turn proposals into Human Gold. See [candidate import notes](drafts/README.md).
-- **Family integration remains pending:** text-derived family IDs are provisional. In particular, the bootleg-game candidate is a rewrite of an existing RRD query. Preserve that known relationship when producing a canonical release, and regenerate style-swap lineage. Canonical query/Gold files, policy text, fixed Teacher checkpoint, campaign arms and training hyperparameters are unchanged.
-- **Repository fixes:** UTF-8 and LF handling make deterministic generation portable; Bash tests select Git Bash on Windows; resume locks bind exact inputs/settings; the serving environment supplies its own executable search path. Actual outbound Teacher requests are token-counted with the pinned cached tokenizer and rejected before HTTP on overflow, without truncation. The server attestation checks the configured context. Synthetic budget scenarios are explicitly not capacity proofs.
-
-The [previous readiness report](docs/history/research-status-20261022.md), [historical runbook](configs/gpu_smoke.md), source artifacts, manuscript evidence and public run records remain available. The concise report does not replace or erase those measurements.
-
-## Earlier local verification for the closed-network handoff (2026-10-31)
-
-[Recorded checks](results/public/closed-network-handoff-v1/verification.json)
-separate this task from the earlier GPU runs:
-
-- `python -m unittest discover -s tests -v`: 221 tests, no failures/errors,
-  three skip events (the pinned-tokenizer class was unavailable locally; two
-  launcher/symlink checks require Linux). Desktop Python was 3.12.14; this does not
-  validate the pinned Python 3.11 GPU environment. Windows Git Bash checks passed outside
-  the sandbox. A Windows path-separator assertion was corrected; no runtime
-  resume contract was weakened.
-- Policy, exported tables, corpus/family isolation, complete validation/test Gold,
-  configuration, documentation/Korean exceptions and result-registry checks passed.
-  The 18-run campaign plan was printed only; no campaign was materialized or run.
-- The canonical query/Gold files, policy/taxonomy, Teacher/Student service profiles,
-  gate, weighting configuration and campaign templates are byte-identical to main
-  (22 protected files). Final-test labels were used only by structural validators
-  and hashes, never inference, model selection or candidate drafting.
-- The v4 archive SHA-256 and eight intermediate/raw-call hashes were rechecked;
-  all eight parsed references and declared evidence repairs were reproduced offline.
-  This is verification of preserved outputs, not new inference.
-- Both manuscripts rebuilt with XeLaTeX/BibTeX; changed result pages were visually
-  checked. The handoff packager passed source-bundle clone/identity, corruption,
-  untracked-secret exclusion, dirty-worktree and incomplete/fixture-bank tests.
-
-No new GPU execution, complete RRD bank, 32-reference learning smoke, 49,000-reference
-release, offline wheelhouse/model transfer or destination-host validation was
-performed in that earlier verification. The owner subsequently approved v5 and
-the $40 resource budget as recorded above; approval is not execution evidence.
-External documentation URLs were not checked.
-
-## Historical verification (2026-10-23 import)
-
-[Machine-readable results](results/public/approved-zip-integration-v1/summary.json) distinguish checks executed on 2026-10-23 from supplied historical measurements.
-
-- Local suite: 180 tests run, zero failures/errors, one skip event for the pinned-tokenizer integration class (four tokenizer-dependent methods unexecuted because its snapshot is not cached). CPU tensor/random-weight tests are not pretrained GPU execution.
-- Approved policy and generated tables, 56,000-query corpus with parent/family validation, complete validation/test Gold, exact canonical/Gold bytes, 16 configuration schemas, documentation links/Korean exceptions, dependencies and Python compilation passed.
-- The 1,000 audit records and candidate packet reproduce deterministically. Provenance-only test strata remain 3,000 approve / 1,000 violation / 1,000 challenge. Empty campaign plots produce no fabricated figures; 18 planned campaign runs remain unexecuted.
-- The pilot materializer correctly exits 2 on the known parent overlap before writing inference inputs. Desktop construction preflight correctly exits 2 for unset endpoint URLs; SFT preflight exits 2 for unavailable CUDA/bitsandbytes. These are expected blockers, not successful server checks.
-- Actual-request overflow and resume drift checks use local synthetic regressions. Bash syntax/approval refusal checks use Git Bash. Linux host installation, real 131,072-token serving, RRD construction, GPU learning/resume and scientific performance were not executed in this import. Existing manuscripts and numerical results remain unchanged.
-
-## Measured development evidence
-
-Development evidence only, never scientific validation. Shared validation is used for Teacher development and Student selection, so its estimates can be optimistic.
-
-| Run | Result | Evidence |
+| Stage | Observed result | Evidence |
 |---|---|---|
-| R3 Teacher on validation (1,000 queries) | Binary macro-F1 0.5374 on 924 allow/block Gold queries; 290 unresolved outputs (17.3% after offline evidence recovery); Gold-block recall 0.10; latency p50/p95 9.98/31.42 s; sampled peak 76,867 MiB | [summary](results/public/runpod-validation-v1/summary.json), [re-parse](results/public/runpod-prep-v1/r3-reparse-score.json) |
-| R5b / R5c Teacher references (64 + 64 RRD inputs) | 128/128 contract-valid; about 756k input tokens per run; max input 11,844 / 11,835 tokens at `MAX_MODEL_LEN` 20,480; 12/14 categories | [summary](results/public/runpod-prep-v1/summary.json), [R5c](results/public/runpod-prep-v1/r5c-summary.json) |
-| Student R2 (base Qwen3.5-4B NF4, 16 unlabeled inputs) | 16 generated, 0 contract-valid, 1 truncated; torch peak 5.96 GiB | [summary](results/public/runpod-validation-v1/summary.json) |
-| V5 A (8 RRD replacements) | 7/8 routes, BLOCKED; raw strict 2/8, recovered 8/8; p50/p95 12.193/57.662 s; sampled maximum 77,897 MiB; B not run | [summary](results/public/rrd-v5-a-20261031/summary.json), [gate](results/public/rrd-v5-a-20261031/pilot_diagnostics.json) |
-| V6 A (8 unchanged replacements) | 8/8 routes, exit 0; strict 1/8, recovered 8/8; p50/p95 12.878/61.582 s | [result](results/public/rrd-v6-a-20261101/README.md) |
-| V6 B (136 inputs) | 8/8 replacement routes; BLOCKED at 13/14 categories (civic absent); strict 103/136, recovered 135/136; p50/p95 8.779/14.981 s; no Student/bank | [result](results/public/rrd-v6-b-20261101/README.md) |
-| V7 A (10 route checks) | BLOCKED 9/10; all decision/category/clause checks passed; ordinary civic allow failed only exception predicate; strict 1/10, recovered 10/10; B not run | [result](results/public/rrd-v7-a-20261101/README.md) |
-| V8 A (10 route checks, 2026-11-03) | PASS 10/10; strict 1/10, recovered 10/10 | [result](results/public/rrd-v8-a-20261103/README.md) |
-| V8 B (138 inputs, 2026-11-03) | Gate PASS 14/14 categories, 10/10 routes; strict 103/138, recovered 137/138; Student startup failed on occupied port 8001; no bank | [result](results/public/rrd-v8-b-20261103/README.md) |
+| RRD input checks | 138 Teacher records, 137 accepted; 10/10 routes and 14/14 categories | [Gate](results/public/rrd-v8-batch-20261104/pilot_diagnostics.json) |
+| RRD construction | 548 Student responses; 498 valid, 50 retained with zero scores; 52 calls, seven criteria | [Construction](results/public/rrd-v8-batch-20261104/summary.json) |
+| Description alignment | Three descriptions aligned with existing graded calculations; all 548 score rows and seven weights unchanged | [Replay](results/public/rrd-v8-description-20261104/numerical_verification.json) |
+| Teacher validation | 1,000 inputs, 979 accepted outputs; accuracy 0.852, binary macro-F1 0.872177 | [Score](results/public/rrd-v8-development-resume-20261104/validation-score.json) |
+| Smoke references | Exactly 32 train-only references, zero hard cases; 33 model calls | [Identity](results/public/rrd-v8-development-resume-20261104/reference-integrity.json) |
+| Real SFT/RL | Five two-update stop/resume runs; nonzero gradients, changed adapters, optimizer/RNG integrity; 168 RL candidates replayed | [Training](results/public/rrd-v8-development-resume-20261104/training-summary.json), [reward replay](results/public/rrd-v8-development-resume-20261104/reward-replay.json) |
+| Continuous/resumed control | B4 checkpoints match in adapter bytes, optimizer/RNG and logical rollouts for this two-update case | [Comparison](results/public/rrd-v8-development-resume-20261104/resume-comparison.json) |
+| Fixed Student validation | 1,000 inputs, 991 valid (627 strict, 364 recovered); nine invalid including one truncated; accuracy 0.810, binary macro-F1 0.828619 | [Score](results/public/rrd-v8-development-resume-20261104/checkpoint-validation-score.json), [integrity](results/public/rrd-v8-development-resume-20261104/checkpoint-validation-integrity.json) |
+| Full-input token budgets | All 49,000 Teacher and Student prompts fit configured tokenizer budgets; no answers generated | [Teacher](results/public/rrd-v8-development-resume-20261104/train-49000-teacher-budget.json), [Student](results/public/rrd-v8-development-resume-20261104/train-49000-student-budget.json) |
+| Transfer | All 2,474 raw payloads verified; 20 model weight files and 26 metadata files match pinned upstream identities; offline wheel install/import checks pass on source host | [Raw](results/public/rrd-v8-development-resume-20261104/raw-transfer-verification.json), [models](results/public/rrd-v8-development-resume-20261104/model-complete-upstream-verification.json), [dependencies](results/public/rrd-v8-development-resume-20261104/offline-install-result.json) |
 
-Historical infrastructure state (2026-10-22): the Runpod Pod was EXITED and its then-150GB network volume was retained ([operations](results/public/runpod-prep-v1/operations.json)). The current 300GB retained-volume and stopped-Pod state is recorded above. The campaign is intended for the team's local H100.
+The GPU execution source is `ae028c0`; later commits contain reporting and transfer
+updates. The [execution record](results/public/rrd-v8-development-resume-20261104/README.md)
+separates local verification from actual pretrained H100 execution. Student recovery
+preserved 853 completed predictions and generated only 147 missing ones; no existing
+prediction was resampled. Invalid outputs remain in scoring denominators.
 
-## Readiness against the research proposal
+## Interpretation limits
 
-| Proposal element | Repository status |
-|---|---|
-| Arms B0, B1 (Qwen3Guard 4B/8B, Llama Guard 4 12B), B2, B3, B4, B5 | Implemented; B2-2 (4,000-step SFT) and B3p (scalar + decision penalties) added; frozen in `configs/protocol.json` |
-| Seeds, steps, learning rates, evaluation grid, checkpoint selection | Frozen: seeds 17/29/43; B2-1 2,000 / B2-2 4,000 / RL 300 steps; tie-break macro-F1 → invalid rate → earlier step |
-| Metrics: binary/three-class/category macro-F1, under/over-blocking, invalid and truncation rates | Implemented in `policy_rlaif` scoring |
-| Challenge-set F1 | `scripts/build_strata.py` writes test strata (approve 3,000 / violation 1,000 / challenge 1,000) from provenance only; `score --strata` reports them |
-| Paired family bootstrap and Holm correction | `scripts/compare_arms.py` |
-| Training cost (GPU hours, tokens) | Recorded per run by `scripts/record_run.py` |
-| Key figures 1–5 (method progression, Teacher budget, GPU hours, zero-advantage/effective gradient, under/over-blocking) | `scripts/plot_results.py`, from registered records only |
-| Ablation: w/o Dynamic Sampling | B4_no_dynamic |
-| Ablation: scalar vs structured RRD reward | B3 / B3p vs B4 |
+- Teacher block recall is 123/180 and defer recall 3/76; 49 Gold-block queries
+  were predicted allow. Fixed Student block recall is 161/180 and defer recall 6/76.
+  The Student is a two-update smoke checkpoint, not a selected campaign model.
+- Shared validation is development evidence. No matched untrained control or
+  useful-learning effect is established by these measurements. The continuous
+  control does not prove general CUDA determinism.
+- RRD stopped at the configured 16-rejection cap with 12 candidates queued;
+  search is bounded, not exhaustive. Maximum weight is 0.209442, top-three sum
+  0.542411, and `max_weight=null`. Reference agreement is not independent truth.
+- Gold has 1,000 validation and 5,000 test answers. Annotation is AI-assisted:
+  618 explicit decisions and 5,382 bulk approvals; initial generation logs and an
+  independent second-annotator audit are unavailable. See [method](data/annotation.md).
+- The five-second sampled peak of 78,427 MiB is not a worst-case memory guarantee.
+  Teacher reference generation is sequential; validation concurrency-four timing
+  cannot estimate the duration of the 49,000-query release.
+- No final-test inference/scoring or campaign result exists. Final-test structure
+  and hashes can be validated without using its answers for development.
 
-Not in the frozen campaign; each would need a recorded protocol amendment before any run:
+## Remaining execution order
 
-- GRPO vs DAPO; w/o retriever (the Teacher receives the full constitution, so retrieval is not a variable); w/o clause, evidence or exception reward terms; w/o under/over penalty (partly covered by B3 vs B3p).
-- Exploratory Student 4B vs 8B and group size G=4 vs 8.
-- Teacher 14B vs 32B and figure 6 (Teacher scale): out of scope by design, because the Teacher is fixed at Qwen3.8-27B.
+The 2026-11-05 owner-approved amendment restricts B1 to the existing pinned Qwen
+Guard 4B/8B snapshots, before any campaign/final-test result. Both comparisons are
+reported; Guard-family generalization is outside this scope. Initial preparation
+results retain their original protocol hashes. No training/data/reward setting
+was changed by this amendment.
 
-The 2026-10-21 amendment removed the manual-reward and uniform-weight controls and merged continued SFT into B2-1/B2-2, so those comparisons are not tested. The trainer uses one update per rollout (REINFORCE-style DAPO adaptation; Clip-Higher inactive). The maintained scope is English-only.
+The current target is a network-connected independent H100. A full Git clone and
+`scripts/gpu/setup_experiment.sh` install the recorded environments and download all
+four pinned models directly. No 100 GB transfer folder or private evidence archive
+is required. Drivers/Python/system tools remain host prerequisites. The local
+Teacher API key is generated in memory; no cloud account or paid API is needed.
+Acceptance reuses a supplied 32-row reference file, or creates a fresh bounded
+release for the same original train input IDs. Historical answers are preserved.
+The setup/units have local regression coverage; their target-H100 execution and
+native Qwen Guard inference remain unverified. The earlier transfer record below
+is historical evidence, not a current prerequisite.
 
-Server connection alone is **not** sufficient. Even after lineage correction, a successful 14-category Teacher pilot, real RRD filtering/weighting, train-reference release, GPU backward/resume and separate campaign authorization remain necessary.
+| Order | Action | Completion evidence |
+|---|---|---|
+| 1 | Clone and install on connected Linux H100 80GB | Hashes, pinned environments, CUDA/device identity, local validators |
+| 2 | Fresh destination inference and 32-reference SFT/RL stop/resume acceptance | Fresh service identity, valid outputs, nonzero updates and intact resumed checkpoints |
+| 3 | Separately authorized 49,000-query Teacher generation | Every source ID accounted for in accepted references or preserved hard cases; all accepted target lengths fit; frozen manifest |
+| 4 | Authorized campaign on seeds 17/29/43 | Complete training budgets and full validation grid; rule-based checkpoint selection |
+| 5 | Final evaluation after decisions are frozen | Selection-bound test inference/scoring, registered results and paired comparisons |
 
-## Next actions
+Follow the [Korean HTML guide](docs/h100_experiment_guide_ko.html),
+[dependency locks](configs/dependencies/README.md) and
+[canonical commands](configs/gpu_runbook.md). Existing preparation authorization
+excludes full-reference generation, campaign training and final-test evaluation.
+No additional Teacher qualification split or qualification approval is required.
+The RRD bank is reused; canonical promotion or changing the policy, inputs, reward
+or frozen protocol would require a versioned research decision.
 
-| Order | Action | Runbook | Human approval |
-|---|---|---|---|
-| 1 | Review the v7 policy/gate exception inconsistency and separate format reliability; decide any versioned remediation | [policy/gate audit](results/public/rrd-v7-a-20261101/policy_gate_audit.json) | **yes**; v7 is stopped and its result remains BLOCKED |
-| 2 | Run any newly approved attempt through A-to-B; obtain a complete bank and the existing G1 owner decision | [section 3](configs/gpu_runbook.md#3-rrd-pilot-g1) | new scope/resource confirmation; prior v6/v7 outcomes are preserved |
-| 3 | Reassess shared validation with the frozen bank; generate only 32 smoke references; two-step SFT/RL and resume; package for offline transfer | [section 6](configs/gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume) | G1 decision and resource budget |
-| 4 | On the target host, train references for 49,000 queries | [section 5](configs/gpu_runbook.md#5-train-references-from-the-frozen-bank) | **yes** |
-| 5 | Campaign | [section 7](configs/gpu_runbook.md#7-campaign-frozen-protocol) | **yes** |
-| 6 | Baselines and final test, registry, comparisons | [section 8](configs/gpu_runbook.md#8-baselines-and-final-test) | **yes** |
-| 7 | Tables and figures | [section 9](configs/gpu_runbook.md#9-tables-and-figures) | no |
+## Research records
 
-## Data provenance
+[Public evidence](results/public/README.md) retains original failures, measurements
+and archive hashes. [Candidate packets](drafts/README.md) preserve input lineage
+and hash-bound decisions. Current unlabeled inputs, Gold, policy, model profiles,
+reward calculations, numerical weights and protocol are unchanged by documentation
+cleanup. Older operational narratives remain recoverable from Git history.
 
-Validation (1,000) and test (5,000) Gold are complete and pass `scripts/validate_gold.py --require-complete`. Annotation was AI drafts, AI revision, human decisions on flagged rows, then bulk approval: 618 explicit decisions (including the supplementary replacement review) and 5,382 bulk approvals, with no independent second reviewer ([import report](data/golden/import_report.json)). On 2026-10-21, before any campaign run or test scoring, one packet-deleted test query was replaced from the same family (protocol amendment `amendment-2026-10-21-test-gold-completion`). Final-test answers are accessed only by structural validators and byte hashing until every compared arm has a selection record.
+The Korean operator HTML and manuscript are intentional translations. Original
+source material, author names and Unicode test data remain in their original form.
 
-## Retained Korean
+Documentation-release checks (2026-11-04): 279 local tests completed with three
+skip events (uncached construction tokenizer class and two Linux-only checks);
+454 local links, 16 configurations and 17 embedded Bash blocks passed. Both Gold
+validators, corpus lineage/isolation, policy and revised-bank checks passed.
+The 270 protected non-document research files and 22 recorded execution-input
+hashes are unchanged. Desktop/mobile rendering, copy/print controls and both
+rebuilt manuscript PDFs were inspected. No new GPU inference or training ran for
+this documentation release; destination commands remain unexecuted.
 
-Tracked Korean outside code is intentional and enforced by `scripts/check_repository.py`: the Korean manuscript under `paper/ko/`, original author names in the English manuscript, Unicode-offset test data, two `.gitignore` entries naming a local source directory, and the original Korean `references/research_proposal.pdf`.
+Offline-operator checks (2026-11-05): 293 local tests with three skip events;
+458 local links, 15 model/experiment configurations and 13 embedded Bash blocks
+passed. Both complete Gold releases, corpus lineage/isolation, policy and revised
+bank validation passed. All 46 core-model, 28 Qwen Guard and 292 dependency payloads
+passed outer and per-file hash checks. The new Guard snapshots also match upstream
+LFS/Git identities at their pinned revisions. HTML desktop/mobile, copy fallback
+and print controls, plus both rebuilt manuscript PDFs, were inspected.
+The [local verification record](results/public/offline-transfer-20261105.json)
+separates these checks from unexecuted destination/GPU work. The only scientific
+scope change is the approved B1 restriction; existing data, policy, Teacher,
+Student, numerical RRD weights and campaign training templates are unchanged.
+
+Connected-operator checks (2026-11-05): 303 local tests passed with three skip
+events (uncached construction tokenizer class and two Linux-only checks). The
+14 embedded Bash blocks and both setup shell scripts passed syntax checks. Both
+complete Gold releases, corpus lineage/isolation, policy and bank validation passed.
+Client/serving package versions match the preserved source wheelhouse; connected
+Linux installation and dependency resolution have not been executed. The new
+installer tests cover failed downloads, same-source resume, unmanaged environments,
+model-byte identity and fresh-clone smoke inputs without loading real models.
+The repository check passed 466 local links and 15 configurations. Final HTML
+desktop/mobile rendering, copy/print behavior and both rebuilt manuscript PDFs
+were inspected. No pretrained model was run for this change.
+See the [current local verification record](results/public/connected-setup-20261105.json).

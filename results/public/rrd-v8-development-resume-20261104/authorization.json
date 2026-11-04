@@ -1,0 +1,34 @@
+{
+  "authorization_source": "Explicit user messages in the current conversation on 2026-11-04",
+  "scope": [
+    "fix implementation errors and resume bounded preparation",
+    "reassess all 1000 shared-validation inputs with the revised bank",
+    "generate references for the existing deterministic 32 training queries",
+    "SFT and RL two-update checkpoint/resume verification",
+    "preserve failures and update documentation and PR"
+  ],
+  "cumulative_cap_usd": 60,
+  "previous_cumulative_cap_usd": 40,
+  "prior_conservative_usage_usd": 35.85,
+  "prior_stop_verified_utc": "2026-11-04T05:03:27Z",
+  "restart_carry_forward_usd": 35.9,
+  "conservative_rate_usd_per_hour": 4.1,
+  "error_policy": "Preserve each failure, fix verified implementation defects, test, then resume with immutable input identities; do not wait for repeated approval for implementation fixes",
+  "excluded": [
+    "49000_reference_generation",
+    "campaign",
+    "final_test_evaluation",
+    "silently changing scientific settings",
+    "relaxing scientific gates",
+    "fabricating or replacing rejected references"
+  ],
+  "preserved": [
+    "Teacher model and revision",
+    "Teacher sampling and context",
+    "policy approval requirements",
+    "RRD scores and weights",
+    "shared validation and final-test isolation",
+    "original outputs and failed attempts"
+  ],
+  "cleanup": "Stop the preparation Pod after verified export or before the budget cap; retain network volume gupaz3e8lb and unrelated stopped Pod zt6rlfnkafylt9. Permanent deletion of the Japanese Pod is not assumed approved."
+}

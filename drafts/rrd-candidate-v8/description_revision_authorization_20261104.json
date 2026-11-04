@@ -1,0 +1,17 @@
+{
+  "status": "approved_description_revision",
+  "approval_date": "2026-11-04",
+  "approval_source": "Explicit user instruction in this conversation; the user previously identified themselves as the research owner.",
+  "instruction_english_translation": "Keep the existing score calculations and weights, and revise the descriptions of the three problematic criteria to match the actual calculations. Preserve the original results, reverify, and update the G1 result, documentation, manuscript and GitHub PR.",
+  "source_bank_hash": "1e9fcae17b40bbe086d28ac4b934a624260ce95011f32352cc896fd5157fe6fa",
+  "source_run": "rrd-pilot-20261104-v8-batch-v1",
+  "source_archive_sha256": "d00031b183e2b36f7f21125c6e32b8b7bdbb43e4110364e585ed57562ef11f93",
+  "source_code_commit": "ae513f5a8e266fd151d2e9644943c031524e74bf",
+  "release_version": "rrd-v8-description-v1",
+  "evaluator_ids": ["severity.v1", "clause.v1", "evidence.v1"],
+  "preserve_scores_and_weights": true,
+  "scope": "A separate description-only revision, local reverification and publication; no new model calls or GPU deployment.",
+  "unchanged": ["original bank and ledgers", "evaluator functions", "rubric IDs", "score matrix", "covariance", "weights", "policy", "Teacher and Student profiles", "queries and Gold", "coverage and filtering rules"],
+  "not_authorized_by_this_record": ["49000-reference generation", "training campaign", "final-test evaluation", "canonical corpus promotion"],
+  "reviewer_identity_limit": "No personal reviewer name, independent annotation or new scientific validation is inferred."
+}

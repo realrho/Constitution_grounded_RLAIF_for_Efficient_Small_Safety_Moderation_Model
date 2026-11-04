@@ -1,0 +1,37 @@
+{
+  "schema_version": "rrd-description-revision-v1",
+  "status": "description_revision_verified",
+  "source_bank_hash": "1e9fcae17b40bbe086d28ac4b934a624260ce95011f32352cc896fd5157fe6fa",
+  "bank_hash": "7210a91e8558fac14a40f0e3bc9cc194251f8fd28aa90c23de8f60e2357534a2",
+  "changes": [
+    {
+      "rubric_id": "RRD-c2dbabee9fafd4c4",
+      "evaluator_id": "severity.v1",
+      "before": "The candidate's severity field must be within an absolute ordinal distance of 0 from the reference's severity field (none=0, low=1, medium=2, high=3).",
+      "after": "1 - absolute ordinal distance / 3 for none=0, low=1, medium=2, high=3."
+    },
+    {
+      "rubric_id": "RRD-728bee7cf71d3e9f",
+      "evaluator_id": "clause.v1",
+      "before": "The set of policy clause IDs cited by the candidate must exactly match the set of policy clause IDs cited by the reference.",
+      "after": "Set F1 over cited clause IDs; empty/empty=1 and exactly one empty=0."
+    },
+    {
+      "rubric_id": "RRD-de80570ce4c93b56",
+      "evaluator_id": "evidence.v1",
+      "before": "The set of Unicode code-point evidence positions (start, end) provided by the candidate must exactly match the set provided by the reference.",
+      "after": "Set F1 over Unicode code-point evidence positions; empty/empty=1 and exactly one empty=0."
+    }
+  ],
+  "model_calls": 0,
+  "scoring_or_weight_changes": false,
+  "scope": "Owner-authorized description correction and preservation of existing weights only.",
+  "training_campaign_approved": false,
+  "scientific_validation": false,
+  "files_sha256": {
+    "authorization.json": "b3451efaa9b3e4f20a4ea7ca45518eb97637b9c7ce8f6f0eb7e52a8c290b24fa",
+    "original_construction_manifest.json": "96e15b005077c81f99c8255df5860150f04bb31b48011c85b521e0c2fd9292a5",
+    "original_rubric_bank.json": "6b4b0b4c008256d0c0ab8af134cd6aedaa299d3097287bd7705242e517d80bee",
+    "rubric_bank.json": "6313d2e5e9d553d3e4de7087073371a5b1b3c6fe683367d6e566a7460b9b47e9"
+  }
+}

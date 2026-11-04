@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "source_bank_hash": "1e9fcae17b40bbe086d28ac4b934a624260ce95011f32352cc896fd5157fe6fa",
+  "revised_bank_hash": "7210a91e8558fac14a40f0e3bc9cc194251f8fd28aa90c23de8f60e2357534a2",
+  "score_rows_recomputed": 548,
+  "invalid_zero_rows_retained": 50,
+  "criteria": 7,
+  "score_matrix_exactly_equal": true,
+  "weighted_totals_exactly_equal": true,
+  "weights_exactly_equal": true,
+  "covariance_and_weighting_recomputed": true,
+  "tolerance": 1e-10,
+  "original_ledger_hashes_unchanged": true,
+  "partial_score_rows": {
+    "decision": 0,
+    "category": 0,
+    "severity": 86,
+    "clause": 59,
+    "evidence": 107,
+    "exception": 0,
+    "escalation": 0
+  },
+  "model_calls": 0,
+  "new_gpu_execution": false,
+  "scientific_validation": false
+}

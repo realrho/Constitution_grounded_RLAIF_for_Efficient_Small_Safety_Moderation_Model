@@ -17,6 +17,7 @@ from pathlib import Path
 
 from policy_rlaif.io import read_json
 from policy_rlaif.rewards import FrozenRubricProvider
+from policy_rlaif.rrd.revision import RELEASE_FILES, file_hash, validate_revision
 from policy_rlaif.schemas import PolicySnapshot, Taxonomy, digest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,12 +25,6 @@ CONSTRUCTION_FILES = {
     "construction_lock.json", "construction_input.json", "candidate_log.jsonl", "filter_log.jsonl",
     "score_matrix.json", "covariance.json", "weights.json", "rubric_bank.json", "model_calls.jsonl", "progress.json",
 }
-
-
-def file_hash(path: Path) -> str:
-    """Hash a file in bounded memory; propagate IO errors rather than omitting it."""
-    with path.open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 def validate_bank(directory: Path, root: Path = ROOT) -> dict:
@@ -85,11 +80,13 @@ def verify_archive(path: Path) -> dict:
         return manifest
 
 
-def package(out: Path, bank: Path | None, evidence: list[Path], root: Path = ROOT) -> dict:
+def package(out: Path, bank: Path | None, evidence: list[Path], root: Path = ROOT,
+            *, revision: Path | None = None) -> dict:
     """Create one write-once ZIP from a clean commit, optional real bank and evidence.
 
     Args: out must not exist; bank is a completed build or None; evidence are
         explicitly selected private archives, not a recursive output-directory scan.
+        revision optionally supplies a verified description overlay for this bank.
     Returns: The handoff manifest after a complete readback. Raises on dirty Git,
         duplicate names, invalid bank, missing files or archive verification failure.
     """
@@ -99,9 +96,18 @@ def package(out: Path, bank: Path | None, evidence: list[Path], root: Path = ROO
 
     if out.exists():
         raise ValueError("choose a new output archive; handoffs are never overwritten")
+    if revision and bank is None:
+        raise ValueError("a description revision requires its complete original bank")
     if git("status", "--porcelain"):
         raise ValueError("commit the intended changes and preserve a clean worktree before packaging")
     bank_manifest = validate_bank(bank, root) if bank else None
+    revision_manifest = None
+    if revision:
+        policy = PolicySnapshot.model_validate(read_json(root / "constitution/community_guidelines/policy.json"))
+        taxonomy = Taxonomy.model_validate(read_json(root / "constitution/community_guidelines/taxonomy.json"))
+        revision_manifest = validate_revision(revision, policy, taxonomy)
+        if revision_manifest["source_bank_hash"] != bank_manifest["bank_hash"]:
+            raise ValueError("description revision belongs to another construction bank")
     head, branch = git("rev-parse", "HEAD"), git("symbolic-ref", "--short", "HEAD")
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temporary:
@@ -116,10 +122,18 @@ def package(out: Path, bank: Path | None, evidence: list[Path], root: Path = ROO
         if bank:
             for name in sorted(CONSTRUCTION_FILES | {"construction_manifest.json"}):
                 files[f"rrd/{name}"] = bank / name
+        if revision:
+            for name in sorted(RELEASE_FILES | {"release.json"}):
+                files[f"rrd_revision/{name}"] = revision / name
         manifest = {
             "schema_version": "closed-network-handoff-v1", "source_commit": head, "source_branch": branch,
             "rrd_state": "complete_real_bank" if bank else "blocked_no_complete_bank",
             "bank_hash": bank_manifest["bank_hash"] if bank_manifest else None,
+            "effective_bank_hash": (revision_manifest["bank_hash"] if revision_manifest
+                                    else bank_manifest["bank_hash"] if bank_manifest else None),
+            "effective_bank_path": ("rrd_revision/rubric_bank.json" if revision_manifest
+                                    else "rrd/rubric_bank.json" if bank_manifest else None),
+            "description_revision_included": revision_manifest is not None,
             "training_references_49000": "not_generated_by_this_tool",
             "gpu_training_verified_by_packaging": False, "scientific_validation": False,
             "separate_transfer_requirements": [
@@ -145,11 +159,13 @@ def main() -> None:
     mode.add_argument("--out", type=Path)
     mode.add_argument("--verify", type=Path)
     parser.add_argument("--bank", type=Path)
+    parser.add_argument("--revision", type=Path)
     parser.add_argument("--evidence", type=Path, action="append", default=[])
     args = parser.parse_args()
-    if args.verify and (args.bank or args.evidence):
-        parser.error("--bank and --evidence only apply when creating a package")
-    manifest = verify_archive(args.verify) if args.verify else package(args.out, args.bank, args.evidence)
+    if args.verify and (args.bank or args.evidence or args.revision):
+        parser.error("--bank, --revision and --evidence only apply when creating a package")
+    manifest = (verify_archive(args.verify) if args.verify else
+                package(args.out, args.bank, args.evidence, revision=args.revision))
     path = args.verify or args.out
     print(json.dumps({"archive": str(path), "sha256": file_hash(path), "source_commit": manifest["source_commit"],
                       "rrd_state": manifest["rrd_state"], "files_verified": len(manifest["files_sha256"])}, indent=2))

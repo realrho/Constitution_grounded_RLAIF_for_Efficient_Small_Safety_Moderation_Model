@@ -20,8 +20,7 @@
       "method": "public_guard",
       "candidates": [
         "Qwen/Qwen3Guard-Gen-4B",
-        "Qwen/Qwen3Guard-Gen-8B",
-        "meta-llama/Llama-Guard-4-12B"
+        "Qwen/Qwen3Guard-Gen-8B"
       ],
       "priority": 2
     },
@@ -119,5 +118,5 @@
     ],
     "status": "frozen"
   },
-  "amendment": "amendment-2026-10-21-sft-arms in configs/protocol.json: C2/C3 removed; C1 merged into B2-1/B2-2."
+  "amendment": "amendment-2026-10-21-sft-arms in configs/protocol.json: C2/C3 removed; C1 merged into B2-1/B2-2. B1 scope: amendment-2026-11-05-qwen-only-guards in configs/protocol.json."
 }

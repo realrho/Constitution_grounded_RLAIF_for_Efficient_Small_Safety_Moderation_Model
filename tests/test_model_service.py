@@ -93,10 +93,13 @@ class ModelServiceTest(unittest.TestCase):
         from policy_rlaif.rrd.construction import FilterVerdict, Proposals
         from policy_rlaif.schemas import digest
         response = {"model": "test-model", "choices": [{"finish_reason": "stop", "message": {"content": '{}'}}]}
+        proposal_schemas = [Proposals.model_json_schema() for _ in range(2)]
+        for schema, limit in zip(proposal_schemas, (4, 16)):
+            schema["properties"]["candidates"]["maxItems"] = limit
         with tempfile.TemporaryDirectory() as directory, patch("policy_rlaif.models.service.build_opener") as opener:
             opener.return_value.open.return_value = Response(response)
             service = JSONModelService(self.config(), Path(directory))
-            for schema in [None, FilterVerdict.model_json_schema(), Proposals.model_json_schema()]:
+            for schema in [None, FilterVerdict.model_json_schema(), Proposals.model_json_schema(), *proposal_schemas]:
                 service.generate("system", {}, 17, response_schema=schema)
                 request = json.loads(opener.return_value.open.call_args.args[0].data)
                 expected = {"type": "json_object"} if schema is None else {
@@ -106,7 +109,7 @@ class ModelServiceTest(unittest.TestCase):
                 self.assertTrue((Path(directory) / (key + ".json")).exists())
                 service.generate("system", {}, 17, response_schema=schema)
                 self.assertTrue(service.calls[-1]["cache_hit"])
-            self.assertEqual(opener.return_value.open.call_count, 3)
+            self.assertEqual(opener.return_value.open.call_count, 5)
             self.assertIn("evidence_family_ids", FilterVerdict.model_json_schema()["required"])
             # Structured decoding does not replace local validation or invent missing fields.
             with self.assertRaises(ValueError):

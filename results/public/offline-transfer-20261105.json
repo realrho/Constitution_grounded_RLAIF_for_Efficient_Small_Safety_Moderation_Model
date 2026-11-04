@@ -1,0 +1,103 @@
+{
+  "date": "2026-11-05",
+  "scope": "Offline transfer and operator implementation; no model evaluation or training executed in this change",
+  "full_suite": {
+    "command": "python -m unittest discover -s tests -v",
+    "tests": 293,
+    "skip_events": 3,
+    "status": "passed",
+    "skips": [
+      "pinned construction tokenizer not in desktop cache",
+      "two Linux-only launcher checks"
+    ]
+  },
+  "local_validation": {
+    "links": 458,
+    "configurations": 15,
+    "embedded_bash_blocks": 13,
+    "setup_bash_syntax": "passed",
+    "gold": {
+      "validation": 1000,
+      "test": 5000
+    },
+    "corpus": {
+      "train": 49000,
+      "rubric": 1000,
+      "validation": 1000,
+      "test": 5000
+    },
+    "policy": "approved_frozen",
+    "rrd_description_revision": "verified"
+  },
+  "transfer_archives": {
+    "teacher_student": {
+      "status": "verified",
+      "sha256": "c71dc993414929d17a0bce7d981eba85862d269dbb4515288b99916cb59620c4",
+      "payload_files": 46,
+      "payload_bytes": 64929022332,
+      "archive_members": 47,
+      "extracted_to": null
+    },
+    "qwen_guards": {
+      "status": "verified",
+      "sha256": "e7bcd9c19467018fb54d950ebbc960979c915edd5c308fa596d6cb9e8171a89b",
+      "payload_files": 28,
+      "payload_bytes": 25236286103,
+      "archive_members": 29,
+      "extracted_to": null
+    },
+    "dependencies": {
+      "status": "verified",
+      "sha256": "a3c736c5a7e8614b7d2ba17b5b3b60aaf009f1764f4da121af0c8fc57104fd40",
+      "payload_files": 292,
+      "payload_bytes": 9173046138,
+      "archive_members": 293,
+      "extracted_to": null
+    }
+  },
+  "browser": {
+    "sections": 10,
+    "codeBlocks": 13,
+    "overflow": false,
+    "remoteAssets": [],
+    "errors": [],
+    "printAside": "none"
+  },
+  "approved_b1_models": [
+    {
+      "model": "Qwen/Qwen3Guard-Gen-4B",
+      "revision": "6ec42827da0c1ff11e7a49dc269d2e810d27e108",
+      "architecture": "causal_lm",
+      "dtype": "bfloat16",
+      "quantization": "none",
+      "use_lora": false,
+      "device": "cuda:0"
+    },
+    {
+      "model": "Qwen/Qwen3Guard-Gen-8B",
+      "revision": "4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb",
+      "architecture": "causal_lm",
+      "dtype": "bfloat16",
+      "quantization": "none",
+      "use_lora": false,
+      "device": "cuda:0"
+    }
+  ],
+  "protocol_amendment": "amendment-2026-11-05-qwen-only-guards",
+  "destination_installation_verified": false,
+  "new_units_pretrained_gpu_verified": false,
+  "guard_gpu_inference_verified": false,
+  "training_references_49000_generated": false,
+  "campaign_or_final_test_executed": false,
+  "remaining_host_prerequisites": [
+    "Linux x86_64 with matching NVIDIA driver/kernel",
+    "Python 3.11 with venv/ensurepip",
+    "Git, Bash, gcc, g++, make",
+    "destination acceptance and authorized campaign resources"
+  ],
+  "limitations": [
+    "Hash checks do not prove model performance or destination hardware compatibility.",
+    "B1 comparison covers two Qwen Guard sizes, not Guard-family generalization.",
+    "Prior bounded H100 results retain their original source and protocol identities."
+  ]
+}

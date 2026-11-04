@@ -1,0 +1,31 @@
+{
+  "models": {
+    "status": "verified",
+    "sha256": "c71dc993414929d17a0bce7d981eba85862d269dbb4515288b99916cb59620c4",
+    "payload_files": 46,
+    "payload_bytes": 64929022332,
+    "archive_members": 47,
+    "archive_bytes": 64929105920,
+    "upstream_all_files_verified": true,
+    "source_archives_preserved": true,
+    "models": 2,
+    "weight_files": 20,
+    "metadata_files": 26
+  },
+  "dependencies": {
+    "status": "verified",
+    "sha256": "a3c736c5a7e8614b7d2ba17b5b3b60aaf009f1764f4da121af0c8fc57104fd40",
+    "payload_files": 292,
+    "payload_bytes": 9173046138,
+    "archive_members": 293
+  },
+  "destination_gpu_accepted": false,
+  "complete_raw_run_exported": true,
+  "raw_run": {
+    "status": "verified",
+    "sha256": "d9b8c0b2d441b1e8f1e45d2c1c1d7512266a15aaa57f2ef3ea2e2465bbc3b020",
+    "payload_files": 2474,
+    "payload_bytes": 1001638341,
+    "archive_members": 2475
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "schema_version": "preparation-infrastructure-interruption-v1",
+  "recorded_at_utc": "2026-11-04T10:02:18.143Z",
+  "execution_source_commit": "ae028c05171f20abef51dcd8d8c569f9811fef4e",
+  "run": "development-v8-20261104-r2",
+  "last_observed_checkpoint_validation": {
+    "utc": "2026-11-04T09:42:32.555974+00:00",
+    "predictions": 821,
+    "valid": 814,
+    "truncated": 0,
+    "expected": 1000,
+    "full_score_available": false,
+    "progress_log_sha256": "db2a8736281122000c192fc169d7e642f478708c2abd8cbd97cbb1651b499a66"
+  },
+  "infrastructure": {
+    "pod_id": "mrmg1lmjcqn43w",
+    "get_pod": {
+      "detail": "pod not found",
+      "status": 404,
+      "title": "Not Found",
+      "hint": "No such resource on this account: verify the id with the matching list- tool before retrying."
+    },
+    "pod_absent_from_complete_list": true,
+    "retained_volume": {
+      "dataCenter": "AP-JP-1",
+      "id": "gupaz3e8lb",
+      "name": "rlaif-validation-runpod-v1",
+      "size": 300,
+      "tags": [],
+      "type": "STANDARD"
+    },
+    "run_files_after_disappearance_verified": false,
+    "disappearance_cause": "not established",
+    "normal_exit_verified": false
+  },
+  "replacement_request": {
+    "status": "not_created",
+    "response": {
+      "detail": "Your account balance is too low to rent a pod. Please add funds to your account.",
+      "status": 402,
+      "title": "Payment Required",
+      "hint": "Check your account balance in the Runpod console before retrying billable operations; list-billing shows the recent spend behind it."
+    }
+  },
+  "budget": {
+    "authorized_cumulative_usd": 60,
+    "conservative_recovery_carry_usd": 54,
+    "carry_is_settled_billing": false,
+    "remaining_before_further_retained_storage_usd": 6,
+    "limit_reset": false,
+    "guard_state": "paused after live 404 and complete-list absence; retarget and reactivate before recovery allocation"
+  },
+  "local_preservation": {
+    "teacher_predictions_and_scores": true,
+    "reference_and_training_integrity_reports": true,
+    "resume_control_comparison": true,
+    "model_and_dependency_archives": true,
+    "complete_raw_training_checkpoint_archive": false,
+    "partial_student_predictions": false
+  },
+  "recovery_requirements": [
+    "Inspect and hash retained volume files before assuming they survived intact.",
+    "Preserve partial predictions; infer only missing query IDs using the original fixed profile and checkpoint in a new directory.",
+    "Verify all 1000 prediction identities and score without dropping invalid outputs.",
+    "Export and verify raw run and checkpoints locally before stopping the recovery Pod; retain the network volume."
+  ],
+  "scientific_performance_validated": false,
+  "excluded": [
+    "49000-reference generation",
+    "campaign",
+    "final-test inference/scoring"
+  ],
+  "recovery_followup": {
+    "recorded_at_utc": "2026-11-04T10:12:02.460Z",
+    "funding_confirmation": "User confirmed account funded in this chat.",
+    "provider_termination_audit": [
+      {
+        "action": "delete",
+        "actorId": "runpod",
+        "resourceId": "mrmg1lmjcqn43w",
+        "resourceType": "pod",
+        "timestamp": "2026-11-04T09:45:34Z",
+        "value": "{\"status\":\"TERMINATED\"}"
+      }
+    ],
+    "termination_reason": "not stated in provider audit event",
+    "new_pod_attempt": {
+      "detail": "There are no longer any instances available with the requested specifications. Please refresh and try again.",
+      "status": 400,
+      "title": "Bad Request",
+      "hint": "Capacity, not input: the request is valid but no machine can take it right now. Don't change the payload shape. Retry with another GPU type, data center, cloud, CUDA version or count, or try again later. For a stopped Pod, its host's GPUs are taken; that Pod can only start once they free up. This tool lists its call shape only; describe-tool serves the full argument schema."
+    },
+    "existing_pod_start": {
+      "pod_id": "kdje7a0eix30oy",
+      "verified_status": "EXITED",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"detail\": \"There are not enough free GPUs on the host machine to start this pod.\",\n  \"status\": 400,\n  \"title\": \"Bad Request\",\n  \"hint\": \"Capacity, not input: the request is valid but no machine can take it right now. Don't change the payload shape. Retry with another GPU type, data center, cloud, CUDA version or count, or try again later. For a stopped Pod, its host's GPUs are taken; that Pod can only start once they free up.\"\n}"
+          }
+        ],
+        "isError": true
+      }
+    },
+    "current_blocker": "AP-JP-1 H100 SXM capacity; no recovery GPU allocated",
+    "cpu_rescue": "CPU catalog listed no AP-JP-1 placement; no CPU resource created",
+    "conservative_carry_usd": 54.02,
+    "cumulative_cap_usd": 60
+  },
+  "completed_recovery": {
+    "pod_id": "85ciw5pe58wijn",
+    "original_rows_preserved": 853,
+    "new_rows": 147,
+    "existing_rows_resampled": false,
+    "original_exit_remains_missing": true,
+    "continuation_exit": 0,
+    "all_1000_identities_and_scoring_verified": true,
+    "complete_raw_run_exported_and_locally_verified": true,
+    "archive_sha256": "d9b8c0b2d441b1e8f1e45d2c1c1d7512266a15aaa57f2ef3ea2e2465bbc3b020",
+    "cleanup_record": "recovery-operations.json",
+    "historical_observations_above_preserved": true
+  }
+}

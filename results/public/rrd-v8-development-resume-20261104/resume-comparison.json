@@ -1,0 +1,19 @@
+{
+  "status": "exact_match",
+  "source_and_inputs_equal": true,
+  "steps": [
+    {
+      "step": 1,
+      "adapter_bytes_equal": true,
+      "optimizer_and_rng_values_equal": true
+    },
+    {
+      "step": 2,
+      "adapter_bytes_equal": true,
+      "optimizer_and_rng_values_equal": true
+    }
+  ],
+  "logical_rollout_records_equal": true,
+  "scope": "two-update fixed-seed single-H100 smoke only",
+  "general_gpu_bitwise_determinism_claimed": false
+}

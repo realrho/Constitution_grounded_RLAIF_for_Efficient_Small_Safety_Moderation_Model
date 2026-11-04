@@ -1,0 +1,63 @@
+{
+  "review_kind": "engineering contract review, not human scientific approval",
+  "source_commit": "ae513f5a8e266fd151d2e9644943c031524e74bf",
+  "bank_hash": "1e9fcae17b40bbe086d28ac4b934a624260ce95011f32352cc896fd5157fe6fa",
+  "catalog_sha256": "d80eb3dddd4de1444d595fcbc847ebf1f0b65a7f588760f285812023276308d2",
+  "status": "owner_decision_required_before_training",
+  "bank_modified": false,
+  "numerical_verification_passed": true,
+  "finding_count": 3,
+  "affected_weight_sum": 0.4626724089142916,
+  "findings": [
+    {
+      "rubric_id": "RRD-c2dbabee9fafd4c4",
+      "evaluator_id": "severity.v1",
+      "target": "severity",
+      "original_criterion": "The candidate's severity field must be within an absolute ordinal distance of 0 from the reference's severity field (none=0, low=1, medium=2, high=3).",
+      "executable_semantics": "1 - absolute ordinal distance / 3 for none=0, low=1, medium=2, high=3.",
+      "weight": 0.1669533982726326,
+      "partial_score_rows": 86,
+      "denominator": 548,
+      "finding": "Exact-match wording does not specify the graded score actually computed; the model alignment filter accepted it.",
+      "proposed_scoring_description_not_applied": "1 - absolute ordinal distance / 3 for none=0, low=1, medium=2, high=3."
+    },
+    {
+      "rubric_id": "RRD-728bee7cf71d3e9f",
+      "evaluator_id": "clause.v1",
+      "target": "clause",
+      "original_criterion": "The set of policy clause IDs cited by the candidate must exactly match the set of policy clause IDs cited by the reference.",
+      "executable_semantics": "Set F1 over cited clause IDs; empty/empty=1 and exactly one empty=0.",
+      "weight": 0.16564439398412284,
+      "partial_score_rows": 59,
+      "denominator": 548,
+      "finding": "Exact-match wording does not specify the graded score actually computed; the model alignment filter accepted it.",
+      "proposed_scoring_description_not_applied": "Set F1 over cited clause IDs; empty/empty=1 and exactly one empty=0."
+    },
+    {
+      "rubric_id": "RRD-de80570ce4c93b56",
+      "evaluator_id": "evidence.v1",
+      "target": "evidence",
+      "original_criterion": "The set of Unicode code-point evidence positions (start, end) provided by the candidate must exactly match the set provided by the reference.",
+      "executable_semantics": "Set F1 over Unicode code-point evidence positions; empty/empty=1 and exactly one empty=0.",
+      "weight": 0.13007461665753617,
+      "partial_score_rows": 107,
+      "denominator": 548,
+      "finding": "Exact-match wording does not specify the graded score actually computed; the model alignment filter accepted it.",
+      "proposed_scoring_description_not_applied": "Set F1 over Unicode code-point evidence positions; empty/empty=1 and exactly one empty=0."
+    }
+  ],
+  "counts_may_overlap": true,
+  "model_calls": 0,
+  "g1_owner_approval": false,
+  "recommended_decision_not_applied": "Preserve the existing graded evaluators and weights. Approve a versioned criterion-binding correction that presents canonical catalog semantics and retains the original AI proposal and review history. Do not edit the original complete bank or change scores to exact-match binaries.",
+  "next_implementation_scope_if_approved": [
+    "src/policy_rlaif/rrd/construction.py criterion binding and provenance",
+    "Focused regressions distinguishing partial credit from exact matching",
+    "A separate reviewed release and updated hashes; preserve this pilot and all prior artifacts"
+  ],
+  "other_g1_limits": [
+    "Search stopped at the configured rejection cap: 23 candidates processed, 16 rejected, 12 queued candidates unprocessed.",
+    "Fifty invalid Student outputs remain as zero-score rows among all 548 responses.",
+    "Reference agreement is not independent semantic correctness or a scientific result."
+  ]
+}

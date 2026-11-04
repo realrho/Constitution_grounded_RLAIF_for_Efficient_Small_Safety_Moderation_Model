@@ -1,0 +1,83 @@
+{
+  "schema_version": "rrd-batch-limit-continuation-approval-v1",
+  "status": "approved_rrd_response_contract_continuation",
+  "decision_date": "2026-11-04",
+  "timezone": "Asia/Seoul",
+  "approver": "research_owner",
+  "identity_basis": "Existing self-identification in this conversation; no personal name inferred",
+  "authorization_evidence": {
+    "source": "Explicit user instruction in this conversation",
+    "request_translation": "Apply the proposed correction and rerun.",
+    "recorded_by": "Codex recording the user decision; implementation hashes recorded after the authorized fix, not claimed to have been separately inspected by the owner",
+    "scope_context": "Explicit user approval follows the seven-versus-four batch-limit failure and the displayed unapplied patch. Reuse 138 Teacher records and 548 Student responses; retain any-region H100 placement, cumulative $40 cap, stop-on-error and post-export cleanup."
+  },
+  "parent_run_id": "rrd-pilot-20261104-v8-student-v1",
+  "parent_source_commit": "05d744bfe6c9f23773f8e245acadcb870911ea96",
+  "parent_archive_sha256": "4d34afa8871aa86d49956ece6b863c0de3ae5f62de9e10e0ffc94afab06c792c",
+  "teacher_records": 138,
+  "valid_references": 137,
+  "excluded_references": 1,
+  "student_responses": 548,
+  "rrd_prompt_version": "moderation-rrd-v3-json-schema",
+  "implementation_sha256": {
+    "src/policy_rlaif/models/service.py": "3f5aa4e369fa23e0a64e661936f1c2cd6f7dbfcf3ea0058a0932240ef3733813",
+    "src/policy_rlaif/rrd/construction.py": "b147651752d9eea018a81d6d3a377d9c6c0acef76e4a33aabd4f989c8a6c01e4",
+    "scripts/gpu/import_pilot_teacher.py": "bcbb3b29e5db10282e7478cd938a8361261a3669f58621986206c2e8f5a8e4c9",
+    "scripts/gpu/import_pilot_preparation.py": "8926669ab99c171a3bd712ecbad29f86f25fbe3b2637e6f9f36b073f23dc8bc0",
+    "scripts/gpu/run_pilot.sh": "785c08d350767aa0f94534a7ea3766612757f3cce1cde42f3050301aecd93a75",
+    "scripts/gpu/check_credentials.py": "5e30b475454df113cde7a6da7218f7dd067f1f8c247671feee5843fa9b3195a7"
+  },
+  "resource_scope": {
+    "data_center": null,
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "gpu_count": 1,
+    "max_gpu_hourly_price_usd": 3.99,
+    "temporary_pod_volume_gb": 300,
+    "container_disk_gb": 30,
+    "preserve_network_volume_id": "gupaz3e8lb",
+    "preserve_original_pods": "Preserve unrelated stopped Pod zt6rlfnkafylt9; obsolete project Pods were already deleted.",
+    "cumulative_cap_usd": 40,
+    "budget_reset": false,
+    "guard_rate_usd_per_hour": 4.1,
+    "last_verified_cumulative_upper_estimate_usd": 29.31,
+    "last_cleanup_utc": "2026-11-03T19:59:28Z",
+    "carry_forward_rule": "Add retained storage elapsed since last cleanup, round upward, compare reported billing, and bind the guard to the actual new Pod creation before model work.",
+    "cleanup": "After verified local export terminate only this newly allocated Pod and temporary disk; retain Japanese network volume gupaz3e8lb. Budget stops retain the disk until export.",
+    "region_selection": "any region, explicitly approved"
+  },
+  "conditions": [
+    "Start a fresh run and a fresh RRD bank; preserve the original failed run and all raw outputs.",
+    "Reuse the complete preparation byte-for-byte, including invalid Student outputs and the excluded Teacher record; no new reference or Student generation.",
+    "Only RRD proposal/filter calls use JSON Schema decoding. Keep Teacher moderation prompt, model profiles, sampling, policy, data, gate, coverage, discrimination and weighting unchanged.",
+    "Never repair a filter response, fill missing evidence, invert a keep flag, or resample to obtain a desired verdict.",
+    "JSON Schema ensures structure only; it does not establish correct reasoning or scientific validity.",
+    "Stop on a new error or BLOCKED result; report the first G1 outcome without approving unseen criteria or weights.",
+    "No 49000-reference generation, learning, campaign, final-test evaluation or validation reassessment."
+  ],
+  "credential_evidence": {
+    "secret_names_registered": [
+      "HF_TOKEN",
+      "MODEL_API_KEY"
+    ],
+    "user_confirmed_console_check": true,
+    "actual_pod_injection_verified": true,
+    "next_check": "Recheck injected values and HF authentication on the new Pod with the approved process-only MODEL_API_KEY outer-whitespace trim; no values printed or saved.",
+    "verified_run": "rrd-pilot-20261104-v8-contract-v1",
+    "approved_wrapper_sha256": "d6d9921ff3c30c92d0819265d5ba33ceaad2af77ed0baae5772884430e40abe6"
+  },
+  "supersedes_for_next_execution": {
+    "path": "drafts/rrd-candidate-v8/structured_continuation_authorization_20261104.json",
+    "sha256": "dc491250a17d5cb18c9740ad5a57bba8d90c4847b61e9f6fc4794e0bf2c3ca1c",
+    "prior_record_preserved": true
+  },
+  "correction": {
+    "configured_limits_changed": false,
+    "initial_candidates": 16,
+    "max_children": 4,
+    "schema_change": "Bind candidates.maxItems to stage-specific max_candidates in payload and server response schema. Keep local count validation and permit an empty batch.",
+    "original_failed_run": "rrd-pilot-20261104-v8-contract-v1",
+    "original_failure_archive_sha256": "0609662311c3a244ba0802daa9bb8142636cdd89a783eb04abf843af4f5b93ad",
+    "retry_failed_outputs": false,
+    "fresh_run_required": true
+  }
+}
