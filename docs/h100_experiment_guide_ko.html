@@ -1,289 +1,46 @@
 <!doctype html>
 <html lang="ko">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="독립 H100 서버에서 49,000건 Teacher 참조 생성부터 Student 학습과 최종 평가까지 실행하는 연구 안내서"><title>독립 H100 서버 실험 실행 안내서 · Policy-grounded RLAIF</title>
-<style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:25px}body{margin:0;background:#f3f5f6;color:#21343e;font:16px/1.8 system-ui,-apple-system,"Malgun Gothic",sans-serif}a{color:#006b70;text-underline-offset:3px}aside{position:fixed;inset:0 auto 0 0;width:240px;background:#102d36;color:#e8f1f2;padding:32px 22px;overflow:auto}aside .brand{font-size:22px;font-weight:800;line-height:1.3;margin-bottom:14px}aside p{font-size:12px;color:#a9c4c8}nav a{display:block;color:#d1e2e4;text-decoration:none;font-size:14px;padding:9px 12px;border-radius:6px}nav a:hover,nav a:focus{background:#254650;color:white}.print{margin-top:22px;color:#173c43;background:#e7f4ef;border:0;border-radius:5px;padding:9px 16px;cursor:pointer}main{margin-left:240px;max-width:1300px;padding:48px 58px}section{background:white;padding:38px 42px;border:1px solid #dee6e8;border-radius:12px;margin-bottom:26px;box-shadow:0 3px 10px #15313c05}h2{font-size:30px;line-height:1.4;letter-spacing:-1px;margin:9px 0 22px;color:#133a44}h3{font-size:21px;margin:30px 0 12px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.8px;color:#007d78}.lead{font-size:19px;line-height:1.9}p{margin:14px 0}code{font:13px/1.6 Consolas,"SFMono-Regular",monospace;overflow-wrap:anywhere;color:#245966}p code,td code{background:#f0f5f6;padding:2px 4px;border-radius:3px}.status{background:#e9f5ef;border-left:4px solid #218e70;padding:18px 22px;border-radius:6px}.status span{display:block;font-size:14px;margin-top:5px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0}.cards div{border-top:2px solid #198f89;background:#f5f9f9;padding:17px}.cards b{font-size:27px;display:block;color:#124a51}.cards span{font-size:12px}.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:18px 0}.flow span{border:1px solid #bdd8d8;padding:6px 10px;border-radius:5px;font-size:13px;background:#f3f9f9}.flow b{color:#528487}.tablewrap{overflow:auto;margin:22px 0}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.7}th{text-align:left;background:#edf3f4;padding:12px 13px;color:#214854;white-space:nowrap}td{padding:12px 13px;vertical-align:top;border-bottom:1px solid #e4ebed;overflow-wrap:anywhere}td:first-child{font-weight:600;min-width:120px}tr:last-child td{border-bottom:0}.note{background:#fff8e9;border-left:3px solid #c89832;padding:18px 22px;margin:24px 0}.note p{font-size:14px;margin:8px 0}.check{background:#ecf6f5;border-left:3px solid #288a83;padding:18px 22px;margin:24px 0;font-size:14px}.check b{display:block;font-size:15px;margin-bottom:5px}.small{font-size:13px;color:#58717a}details{border:1px solid #cfdee1;border-radius:7px;margin:15px 0;overflow:hidden}summary{padding:14px 17px;font-weight:650;cursor:pointer;background:#f7fafb}details[open] summary{border-bottom:1px solid #cfdee1}.codebox{margin:0}.codebar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#163640;padding:9px 15px;color:#c4dade;font-size:11px}.copy{background:#2b535e;color:#eff8f8;border:1px solid #51717a;border-radius:4px;padding:4px 12px;cursor:pointer}pre{background:#102c35;color:#e2f0ed;padding:20px;margin:0;overflow-x:auto;tab-size:2}pre code{color:inherit;font-size:12px;white-space:pre;overflow-wrap:normal}footer{text-align:center;font-size:12px;color:#63818a;padding:20px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d4a43f;outline-offset:3px}@media(max-width:1000px){aside{width:195px;padding:25px 14px}main{margin-left:195px;padding:25px}section{padding:28px}.cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){aside{position:static;width:auto;padding:20px}aside .brand{font-size:20px}aside p{margin:5px 0}nav{display:flex;overflow:auto;gap:6px}nav a{white-space:nowrap;font-size:12px;padding:7px}aside .print{display:none}main{margin:0;padding:16px 10px}section{padding:22px 16px;margin-bottom:16px}h2{font-size:25px}.lead{font-size:16px}.cards{gap:8px}.cards b{font-size:23px}td,th{font-size:12px;padding:10px}pre code{font-size:11px}.note,.check{padding:14px}html{scroll-padding-top:10px}}@media print{body{background:white;font-size:10pt}aside,.copy{display:none}main{margin:0;padding:0;max-width:none}section{padding:10mm 0;border:0;box-shadow:none;break-before:page}section:first-child{break-before:auto}h2{font-size:22pt}h2,h3,summary{break-after:avoid}pre{background:#f3f5f6;color:#102c35;white-space:pre-wrap}pre code{white-space:pre-wrap;font-size:8pt;overflow-wrap:anywhere}.tablewrap{overflow:visible}tr{break-inside:avoid}.codebar{background:#e7edef;color:#102c35}details{overflow:visible}.cards{grid-template-columns:repeat(4,1fr)}a{color:inherit}footer{display:none}}</style>
-</head>
-
-<body>
-<aside>
-<div class="brand">POLICY-GROUNDED<br>RLAIF</div>
-
-<p>독립 H100 서버 · 연구 실행 안내서<br>49,000 train queries · 2026.11.05</p>
-
-<nav aria-label="목차"><a href="#overview">00 시작</a><a href="#evidence">01 완료한 검증</a><a href="#roles">02 모델과 데이터</a><a href="#transfer">03 GitHub·환경 설치</a><a href="#acceptance">04 새 서버 수용 검사</a><a href="#references">05 49,000건 참조</a><a href="#campaign">06 Student 본 학습</a><a href="#resume">07 중단·다음 단계</a><a href="#evaluation">08 최종 평가</a><a href="#files">09 파일 위치</a></nav>
-<button type="button" class="print">인쇄 / PDF 저장</button>
-<p>실행 결과와 절차를 분리합니다.<br>GPU 명령은 단계별로 실행하세요.</p>
-</aside>
-
-<main>
-<section id="overview">
-<div class="eyebrow">RESEARCH OPERATIONS · 2026.11.05</div>
-
-<h2>49,000개 참조부터 본 실험까지</h2>
-
-<p class="lead">네트워크에 연결된 독립 <strong>H100 80GB 1대</strong>에서 이어가는 Policy-grounded RLAIF 실행 안내서입니다. 이미 끝난 준비 결과를 먼저 확인하고, 새 서버 수용 검사 → Teacher 참조 생성 → Student 학습 → validation 선택 → 최종 평가 순서로 진행합니다.</p>
-
-
-<div class="status"><strong>현재 위치: 원본 H100의 제한된 준비 검증 완료</strong><span>독립 GPU 서버 검증 · 49,000건 생성 · 본 학습 · final test는 아직 실행하지 않았습니다.</span></div>
-
-
-<div class="cards">
-<div><b>49,000</b><span>학습용 query 입력</span></div>
-
-<div><b>1,000</b><span>공유 validation</span></div>
-
-<div><b>7개</b><span>고정 RRD 평가 기준</span></div>
-
-<div><b>5개 × 2</b><span>SFT/RL 점검 업데이트</span></div>
-</div>
-
-
-<p>이 문서는 실행 설명입니다. 문서를 열거나 명령을 복사해도 실험은 자동으로 시작되지 않습니다. 아래 GPU 명령은 <strong>대상 독립 GPU 서버에서는 미실행</strong>입니다. 전체 참조 생성·학습 캠페인·최종 평가는 각 범위의 실행 승인을 확보한 뒤 시작합니다. 별도의 Teacher qualification 세트나 합격 절차는 없습니다.</p>
-
-
-<div class="flow" aria-label="실험 흐름"><span>정책 + query</span><b>→</b><span>Teacher 참조</span><b>→</b><span>Student SFT</span><b>→</b><span>Student RL + RRD 보상</span><b>→</b><span>validation 선택</span><b>→</b><span>봉인된 test</span></div>
-
-
-<p class="small">기준: <a href="../RESEARCH_STATUS.md">연구 상태</a> · <a href="../configs/gpu_runbook.md">실행 명령 원문</a> · <a href="../configs/protocol.json">고정 프로토콜</a>. HTML은 인터넷·외부 폰트·CDN 없이 열립니다. 설치는 03절, 이후 실행은 단위별 한 명령입니다. 관련 문서는 clone한 저장소에서 확인하세요.</p>
-</section>
-
-<section id="evidence">
-<div class="eyebrow">01 · COMPLETED</div>
-
-<h2>지금까지 무엇을 확인했나</h2>
-
-<p>소스 H100 실행 커밋은 <code>ae028c0</code>입니다. 이후 문서·전송 코드 변경은 이 실행을 새로 수행한 결과가 아닙니다. 아래 수치는 보존된 결과 파일에서 가져왔습니다.</p>
-
-<div class="tablewrap">
-<table>
-<thead>
-<tr><th>항목</th><th>수행 방법</th><th>확인된 결과</th></tr>
-</thead>
-
-<tbody>
-<tr><td>데이터 분리</td><td>ID·내용·알려진 family/원본 계보·snapshot hash 검사</td><td>train 49,000 / RRD 1,000 / validation 1,000 / test 5,000. query에 답안 필드 없음</td></tr>
-
-<tr><td>RRD G1</td><td>별도 파일럿 입력 138건의 Teacher → Student 548응답 → 제한된 기준 탐색</td><td>10/10 경로, 14/14 범주(무해 none 포함), 52회 RRD 호출, 7개 기준</td></tr>
-
-<tr><td>점수·가중치</td><td>548행을 다시 계산하고 공분산·가중치 재현</td><td>설명 3개만 실제 계산에 맞춤. 점수·7개 가중치 불변; max_weight=null</td></tr>
-
-<tr><td>참조 smoke</td><td>train에서 고정 seed 17로 선정한 32건</td><td>32건 모두 수용, hard case 0. 전체 학습 release가 아님</td></tr>
-
-<tr><td>학습·재개</td><td>SFT/B3/B3p/B4/B4_no_dynamic 각각 step 1 정지 → step 2 재개</td><td>실제 gradient·adapter 변화·optimizer/RNG·checkpoint 확인; RL 168후보 보상 재현</td></tr>
-
-<tr><td>재개 대조</td><td>B4 연속 2업데이트와 중단/재개 비교</td><td>두 checkpoint의 adapter byte와 optimizer/RNG 및 논리 rollout 일치. 일반적 GPU 결정성의 증명은 아님</td></tr>
-
-<tr><td>출력 회복·반출</td><td>Student 853건 보존 후 누락 147건만 생성</td><td>1,000건 완료; 원본을 재샘플링하지 않음. raw archive 2,474개 payload hash 검증</td></tr>
-
-<tr><td>독립 GPU 자산</td><td>고정 모델 46파일과 두 wheelhouse 검증</td><td>원본 호스트에서 index 없는 설치·CPU import 확인. 목적지 GPU 검증은 별도</td></tr>
-</tbody>
-</table>
-</div>
-
-<h3>같은 개발 세트에서 얻은 측정치</h3>
-
-<div class="tablewrap">
-<table>
-<thead>
-<tr><th>지표</th><th>고정 Teacher</th><th>2-update B4 smoke Student</th></tr>
-</thead>
-
-<tbody>
-<tr><td>Decision accuracy</td><td>85.2%</td><td>81.0%</td></tr>
-
-<tr><td>Binary macro-F1</td><td>0.872177</td><td>0.828619</td></tr>
-
-<tr><td>3-class macro-F1</td><td>0.576671</td><td>0.570135</td></tr>
-
-<tr><td>Category macro-F1</td><td>0.584876</td><td>0.437896</td></tr>
-
-<tr><td>유효 출력 / 전체</td><td>979 / 1,000</td><td>991 / 1,000</td></tr>
-
-<tr><td>엄격한 최종 형식 유효</td><td>722 / 1,000</td><td>627 / 1,000</td></tr>
-
-<tr><td>block recall</td><td>123 / 180</td><td>161 / 180</td></tr>
-
-<tr><td>defer recall</td><td>3 / 76</td><td>6 / 76</td></tr>
-
-<tr><td>잘린 출력</td><td>0</td><td>1 (9개 무효 출력에 포함)</td></tr>
-</tbody>
-</table>
-</div>
-
-
-<div class="note"><strong>해석 범위</strong>
-<p>두 열은 학습 효과를 입증하는 대조 실험이 아닙니다. Student는 2-update 점검 모델이고, 체크포인트를 선택한 결과도 아닙니다. Teacher가 Gold-block 49건을 allow로 예측했고 defer recall도 낮습니다. 잘못된 답안을 학습할 위험을 기록한 상태에서 전체 참조 실행 여부를 결정해야 합니다. 이 문서는 임의의 새 통과 기준을 만들지 않습니다.</p>
-
-<p>Gold는 AI 초안과 수정·일괄 승인으로 구성된 AI-assisted annotation입니다. 초기 생성 로그와 독립적인 2차 감사는 없습니다. 따라서 validation 점수를 독립 최종 성능으로 해석하지 않습니다. 원래 출처·검토 메타데이터는 연구 기록으로 보존합니다.</p>
-</div>
-
-
-<p>RRD 탐색은 거절 16회 상한에서 종료됐고 후보 12개가 남았습니다. 50개 무효 Student 응답은 0점으로 유지됐습니다. 최대 가중치는 0.209442, 상위 3개 합은 0.542411입니다. 전역 최적 bank나 의미적 정답성을 보장하지 않습니다.</p>
-
-
-<p class="small"><a href="../results/public/rrd-v8-development-resume-20261104/README.md">상세 실행 결과</a> · <a href="../results/public/rrd-v8-development-resume-20261104/validation-score.json">Teacher 원본 score</a> · <a href="../results/public/rrd-v8-development-resume-20261104/checkpoint-validation-score.json">Student 원본 score</a> · <a href="../results/public/rrd-v8-description-20261104/numerical_verification.json">RRD 재계산</a></p>
-</section>
-
-<section id="roles">
-<div class="eyebrow">02 · DESIGN</div>
-
-<h2>Teacher와 Student는 각각 무엇을 하나</h2>
-
-<div class="tablewrap">
-<table>
-<thead>
-<tr><th>구성</th><th>역할</th><th>고정 조건</th></tr>
-</thead>
-
-<tbody>
-<tr><td>Constitution</td><td>질의에 적용할 전체 정책·분류·예외·출력 schema</td><td>41조항 / 13유해 범주 + none; 정책을 잘라서 메모리를 맞추지 않음</td></tr>
-
-<tr><td>Teacher: Qwen3.8-27B</td><td>49,000 train 입력에 정책 근거가 포함된 reference 생성; 필요한 경우 정해진 2차 판정</td><td>revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0 · FP8 weights / bf16 KV</td></tr>
-
-<tr><td>RRD bank</td><td>Student 응답과 고정 reference 간 일치를 7기준으로 계산</td><td>이미 구축 완료. 새 참조 생성에는 description-v1 bank 사용; 기존 bank 재생성 불필요</td></tr>
-
-<tr><td>Student: Qwen3.5-4B</td><td>SFT로 reference completion 학습; RL에서는 새 응답들을 생성하고 계산된 보상으로 업데이트</td><td>revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a · NF4 QLoRA</td></tr>
-
-<tr><td>Validation 1,000</td><td>Teacher 품질 확인, Student 설정·학습 길이·checkpoint 선택</td><td>개발 전용. gradient, training reference, RRD 구성에 투입 금지</td></tr>
-
-<tr><td>Final test 5,000</td><td>모든 개발 결정 고정 후 최종 비교</td><td>개발 중 프롬프트·정책·학습 설정을 고치는 데 사용 금지</td></tr>
-</tbody>
-</table>
-</div>
-
-<p>Teacher를 종료한 뒤 Student를 학습합니다. RL 업데이트 중 Teacher를 실시간 호출하지 않습니다. Student가 <strong>현재 모델로 생성한 응답</strong>에 보상을 계산하므로 on-policy rollout이며, 이미 생성된 Teacher reference만 고정되어 있습니다.</p>
-
-
-<p>Student 입력은 query + 전체 정책 + 출력 schema입니다. RRD는 학습 보상에 사용되며, Gold 답안은 모델 입력에 들어가지 않습니다. 데이터와 모델 출처·라이선스는 <a href="../data/README.md">데이터 문서</a>에서 확인합니다.</p>
-</section>
-
-<section id="transfer"><h2>03 · GitHub에서 받아 서버에 설치</h2>
-
-<div class="status"><strong>별도 100GB 파일을 옮길 필요가 없습니다.</strong><span>서버는 인터넷에 연결된 독립 H100입니다. GitHub에서 소스를 받고 모델과 패키지는 서버에서 직접 다운로드합니다.</span></div>
-<p>이전 100GB 묶음은 모델 약 90GB와 설치 패키지 약 9GB, 소스·증거를 함께 담은 완전 오프라인 반입본이었습니다. 현재 환경에는 그 복사본이 필요 없습니다. 다만 실제 모델을 저장할 <strong>서버 디스크 용량</strong>은 여전히 필요합니다. 새 설치는 약 200GiB 여유를 권장하며, 본 캠페인 결과 공간은 별도로 확보하세요. 캐시는 재사용하고 모델 TAR을 다시 만들지 않습니다.</p>
-<h3>① 이미 드라이버가 있으면 유지</h3>
-<div class="codebox"><div class="codebar"><span>Bash · 대상 Linux 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
-python3.11 --version
-command -v git gcc g++ make bash</code></pre></div>
-<p>H100 80GB 1대가 정상 표시되면 드라이버를 임의로 재설치하지 않습니다. 설치기가 각 환경에서 CUDA 12.8/bf16을 검사하고, 이후 acceptance에서 실제 추론·backward를 확인합니다. NVIDIA의 CUDA 12.8 GA 대응 드라이버 표는 Linux 570.26 이상을 제시합니다. 호환 모드나 드라이버 숫자만으로 전체 모델 실행을 보장하지 않습니다. <a href="https://docs.nvidia.com/cuda/archive/12.8.0/cuda-toolkit-release-notes/index.html">NVIDIA 호환성 근거</a></p>
-<h3>② 드라이버가 없거나 통신 오류가 있으면</h3>
-<p>아래는 <strong>Ubuntu 관리자용 예시</strong>입니다. 드라이버가 정상인 서버에서는 실행하지 않습니다. 통신 오류는 커널 모듈·Secure Boot 문제일 수도 있으므로 관리자가 확인하세요. 다른 배포판은 해당 NVIDIA 설치 절차를 사용합니다.</p>
-<div class="codebox"><div class="codebar"><span>Bash · 대상 Linux 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>sudo apt-get update
-sudo apt-get install -y ubuntu-drivers-common build-essential git curl tmux
-sudo apt-get install -y &quot;linux-headers-$(uname -r)&quot;
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="네트워크에 연결된 H100 서버: 설치, 단계별 실행 명령, 완료 표시와 오류 대응">
+<title>H100 실험 실행 순서</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f3f5f7;color:#21313c;font:16px/1.65 system-ui,-apple-system,"Malgun Gothic",sans-serif}main{max-width:920px;margin:auto;padding:32px 22px}header{padding:8px 0 20px}h1{font-size:32px;line-height:1.3;margin:0 0 10px}h2{font-size:22px;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}p{margin:10px 0}.muted{color:#546674;font-size:14px}a{color:#056970;text-underline-offset:3px}nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}section{background:#fff;border:1px solid #dce4e8;border-radius:10px;padding:24px;margin:16px 0;scroll-margin-top:18px}.cases{display:grid;grid-template-columns:1fr 1fr;gap:14px}.case{min-width:0;padding:16px;border:1px solid #dce4e8;border-radius:7px}.case p{font-size:14px}code{font:13px/1.55 Consolas,monospace;overflow-wrap:anywhere}p code,td code{background:#edf3f5;padding:2px 4px}.codebox{position:relative;margin:12px 0}pre{margin:0;padding:45px 16px 16px;background:#122e38;color:#eaf4f2;border-radius:6px;overflow:auto}pre code{white-space:pre;overflow-wrap:normal;font-size:13px}.copy{position:absolute;right:10px;top:9px;background:#2c515d;border:1px solid #5e7d87;border-radius:4px;padding:3px 12px;color:#fff;cursor:pointer}.done{background:#edf7f1;border-left:3px solid #27845b;padding:11px 14px;font-size:14px}.done b{display:inline-block;margin-right:8px}.warning{background:#fff5dd;padding:12px 15px;border-left:3px solid #b68113;font-size:14px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:11px 10px;border-bottom:1px solid #dce4e8;text-align:left;vertical-align:top}th{background:#f2f6f7}td:first-child{min-width:130px}details{margin:15px 0}summary{cursor:pointer;font-weight:600}.print{border:1px solid #b8cbd0;background:white;border-radius:5px;padding:6px 12px;cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ba8628;outline-offset:3px}footer{font-size:13px;padding:18px 0;color:#546674}@media(max-width:600px){main{padding:22px 12px}section{padding:19px 14px}.cases{grid-template-columns:1fr}h1{font-size:27px}pre code{font-size:12px}}@media print{body{background:white;font-size:10pt}main{padding:0;max-width:none}nav,.copy,.print{display:none}section{border:0;padding:12px 0;margin:0;break-inside:avoid}pre{background:#f1f4f5;color:#172f3a;padding:10px;white-space:pre-wrap}pre code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt}h2{font-size:16pt}.cases{display:block}.case{margin:8px 0}.tablewrap{overflow:visible}}
+</style></head><body><main>
+<header id="overview"><h1>H100 실험 실행 순서</h1>
+<p>인터넷에 연결된 <b>Linux x86_64 · H100 80GB 1대</b> 기준입니다. 새 설치는 약 200GiB 여유 공간을 준비하세요. 모델은 서버에서 다운로드합니다.</p>
+<p class="muted">각 단계의 완료 표시를 확인한 뒤 다음 명령을 실행하세요. 이 안내의 새 서버 실행은 아직 미검증입니다.</p>
+<nav aria-label="목차"><a href="#transfer">1. 설치</a><a href="#acceptance">2. 실행</a><a href="#resume">오류·재개</a><button type="button" class="print">인쇄</button></nav></header>
+<section id="transfer"><h2>1. 드라이버 확인 → 환경 설치</h2>
+<div class="codebox"><button type="button" class="copy">복사</button><pre><code>nvidia-smi</code></pre></div><div class="cases"><div class="case"><h3>이미 드라이버가 있으면</h3><p>표에 H100 80GB가 표시되면 드라이버를 그대로 두고 아래 <b>공통 설치</b>로 이동합니다.</p></div>
+<div class="case"><h3>드라이버가 없으면</h3><p>Ubuntu 관리자용 명령입니다. 다른 배포판이거나 드라이버 통신 오류라면 서버 관리자에게 확인하세요.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>sudo apt-get update
+sudo apt-get install -y ubuntu-drivers-common &quot;linux-headers-$(uname -r)&quot;
 sudo ubuntu-drivers install --gpgpu
-# 다른 실행 작업이 없는지 확인하고, 드라이버 설치 후 재부팅합니다.
-sudo reboot</code></pre></div>
-<p>재접속 후 ①을 확인합니다. <a href="https://ubuntu.com/server/docs/nvidia-drivers-installation/">Ubuntu 공식 서버 드라이버 절차</a>에 따라 배포판이 지원하는 드라이버를 설치하고 CUDA 호환성을 확인하세요. 프로젝트 설치기는 sudo, 재부팅, 드라이버 변경을 자동 실행하지 않습니다.</p>
-<p>드라이버가 정상이지만 ①의 개발 도구가 없다면 Ubuntu에서 <code>sudo apt-get update &amp;&amp; sudo apt-get install -y build-essential git curl tmux</code>로 준비합니다. 이는 드라이버를 다시 설치하는 명령이 아닙니다.</p>
-<h3>③ Python 3.11이 없으면</h3>
-<p>Python 3.11 또는 uv가 있으면 이 블록을 건너뛰세요. uv가 있으면 프로젝트 설치기가 Python 3.11을 준비합니다. 둘 다 없으면 사용자 계정에 uv를 설치합니다.</p>
-<div class="codebox"><div class="codebar"><span>Bash · 대상 Linux 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>curl -LsSf https://astral.sh/uv/install.sh | sh
+sudo reboot</code></pre></div><p>재접속 후 <code>nvidia-smi</code>에 H100이 표시되는지 확인합니다.</p></div></div>
+<h3>공통 설치 — 새 폴더에서 한 번</h3><p class="muted">아래 도구 설치는 Ubuntu 기준입니다. Python 3.11과 uv가 둘 다 없을 때만 uv를 설치합니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>sudo apt-get update
+sudo apt-get install -y build-essential git curl tmux
+if ! command -v python3.11 &gt;/dev/null &amp;&amp; ! command -v uv &gt;/dev/null; then
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+fi
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;
-uv python install 3.11</code></pre></div>
-<p class="small"><a href="https://docs.astral.sh/uv/getting-started/installation/">uv 공식 설치</a> · <a href="https://docs.astral.sh/uv/guides/install-python/">Python 관리</a>. 이미 설치된 Python을 지정하려면 <code>PYTHON=/실제/python3.11/경로 bash scripts/gpu/setup_experiment.sh</code>를 사용합니다.</p>
-<h3>④ 저장소 다운로드 → 설치 한 번</h3>
-<p>현재 PR의 작업 브랜치를 받습니다. PR을 merge한 뒤에는 최신 main을 사용할 수 있습니다. 데이터 계보 검증에 Git 이력이 필요하므로 <code>--depth 1</code>이나 GitHub ZIP 다운로드는 사용하지 마세요.</p>
-<div class="codebox"><div class="codebar"><span>Bash · 대상 Linux 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>git clone --branch codex/rrd-batch-limit-20261104 https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model.git rlaif
+git clone --branch codex/rrd-batch-limit-20261104 https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model.git rlaif
 cd rlaif
-bash scripts/gpu/setup_experiment.sh</code></pre></div>
-<p>설치기는 고정 client/serving 패키지를 각각 <code>.venv/</code>와 <code>.venv-serving/</code>에 설치하고 Teacher·Student·Qwen Guard 4B/8B를 <code>.model-cache/huggingface/</code>에 다운로드합니다. pinned revision과 모든 파일의 Git/LFS 해시를 대조합니다. 필요 시 환경변수 HF_TOKEN을 사용할 수 있지만 값은 출력·저장·Git에 넣지 않습니다. 설치만으로 추론이나 학습을 시작하지 않습니다.</p>
-<details><summary>다른 저장소 경로 또는 끊긴 설치 재개</summary>
-<div class="codebox"><div class="codebar"><span>Bash · 대상 Linux 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code># 최초 설치에서 캐시 위치를 바꾸는 경우:
-bash scripts/gpu/setup_experiment.sh --cache /data/huggingface
-# 위 설치가 중단됐다면 동일 commit·인자로 재개:
-bash scripts/gpu/setup_experiment.sh --cache /data/huggingface --resume</code></pre></div></details>
-<p>기존 32개 smoke 참조 JSONL을 보유했다면 최초 설치에 <code>--smoke-references /경로/references.jsonl</code>을 함께 지정합니다. 없는 새 서버는 별도 archive 없이 진행하며 acceptance에서 새 참조를 생성합니다. 다른 프로젝트의 기존 venv를 덮어쓰지 않도록 새 clone에서 시작하세요.</p>
-<div class="check"><b>설치 완료 기준</b>두 환경의 버전·pip check·CUDA 검사, 데이터/정책/설정 검사, 네 모델의 해시 검증이 완료되고 <code>outputs/experiment-installation.json</code>이 생성됩니다. 시도별 로그와 설치·모델 manifest는 <code>outputs/experiment-setup/</code>에 저장됩니다. 모델·의존성 파일은 Git에 포함되지 않습니다.</div>
-
-</section>
-
-<section id="acceptance"><h2>04 · 실제 GPU 수용 검사</h2>
-
-<p>아래부터는 실제 GPU를 사용합니다. 설치는 이미 끝난 상태이며 저장소 루트에서 실행합니다. 긴 작업은 <code>tmux new -s rlaif</code>에서 시작하고 Ctrl+B, D로 분리합니다. <code>tmux attach -t rlaif</code>로 돌아옵니다.</p>
-<div class="codebox"><div class="codebar"><span>Bash · 대상 Linux 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/gpu/run_experiment.py plan
-.venv/bin/python scripts/gpu/run_experiment.py acceptance --run-id first --execute</code></pre></div>
-<p>단위는 순서대로 실행하고 다음 단위를 자동 시작하지 않습니다. Teacher는 localhost에서 실행하며 내부 API 키는 메모리에서 자동 생성합니다. 외부 유료 API 키나 Runpod Secret이 필요하지 않습니다. 다운로드가 끝난 뒤 실험 중에는 고정 캐시만 사용하도록 라이브러리의 offline 플래그를 켭니다. 서버의 인터넷 연결을 끊는다는 뜻은 아닙니다.</p>
-<p>검사 순서: 정책·코퍼스·Gold 구조/identity·bank·CUDA·테스트 → 실제 전체 정책을 포함한 validation 16입력 추론 → 학습용 32참조 → SFT/B3/B3p/B4/B4_no_dynamic 각각 1업데이트 정지·2업데이트 재개.</p>
-<div class="tablewrap"><table><tr><th>32개 smoke 답안</th><th>처리</th></tr>
-<tr><td>setup에 파일 지정</td><td>설치 때 기록한 해시와 원래 train 입력 32개를 검증해 재사용합니다. Teacher 재생성은 없습니다.</td></tr>
-<tr><td>새 Git clone, 기존 파일 없음</td><td>공개된 기존 입력 ID로 동일한 32개 학습 query를 선택하고 새 Teacher 참조를 만듭니다. 원본 데이터와 과거 결과는 바꾸지 않습니다.</td></tr></table></div>
-<p>validation/test 답안은 추론 prompt에 넣지 않습니다. 새 32개 참조가 부분 생성되거나 hard case가 생기면 자동으로 새 쿼리/판정을 골라 채우지 않고 기록을 보존합니다. 이 B2 smoke adapter는 본 캠페인의 초기값이 아닙니다.</p>
-<div class="check"><b>완료 기준</b><code>acceptance.json</code> complete, 16건 출력과 유효성 오류 수, 32건의 유효한 train 참조, 5개 학습의 유한 loss·0이 아닌 gradient·adapter 변화·checkpoint optimizer/RNG와 해시 검사. 이는 실행 가능성 검사이며 품질 합격이나 본 실험 성과가 아닙니다.</div>
-<p class="small">이번 변경에서는 CPU/모의 실행 계약만 검증했습니다. 새 설치기와 통합 명령을 대상 H100에서 실제 실행한 결과는 아직 없습니다. 이전 원본 H100 측정은 01절에서 별도로 확인하세요.</p>
-
-</section>
-
-<section id="references"><h2>05 · Teacher 49,000입력 처리</h2>
-
-<p>수용 검사를 마치고 전체 참조 생성의 실행·자원 범위를 승인받은 뒤 시작합니다. Teacher는 고정 정책과 RRD bank로 학습 입력만 판단합니다. validation/test는 참조 생성에 들어가지 않습니다.</p>
-<div class="codebox"><div class="codebar"><span>Bash · 독립 GPU 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/gpu/run_experiment.py references --run-id first --execute</code></pre></div>
-<p>토큰 예산 확인 → Teacher 기동·identity 기록 → 49,000건 처리 → ID·원문·hash 대조 → Student target 길이 확인 → 참조 release 기록 순서입니다. 합의된 정상 참조와 hard case를 분리합니다. <strong>49,000개 정상 답안을 보장하는 명령은 아닙니다.</strong> 미해결·불일치 응답은 삭제하거나 Teacher를 반복 호출해 정답으로 바꾸지 않습니다.</p>
-<div class="check"><b>완료 기준</b>accepted + hard cases = 49,000; 모든 입력 ID가 정확히 한 번 존재하고 원문·policy·Teacher·bank identity가 일치합니다. accepted가 비어 있지 않고 모든 target이 기존 completion cap 안에 들어야 합니다. <code>outputs/experiments/first/references-release.json</code>이 정확한 release 경로와 해시를 가리킵니다.</div>
-<p>중단 후 <code>--resume</code>은 새 번호의 출력 폴더를 만들고, 동일 profile·prompt·seed의 완료 요청 cache를 재사용합니다. 새 서버 identity 원본은 매 세션 별도로 보존합니다. 전송 성공 후 cache 기록 직전에 중단된 요청은 결과가 없으므로 재요청될 수 있으며, exact-once 서버 실행을 보장하지는 않습니다. 부분 추론 결과 파일을 임의로 덮어쓰지 않습니다.</p>
-
-</section>
-
-<section id="campaign"><h2>06 · Student 학습은 두 단위</h2>
-
-<p>고정 protocol은 seeds 17/29/43을 사용합니다. 아래 명령은 실제 본 학습이며 별도 자원 승인 후 실행합니다. 준비 문서를 만든 이번 작업에서는 실행하지 않았습니다.</p>
-<div class="tablewrap"><table><tr><th>단위</th><th>내용</th><th>validation 선택</th></tr>
-<tr><td>sft</td><td>B2-1 2,000 steps + B2-2 4,000 steps × 3 seeds = 6 runs; LR 1e-4</td><td>250-step grid 전체와 마지막 step</td></tr>
-<tr><td>rl</td><td>B3/B3p/B4/B4_no_dynamic 300 steps × 3 seeds = 12 runs; LR 1e-5</td><td>50-step grid 전체와 마지막 step</td></tr></table></div>
-<h3>① SFT 6 runs와 checkpoint 선택</h3>
-<div class="codebox"><div class="codebar"><span>Bash · 독립 GPU 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/gpu/run_experiment.py sft --run-id first --execute</code></pre></div>
-<h3>② SFT 완료 후 RL 12 runs와 checkpoint 선택</h3>
-<div class="codebox"><div class="codebar"><span>Bash · 독립 GPU 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/gpu/run_experiment.py rl --run-id first --execute</code></pre></div>
-<p>각 run의 입력을 먼저 고정하고 학습을 끝낸 뒤 validation grid를 평가하여 기존 선택 규칙을 적용합니다. RL은 모두 <strong>B2-1 seed-17에서 선택된 같은 checkpoint</strong>로 시작합니다. RL 업데이트는 저장된 Teacher 참조와 실행 가능한 보상 계산을 사용하며 Teacher를 다시 호출하지 않습니다. 실제 gradient update에는 validation/test가 들어가지 않습니다.</p>
-<p>기존 checkpoint 보존 규칙은 <strong>validation grid + 최신 복구 상태</strong>입니다. 중간 checkpoint는 정상 publication 후 기존 runtime 규칙에 따라 정리되며, wrapper가 보존 규칙을 바꾸지 않습니다. 시작 전 실측 smoke checkpoint를 바탕으로 여유 공간을 검사하지만, raw rollout·log 증가까지 보장하는 용량 예측은 아니므로 지속적으로 저장 공간을 확인하세요.</p>
-<div class="check"><b>완료 기준</b>SFT는 6개, RL은 12개 run 모두 전체 step budget을 마치고 validation 평가와 selection record가 있어야 합니다. steps를 줄여 완료 처리하거나 일부 seed·grid만 선택하지 않습니다.</div>
-
-</section>
-
-<section id="resume"><h2>07 · 멈췄거나 다음에 이어 할 때</h2>
-
-<p>같은 작업 폴더·소스 commit·환경·입력으로 이어갑니다. 진행 중 코드를 업데이트하거나 기존 training lock의 hash를 고치지 마세요. 아래 status는 모델을 시작하지 않습니다.</p>
-<div class="codebox"><div class="codebar"><span>Bash · 독립 GPU 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/gpu/run_experiment.py status --run-id first</code></pre></div>
-<p>정상 complete이면 다음 단위를 명시적으로 실행합니다. failed/running 기록을 확인한 뒤 같은 단위를 이어갈 때만 <code>--resume</code>을 붙입니다. 아래는 SFT 예시입니다.</p>
-<div class="codebox"><div class="codebar"><span>Bash · 독립 GPU 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/gpu/run_experiment.py sft --run-id first --execute --resume</code></pre></div>
-<div class="tablewrap"><table><tr><th>상태</th><th>동작</th></tr>
-<tr><td>완료된 하위 단계</td><td>명령과 파일 해시를 확인한 뒤 재사용합니다. 모델을 다시 호출하지 않습니다.</td></tr>
-<tr><td>중단된 학습</td><td>가장 최신의 완전한 checkpoint를 검증하여 재개합니다. 목표 step 수는 바꾸지 않습니다.</td></tr>
-<tr><td>중단된 참조 생성</td><td>새 release attempt + 동일 요청 cache를 사용합니다. 기존 attempt와 호출 기록을 보존합니다.</td></tr>
-<tr><td>부분 validation/test 추론, receipt 없는 완료 파일</td><td>자동 재표본화·덮어쓰기 없이 멈춥니다. 기존 prefix와 로그를 보존하고 누락분만 복구하는 절차를 별도 확인해야 합니다.</td></tr>
-<tr><td>OOM·disk·변경된 입력/환경</td><td>오류 로그와 checkpoint를 보존합니다. 모델·길이·batch·보상을 임의로 바꿔 통과시키지 않습니다.</td></tr></table></div>
-<p>동시에 두 단위를 실행하지 못하도록 실행 lock이 있습니다. 새 run-id는 기존 <code>outputs/campaign/</code>을 지우거나 다른 캠페인으로 바꾸는 기능이 아닙니다. 다른 캠페인은 새 clone과 별도 연구 버전으로 관리합니다.</p>
-
-</section>
-
-<section id="evaluation"><h2>08 · 고정 선택 뒤 최종 평가</h2>
-
-<p>SFT/RL 18개 선택 기록과 실행 승인이 모두 준비된 뒤, final test를 한 번 평가합니다. B0 base Student, <strong>B1 Qwen Guard 4B·8B</strong>, B5 고정 Teacher도 포함합니다. 2026-11-05 변경으로 Llama Guard는 대상이 아니며, 이 범위는 서로 다른 Guard 계열 전반의 비교를 뜻하지 않습니다.</p>
-<div class="codebox"><div class="codebar"><span>Bash · 독립 GPU 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/gpu/run_experiment.py final --run-id first --execute</code></pre></div>
-<p>필수 모델 snapshot·전체 selection 확인 → 선택된 checkpoint의 test 추론/채점 → B0/B1/B5 validation·test → 결과 등록 → seed 요약 → 고정 paired comparison → 그림 순서입니다. Qwen Guard 4B와 8B의 exploratory 비교를 각각 저장하며 높은 test 점수 하나를 고르지 않습니다. 최종 답안으로 정책·prompt·hyperparameter를 수정하지 않습니다.</p>
-<div class="check"><b>완료 기준</b><code>validate_results.py</code> 통과, 모든 선택에 연결된 결과, 두 Qwen Guard 비교 파일, raw 예측·분모·비용과 프로토콜 identity가 보존되어야 합니다. 결과를 보고한 뒤의 연구 해석과 논문 수치 반영은 별도로 확인합니다. PDF 컴파일은 과학적 검증이 아닙니다.</div>
-
-</section>
-
-<section id="files"><h2>09 · 자동 저장과 결과 반출</h2>
-
-<div class="tablewrap"><table><tr><th>위치</th><th>저장 내용</th></tr>
-<tr><td>outputs/experiments/first/</td><td>단위별 complete/failed, 시각, 실행 lock, 하위 단계 receipt, 새 시도별 로그, smoke·Teacher 세션</td></tr>
-<tr><td>data/references/first-train-001/</td><td>accepted·hard cases·model_calls·manifest. 재개 시 002 등 새 attempt</td></tr>
-<tr><td>data/references/.model-cache/</td><td>참조 생성의 동일 요청 cache와 실패 시도 기록</td></tr>
-<tr><td>outputs/campaign/&lt;arm&gt;/seed-&lt;seed&gt;/</td><td>고정 inputs, 학습 checkpoint/optimizer/RNG·rollout·metrics, validation/test 결과</td></tr>
-<tr><td>results/selection/ · runs/ · summaries/ · comparisons/</td><td>선택·등록·집계·두 Guard별 통계 비교; index.jsonl로 연결</td></tr>
-<tr><td>paper/figures/generated/</td><td>실측 등록 결과로 생성한 그림과 데이터</td></tr></table></div>
-<p>어느 단위 경계에서도 다음 명령으로 결과를 한 TAR에 묶습니다. 출력 archive는 원본 결과 폴더 밖의 새 경로를 지정하세요. 내부 파일별 해시 검증 후 <code>.sha256</code>을 함께 저장합니다.</p>
-<div class="codebox"><div class="codebar"><span>Bash · 독립 GPU 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/gpu/run_experiment.py export --run-id first --execute   --archive /srv/results/first-results-v1.tar</code></pre></div>
-<p>기본 export는 JSONL·metrics·log·그림·요청 cache를 포함하며 adapter/optimizer의 대용량 binary는 제외합니다. 다른 서버에서 학습을 재개할 목적이면 다음처럼 <code>--include-checkpoints</code>를 사용하세요. 반복 export에는 <code>--resume</code>과 새 archive 이름이 필요합니다.</p>
-<div class="codebox"><div class="codebar"><span>Bash · 독립 GPU 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/gpu/run_experiment.py export --run-id first --execute --resume   --include-checkpoints --archive /srv/results/first-full-state-v2.tar</code></pre></div>
-<p>full-state도 모델·venv를 다시 포함하지는 않습니다. 설치 commit·모델 revision·의존성 lock을 함께 보존하고, 경로·환경·소스 lock이 같은 조건에서 복원하세요. 원본 결과를 지우지 않으며, archive에는 비공개 질의·응답이 포함될 수 있으므로 승인된 경로로 반출합니다. GitHub에는 검토한 집계 결과만 올립니다.</p>
-<p class="small">상세 명령: <a href="../configs/gpu_runbook.md">GPU runbook</a> · <a href="../configs/closed_network_handoff.md">선택적 오프라인 반입 규약</a> · <a href="../RESEARCH_STATUS.md">실험 상태</a> · <a href="../data/annotation.md">annotation 방법</a> · <a href="../results/public/README.md">기존 결과</a>. 해시 검사는 총 데이터 크기에 선형이며 메모리는 스트리밍 버퍼 수준입니다. 설치의 병목은 모델 다운로드와 디스크 I/O이고, 실제 캠페인의 병목은 Teacher 생성·Student sampling/backward·validation입니다.</p>
-
-</section>
-<footer>Policy-grounded RLAIF · Connected H100 research operations · 2026-11-05</footer></main>
-
-<script>document.querySelectorAll('.copy').forEach(button=>button.addEventListener('click',async()=>{const text=button.closest('.codebox').querySelector('code').textContent;try{await navigator.clipboard.writeText(text);button.textContent='복사됨';}catch{const range=document.createRange();range.selectNodeContents(button.closest('.codebox').querySelector('code'));getSelection().removeAllRanges();getSelection().addRange(range);button.textContent='선택됨 · Ctrl+C';}setTimeout(()=>button.textContent='복사',2200);}));let previouslyOpen=[];addEventListener('beforeprint',()=>{previouslyOpen=[...document.querySelectorAll('details[open]')];document.querySelectorAll('details').forEach(d=>d.open=true);});addEventListener('afterprint',()=>document.querySelectorAll('details').forEach(d=>d.open=previouslyOpen.includes(d)));document.querySelector('.print').addEventListener('click',()=>window.print());</script>
-</body>
-</html>
+bash scripts/gpu/setup_experiment.sh</code></pre></div><p class="done"><b>완료 표시</b><code>Setup complete; no pretrained inference/training executed.</code><br><code>outputs/experiment-installation.json</code>이 생성됩니다.</p>
+<p class="muted">모든 이후 명령은 <code>rlaif</code> 폴더에서 실행합니다. 진행 중 소스 코드를 업데이트하지 마세요.</p></section>
+<section id="acceptance"><h2>2. GPU 동작·학습 재개 검사</h2><p>SSH라면 먼저 <code>tmux new -s rlaif</code>를 별도로 실행하고, 열린 세션에서 아래 명령을 실행합니다. 검사는 validation 16입력, train 32참조와 짧은 학습·재개를 수행합니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py acceptance --run-id first --execute</code></pre></div><p class="done"><b>완료 표시</b> <code>Completed acceptance.</code></p></section><p class="warning">3~6은 본 실험입니다. 실행·자원 승인이 준비된 경우에만 진행하세요. 각 명령은 다음 단계를 자동 시작하지 않습니다.</p><section id="references"><h2>3. Teacher 참조 생성</h2><p>학습 입력 49,000건을 처리합니다. 정상 참조와 hard case를 별도로 저장합니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py references --run-id first --execute</code></pre></div><p class="done"><b>완료 표시</b> <code>Completed references.</code></p></section><div id="campaign"><section id="sft"><h2>4. Student SFT</h2><p>6개 학습 run과 validation 기반 checkpoint 선택을 실행합니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py sft --run-id first --execute</code></pre></div><p class="done"><b>완료 표시</b> <code>Completed sft.</code></p></section><section id="rl"><h2>5. Student RL</h2><p>12개 학습 run과 validation 기반 checkpoint 선택을 실행합니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py rl --run-id first --execute</code></pre></div><p class="done"><b>완료 표시</b> <code>Completed rl.</code></p></section></div><section id="evaluation"><h2>6. 최종 평가</h2><p>학습·checkpoint 선택이 모두 끝나고 설정을 고정한 뒤 실행합니다. 이 결과로 다시 튜닝하지 않습니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py final --run-id first --execute</code></pre></div><p class="done"><b>완료 표시</b> <code>Completed final.</code></p></section><section id="files"><h2>7. 결과 보관</h2><p>결과와 재개용 checkpoint를 함께 묶습니다. 저장 공간을 확보하고 새 파일 이름을 사용하세요.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py export --run-id first --execute \
+  --include-checkpoints --archive &quot;$HOME/rlaif-results/first-v1.tar&quot;</code></pre></div><p class="done"><b>완료 표시</b> <code>Completed export.</code></p></section><p class="muted">생성 파일: <code>~/rlaif-results/first-v1.tar</code>와 <code>first-v1.tar.sha256</code>. 실험 로그는 <code>outputs/experiments/first/logs/</code>, 학습 checkpoint는 <code>outputs/campaign/</code>, 지표는 <code>results/</code>에 자동 저장됩니다. 결과 묶음에는 모델과 설치 환경은 포함되지 않습니다.</p>
+<section id="resume"><h2>오류가 나거나 연결이 끊겼을 때</h2>
+<p>오류가 나면 다음 단계로 넘어가지 말고, 터미널에 표시된 log 경로의 끝부분을 확인하세요. 결과 폴더는 지우지 않습니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py status --run-id first</code></pre></div><p class="muted"><code>"status": "complete"</code>이면 다음 단계로 갑니다. <code>running</code>은 기록만 남은 상태일 수도 있으므로 프로세스·로그도 확인합니다.</p>
+<div class="tablewrap"><table><thead><tr><th>증상</th><th>대처</th></tr></thead><tbody>
+<tr><td>설치·다운로드 실패</td><td>네트워크·디스크·모델 접근 권한을 확인한 뒤 <code>bash scripts/gpu/setup_experiment.sh --resume</code>. 설치 때 옵션을 지정했다면 그대로 유지합니다.</td></tr>
+<tr><td>Python / ensurepip 오류</td><td>Python 3.11의 venv 지원을 설치하거나 서버 관리자에게 요청하세요. 이후 동일 설치 명령에 <code>--resume</code>을 붙입니다.</td></tr>
+<tr><td>SSH 연결만 끊김</td><td><code>tmux attach -t rlaif</code>로 돌아옵니다. 기존 프로세스가 실행 중이면 새로 실행하지 않습니다.</td></tr>
+<tr><td>학습이 실제 중단됨</td><td>원인을 해결한 뒤 동일 단계에 <code>--resume</code>을 붙입니다. 아래는 SFT 예시입니다.</td></tr>
+<tr><td>OOM / 디스크 부족 / 포트 사용 중</td><td><code>nvidia-smi</code>, <code>df -h</code>, 오류 로그를 확인합니다. 다른 작업을 임의 종료하거나 모델·batch 설정을 바꾸지 마세요.</td></tr>
+<tr><td>partial / hash / identity 오류</td><td>반복 실행하지 말고 오류 전문과 log를 보존하여 점검을 요청하세요. 불완전한 답안·결과를 덮어쓰지 않습니다.</td></tr>
+</tbody></table></div><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py sft --run-id first --execute --resume</code></pre></div><p class="muted">로그 마지막 부분: <code>tail -n 80 실제-log-파일-경로</code>. 설치 로그는 <code>outputs/experiment-setup/</code> 아래에 있습니다. 반복 결과 묶음은 <code>--resume</code>과 새 archive 이름을 사용합니다.</p></section>
+<footer><a href="../RESEARCH_STATUS.md">검증 결과·한계</a> · <a href="../configs/gpu_runbook.md">상세 실행 규약</a> · <a href="https://ubuntu.com/server/docs/nvidia-drivers-installation/">Ubuntu 드라이버</a> · <a href="https://docs.astral.sh/uv/getting-started/installation/">uv 설치</a></footer>
+</main><script>
+// File-open pages may deny clipboard access; selecting the code still supports copying.
+document.querySelectorAll('.copy').forEach(button=>button.addEventListener('click',async()=>{const code=button.closest('.codebox').querySelector('code');try{await navigator.clipboard.writeText(code.textContent);button.textContent='복사됨';}catch{const range=document.createRange();range.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(range);button.textContent='선택됨 · Ctrl+C';}setTimeout(()=>button.textContent='복사',2200);}));
+document.querySelector('.print').addEventListener('click',()=>window.print());
+</script></body></html>

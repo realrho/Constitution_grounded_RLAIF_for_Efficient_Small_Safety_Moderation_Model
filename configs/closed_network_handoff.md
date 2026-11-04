@@ -37,8 +37,9 @@ Setup checks outer/payload hashes and source commit, restores snapshots and smok
 references, and installs isolated client/serving environments without indexes.
 It does not run models. `scripts/gpu/run_experiment.py` then executes one explicit unit:
 `acceptance`, `references`, `sft`, `rl`, `final`, or `export`. Follow the
-[guide](../docs/h100_experiment_guide_ko.html#acceptance) for the local API-key
-environment, exact commands, authorization boundaries and failure handling.
+[guide](../docs/h100_experiment_guide_ko.html#acceptance) for exact commands,
+authorization boundaries and failure handling. The operator generates its local
+API key in memory.
 Each unit saves logs/status/receipts under `outputs/experiments/<run-id>/`.
 
 Resume within the existing workspace. Reference generation reuses a stable profile

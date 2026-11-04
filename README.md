@@ -10,7 +10,7 @@ run. Validation measurements are development evidence, not final-test performanc
 
 | Start here | Purpose |
 |---|---|
-| [H100 setup and experiment guide — Korean HTML](docs/h100_experiment_guide_ko.html) | Completed results, online setup, commands, completion checks and resume procedure; download/open in a browser |
+| [H100 setup and experiment guide — Korean HTML](docs/h100_experiment_guide_ko.html) | Sequential commands, driver setup, completion messages and error recovery; download/open in a browser |
 | [Research status](RESEARCH_STATUS.md) | Current measurements and remaining limitations |
 | [GPU runbook](configs/gpu_runbook.md) | Canonical commands, frozen campaign and evaluation order |
 | [Dependency locks](configs/dependencies/README.md) | Pinned connected-server client and serving environments |
