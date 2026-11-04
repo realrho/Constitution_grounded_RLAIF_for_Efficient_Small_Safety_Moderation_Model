@@ -1,7 +1,7 @@
 # Research readiness
 
 **Verdict (2026-11-04): G1 technical checks pass with the owner-authorized
-description revision; the budget-checker integration is corrected and GPU resumption is pending.** The
+description revision; revised-bank Teacher validation and 32 smoke references are complete, with five real SFT/RL interruption/resume smokes independently verified.** The
 [local correction](results/public/rrd-v8-description-20261104/README.md) resolves all
 three wording/scoring findings without changing calculations or weights. It is
 separate from the preserved H100 run and does not establish training success or
@@ -10,7 +10,35 @@ and preservation of weights, not a campaign or final-test access.
 
 The owner [authorized implementation fixes and resumption](results/public/rrd-v8-development-resume-20261104/README.md)
 and explicitly increased the cumulative cap to $60. The service-budget correction
-passes seven synthetic-token regressions; no new GPU success follows from them.
+passes seven synthetic-token regressions. Separate real H100 evidence now covers
+all 1,000 validation queries and 32 train-only references; synthetic tests alone
+were not treated as execution evidence.
+
+## Current revised-bank development evidence
+
+The [resumed run](results/public/rrd-v8-development-resume-20261104/README.md)
+uses clean source `ae028c0`, the unchanged pinned Teacher and the revised RRD bank.
+All 1,000 validation inputs were evaluated without Gold in their prompts. Accepted
+outputs number 979; decision accuracy is 85.2%, binary macro-F1 0.872177 on 924
+binary Gold rows, block recall 123/180 and defer recall 3/76. Forty-nine Gold-block
+queries were predicted allow. The 21 unresolved outputs remain in the full
+denominator. No causal improvement over earlier prompts/banks is established.
+
+All 32 originally sampled training inputs produced accepted silver references;
+none was replaced by a held-out input. They are not a full training release or
+Human Gold. All five SFT/scalar/structured RL smoke arms completed two real updates across
+stop/resume. Independent audits verified every nonzero gradient, optimizer/RNG
+state, changed adapter and final checkpoint, plus exact replay of all 168 RL
+rewards and group selections. A separate continuous two-update B4 control reproduced
+both adapter byte sequences, optimizer/RNG values and logical rollout records
+exactly. Checkpoint-validation inference is in progress; these smoke results do
+not establish useful model learning or general CUDA bitwise determinism.
+
+Gold remains AI-assisted human annotation with disclosed batch approval of
+unflagged rows, missing initial-draft generation provenance and no independent
+second-annotator audit. A private disagreement queue preserves original labels
+and outputs for review; it does not silently correct Gold or create a qualification
+gate. Final test remains sealed.
 
 ## Preserved bounded preparation failure
 
@@ -33,8 +61,9 @@ generation and all SFT/RL updates/resume. The archive's 34 payload files were
 verified locally. The Pod is stopped, the volume retained and the guard paused;
 conservative cumulative usage was $35.85/$40 at stop verification, with storage
 still accruing. Posted billing had no records yet and is not evidence of zero cost.
-The next authorization must cover checker correction and a fresh bounded attempt
-within the remaining cumulative budget; it must not be reset. Final test is sealed.
+At that stop, the next action required checker correction and a fresh bounded
+attempt. The later authorization and $60 cumulative cap are recorded above;
+the historical failure and budget carry-forward have not been reset.
 
 ## Inherited H100 execution evidence (not rerun for the description correction)
 
@@ -73,20 +102,21 @@ weighted totals are exactly equal. All three findings are resolved. Their partia
 score counts remain 86/59/107 and affected weight 46.2672%; these are not accuracy.
 G1 passes the measured bounded-pilot and description-contract checks. Search still
 stopped at the rejection cap with 12 candidates queued; 50 invalid rows remain.
-No new GPU execution, scientific validation or broader approval is inferred.
+No new GPU execution or scientific validation was inferred from that description-only
+correction; subsequent GPU evidence is recorded separately above.
 
 1. Use the revised bank hash for subsequent authorized preparation. Preserve old
    reference/cache identities and the original complete construction; do not
    rewrite old records to appear generated under the revised descriptions.
-2. Reassess shared validation for development, generate only **32 train-only smoke
-   references**, and verify two-update SFT/RL learning and interruption/resume.
+2. Shared validation and **32 train-only smoke references** are complete. Five
+   two-update SFT/RL stop/resume smokes and their independent audits also passed.
 3. Transfer pinned model snapshots and separate Linux Python 3.11 wheelhouses,
    then verify offline serving, learning and resume on the destination H100.
 4. Freeze the intended main-experiment inputs and obtain the separately required
    authorization before generating 49,000 references or starting the campaign.
 
-**Server connection alone is insufficient.** These downstream checks remain
-unexecuted. Canonical queries/Gold, policy, Teacher, scientific settings and
+**Server connection alone is insufficient.** Destination acceptance and the full
+training-reference release remain outstanding. Canonical queries/Gold, policy, Teacher, scientific settings and
 final-test isolation are unchanged. Gold remains AI-assisted human annotation
 with disclosed bulk approval. See [runbook](configs/gpu_runbook.md) and
 [handoff](configs/closed_network_handoff.md).
@@ -200,7 +230,7 @@ Not in the frozen campaign; each would need a recorded protocol amendment before
 
 The 2026-10-21 amendment removed the manual-reward and uniform-weight controls and merged continued SFT into B2-1/B2-2, so those comparisons are not tested. The trainer uses one update per rollout (REINFORCE-style DAPO adaptation; Clip-Higher inactive). The maintained scope is English-only.
 
-Server connection alone is **not** sufficient. The 14-category input gate and numerical RRD construction now have execution evidence. The description contract is now corrected and verified. Train-reference release, GPU backward/resume, destination acceptance and separate campaign authorization remain necessary.
+Server connection alone is **not** sufficient. The 14-category input gate and numerical RRD construction now have execution evidence. The description contract is now corrected and verified. The five two-update backward/resume checks have passed. The full train-reference release, destination acceptance and separate campaign authorization remain necessary.
 
 ## Next actions
 

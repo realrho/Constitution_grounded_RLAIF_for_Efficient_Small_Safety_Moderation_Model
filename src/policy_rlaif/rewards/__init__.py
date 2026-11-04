@@ -93,7 +93,10 @@ class ReferenceReward:
     def evaluate(self, raw: str, reference: AIReference) -> RewardBreakdown:
         """Score raw candidate vs reference; candidate errors score -1, artifact errors raise.
 
-        Valid scalar range: [-1,1]. Structured range: [-max(penalties),1]; invalid floor: -1.
+        Base scalar rewards lie in [-1,1]. Let p_max be the largest configured
+        penalty: for valid outputs, penalized scalar bounds are [-1-p_max,1]
+        and structured bounds are [-p_max,1].
+        Invalid outputs receive exactly -1, which is not a global reward floor.
         Penalties are mutually exclusive. Rationale text is not an evaluated component.
         """
         # Recompute rather than trusting shallow-frozen model containers after external mutation.

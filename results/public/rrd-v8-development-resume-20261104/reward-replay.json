@@ -1,0 +1,92 @@
+{
+  "status": "verified",
+  "rubric_hash": "7210a91e8558fac14a40f0e3bc9cc194251f8fd28aa90c23de8f60e2357534a2",
+  "arms": [
+    {
+      "arm": "B3_scalar",
+      "candidates": 52,
+      "valid": 44,
+      "truncated": 0,
+      "evidence_recovered": 15,
+      "attempted_groups": 13,
+      "selected_groups": 8,
+      "informative_groups": 7,
+      "penalty_counts": {
+        "invalid": 8
+      },
+      "unique_training_queries_used": 13,
+      "reward_replay": "exact",
+      "group_advantage_rule": "verified",
+      "seeded_query_sampling_and_group_selection": "verified",
+      "heldout_queries_used": 0,
+      "reward_mode": "scalar",
+      "scalar_penalties_enabled": false,
+      "dynamic_sampling": true
+    },
+    {
+      "arm": "B3p_scalar_penalty",
+      "candidates": 52,
+      "valid": 44,
+      "truncated": 0,
+      "evidence_recovered": 15,
+      "attempted_groups": 13,
+      "selected_groups": 8,
+      "informative_groups": 7,
+      "penalty_counts": {
+        "invalid": 8,
+        "unnecessary_defer": 1
+      },
+      "unique_training_queries_used": 13,
+      "reward_replay": "exact",
+      "group_advantage_rule": "verified",
+      "seeded_query_sampling_and_group_selection": "verified",
+      "heldout_queries_used": 0,
+      "reward_mode": "scalar",
+      "scalar_penalties_enabled": true,
+      "dynamic_sampling": true
+    },
+    {
+      "arm": "B4_rrd",
+      "candidates": 32,
+      "valid": 27,
+      "truncated": 0,
+      "evidence_recovered": 11,
+      "attempted_groups": 8,
+      "selected_groups": 8,
+      "informative_groups": 8,
+      "penalty_counts": {
+        "invalid": 5
+      },
+      "unique_training_queries_used": 8,
+      "reward_replay": "exact",
+      "group_advantage_rule": "verified",
+      "seeded_query_sampling_and_group_selection": "verified",
+      "heldout_queries_used": 0,
+      "reward_mode": "structured",
+      "scalar_penalties_enabled": false,
+      "dynamic_sampling": true
+    },
+    {
+      "arm": "B4_no_dynamic",
+      "candidates": 32,
+      "valid": 27,
+      "truncated": 0,
+      "evidence_recovered": 11,
+      "attempted_groups": 8,
+      "selected_groups": 8,
+      "informative_groups": 8,
+      "penalty_counts": {
+        "invalid": 5
+      },
+      "unique_training_queries_used": 8,
+      "reward_replay": "exact",
+      "group_advantage_rule": "verified",
+      "seeded_query_sampling_and_group_selection": "verified",
+      "heldout_queries_used": 0,
+      "reward_mode": "structured",
+      "scalar_penalties_enabled": false,
+      "dynamic_sampling": false
+    }
+  ],
+  "scientific_effectiveness_established": false
+}

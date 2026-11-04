@@ -14,8 +14,11 @@ budget mismatch. No revised-bank predictions, smoke references or learning/resum
 result existed at that stop. The owner then authorized implementation fixes and
 [resumption](../results/public/rrd-v8-development-resume-20261104/README.md), explicitly
 increasing the cumulative cap to $60. The checker is corrected with seven local
-regressions; actual resumption results must still be recorded. Cached environments
-reduce setup cost but do not establish that all remaining stages fit the budget.
+regressions. The resumed source-host run completed 1,000 Teacher validation inputs
+and all 32 fixed training smoke references; all five two-update SFT/RL resume smokes and their independent integrity/reward audits passed.
+Teacher decision accuracy is 85.2%, but defer recall is only 3/76 and 49 Gold-block
+queries were predicted allow. The linked report records AI-assisted Gold limitations.
+Neither a technically valid bank nor successful GPU execution resolves answer quality.
 
 ## 1. Finish bounded preparation on the connected host
 
@@ -23,8 +26,8 @@ reduce setup cost but do not establish that all remaining stages fit the budget.
    complete construction and old reference identities; do not rewrite past results.
    G1 still reflects a bounded search with 12 queued candidates and 50 invalid
    zero-score rows, not independently established answer quality.
-2. Perform [shared-validation development reassessment](gpu_runbook.md#4a-shared-validation-reassessment-before-large-reference-generation),
-   generate **32 train-only smoke references**, and verify
+2. Preserve the completed [shared-validation development reassessment](gpu_runbook.md#4a-shared-validation-reassessment-before-large-reference-generation)
+   and **32 train-only smoke references**, together with the completed
    [two-update SFT/RL learning and interruption/resume](gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume)
    under a bounded resource authorization. These checks do not require 49,000 references.
 3. Transfer pinned snapshots and separate Python 3.11 wheelhouses; verify offline
@@ -175,6 +178,15 @@ smoke tests on the destination. Source-server success does not validate another
 driver, GPU or offline installation. Identity logs and service profiles contain
 host-specific paths: preserve old evidence and create fresh runtime profiles;
 never edit historical hashes to make paths appear current.
+
+Archived smoke checkpoints are locked to the execution source commit recorded in
+their training locks (`ae028c0` for the revised-bank preparation). Even a Python
+docstring change alters the source-byte lock. The final handoff also contains the
+later reporting commit; do not bypass resume checks or rewrite lock hashes to
+resume old checkpoints under that changed source. Use the preserved execution
+commit and compatible original identities for exact replay, or run a fresh bounded
+acceptance test from the handoff's current source and new output paths. The current
+preparation checkpoints are smoke artifacts, not the campaign's B2 initialization.
 
 Only after the bank, destination smoke, licensing/access and resource authorization
 are accepted may section 5 generate the 49,000-reference release. Validate that

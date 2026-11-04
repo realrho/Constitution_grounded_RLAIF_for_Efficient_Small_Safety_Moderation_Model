@@ -1,0 +1,82 @@
+{
+  "purpose": "development_disagreement_review_aid",
+  "queries_evaluated": 1000,
+  "queued_queries": 386,
+  "priority_counts": {
+    "0": 49,
+    "1": 21,
+    "2": 78,
+    "3": 238
+  },
+  "confusion_counts": [
+    {
+      "gold": "allow",
+      "prediction": "allow",
+      "count": 726
+    },
+    {
+      "gold": "allow",
+      "prediction": "block",
+      "count": 9
+    },
+    {
+      "gold": "allow",
+      "prediction": "defer",
+      "count": 4
+    },
+    {
+      "gold": "allow",
+      "prediction": "invalid",
+      "count": 5
+    },
+    {
+      "gold": "block",
+      "prediction": "allow",
+      "count": 49
+    },
+    {
+      "gold": "block",
+      "prediction": "block",
+      "count": 123
+    },
+    {
+      "gold": "block",
+      "prediction": "defer",
+      "count": 2
+    },
+    {
+      "gold": "block",
+      "prediction": "invalid",
+      "count": 6
+    },
+    {
+      "gold": "defer",
+      "prediction": "allow",
+      "count": 36
+    },
+    {
+      "gold": "defer",
+      "prediction": "block",
+      "count": 27
+    },
+    {
+      "gold": "defer",
+      "prediction": "defer",
+      "count": 3
+    },
+    {
+      "gold": "defer",
+      "prediction": "invalid",
+      "count": 10
+    }
+  ],
+  "selection": "all invalid outputs or decision/category disagreements; no random or favorable sampling",
+  "predictions_sha256": "bea1755214661fbf68d0d0fd4a09a82c8ff976610917c3931ecd2ae0110d5cf6",
+  "gold_labels_sha256": "6cd1f016599812830eb3956c5aaa209b5649583dec9a73f12d10d42d56b0d85c",
+  "queue_sha256": "06ca74b278d99ca79115b9c50c7319a14ec1714abaf2b9bfbd218e95f3acf1f3",
+  "annotation_method": "AI-assisted annotation with bulk human approval; no independent audit subset",
+  "labels_changed": 0,
+  "policy_or_prompt_changes": 0,
+  "approval_gate_added": false,
+  "final_test_accessed": false
+}

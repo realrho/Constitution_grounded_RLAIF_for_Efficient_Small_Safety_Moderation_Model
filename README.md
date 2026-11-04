@@ -17,14 +17,18 @@ input routes and 14/14 categories, and completed 52 RRD calls. Search stopped at
 16 rejections with 12 candidates queued. Maximum weight remains 20.94%, and the
 top-three sum is 54.24%. No model calls or GPU resources were used for this correction.
 
-The subsequent [bounded development attempt](results/public/rrd-v8-development-20261104/README.md)
-stopped before Teacher startup: all 1,000 measured prompts exceed the budget
-checker's local-model default, although the configured service context is larger.
-The checker/profile integration needs correction; no retry was performed.
+The first [bounded development attempt](results/public/rrd-v8-development-20261104/README.md)
+stopped at a checker/profile mismatch. After its correction, the
+[resumed H100 run](results/public/rrd-v8-development-resume-20261104/README.md)
+completed Teacher reassessment on all 1,000 validation queries and generated all
+32 train-only smoke references. Decision accuracy was 85.2%, but defer recall
+was only 3/76 and 49 Gold-block queries were predicted allow. These shared-development
+results and AI-assisted Gold limitations remain visible; output validity is not accuracy.
 
-**Server connection alone is insufficient.** Shared-validation reassessment,
-32 train-only smoke references, SFT/RL learning and interruption/resume, and offline
-H100 acceptance remain. The correction does not authorize 49,000-reference
+**Server connection alone is insufficient.** All five two-update SFT/RL
+smokes passed checkpoint, optimizer/RNG and reward-replay verification on the source
+H100. Destination offline H100 acceptance remains necessary.
+The preparation authorization does not cover 49,000-reference
 generation, the campaign or final-test evaluation. See [readiness](RESEARCH_STATUS.md),
 [runbook](configs/gpu_runbook.md) and [handoff](configs/closed_network_handoff.md).
 

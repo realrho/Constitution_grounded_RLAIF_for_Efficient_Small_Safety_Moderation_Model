@@ -1,0 +1,39 @@
+{
+  "status": "verified",
+  "queries": 1000,
+  "query_order_and_identity": "exact",
+  "prompts_reconstructed_from_unlabeled_queries_policy_and_bank": 1000,
+  "human_answers_in_prompts": false,
+  "calls": 1030,
+  "cache_hits": 0,
+  "call_errors": {
+    "null": 1030
+  },
+  "valid": 979,
+  "strict_first_pass": 726,
+  "attempt_errors": {
+    "none": 1028,
+    "rationale_summary_exceeds_500_characters": 2
+  },
+  "request_latency": {
+    "n": 1030,
+    "p50_seconds": 13.867013555951416,
+    "p95_seconds_nearest_rank": 21.950490790884942,
+    "maximum_seconds": 88.51543013006449,
+    "sum_seconds": 15792.094690825325
+  },
+  "query_sum_request_latency": {
+    "n": 1000,
+    "p50_seconds": 13.756490589003079,
+    "p95_seconds_nearest_rank": 23.154384659137577,
+    "maximum_seconds": 88.51543013006449,
+    "sum_seconds": 15792.094690825325
+  },
+  "reported_input_tokens": 28085571,
+  "reported_output_tokens": 161009,
+  "calls_with_unknown_usage": 0,
+  "development_only": true,
+  "scientific_validation": false,
+  "private_source_sha256": "8d7394743b0f567b49500d12a8fa4d83513c657046756ff10865e2662df7efee",
+  "publication_note": "Raw error strings are aggregated by error class; full errors and model outputs remain in the private export."
+}

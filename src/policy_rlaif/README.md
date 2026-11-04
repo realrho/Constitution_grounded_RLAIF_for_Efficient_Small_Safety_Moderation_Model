@@ -1,6 +1,13 @@
 # Implementation architecture
 
-Execution evidence is tracked separately from implemented interfaces. R5b/R5c covered 12/14 reference categories; v6 B reached 13/14. V7 A produced ten recovered-valid references and matching decision/category/clause checks, but its ordinary civic allow case failed the blanket named-exception predicate. That policy/gate inconsistency requires owner review; B did not run. Student construction, GPU learning, checkpoint/resume and a complete RRD bank remain unverified; see the [current readiness report](../../RESEARCH_STATUS.md).
+Execution evidence is tracked separately from implemented interfaces in the
+[current readiness report](../../RESEARCH_STATUS.md). The approved v8 inputs passed
+14/14 reference categories and 10/10 routes. A bounded real RRD build retained seven
+criteria; its three description/scoring discrepancies were corrected in a separately
+versioned, owner-authorized release without changing scores or weights. The resumed
+H100 preparation has completed all 1,000 Teacher validation inputs and 32 train-only
+references; five two-update SFT/RL stop/resume smokes passed independent checkpoint, optimizer/RNG and reward-replay checks. Historical
+coverage failures remain preserved and are not the current bank's status.
 
 The executable entry point is `policy-rlaif` (`cli.py` and `research_cli.py`). Real experiments use `train-external`; the unused legacy TRL backend and `train` command were removed because they did not support the current sampling design or enforce the same constitution-release checks. Historical implementations remain in Git. All configured experiment arms use the torch backend.
 

@@ -15,7 +15,14 @@ Every command that needs a GPU, in execution order. Run from the repository root
 | Baselines B0, B1, B5 and final test | 8 | yes | **yes**: final-test evaluation | test sealed until all selection records exist |
 | Tables and figures | 9 | no | no | scripted |
 
-**Latest measured state (2026-11-04 Asia/Seoul):** the
+**Latest downstream execution:** the [revised-bank development run](../results/public/rrd-v8-development-resume-20261104/README.md)
+has completed all 1,000 Teacher validation predictions and 32 train-only smoke
+references. Five real two-update SFT/RL interruption/resume smokes and their independent
+checkpoint/optimizer/reward audits passed. The owner
+authorized implementation fixes and raised the cumulative preparation cap to $60;
+49,000-reference generation, the campaign and final-test evaluation remain excluded.
+
+**Inherited G1 execution (2026-11-04 Asia/Seoul):** the
 [bounded continuation](../results/public/rrd-v8-batch-20261104/README.md) completed
 with exit 0 after 261 server tests and reuse of 138 Teacher/548 Student records.
 The input gate passed 10/10 routes and 14/14 categories. All 52 new responses and
@@ -39,11 +46,12 @@ export RRD_BANK=artifacts/rrd/releases/rrd-v8-description-v1/rubric_bank.json
 The revised hash must be used in future reference/cache identities. Do not retag
 old reference records or lock files as though generated with this new bank.
 
-The US-NE-1 Pod and temporary disk were deleted after export; Japanese 300GB storage
-remains. Conservative cumulative usage was $34.98 of $40 at cleanup; the guard is
-paused and retained storage still accrues. No validation reassessment, learning,
-49,000-reference generation or final-test evaluation ran. A later execution needs
-a new bounded decision, an unused run ID and the remaining cumulative budget.
+The US-NE-1 Pod and temporary disk were deleted after that G1 export; Japanese
+300GB storage was retained. Conservative cumulative usage was $34.98 of $40 at
+that cleanup, when the guard was paused. That attempt did not run validation or
+learning; it is distinct from the later downstream run linked above. Retained
+storage continues to accrue cost. Every new attempt needs an unused output path
+and must respect the cumulative budget, not reset it.
 See [pilot operations](../RUNPOD_PILOT.md#0-required-checks) and
 [offline handoff](closed_network_handoff.md).
 
@@ -59,7 +67,7 @@ the required IP category. B did not run. The approved [v6 A](../results/public/r
 a real bank exists; defer section 5's 49,000 references to the closed-network H100.
 See [offline transfer](closed_network_handoff.md) for additional prerequisites.
 
-### Latest downstream attempt: stopped before inference
+### Preserved earlier downstream attempt: stopped before inference
 
 The [development attempt](../results/public/rrd-v8-development-20261104/README.md)
 passed 263 server tests (one skip) and stopped with exit 2 at section 4a's first
@@ -223,8 +231,9 @@ Weights are FP8, KV is bf16 (`kv-cache-dtype auto`), never FP8 KV. Record a new 
 
 After the existing G1 decision permits downstream preparation, reassess the approved
 shared prompt on all 1,000 validation inputs using the frozen bank intended for
-training-reference generation. These commands are **handoff instructions, not an
-executed current-prompt validation result**. They introduce no pass threshold or Teacher
+training-reference generation. A matching source-host execution is recorded in the
+[revised-bank development report](../results/public/rrd-v8-development-resume-20261104/README.md);
+commands below still require fresh paths and host verification when repeated. They introduce no pass threshold or Teacher
 qualification approval. Keep final test sealed and do not feed validation outputs
 into RRD construction, training references or gradient updates.
 
@@ -260,11 +269,15 @@ decision explicitly rather than tuning against final test.
 
 ## 5. Train references from the frozen bank
 
-**Requires separate approval** (49,000 Teacher judgments plus second passes). The bank must be a complete `rrd-build` output from section 3. Validation and test never enter this step.
+**Requires separate approval** (49,000 Teacher judgments plus second passes). Use the
+approved description revision bound to the preserved complete construction, not
+the original bank with the three unresolved descriptions. Validation and test never
+enter this step. This section has not been executed for 49,000 queries.
 
 ```bash
 policy=constitution/community_guidelines/policy.json; taxonomy=constitution/community_guidelines/taxonomy.json
-bank=artifacts/rrd/<pilot RUN_ID>/rubric_bank.json
+: "${RRD_BANK:?Set RRD_BANK to the verified effective revised bank}"
+bank="$RRD_BANK"
 python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json --rubrics "$bank" \
   --queries data/queries/rl/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" --out outputs/teacher-refs-v1/budget.json
 policy-rlaif reference-generate --queries data/queries/rl/queries.jsonl --constitution "$policy" --taxonomy "$taxonomy" \
@@ -272,6 +285,42 @@ policy-rlaif reference-generate --queries data/queries/rl/queries.jsonl --consti
 ```
 
 Expected outputs are `references.jsonl`, `hard_cases.jsonl`, `model_calls.jsonl` and `reference_manifest.json`, with consistent Teacher, constitution and bank hashes. The command refuses overlap with construction IDs, families or text. Hard cases are kept, not dropped. An interrupted run reuses its request cache (`data/references/.model-cache/`) when restarted into a new empty directory. Stop the Teacher before training to free GPU memory.
+
+The current reference-generation loop is sequential. The validation service's
+concurrency-four throughput is not an estimate for this command. Reconcile every
+input into an accepted reference or preserved hard case; never substitute held-out
+queries to reach a count. Before campaign materialization, check every accepted
+reference's serialized answer against the unchanged Student completion cap. This
+CPU/tokenizer check does not load model weights or alter answers:
+
+```bash
+export REFERENCE_JSONL=data/references/train-v1/references.jsonl
+python - <<'PY'
+import os
+from pathlib import Path
+from transformers import AutoTokenizer
+from policy_rlaif.io import read_json
+from policy_rlaif.schemas import AIReference, ExperimentConfig
+config = ExperimentConfig.model_validate(read_json(Path('configs/experiments/B2_sft.json')))
+tokenizer = AutoTokenizer.from_pretrained(config.model, revision=config.model_revision, trust_remote_code=False)
+assert tokenizer.eos_token_id is not None
+count = maximum = overflows = 0
+with Path(os.environ['REFERENCE_JSONL']).open(encoding='utf-8') as source:
+    for line in source:
+        reference = AIReference.model_validate_json(line)
+        assert reference.query.split == 'train'
+        # This is the exact target serialization used by the SFT runtime, including EOS.
+        length = len(tokenizer.encode(reference.output.model_dump_json(), add_special_tokens=False)) + 1
+        count += 1
+        maximum = max(maximum, length)
+        overflows += length > config.max_completion_length
+print({'references': count, 'maximum_completion_tokens': maximum, 'overflows': overflows})
+assert count and not overflows, 'Preserve the release; investigate overflow without truncating answers'
+PY
+```
+
+Run the Student prompt-budget check over the full training input snapshot as well.
+The 32-reference smoke cannot establish completion lengths for future answers.
 
 ## 6. Training smoke: SFT and RL with interruption and resume
 

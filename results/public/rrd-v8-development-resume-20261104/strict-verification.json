@@ -1,0 +1,71 @@
+{
+  "status": "verified",
+  "arms": [
+    {
+      "arm": "B2",
+      "updates": 2,
+      "resume_start_step": 1,
+      "nonzero_gradients_each_step": true,
+      "adapter_changed_on_resume": true,
+      "optimizer_state_counts": [
+        64,
+        64
+      ],
+      "optimizer_and_rng_integrity": "verified",
+      "final_matches_checkpoint_2": true
+    },
+    {
+      "arm": "B3_scalar",
+      "updates": 2,
+      "resume_start_step": 1,
+      "nonzero_gradients_each_step": true,
+      "adapter_changed_on_resume": true,
+      "optimizer_state_counts": [
+        64,
+        64
+      ],
+      "optimizer_and_rng_integrity": "verified",
+      "final_matches_checkpoint_2": true
+    },
+    {
+      "arm": "B3p_scalar_penalty",
+      "updates": 2,
+      "resume_start_step": 1,
+      "nonzero_gradients_each_step": true,
+      "adapter_changed_on_resume": true,
+      "optimizer_state_counts": [
+        64,
+        64
+      ],
+      "optimizer_and_rng_integrity": "verified",
+      "final_matches_checkpoint_2": true
+    },
+    {
+      "arm": "B4_rrd",
+      "updates": 2,
+      "resume_start_step": 1,
+      "nonzero_gradients_each_step": true,
+      "adapter_changed_on_resume": true,
+      "optimizer_state_counts": [
+        64,
+        64
+      ],
+      "optimizer_and_rng_integrity": "verified",
+      "final_matches_checkpoint_2": true
+    },
+    {
+      "arm": "B4_no_dynamic",
+      "updates": 2,
+      "resume_start_step": 1,
+      "nonzero_gradients_each_step": true,
+      "adapter_changed_on_resume": true,
+      "optimizer_state_counts": [
+        64,
+        64
+      ],
+      "optimizer_and_rng_integrity": "verified",
+      "final_matches_checkpoint_2": true
+    }
+  ],
+  "scientific_validation": false
+}

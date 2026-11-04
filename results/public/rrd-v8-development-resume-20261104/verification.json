@@ -1,0 +1,149 @@
+{
+  "execution_source_commit": "ae028c05171f20abef51dcd8d8c569f9811fef4e",
+  "checks_executed_in_this_preparation": [
+    {
+      "command": "python -m unittest discover -s tests",
+      "host": "H100 Linux Python 3.11.17",
+      "tests": 270,
+      "seconds": 177.715,
+      "result": "pass",
+      "skips": 1,
+      "skip_reason": "pinned tokenizer class not cached in the initial test environment"
+    },
+    {
+      "command": "python -m unittest test_construction_budget.ConstructionPromptBudgetTest -v",
+      "host": "same Linux source with correct HF_HOME",
+      "tests": 4,
+      "seconds": 38.46,
+      "result": "pass",
+      "skips": 0,
+      "note": "separate execution of the previously skipped class; do not add counts as distinct tests"
+    },
+    {
+      "command": "python -m unittest discover -s tests -v",
+      "host": "Windows Python 3.12.14 with normal localhost access and writable TMP/TEMP",
+      "tests": 270,
+      "seconds": 72.409,
+      "result": "pass",
+      "skips": 3,
+      "skip_reason": "pinned-tokenizer class and two Linux launcher/symlink checks"
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_contracts.py -v",
+      "host": "Windows with workspace TMP/TEMP",
+      "tests": 28,
+      "seconds": 1.372,
+      "result": "pass",
+      "skips": 0
+    },
+    {
+      "command": "AST comparison of rewards/__init__.py after removing function docstrings",
+      "result": "pass; executable AST unchanged"
+    },
+    {
+      "command": "validate_policy_bundle.py --require-approved; export_guidelines.py --check",
+      "result": "pass"
+    },
+    {
+      "command": "validate_query_corpus.py --verify-parent --verify-families",
+      "result": "pass; 56000 inputs with recorded lineage and known split isolation",
+      "limit": "unrecorded semantic-family relationships remain unaudited"
+    },
+    {
+      "command": "validate_gold.py --split validation --require-complete",
+      "result": "pass; 1000 queries and labels"
+    },
+    {
+      "command": "validate_gold.py --split test --require-complete",
+      "result": "pass; 5000 queries and labels; structure/identity only, no model evaluation"
+    },
+    {
+      "command": "validate_results.py; revise_rrd_descriptions.py --verify artifacts/rrd/releases/rrd-v8-description-v1",
+      "result": "pass"
+    },
+    {
+      "command": "new runbook completion-token check, against the unchanged 32-reference smoke release",
+      "result": "pass; maximum 167 including EOS, zero overflow; no model weights loaded"
+    }
+  ],
+  "preserved_environment_failures": [
+    "The restricted Windows full-suite attempt had 11 localhost HTTP timeouts and three skips; the same suite passed with normal localhost access.",
+    "The first targeted reward run had six temporary-directory permission errors; the same 28 tests passed using workspace TMP/TEMP."
+  ],
+  "private_logs": [
+    {
+      "path": "server-tests.txt",
+      "sha256": "24a881b947fbf5cbb75c86128ac203131fe81f89e194f20cb0a70facc2c02622"
+    },
+    {
+      "path": "cached-budget-tests.log",
+      "sha256": "9e5953b32cb49d8a9e5e9be797a3e2c4c8afd3ecc0e4afb6402fd1ec4089a9e5"
+    },
+    {
+      "path": "local-regression-host.log",
+      "sha256": "12c23182dcf4120d526a1bf9063fe19054d8075ab7f4c81346147e344b71f120"
+    },
+    {
+      "path": "local-regression.log",
+      "sha256": "01de218089ba11a02729f43319105fd55adf70fe62fb22d370325a8ff913ceb3"
+    },
+    {
+      "path": "reward-contract-tests-workspace-temp.log",
+      "sha256": "9202680725a1924f6e9223ed4e36771d22bedf3146cdf1ca2f5ddd95a1cd035d"
+    },
+    {
+      "path": "reward-contract-tests.log",
+      "sha256": "c9b5a8dfebf812cd09de32ce33653f1243732c2ec0e99fdfcae2f3b422b424e6"
+    },
+    {
+      "path": "reward-docstring-verification.json",
+      "sha256": "73185a3c55d0722f2e99d243d06cf6dda402af4827cb0c2acffaf8ae38196122"
+    },
+    {
+      "path": "final-policy.json",
+      "sha256": "e764aae62ca9446f6032f9964802f6796c141df2a3a125e550593de114905db2"
+    },
+    {
+      "path": "final-policy-tables.json",
+      "sha256": "3693802cf569b78ea865b1c0f5e0a34b9d3839a8bbc0ab2fc2d414bbbc214f81"
+    },
+    {
+      "path": "final-corpus.json",
+      "sha256": "bd9efb96047ae8851443e03391a9ccac113169c91f93ebcaa61e725cd5d4ffc6"
+    },
+    {
+      "path": "final-validation-gold.json",
+      "sha256": "a37dd29f72836bae9a75dc5a281c056039bd6955cd0394f4c429668823fe5a5d"
+    },
+    {
+      "path": "final-test-gold-structural.json",
+      "sha256": "9e161abc373ce7dbc22e99e77dcf3c0fed0d7d7983d911f0972b5dc8cd69eec6"
+    },
+    {
+      "path": "final-result-registry.json",
+      "sha256": "691a94ef7f38a241ef99abd9bdce11993f00b90ddde5fd38d86f408ea4eed8e3"
+    },
+    {
+      "path": "final-bank.json",
+      "sha256": "35d80e46c8bfa277f7f72fdcd0285cbd42ef573822e956a9e6984deb90a87356"
+    },
+    {
+      "path": "runbook-completion-check.log",
+      "sha256": "3cef9e960371f85af984f211607da1c18433a101ac8e736e2b9ec0f0f9804e58"
+    }
+  ],
+  "gpu_evidence": "Separate training-summary.json, strict-verification.json, reward-replay.json and resume-comparison.json",
+  "scientific_performance_validated": false,
+  "offline_destination_accepted": false,
+  "paper_build": {
+    "command": "python scripts/build_paper.py --language all",
+    "result": "pass",
+    "languages": [
+      "en",
+      "ko"
+    ],
+    "pages_each": 25,
+    "visual_review": "rendered pages 21-25 of both editions; no clipping, overlap or missing glyphs",
+    "final_campaign_table": "TBD"
+  }
+}
