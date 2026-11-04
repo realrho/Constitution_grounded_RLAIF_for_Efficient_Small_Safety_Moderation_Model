@@ -59,6 +59,22 @@ the required IP category. B did not run. The approved [v6 A](../results/public/r
 a real bank exists; defer section 5's 49,000 references to the closed-network H100.
 See [offline transfer](closed_network_handoff.md) for additional prerequisites.
 
+### Latest downstream attempt: stopped before inference
+
+The [development attempt](../results/public/rrd-v8-development-20261104/README.md)
+passed 263 server tests (one skip) and stopped with exit 2 at section 4a's first
+budget check. All 1,000 prompts measured 27,263--27,299 tokens; the checker
+incorrectly used local-model defaults 16,384/1,024 instead of service context
+131,072 and completion 8,192. No Teacher startup, prediction, reference or training
+update followed. The new Pod is stopped; cumulative conservative usage was $35.85
+at stop verification. The retained volume still accrues cost.
+
+Do not bypass the check, truncate policy text or silently raise local training
+budgets. The [unapplied correction proposal](../results/public/rrd-v8-development-20261104/proposed_prompt_budget_alignment.patch)
+adds explicit service-profile limits and identity checks. It needs review,
+regression checks and permission to resume after this error. The commands below
+remain the recorded workflow and are blocked at that preflight until corrected.
+
 ## 2. Host setup
 
 | Item | Requirement |

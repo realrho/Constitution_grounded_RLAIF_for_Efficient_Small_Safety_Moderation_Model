@@ -1,0 +1,19 @@
+{
+  "pod_id": "kdje7a0eix30oy",
+  "created_at": "2026-11-04T04:52:36.120Z",
+  "stopped_verified_at": "2026-11-04T05:03:27Z",
+  "status": "EXITED",
+  "retained_network_volume": "gupaz3e8lb",
+  "retained_network_volume_gb": 300,
+  "unrelated_stopped_pod_preserved": "zt6rlfnkafylt9",
+  "guard_status": "PAUSED",
+  "termination": "not_performed_auto_review_rejected_without_explicit_AP_JP_termination_authorization",
+  "carry_forward_usd": 35.1,
+  "conservative_rate_usd_per_hour": 4.1,
+  "elapsed_seconds_to_stop_verification": 650.88,
+  "conservative_cumulative_usd": 35.85,
+  "budget_cap_usd": 40,
+  "billing_query_record_count": 0,
+  "billing_note": "No posted records yet; not evidence of zero cost. Retained storage continues accruing.",
+  "local_archive_sha256": "ffe43c56d981625594dd7d4591034132d868b41b4b5a0ce03eb2bc732beb0109"
+}

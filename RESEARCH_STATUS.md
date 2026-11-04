@@ -1,12 +1,36 @@
 # Research readiness
 
 **Verdict (2026-11-04): G1 technical checks pass with the owner-authorized
-description revision; downstream preparation remains.** The
+description revision; downstream preparation is blocked at the prompt-budget checker.** The
 [local correction](results/public/rrd-v8-description-20261104/README.md) resolves all
 three wording/scoring findings without changing calculations or weights. It is
 separate from the preserved H100 run and does not establish training success or
 scientific performance. The user's scoped authorization covers these descriptions
 and preservation of weights, not a campaign or final-test access.
+
+## Latest bounded preparation attempt
+
+The [2026-11-04 development attempt](results/public/rrd-v8-development-20261104/README.md)
+used clean `7faa372` on a new AP-JP-1 H100 with the retained 300GB volume.
+Authentication, both pinned Python environments, 263 server tests (one skip),
+16 configurations, 459 links, corpus isolation, revised-bank identity and all
+1,000 validation Gold records passed. Thirty-two training queries were selected
+with seed 17 and checked against RRD/validation/test IDs, families and text.
+
+The first tokenizer budget command then exited 2: 1,000/1,000 prompts measured
+27,263--27,299 tokens against the checker's 16,384-token default. The checker used
+local `ModelConfig` completion 1,024, not the fixed service's context 131,072 and
+completion 8,192. The maximum plus that completion is 35,491; this configuration
+comparison is not GPU capacity or inference evidence. A separately recorded
+patch is **unapplied**; no limit, policy, prompt, weight or runtime code was changed.
+
+The error-stop rule prevented Teacher startup, validation scoring, smoke reference
+generation and all SFT/RL updates/resume. The archive's 34 payload files were
+verified locally. The Pod is stopped, the volume retained and the guard paused;
+conservative cumulative usage was $35.85/$40 at stop verification, with storage
+still accruing. Posted billing had no records yet and is not evidence of zero cost.
+The next authorization must cover checker correction and a fresh bounded attempt
+within the remaining cumulative budget; it must not be reset. Final test is sealed.
 
 ## Inherited H100 execution evidence (not rerun for the description correction)
 

@@ -17,6 +17,11 @@ input routes and 14/14 categories, and completed 52 RRD calls. Search stopped at
 16 rejections with 12 candidates queued. Maximum weight remains 20.94%, and the
 top-three sum is 54.24%. No model calls or GPU resources were used for this correction.
 
+The subsequent [bounded development attempt](results/public/rrd-v8-development-20261104/README.md)
+stopped before Teacher startup: all 1,000 measured prompts exceed the budget
+checker's local-model default, although the configured service context is larger.
+The checker/profile integration needs correction; no retry was performed.
+
 **Server connection alone is insufficient.** Shared-validation reassessment,
 32 train-only smoke references, SFT/RL learning and interruption/resume, and offline
 H100 acceptance remain. The correction does not authorize 49,000-reference

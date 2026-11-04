@@ -8,6 +8,14 @@ bank, model outputs and bounded-search history remain preserved. No GPU/model
 call was made for this revision; historical $34.98/$40 usage is not current billing.
 Commands below are **unexecuted unless a run record supplies evidence**.
 
+The [subsequent attempt](../results/public/rrd-v8-development-20261104/README.md)
+measured all validation prompts but stopped before inference on a checker/profile
+budget mismatch. No revised-bank predictions, smoke references or learning/resume
+result exists. Review the unapplied fix and retain the cumulative $40 cap before
+another attempt; approximately $4.15 remained at stop verification, before ongoing
+storage cost. Cached environments reduced setup cost but do not establish that
+all remaining stages fit this budget.
+
 ## 1. Finish bounded preparation on the connected host
 
 1. Verify the revised artifact and use its new bank hash. Keep the original

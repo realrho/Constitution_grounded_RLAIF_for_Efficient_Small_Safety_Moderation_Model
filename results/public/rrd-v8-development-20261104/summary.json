@@ -1,0 +1,59 @@
+{
+  "status": "blocked_before_model_inference",
+  "exit_code": 2,
+  "source_commit": "7faa372a11506c9c2202145d7bbae63add6b03c9",
+  "run_id": "development-v8-20261104-r1",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "gpu_total_mib": 81559,
+  "driver": "595.91.07",
+  "python": "3.11.17",
+  "bank_hash": "7210a91e8558fac14a40f0e3bc9cc194251f8fd28aa90c23de8f60e2357534a2",
+  "server_tests": {
+    "run": 263,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 132.216
+  },
+  "server_configurations_checked": 16,
+  "server_local_links_checked": 459,
+  "validation_inputs_measured": 1000,
+  "validation_predictions_generated": 0,
+  "validation_scoring_executed": false,
+  "smoke_train_queries_selected": 32,
+  "smoke_references_generated": 0,
+  "sft_updates": 0,
+  "rl_updates": 0,
+  "checkpoint_resume_verified": false,
+  "teacher_server_started": false,
+  "generation_calls": 0,
+  "runtime_concurrency_planned_not_executed": 4,
+  "final_test_evaluated": false,
+  "full_reference_generation_executed": false,
+  "campaign_executed": false,
+  "failure": "check_prompt_budget.py uses local ModelConfig defaults in service mode",
+  "measured_prompt_tokens": {
+    "min": 27263,
+    "p99": 27289,
+    "max": 27299
+  },
+  "checker_limits": {
+    "prompt": 16384,
+    "completion": 1024,
+    "architectural_capacity": 262144
+  },
+  "configured_service_limits": {
+    "context": 131072,
+    "completion": 8192
+  },
+  "posthoc_arithmetic_only": {
+    "max_prompt_plus_configured_completion": 35491,
+    "within_configured_context": true,
+    "new_gpu_capacity_proof": false
+  },
+  "payload_files_verified": 34,
+  "archive_members_verified": 35,
+  "private_archive_sha256": "ffe43c56d981625594dd7d4591034132d868b41b4b5a0ce03eb2bc732beb0109",
+  "proposal_status": "unapplied; Python syntax checked only, functional regressions pending",
+  "scientific_validation_established": false
+}

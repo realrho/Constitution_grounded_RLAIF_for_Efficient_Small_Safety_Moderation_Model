@@ -1,0 +1,181 @@
+{
+  "files": [
+    {
+      "path": "check_credentials.py",
+      "size": 2806,
+      "sha256": "5e30b475454df113cde7a6da7218f7dd067f1f8c247671feee5843fa9b3195a7"
+    },
+    {
+      "path": "credential-precheck.json",
+      "size": 118,
+      "sha256": "bc50a4a3c059e5785a63f00ce0e267429104bf6b0dc946c5d045fb6ced7cbfb2"
+    },
+    {
+      "path": "disk-initial.txt",
+      "size": 184,
+      "sha256": "5a5aeedeb0a93082afc28c97c016d75f7bba6282be24b75a28a60b4c996e60f8"
+    },
+    {
+      "path": "execute.sh",
+      "size": 7759,
+      "sha256": "6880993df80781a131b6af439b732bbad99d320f80cd689f9c4249f6f6ef241f"
+    },
+    {
+      "path": "execution-ended.txt",
+      "size": 21,
+      "sha256": "f5d3254823b2479a8cea257dd6e636d1eddeec0ba0dd4cad1b65ef108f31d4ea"
+    },
+    {
+      "path": "execution-timeout-seconds.txt",
+      "size": 5,
+      "sha256": "a828d7144dc9e2554233383422d4be66ba6e5f35eaeac7e6346db9d673f3ed43"
+    },
+    {
+      "path": "execution.exit",
+      "size": 2,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    {
+      "path": "execution.log",
+      "size": 28,
+      "sha256": "baeada39825f689a90e394552bd2c6fa5ac4b3fc580771d47ecd74acea56859a"
+    },
+    {
+      "path": "gpu-initial.csv",
+      "size": 111,
+      "sha256": "9827d22fb43ac2fe7e53400488767129d3d18cb549537a33f057655bcbb99b0b"
+    },
+    {
+      "path": "host-initial.json",
+      "size": 158,
+      "sha256": "11e959593b87b95ab7c8d0ece756d6b4b9b560ec46267a0ae124bf9245f53fca"
+    },
+    {
+      "path": "prepare.exit",
+      "size": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/host/bank.json",
+      "size": 221,
+      "sha256": "628afc5c285e85e39671ada6d3956a5511ad61db82b75bc3f1cc26002595bf8b"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/host/client.txt",
+      "size": 159,
+      "sha256": "8beb5150146b5a12cdb3354a7a8b6d9cd9b0657e411d074d08d813e2561c40a8"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/host/corpus.json",
+      "size": 558,
+      "sha256": "fa29bf47d74be7160c45fd83a7b2964c6c3f0315ee410d1693b49a90529b60e7"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/host/packages-client.txt",
+      "size": 1865,
+      "sha256": "b63e6d243e1a58d5c14caeea11065d1ba00e2bf526228f1621d0238afdab4008"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/host/packages-vllm.txt",
+      "size": 3769,
+      "sha256": "edf91740bdf0e4c4bc1f86cae4ccdde95e22c3e4e03920a02ba35a6ae22ecc18"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/host/pip-check-client.txt",
+      "size": 30,
+      "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/host/pip-check-vllm.txt",
+      "size": 30,
+      "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/host/policy.json",
+      "size": 292,
+      "sha256": "8bee2462ff5b595c23c6a30900a69ff012e447f9bcc2c84259ac75c850121895"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/host/repository.json",
+      "size": 22982,
+      "sha256": "9cce79aa766173faf55cd5fba179d9064f209e1a66766f1bdb8737f3a903e77a"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/host/tests.txt",
+      "size": 974,
+      "sha256": "3b13e699bdfe9b5ec7b9c988732de54aa867681fccb2311db52ae298ec70c4bd"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/host/validation-gold.json",
+      "size": 98,
+      "sha256": "c3661de138f931717b1bcc787a11053a27c6ae37a4ab478809ac5349525eae5c"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/host/vllm.txt",
+      "size": 20,
+      "sha256": "aa8bb9d51703203be4523aa412cbc8007fc0011a96595aec0c132ef677f4558e"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/inputs/queries.jsonl",
+      "size": 6562,
+      "sha256": "493c18fc3439571dd94cc74585e9907a318be2883a8bc3f8fdfb93537daa7f16"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/inputs/selection.json",
+      "size": 1602,
+      "sha256": "aa3673ffe837a7ac73e8f3f954ec6f32b215afa08d191527a2e922b7abb3697a"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/logs/nvidia-smi-final.txt",
+      "size": 1689,
+      "sha256": "1ae52f60c701a4e1f2a1d02ecb172255e1f7d77f6ac3cc85a6abfa1df49325ac"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/logs/validation-budget.log",
+      "size": 635,
+      "sha256": "1a948ea7db248e43fb3e1be3cf609fcff067a6eb5594e24b3abdcdbb235b477a"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/stages.txt",
+      "size": 28,
+      "sha256": "baeada39825f689a90e394552bd2c6fa5ac4b3fc580771d47ecd74acea56859a"
+    },
+    {
+      "path": "repository/outputs/development-v8-20261104-r1/validation/budget.json",
+      "size": 540,
+      "sha256": "279a5999fcf19081bf613719e4cc80aac34c376d3d172222fa1e5eff2dcd8b2a"
+    },
+    {
+      "path": "run_with_pod_env.py",
+      "size": 837,
+      "sha256": "d6d9921ff3c30c92d0819265d5ba33ceaad2af77ed0baae5772884430e40abe6"
+    },
+    {
+      "path": "source-commit.txt",
+      "size": 41,
+      "sha256": "0a32932f9b2cc568e05ddf7d0dd797bf8c8cf360ebc5de84d171eb29e56d41ca"
+    },
+    {
+      "path": "source-status.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verify_training.py",
+      "size": 1352,
+      "sha256": "bf8e31e5a9d8cd7cb8cf373baab41195114caafc2e11a2192460597efd340e16"
+    },
+    {
+      "path": "volume-used-bytes.txt",
+      "size": 24,
+      "sha256": "87efc414e505aeaad4e8e62831ed1e85e71ad31a34addbff4fffe7a1afaf9ebd"
+    }
+  ],
+  "secret_scan": "passed_without_values_or_hashes",
+  "source_clean": true,
+  "model_generation_calls": 0,
+  "validation_predictions": 0,
+  "smoke_references": 0,
+  "training_updates": 0,
+  "stop_reason": "validation_prompt_budget_exit_2"
+}

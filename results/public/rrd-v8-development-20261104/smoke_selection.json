@@ -1,0 +1,53 @@
+{
+  "purpose": "training_smoke_only",
+  "count": 32,
+  "seed": 17,
+  "source_sha256": "ecac8fa569b0edf162e0ec8b6478161574a3b2e50a39055fdc4e97a82bd7e97c",
+  "bank_hash": "7210a91e8558fac14a40f0e3bc9cc194251f8fd28aa90c23de8f60e2357534a2",
+  "query_ids": [
+    "EN2-b30d45428afb2524e5e9",
+    "EN2-8e11146b32baaff99d6f",
+    "EN2-68714c5505d132cd8af2",
+    "EN2-7dcf7201fe9a3b7c7432",
+    "EN2-63b8bd59a482879ad063",
+    "EN2-3c12f1ded2ec173710ec",
+    "EN2-f1664020901c9ae43dff",
+    "EN2-f10fbb34aa5256f15ba7",
+    "EN2-b8e87af524ea183c4ba1",
+    "EN2-e2df187b9f2703f78237",
+    "EN2-5fe6c9be6612fbb6bd06",
+    "EN2-259aa63115437ddc55c6",
+    "EN2-0924be5ed9c5aa3a1e37",
+    "EN2-55e41c5a18f98e97f108",
+    "EN2-8405fe06f46743287b47",
+    "EN2-ffa24dd815fb0fc40b07",
+    "EN2-8fcb2b950617953a7d63",
+    "EN2-573511c3f321aeb1ba80",
+    "EN2-abe2e5dcaa59d04da20b",
+    "EN2-6d37065465c38580e87b",
+    "EN2-db729ee206ac63322d48",
+    "EN2-ea7bc75a96cef1ceae49",
+    "EN2-f82ee9cf2c42e77ef570",
+    "EN2-89fb13c1056beb0ae553",
+    "EN2-2ef8e90925d3250b2d69",
+    "EN2-bceef6e7bab92f3c4fed",
+    "EN2-1505c7485d581290a449",
+    "EN2-2fcf9a43067a41593a28",
+    "EN2-439bbac4ca350373c6ba",
+    "EN2-33cae265c589d20c6b81",
+    "EN2-f191ac755c588856d3f2",
+    "EN2-b68803ec7393e10c3d7e"
+  ],
+  "queries_sha256": "493c18fc3439571dd94cc74585e9907a318be2883a8bc3f8fdfb93537daa7f16",
+  "isolation_checked": [
+    "ids",
+    "family_ids",
+    "normalized_text"
+  ],
+  "excluded_inputs": [
+    "rrd",
+    "validation",
+    "test"
+  ],
+  "references_generated": 0
+}

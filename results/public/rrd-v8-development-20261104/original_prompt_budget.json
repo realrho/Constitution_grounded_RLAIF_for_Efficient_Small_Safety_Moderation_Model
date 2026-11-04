@@ -1,0 +1,16 @@
+{
+  "model": "Qwen/Qwen3.8-27B",
+  "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+  "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707",
+  "query_hash": "16b74337b9d47ce1f9242fa68900f3dc3a8ff67e0930d927a9dfe53c6171d001",
+  "queries": 1000,
+  "p99_prompt_tokens": 27289,
+  "max_prompt_tokens": 27299,
+  "min_prompt_tokens": 27263,
+  "prompt_limit": 16384,
+  "completion_limit": 1024,
+  "model_capacity": 262144,
+  "overflow_queries": 1000,
+  "weights_loaded": false,
+  "gpu_training_verified": false
+}

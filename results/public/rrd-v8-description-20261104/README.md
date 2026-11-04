@@ -53,6 +53,10 @@ No canonical corpus promotion follows from G1. Shared-validation reassessment,
 32 train-only smoke references, SFT/RL learning and interruption/resume, and offline
 destination-H100 acceptance remain unexecuted. Final test stays sealed.
 
+The later [development attempt](../rrd-v8-development-20261104/README.md) is a
+separate run: its tokenizer preflight stopped before inference on a budget-profile
+mismatch. It does not change this revision's numerical verification or G1 result.
+
 ## Reproduce without GPU
 
 ```bash

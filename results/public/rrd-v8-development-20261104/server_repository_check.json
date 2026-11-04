@@ -1,0 +1,11 @@
+{
+  "record_kind": "summary_of_archived_check",
+  "source_archive_path": "repository/outputs/development-v8-20261104-r1/host/repository.json",
+  "source_sha256": "9cce79aa766173faf55cd5fba179d9064f209e1a66766f1bdb8737f3a903e77a",
+  "errors": [],
+  "local_links_checked": 459,
+  "configurations_checked": 16,
+  "retained_korean_entries": 201,
+  "external_urls_checked": false,
+  "note": "The full retained-language inventory remains in the hash-verified private archive."
+}

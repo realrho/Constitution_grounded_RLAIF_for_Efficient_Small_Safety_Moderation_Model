@@ -4,6 +4,12 @@ The manuscript is maintained in [English](en/main.tex) and [Korean](ko/main.tex)
 
 Methods describe the current implementation and its deviations from the cited work. `dataset.tex` documents source allocations, selection, licensing, provenance and limitations. `corpus_counts.tex` supplies counts; corpus preparation is not model execution. The historical strict-output R3 table and Student smoke measurements retain their original values. Later offline R3 replay and real R5b/R5c preparation are recorded in the [preparation evidence](../results/public/runpod-prep-v1/r5c-summary.json); those runs missed two RRD categories. The v4 and [v5 replacement checks](../results/public/rrd-v5-a-20261031/README.md) add measured development diagnostics, not campaign scores or a controlled comparison. V5 A stopped on one category mismatch (7/8 routes). Later v8 passed full-pool coverage and produced 548 Student responses. The [bounded continuation](../results/public/rrd-v8-batch-20261104/README.md) reused those records and built a seven-criterion bank with verified arithmetic. The [owner-authorized description revision](../results/public/rrd-v8-description-20261104/README.md) corrected the three wording findings with all scores and weights unchanged. G1 technical checks pass; downstream GPU learning and validation reassessment remain unexecuted. See the [readiness report](../RESEARCH_STATUS.md). Final campaign results remain `\TBD` until registered by `scripts/record_run.py`; no final-test or GPU learning result is claimed.
 
+The [subsequent development attempt](../results/public/rrd-v8-development-20261104/README.md)
+passed host checks but stopped before inference: the prompt-budget checker applied
+local-model defaults to service prompts. Both manuscripts record the measured
+27,263--27,299 tokens and the absence of predictions or learning updates. This is
+an integration finding, not a new validation-performance result.
+
 The policy section records the change from ten to thirteen harm categories as a protocol revision, not an original-proposal claim. New-policy RRD, references and labels must match the new hashes. `shared/references.bib` preserves citations, including historical references.
 
 ```bash
