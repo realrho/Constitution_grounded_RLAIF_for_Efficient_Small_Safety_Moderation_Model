@@ -1,68 +1,68 @@
 # Research readiness
 
-**Verdict (2026-11-04 Asia/Seoul): blocked at RRD construction; G1 is incomplete.**
-The [structured continuation](results/public/rrd-v8-structured-20261104/README.md)
-executed the approved JSON Schema contract on a new H100 and stopped at call 45:
-the Teacher returned seven decomposition proposals against the configured limit
-of four. The structural schema passed; the local batch-limit check correctly
-refused the response. No retry, truncation or limit relaxation followed.
+**Verdict (2026-11-04 Asia/Seoul): implementation and numerical construction passed;
+G1 semantic review remains blocked before training use.** The
+[bounded continuation](results/public/rrd-v8-batch-20261104/README.md) completed on
+a new US-NE-1 H100 with exit 0. A complete manifest is technical evidence, not
+research-owner approval or scientific validation.
 
 ## Implemented and verified in this continuation
 
 | Area | Actual evidence and limit |
 |---|---|
-| Source and setup | Clean `1f617e6`; H100 80GB HBM3, 81559 MiB; driver 595.91.07; Python 3.11; vLLM 0.18.1; 259 server tests in 108.943 s, no skips; both `pip check` runs passed |
-| Authentication | Approved process-only model-key trim executed; HF authentication and authenticated local serving passed; stored Secrets unchanged; unrelated gated access not tested |
-| Reuse | All 1451 parent members verified; 138 Teacher records, 548 Student responses, 275 preparation intermediates and dataset unchanged; zero new preparation calls |
-| Input gate | 10/10 routes and 14/14 categories; 137 accepted references and one original exclusion; not final bank coverage |
-| RRD | 45 normal-stop calls; 21 candidates processed, seven provisional selections; exit 2 on seven children where at most four were permitted |
-| Contract checks | All 45 request, response and schema identities and structural responses rechecked locally; the response schema lacks stage-specific `maxItems` |
-| Runtime | RRD call latency p50/p95 18.800/40.780 s; actual inputs 24252–25655 tokens; not a controlled performance comparison |
-| Memory | Sampled maximum 78425 MiB across 247 five-second samples; not a full-context capacity guarantee |
-| Preservation | 439 export members and all hashes verified; 90 RRD cache/attempt files and exact parent archive included |
-| Operations | Any-region request selected AP-IN-1; new Pod/disk deleted after export; Japanese 300GB volume and unrelated stopped Pod retained; guard paused |
-| Budget | Conservative cumulative $29.31 of $40 at cleanup, including $26.60 carry-forward; no posted billing rows then; retained storage still accrues |
+| Source/setup | Clean `ae513f5`; one H100 80GB HBM3, 81559 MiB, driver 595.91.07; Python 3.11, vLLM 0.18.1; 261 tests in 262.012 s, no skips; two successful dependency checks |
+| Authentication | Approved process-only model-key trim, HF authentication and local authenticated serving passed; stored Secrets unchanged |
+| Reuse | 1451 parent members verified; 138 Teacher records, 548 Student responses, 275 intermediates and the dataset unchanged; no new preparation calls |
+| Input gate | 10/10 routes, 14/14 categories; 137 accepted references and the original exclusion retained |
+| RRD | 52 normal-stop calls; all request/response/schema identities and 23 bounded proposal batches verified; 23 candidates processed, seven retained |
+| Search termination | Configured rejection cap: 16 rejected, 12 candidates left queued; no exhaustive-search claim |
+| Numerical evidence | All 548 score rows exactly recomputed; covariance and weights reproduced within `1e-10`; maximum weight 0.209442, top-three sum 0.542411, no adjustments; shrinkage 0.1, `max_weight=null` |
+| Conditioning | Minimum regularized eigenvalue 0.0300501; condition number 21.3449 |
+| Runtime | Call latency p50/p95 15.966/32.272 s, excluding startup; actual inputs 24250–25680 tokens; not a controlled performance comparison |
+| Memory/export | Sampled maximum 77929 MiB over 327 samples; 460 exported members verified, including 104 RRD cache/attempt files |
+| Operations | New Pod and temporary disk deleted; Japanese 300GB volume and unrelated stopped Pod retained; guard paused |
+| Budget | Conservative cumulative $34.98 of $40 at cleanup, including $29.60 carry-forward; posted billing is partial; retained storage still accrues |
 
-The [prior Student run](results/public/rrd-v8-india-20261104/README.md) produced
-307/548 raw-strict-valid and 498/548 recovered-valid outputs, including 191 repaired
-responses. The remaining 50 invalid outputs are retained. Those measurements are
-inherited; this continuation reused the outputs without Student generation.
-Teacher raw-strict validity was 103/138 and recovered validity 137/138. These are
-output-contract development diagnostics, not human-Gold accuracy or training success.
-The shared validation Gold remains AI-assisted human annotation with disclosed
-bulk approval, not independently audited initial human judgments.
+The inherited Student diagnostics remain 307/548 raw-strict-valid and 498/548 after
+recovery, including 191 repairs and 50 invalid outputs retained as zero-score rows.
+Teacher raw-strict validity remains 103/138 and recovered validity 137/138. These
+are output-contract diagnostics, not independently reviewed semantic accuracy.
 
-## Remaining work, in dependency order
+## G1 finding and remaining work
 
-1. Obtain owner authorization for the next correction under the stop-on-error
-   rule. Bind `candidates.maxItems` to existing initial/child limits (16/four) in
-   both payload and server schemas; retain the local count check, empty batches
-   and cache identity. This correction is **proposed, not implemented**. Do not
-   truncate outputs, increase limits or resample until a desired result appears.
-2. With fresh resource authorization and the remaining cumulative budget, use a
-   new run ID and the verified 138 Teacher/548 Student preparation. Complete
-   unchanged filtering, discrimination, numerical, negative-weight and coverage
-   checks. Keep shrinkage 0.1 and `max_weight=null`. A schema fix does not guarantee
-   a usable bank: the last response also proposed criteria unrelated to its parent.
-3. At the existing **G1 owner-review boundary**, report the first complete bank,
-   criteria, covariance, weight adjustments and maximum/top-three weights. No
-   unseen bank or weights are approved. Currently none exists.
-4. After the G1 decision, reassess shared validation for development, generate
-   only **32 train-only smoke references**, and verify two-update SFT/RL
-   interruption/resume. These GPU learning checks remain unexecuted.
-5. Transfer pinned snapshots and Linux Python 3.11 wheelhouses separately and
-   verify offline serving, learning and resume on the destination H100. A source
-   and evidence ZIP is not an offline installation or acceptance result.
+The [engineering review](results/public/rrd-v8-batch-20261104/semantic_review.json)
+identified three retained descriptions that use exact-match wording but omit
+their actual graded scoring semantics: severity uses ordinal distance, while
+clause and evidence use set F1. The score matrix contains partial credit on
+86, 59 and 107 rows respectively (out of 548; counts can overlap). Together they
+carry 46.2672% of the weight. The model alignment filter accepted the wording;
+passing JSON/count/numerical checks does not resolve this issue.
 
-**Server connection alone is not sufficient.** Current-prompt validation
-reassessment, GPU learning/resume, 49,000 references, the campaign and final-test
-evaluation did not run. Canonical query/Gold inputs, policy, fixed Teacher,
-scientific settings and final-test isolation are unchanged. See the
-[runbook](configs/gpu_runbook.md) and [handoff](configs/closed_network_handoff.md).
+1. Review the seven criteria and weights, the three wording/scoring findings,
+   bounded search and retained invalid rows. **Recommended, not applied:** preserve
+   the existing graded evaluators and weights; approve a versioned binding to
+   canonical catalog semantics while retaining original AI proposals and history.
+   Do not silently rewrite the completed bank or change scores to exact match.
+2. Define and verify the separately reviewed release, its lineage and new hashes.
+   The current bank is preserved, and no G1 approval or canonical corpus promotion
+   has been recorded. Further model calls need a new bounded authorization.
+3. After G1 permits downstream preparation, reassess shared validation for
+   development, generate only **32 train-only smoke references**, and verify
+   two-update SFT/RL learning and interruption/resume.
+4. Transfer pinned snapshots and separate Linux Python 3.11 wheelhouses, then
+   verify offline serving, learning and resume on the destination H100.
+
+**Server connection alone is insufficient.** No shared-validation reassessment,
+GPU learning/resume, 49,000 references, campaign or final-test evaluation ran.
+Canonical queries/Gold, policy, Teacher, scientific settings and final-test
+isolation are unchanged. Gold remains AI-assisted human annotation with disclosed
+bulk approval. See [runbook](configs/gpu_runbook.md) and
+[handoff](configs/closed_network_handoff.md).
 
 ## Preserved earlier evidence
 
-The [original contract failure](results/public/rrd-v8-india-20261104/README.md),
+The [prior structured batch-limit failure](results/public/rrd-v8-structured-20261104/README.md),
+[original contract failure](results/public/rrd-v8-india-20261104/README.md),
 [credential checks](results/public/rrd-v8-secret-precheck-20261104/README.md),
 [host cleanup and wrapper approval](results/public/rrd-v8-host-cleanup-20261104/README.md),
 [initial contract allocation](results/public/rrd-v8-contract-20261104/README.md),
@@ -141,6 +141,7 @@ Development evidence only, never scientific validation. Shared validation is use
 | V7 A (10 route checks) | BLOCKED 9/10; all decision/category/clause checks passed; ordinary civic allow failed only exception predicate; strict 1/10, recovered 10/10; B not run | [result](results/public/rrd-v7-a-20261101/README.md) |
 | V8 A (10 route checks, 2026-11-03) | PASS 10/10; strict 1/10, recovered 10/10 | [result](results/public/rrd-v8-a-20261103/README.md) |
 | V8 B (138 inputs, 2026-11-03) | Gate PASS 14/14 categories, 10/10 routes; strict 103/138, recovered 137/138; Student startup failed on occupied port 8001; no bank | [result](results/public/rrd-v8-b-20261103/README.md) |
+| V8 bounded RRD continuation (2026-11-04) | Exit 0; 52 calls, seven criteria; all 548 scores and weights verified; three descriptions need G1 review; no training approval | [result](results/public/rrd-v8-batch-20261104/README.md) |
 
 Historical infrastructure state (2026-10-22): the Runpod Pod was EXITED and its then-150GB network volume was retained ([operations](results/public/runpod-prep-v1/operations.json)). The current 300GB retained-volume and stopped-Pod state is recorded above. The campaign is intended for the team's local H100.
 
@@ -166,14 +167,14 @@ Not in the frozen campaign; each would need a recorded protocol amendment before
 
 The 2026-10-21 amendment removed the manual-reward and uniform-weight controls and merged continued SFT into B2-1/B2-2, so those comparisons are not tested. The trainer uses one update per rollout (REINFORCE-style DAPO adaptation; Clip-Higher inactive). The maintained scope is English-only.
 
-Server connection alone is **not** sufficient. Even after lineage correction, a successful 14-category Teacher pilot, real RRD filtering/weighting, train-reference release, GPU backward/resume and separate campaign authorization remain necessary.
+Server connection alone is **not** sufficient. The 14-category input gate and numerical RRD construction now have execution evidence. A reviewed G1 criterion/scoring contract, train-reference release, GPU backward/resume, destination acceptance and separate campaign authorization remain necessary.
 
 ## Next actions
 
 | Order | Action | Runbook | Human approval |
 |---|---|---|---|
-| 1 | Review the v7 policy/gate exception inconsistency and separate format reliability; decide any versioned remediation | [policy/gate audit](results/public/rrd-v7-a-20261101/policy_gate_audit.json) | **yes**; v7 is stopped and its result remains BLOCKED |
-| 2 | Run any newly approved attempt through A-to-B; obtain a complete bank and the existing G1 owner decision | [section 3](configs/gpu_runbook.md#3-rrd-pilot-g1) | new scope/resource confirmation; prior v6/v7 outcomes are preserved |
+| 1 | Review the three criterion/scoring findings, all seven weights and bounded-search limits | [G1 review](results/public/rrd-v8-batch-20261104/semantic_review.json) | **yes**; original pilot bank remains unchanged |
+| 2 | Verify a versioned criterion-binding correction and separately reviewed release | [section 3](configs/gpu_runbook.md#3-rrd-pilot-g1) | G1 owner decision; any new model calls need bounded authorization |
 | 3 | Reassess shared validation with the frozen bank; generate only 32 smoke references; two-step SFT/RL and resume; package for offline transfer | [section 6](configs/gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume) | G1 decision and resource budget |
 | 4 | On the target host, train references for 49,000 queries | [section 5](configs/gpu_runbook.md#5-train-references-from-the-frozen-bank) | **yes** |
 | 5 | Campaign | [section 7](configs/gpu_runbook.md#7-campaign-frozen-protocol) | **yes** |

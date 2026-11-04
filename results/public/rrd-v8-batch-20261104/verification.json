@@ -1,0 +1,94 @@
+{
+  "executed_during_this_attempt": true,
+  "local_suite": {
+    "tests_run": 257,
+    "skipped": 3,
+    "status": "OK",
+    "focused_tests_passed": 22,
+    "initial_sandbox_attempt": "Git Bash initialization denied; completed rerun with normal host permissions passed"
+  },
+  "server_setup": {
+    "tests_run": 261,
+    "skipped": 0,
+    "seconds": 262.012,
+    "status": "OK",
+    "pip_check_successes": 2
+  },
+  "archive_verification": {
+    "members": 460,
+    "all_hashes_verified": true,
+    "parent_archive_members": 1451,
+    "teacher_records_byte_identical": 138,
+    "student_responses_byte_identical": 548,
+    "preparation_intermediates_verified": 275,
+    "request_response_schema_identities_verified": 52,
+    "proposal_batches_with_stage_limits_verified": 23,
+    "response_cache_attempt_files": 104
+  },
+  "numerical_verification": {
+    "score_rows_recomputed": 548,
+    "invalid_rows_retained": 50,
+    "original_score_columns": 7,
+    "retained_columns": 7,
+    "scores_exactly_match": true,
+    "covariance_and_weights_recomputed": true,
+    "tolerance": 1e-10,
+    "adjustments_and_score_identity_match": true,
+    "model_calls": 0,
+    "scientific_validation": false,
+    "human_g1_approval": false
+  },
+  "semantic_review": {
+    "findings": 3,
+    "reference": "semantic_review.json",
+    "g1_owner_approval": false,
+    "bank_modified": false
+  },
+  "protected_inputs_and_settings": {
+    "base_commit": "0973405aea9c9d5409419dc73c08d02ee93f0245",
+    "checked_paths": [
+      "data",
+      "constitution",
+      "configs/protocol.json",
+      "configs/models",
+      "configs/rrd",
+      "scripts/diagnose_rrd_pilot.py",
+      "scripts/build_rrd_pilot_inputs.py",
+      "scripts/gpu/run_pilot.sh",
+      "scripts/gpu/setup_host.sh"
+    ],
+    "changes": [],
+    "purpose": "Confirm the approved schema fix leaves research inputs and scientific execution settings unchanged."
+  },
+  "pdf_build": {
+    "languages": [
+      "en",
+      "ko"
+    ],
+    "pages": {
+      "en": 24,
+      "ko": 23
+    },
+    "visual_pages_reviewed_per_language": [
+      1,
+      20,
+      21
+    ],
+    "undefined_citations_or_missing_glyphs": false
+  },
+  "not_verified": [
+    "Reviewed G1 semantic contract and training release",
+    "Current-prompt shared-validation reassessment",
+    "GPU SFT/RL learning and interruption/resume",
+    "Offline destination acceptance",
+    "Scientific performance"
+  ],
+  "annotation_provenance_changed": false,
+  "repository_check": {
+    "errors": [],
+    "local_links_checked": 438,
+    "configurations_checked": 16,
+    "external_urls_checked": false
+  },
+  "campaign_registry_records": 0
+}

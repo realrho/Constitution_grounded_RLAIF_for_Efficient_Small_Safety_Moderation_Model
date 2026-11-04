@@ -5,30 +5,28 @@ safety moderation beyond AI-SFT **under the same Teacher supervision, with every
 arm's training cost reported**. The normative **Constitution** is distinct from the
 Student's learned **RL policy**.
 
-**Current readiness (2026-11-04 Asia/Seoul): G1 incomplete; structured RRD
-construction stopped on a proposal batch-limit violation.** The
-[latest H100 continuation](results/public/rrd-v8-structured-20261104/README.md)
-verified authentication and passed **259 server tests with no skips**. It reused
-all **138 Teacher records and 548 Student responses** unchanged, reproducing the
-10/10-route and 14/14-category input gate with no new preparation calls.
+**Current readiness (2026-11-04 Asia/Seoul): RRD construction completed;
+G1 criterion/scoring review is required before training.** The
+[new H100 continuation](results/public/rrd-v8-batch-20261104/README.md) passed
+261 server tests without skips and reused **138 Teacher records and 548 Student
+responses** byte-for-byte. The input gate passed 10/10 routes and 14/14 categories.
+The approved schema correction enforced the existing proposal limits across 52
+new RRD calls. A complete seven-criterion bank was generated with no weight
+adjustments; maximum weight is 20.94%, and the top-three sum is 54.24%.
 
-The new JSON Schema contract executed for 45 RRD calls. Call 45 returned **seven
-children against the limit of four**; local validation stopped the run with exit 2.
-Seven criteria had been selected provisionally, but no complete bank, covariance
-or weights exist. The schema currently lacks the stage-specific array-size limit.
-The proposed correction is documented but **not applied or rerun** under the
-stop-on-error rule. Schema validity does not establish semantic correctness.
+All 460 archive members, request/schema identities, 548 score rows, covariance and
+weights were verified locally. However, [three criterion descriptions](results/public/rrd-v8-batch-20261104/semantic_review.json)
+use exact-match wording while their evaluators give partial credit. The original
+bank remains unchanged and **is not approved for training**. The bounded search
+stopped at 16 rejections, with 12 candidates still queued.
 
-All **439 archive members**, including 90 RRD response-cache/attempt files, were
-verified before deleting the new Pod and temporary disk. The Japanese 300GB
-network volume remains. Conservative cumulative usage at cleanup was **$29.31
-of $40**, not settled billing. Historical failures and approvals remain preserved.
-
-**Server connection alone is insufficient.** Resolve the bounded-contract failure,
-complete RRD and the existing G1 measured-weight review, reassess shared validation,
-verify 32 train-only references and SFT/RL interruption/resume, then accept the
-offline destination H100. **49,000-reference generation, the campaign and final-test
-evaluation have not started.** See [readiness](RESEARCH_STATUS.md), the
+The new US-NE-1 Pod and temporary disk were deleted after export. The Japanese
+300GB volume remains; conservative cumulative usage at cleanup was **$34.98 of
+$40**, not settled billing. **Server connection alone is insufficient:** resolve
+the G1 wording/scoring contract and review the release, then reassess shared
+validation, verify 32 train-only references and SFT/RL interruption/resume, and
+accept the offline destination H100. No 49,000-reference generation, campaign or
+final-test evaluation ran. See [readiness](RESEARCH_STATUS.md),
 [runbook](configs/gpu_runbook.md) and [handoff](configs/closed_network_handoff.md).
 
 | Start here | Contents |
@@ -94,7 +92,7 @@ Optional torch/Hugging Face tests skip when their dependencies are absent. The C
 
 ## Data and evidence
 
-[English Search v2](data/corpus/english_search_v2/README.md) contains 49,000 train inputs, 1,000 RRD inputs, 1,000 shared validation inputs, and 5,000 final-evaluation candidates, including 1,000 challenge cases. The 70/20/10 allocation of short searches, longer search phrases, and original requests is a design choice, not a measured search-log distribution. Upstream labels are selection metadata; **1,000 validation answers and 5,000 test answers are available. Campaign training references and a real RRD bank remain outstanding**. The fixed Qwen 27B Teacher and Student selection share validation as development evidence. Unlabeled validation inputs support GPU smoke tests; final test stays sealed until each compared arm has a selection record. The annotation is AI-assisted with disclosed bulk approval, not independent initial human judgments. See [query and Gold roles](data/README.md).
+[English Search v2](data/corpus/english_search_v2/README.md) contains 49,000 train inputs, 1,000 RRD inputs, 1,000 shared validation inputs, and 5,000 final-evaluation candidates, including 1,000 challenge cases. The 70/20/10 allocation of short searches, longer search phrases, and original requests is a design choice, not a measured search-log distribution. Upstream labels are selection metadata; **1,000 validation answers and 5,000 test answers are available. Campaign training references remain outstanding; a real pilot bank exists but its G1 review is unresolved**. The fixed Qwen 27B Teacher and Student selection share validation as development evidence. Unlabeled validation inputs support GPU smoke tests; final test stays sealed until each compared arm has a selection record. The annotation is AI-assisted with disclosed bulk approval, not independent initial human judgments. See [query and Gold roles](data/README.md).
 
 The current Constitution has 41 clauses and 13 harm categories. Its source text, approved release record, query text, dataset provenance, and licenses are preserved. Experimental outputs and checkpoints belong in ignored `outputs/`; `scripts/record_run.py` registers one record per arm/model/seed under `results/runs/` and `results/index.jsonl`. Retained preparation evidence is in `results/public/`; a validated rubric bank is published under `artifacts/rrd/releases/`.
 

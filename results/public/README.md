@@ -38,3 +38,8 @@ records. Runpod rejected the same Pod's restart for host GPU capacity. No new mo
 calls occurred, and no automatic retry or replacement Pod followed. G1 remains incomplete.
 
 The later [India continuation](rrd-v8-india-20261104/README.md) completed 548 Student responses while reusing all 138 Teacher records. RRD exited 2 at call 15 on a missing required filter field; no bank or weights were produced. All 1451 archive members were verified before deleting the new India resources. Credential provisioning also needs correction before another run. No operator retry, learning, campaign or final-test work followed.
+
+The [bounded v8 continuation](rrd-v8-batch-20261104/README.md) completed 52 RRD calls
+and a seven-criterion pilot bank, preserving all Teacher/Student preparation.
+Arithmetic and artifact identities passed; three descriptions still need G1
+review against their graded evaluators. This is not a training-approved release.

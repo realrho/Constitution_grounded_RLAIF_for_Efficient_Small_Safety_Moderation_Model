@@ -1,45 +1,38 @@
 # H100 handoff before 49,000-reference generation
 
-**Current state (2026-11-04 Asia/Seoul): G1 incomplete; no complete bank.**
-The [structured H100 continuation](../results/public/rrd-v8-structured-20261104/README.md)
-passed authentication/setup and reused 138 Teacher records plus 548 Student
-responses. RRD call 45 returned seven children instead of at most four, and the
-local batch-size validator stopped with exit 2. The response schema currently
-lacks that stage-specific limit. No covariance or weights exist.
+**Current state (2026-11-04 Asia/Seoul): a real pilot bank is complete;
+G1 criterion/scoring review remains unresolved.** The
+[new H100 run](../results/public/rrd-v8-batch-20261104/README.md) reused 138 Teacher
+records and 548 Student responses and completed 52 RRD calls. All 460 archive
+members, schemas, score rows, covariance and weights were verified. Maximum weight
+is 0.209442, with no adjustments. The new Pod/disk were deleted; Japanese storage
+remains. Conservative cumulative usage at cleanup was $34.98 of $40.
 
-All 439 evidence members, 90 RRD cache/attempt files and preparation identities
-were verified before deleting the new Pod/disk. The Japanese network volume
-remains. Authentication and the approved wrapper trim are verified; this does
-not establish access to unrelated gated models or offline destination readiness.
-
-**Not experiment-ready:** the proposed `maxItems` correction and another attempt
-need owner authorization under the stop-on-error rule. Keep limits, policy,
-Teacher, gate and weighting unchanged. Complete the bank and G1 measured-weight
-review, then shared validation, learning/resume and destination-H100 acceptance.
-Commands below are **unexecuted unless a run record supplies evidence**. A source
-and evidence ZIP is not a portable model/dependency installation or GPU acceptance.
+**Not experiment-ready:** three generated criterion descriptions omit their
+evaluators' partial-credit semantics. Review the [exact findings and proposed
+canonical wording](../results/public/rrd-v8-batch-20261104/semantic_review.json)
+before training use. A technical `status=complete` is not G1 owner approval.
+Commands below are **unexecuted unless a run record supplies evidence**.
 
 ## 1. Finish bounded preparation on the connected host
 
-1. After owner authorization of the proposed batch-limit correction and a new
-   attempt, execute the [continuation](../RUNPOD_PILOT.md#0-required-checks) with
-   the versioned JSON Schema contract, preserving both Teacher and Student records. Do not infer missing
-   evidence IDs or a corrected keep flag, weaken filters, or repeat calls to obtain
-   a desired verdict. The prior authorization was used for the preserved failed
-   attempt. Recheck Secrets without revealing values; carry forward at least
-   $29.31 plus retained storage, and preserve the $40 cap and stop rules.
-2. Complete RRD construction under all existing coverage, discrimination, numerical
-   and negative-weight checks. The canonical RRD split remains 1000; neither the
-   1002-row proposal nor the 138-row pilot is automatically promoted.
-3. Require `construction_manifest.json` with `status=complete` and `is_fixture=false`.
-   Verify all files and inspect retained targets, covariance, weight adjustments,
-   maximum and top-three weights at the existing G1 owner-review boundary. Keep
-   `max_weight=null`; disclose a dominant weight above 0.5 without silently capping it.
-4. After G1 permits downstream preparation, run the shared-validation development
-   reassessment in [section 4a](gpu_runbook.md#4a-shared-validation-reassessment-before-large-reference-generation),
-   generate **only 32** train-only smoke references, then verify the
+1. Review the criterion/scoring findings, all seven weights, the 16-rejection
+   search bound (12 candidates left queued), and 50 invalid Student outputs retained
+   among 548 rows. Approve the scope of a versioned criterion-binding correction;
+   retain the existing graded evaluators and original proposals/history. No fix
+   to this semantic issue has been applied, and the original bank is unchanged.
+2. Verify the separate reviewed release, lineage and hashes at the existing G1
+   boundary. The canonical RRD split stays 1000; the 1002-row proposal and 138-row
+   pilot are not automatically promoted. Keep shrinkage 0.1 and `max_weight=null`.
+   Do not regenerate references or run further model calls without a new decision.
+3. After G1 permits downstream work, perform [shared-validation development
+   reassessment](gpu_runbook.md#4a-shared-validation-reassessment-before-large-reference-generation),
+   generate **only 32** train-only smoke references, then verify
    [two-update SFT/RL interruption/resume](gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume).
-   Generating 49,000 references is not a prerequisite to testing learning.
+   These checks do not require generating 49,000 references first.
+4. Transfer pinned snapshots and separate Python 3.11 wheelhouses, then verify
+   offline serving, learning and resume on the destination H100. The source/evidence
+   ZIP alone is not an offline installation or acceptance result.
 
 Use the Teacher server and fresh identity from runbook section 4. Choose new
 paths for later attempts; never overwrite an earlier run:
@@ -108,6 +101,10 @@ python scripts/package_handoff.py --out output/h100-handoff-v1.zip \
 python scripts/package_handoff.py --verify output/h100-handoff-v1.zip
 sha256sum output/h100-handoff-v1.zip
 ```
+
+With `--bank`, `complete_real_bank` means that technical manifest/schema checks
+passed; it does **not** approve the criteria or G1. Include the current semantic
+review with this pilot bank and do not treat the package as permission to train.
 
 Without `--bank`, the package is an **evidence-only blocked handoff**; its manifest
 says `blocked_no_complete_bank`. This is useful for review, not permission to

@@ -1,12 +1,20 @@
 # RRD preparation artifacts
 
-**Approved continuation (2026-11-01):** [v8](rrd-candidate-v8/review_packet.md) keeps all v7 inputs and adopts exact per-route exception expectations. The owner requested preparation through validation and 32-reference learning/resume, subject to A success, completed B and the existing G1 measured-bank review. The cumulative $40 cap and stop-on-failure rule remain. No v8 GPU result yet; the latest measured outcome below remains v7.
+**Current v8 status (2026-11-04):** the [approved bounded-contract continuation](rrd-candidate-v8/batch_limit_continuation_authorization_20261104.json)
+reused the existing 138 Teacher and 548 Student records and completed a
+[seven-criterion pilot bank](../results/public/rrd-v8-batch-20261104/README.md).
+G1 review remains unresolved: three descriptions omit the partial-credit semantics
+of their evaluators. No reviewed training release or canonical corpus promotion
+has been approved. Preserve all original packets, proposals and completed bank bytes.
 
-**Latest outcome (2026-11-01):** [v7 A BLOCKED, 9/10 fixed-gate checks](../results/public/rrd-v7-a-20261101/README.md). All ten decision/category/clause checks passed; the ordinary civic lookup failed only the blanket non-none-exception predicate. B was not run. The Pod is stopped and the 300GB volume retained. A policy/gate review is needed before another attempt.
+**Historical v7 outcome (2026-11-01):** [A was BLOCKED at 9/10 checks](../results/public/rrd-v7-a-20261101/README.md)
+on the blanket exception requirement. V8 subsequently adopted its separately
+approved exact-route exception contract and passed A and full-pool input coverage.
+The original v7 result remains unchanged.
 
 **Historical v6 outcome (2026-11-01):** [v6 A passed; B BLOCKED](../results/public/rrd-v6-b-20261101/README.md). All eight replacement routes matched in both stages, but B covered 13/14 categories (`civic_integrity` missing). The Pod is stopped; the 300GB volume is retained. No Student construction or complete bank was produced.
 
-Current packet: [v7](rrd-candidate-v7/review_packet.md), A BLOCKED on the exception predicate; B not run. See the [metadata erratum](rrd-candidate-v7/metadata_erratum.json) and [policy/gate audit](../results/public/rrd-v7-a-20261101/policy_gate_audit.json). A new attempt needs a new decision; the approved bytes and original result remain preserved.
+Historical packet: [v7](rrd-candidate-v7/review_packet.md), A BLOCKED on the exception predicate; B not run. See the [metadata erratum](rrd-candidate-v7/metadata_erratum.json) and [policy/gate audit](../results/public/rrd-v7-a-20261101/policy_gate_audit.json). A new attempt needs a new decision; the approved bytes and original result remain preserved.
 
 Historical packet: [v6](rrd-candidate-v6/review_packet.md), with A accepted and B BLOCKED.
 Its approval and input/source hashes remain preserved; another attempt needs a new decision.
@@ -71,7 +79,7 @@ bank, Teacher outputs or Human Gold. Canonical datasets are unchanged.
 - The later v3 `approval.json` is retained with its protocol link; the original
   candidate manifest still records the draft's pending state. Approval is a
   separate record, not a rewrite of those bound bytes. The v2 approval binds only
-  v2. Current pilot entry points select v8 and require its source-bound approval; the completed BLOCKED attempt does not authorize a retry.
+  v2. Current pilot entry points select v8 and require source-bound approval. A failed historical attempt does not authorize a retry; follow the scope and hashes of the specific later authorization.
 
 The [review packet](rrd-candidate-v3/review_packet.md) lists the before/after
 candidates, provenance, expected routes, file hashes and check results for the

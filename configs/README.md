@@ -4,12 +4,20 @@ Use [the GPU runbook](gpu_runbook.md) for every GPU command in execution order, 
 
 ## Environment
 
-The main campaign is intended for the team's closed-network H100. Runpod preparation uses MCP for infrastructure and approved SSH; `environment.json` does not provision a host. V7 setup passed 235 server tests, then A stopped at 9/10 fixed-gate checks: all decision/category/clause checks matched, but the ordinary civic allow input failed the blanket named-exception requirement. B was not run. The policy/gate inconsistency requires owner review. The Pod is stopped and the 300GB volume retained. All 89 archive members and actual request/prompt hashes were verified. Student construction, a complete bank, new-prompt shared-validation scores, GPU learning/resume and destination-host acceptance remain unverified. See the [v7 result](../results/public/rrd-v7-a-20261101/README.md), [readiness](../RESEARCH_STATUS.md) and [handoff](closed_network_handoff.md).
+The main campaign is intended for the team's closed-network H100. Runpod preparation
+uses MCP for infrastructure and approved SSH; `environment.json` does not provision
+a host. The [latest H100 run](../results/public/rrd-v8-batch-20261104/README.md)
+passed 261 server tests and built a real seven-criterion pilot bank from unchanged
+Teacher/Student preparation. Numerical verification passed, but three criterion
+descriptions need G1 review against their graded scoring functions. The new Pod
+was deleted after export. See [readiness](../RESEARCH_STATUS.md) and
+[handoff](closed_network_handoff.md) for the unresolved release, validation,
+learning/resume and destination-host requirements.
 
-Python 3.11/3.12 and Linux with a compatible NVIDIA driver are the intended server environment. Training is single-process and single-GPU; choose sufficient VRAM for a 4B NF4 Student, optimizer, and at least 16,384 prompt tokens. The fixed 27B Teacher uses FP8 dynamic weights with bf16 KV at the same pinned checkpoint. No minimum VRAM claim has been benchmarked. Teacher generation and Student training can run sequentially after references are frozen.
+The verified GPU setup uses Python 3.11 and Linux with a compatible NVIDIA driver; local CPU checks also used Python 3.12. Training is single-process and single-GPU; choose sufficient VRAM for a 4B NF4 Student, optimizer, and at least 16,384 prompt tokens. The fixed 27B Teacher uses FP8 dynamic weights with bf16 KV at the same pinned checkpoint. No minimum VRAM claim has been benchmarked. Teacher generation and Student training can run sequentially after references are frozen.
 
 ```bash
-python -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[train,search]'
 python -m pip check
@@ -34,7 +42,7 @@ Supply `HF_TOKEN` for gated models when needed and `MODEL_API_KEY` for the model
 
 Model revisions are immutable commits. Qwen3.8 uses the configured Qwen3.5-compatible architecture; the generic HF loader reads the model config. Weight loading, NF4 kernels, actual memory, and native Guard behavior require GPU verification. Adapter metadata must name the same base ID/revision and contain `adapter_model.safetensors`.
 
-Services must expose `/v1/chat/completions`, support JSON-object responses, seeds, `chat_template_kwargs.enable_thinking=false`, and report model identity and usage. Load the pinned revision and record server launch settings. A returned model name alone cannot establish weight identity. Use HTTPS or a localhost SSH tunnel. Hosting software and its compatible revision are external prerequisites; this repository does not install or certify a serving backend.
+Services must expose `/v1/chat/completions`, support JSON-object responses, seeds, `chat_template_kwargs.enable_thinking=false`, and report model identity and usage. Load the pinned revision and record server launch settings. A returned model name alone cannot establish weight identity. Use HTTPS or a localhost SSH tunnel. The maintained `scripts/gpu/setup_host.sh` installs the pinned separate vLLM environment; its executed version is recorded in the latest pilot. RRD additionally requires JSON Schema decoding with stage-specific array limits. Generic JSON-object support alone is insufficient. Repeat host acceptance on the offline destination.
 
 Teacher artifacts use only the fixed service; infer --kind teacher --model is rejected. Use runtime profile copies and scripts/record_teacher_server.py to bind observed startup evidence. Keep authentication values only in the process environment. Teacher validation is development evidence, with no mandatory pass/approval procedure.
 
@@ -42,7 +50,7 @@ Teacher artifacts use only the fixed service; infer --kind teacher --model is re
 
 `experiments/registry.json` is the comparison design, not a training config. Per-arm JSON files in `experiments/` are smoke `ExperimentConfig` inputs with 10-step budgets; the campaign uses `experiments/campaign/`. All real arms use `backend=torch`. B2-1 and B2-2 are the same AI-SFT recipe from the base with 2,000 and 4,000 fixed steps; B3/B3p/B4/B4_no_dynamic share the same references and the B2-1 adapter. B4 no-dynamic disables informative-group filtering. `B2_sft.json` is the 10-step SFT smoke profile for both SFT arms.
 
-The Constitution currently has 41 clauses and 13 harm categories. Do not combine old-policy rubrics, references, or labels with the current hash. The full prompt exceeded the former 8,192-token budget; real profiles now allow 16,384 prompt tokens. Run `scripts/check_prompt_budget.py` with the exact tokenizer, queries and bank before model work; never silently truncate the Constitution. If a revised artifact exceeds the budget, increase it within verified capacity or preregister another retrieval condition.
+The Constitution currently has 41 clauses and 13 harm categories. Do not combine old-policy rubrics, references, or labels with the current hash. The full prompt exceeded the former 8,192-token budget. The fixed Teacher service now declares a 131,072-token context; the latest RRD requests used 24,250-25,680 input tokens, not the full context. Run `scripts/check_prompt_budget.py` with the exact tokenizer, queries and bank before model work; never silently truncate the Constitution. Stop if a revised artifact exceeds its configured budget; any limit or retrieval change requires the applicable recorded decision and capacity verification.
 
 `rrd/default.json` fixes proposal/depth/call limits, discrimination, category/field coverage, and covariance conventions. Its recorded v2 profile uses shrinkage 0.1, ridge 1e-6 and deterministic correlated-criterion removal when raw weights are negative. Every adjustment is recorded and target coverage is rechecked; remaining coverage/numerical failures abort. `max_weight=null` keeps the optional cap inactive. Legacy-v1 remains reproducible.
 

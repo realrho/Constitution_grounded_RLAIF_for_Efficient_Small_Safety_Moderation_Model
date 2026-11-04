@@ -3,27 +3,25 @@
 This repository runs the G1 pilot only: inputs -> budget -> teacher -> gate -> student -> build.
 Do not generate Teacher references for the 49,000 training queries (runbook section 5), run the training campaign (section 7), or run baseline/final-test evaluation (section 8).
 
-**Latest outcome (2026-11-04 Asia/Seoul): structured RRD exited 2; G1 incomplete.**
-The [new H100 continuation](results/public/rrd-v8-structured-20261104/README.md)
-passed authentication and 259 server tests, then reused all 138 Teacher records
-and 548 Student responses. The input gate again passed 10/10 routes and 14/14
-categories. RRD call 45 returned seven children where `max_candidates=4`.
-The schema did not constrain array length; local validation correctly stopped.
-No complete bank, covariance or weights exist, and no retry followed.
+**Latest outcome (2026-11-04 Asia/Seoul): construction completed, exit 0;
+G1 criterion/scoring review is pending.** The [new run](results/public/rrd-v8-batch-20261104/README.md)
+passed 261 server tests, reused 138 Teacher records and 548 Student responses,
+and retained the 10/10-route, 14/14-category input gate. The
+[authorized stage-specific limit](drafts/rrd-candidate-v8/batch_limit_continuation_authorization_20261104.json)
+executed across 52 RRD calls; a seven-criterion bank was produced. The rejection
+cap ended search with 16 rejections and 12 candidates unprocessed.
 
-All 439 export members and 45 request/response/schema identities were verified.
-The new Pod and temporary disk were deleted; the Japanese 300GB volume remains.
-Conservative cumulative cost was $29.31 of $40 at cleanup; retained storage still
-accrues. The guard is paused. The owner-authorized model-key trim executed only
-in the process wrapper; stored Secrets remained unchanged.
+All 460 export members, request/schema identities and numerical results were
+verified. Maximum weight is 0.209442 and the top-three sum 0.542411, with no
+adjustments. However, [three descriptions](results/public/rrd-v8-batch-20261104/semantic_review.json)
+omit the partial-credit semantics of their evaluators. Do not approve, repair in
+place or use the bank for training. Review a versioned correction with the owner.
 
-The [response-contract authorization](drafts/rrd-candidate-v8/structured_continuation_authorization_20261104.json)
-was used for this attempt. The proposed stage-specific `maxItems` correction and
-another GPU continuation now require authorization under the stop-on-error rule.
-Do not change scientific settings, repair/truncate answers or automatically retry.
-Historical [Student](results/public/rrd-v8-india-20261104/README.md),
-[credential](results/public/rrd-v8-secret-precheck-20261104/README.md) and
-[cleanup](results/public/rrd-v8-host-cleanup-20261104/README.md) evidence is preserved.
+The new US-NE-1 Pod and temporary disk were deleted; the Japanese 300GB volume
+remains. The guard is paused. Conservative cumulative usage at cleanup was
+$34.98 of $40; retained storage still accrues. No downstream phase ran.
+The [previous failure](results/public/rrd-v8-structured-20261104/README.md) remains
+unchanged. The templates below do not authorize an automatic new model run.
 
 ## 0. Required checks
 
@@ -35,8 +33,9 @@ loading; nginx or other existing services must not be changed. Readiness refuses
 HTML/malformed model lists without printing their contents.
 
 The later India approval changes only infrastructure and cleanup. The latest
-owner instruction allowed any region; Runpod selected AP-IN-1 for the completed
-structured-contract attempt. That Pod is now deleted. The subsequent
+owner instruction allowed any region; the earlier structured-contract attempt
+used AP-IN-1 and the completed bounded attempt used US-NE-1. Both new Pods were
+deleted after verified export. The subsequent
 owner cleanup instruction deleted obsolete Japanese project Pods; retain their
 network volume. Transfer the committed source and exact
 parent archive to the new host, recreate the prescribed environments and pinned
@@ -63,8 +62,9 @@ RUN_ID=rrd-pilot-$(date -u +%Y%m%d)-approved-next-v1 STUDENT_PORT=18001 \
   I_APPROVE_RRD_PILOT=1 bash scripts/gpu/run_pilot.sh
 ```
 
-The original continuation ran with ID `rrd-pilot-20261104-v8-contract-v1`; never
-reuse it. This future-attempt template is unexecuted. The importer validates all 1451 parent members, exact query/answer identity and fixed
+The completed attempts used `rrd-pilot-20261104-v8-contract-v1` and
+`rrd-pilot-20261104-v8-batch-v1`; never reuse either. This future-attempt template
+is unexecuted and requires a new decision after G1 review. The importer validates all 1451 parent members, exact query/answer identity and fixed
 settings. It copies the dataset and all 275 preparation intermediates byte-for-byte,
 preserves the original preparation lock, raw cache/attempt evidence in the parent
 archive, and reruns the gate offline. It refuses existing destinations and

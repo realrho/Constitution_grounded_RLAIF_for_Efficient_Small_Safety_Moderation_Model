@@ -8,7 +8,7 @@ Every command that needs a GPU, in execution order. Run from the repository root
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | recorded v8 and transport-continuation approval; original cumulative $40 cap | Student reused; RRD proposal-count failure; no bank |
+| RRD pilot (G1) | 3 | yes | recorded v8 and transport-continuation approval; original cumulative $40 cap | complete pilot bank; criterion/scoring review before training |
 | SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
 | Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
@@ -16,26 +16,26 @@ Every command that needs a GPU, in execution order. Run from the repository root
 | Tables and figures | 9 | no | no | scripted |
 
 **Latest measured state (2026-11-04 Asia/Seoul):** the
-[structured continuation](../results/public/rrd-v8-structured-20261104/README.md)
-passed authentication and 259 server tests, reused 138 Teacher records and 548
-Student responses, and passed the 10/10-route, 14/14-category input gate. New RRD
-call 45 returned seven children against the limit of four. Structural decoding
-passed, but the configured count check stopped with exit 2. No complete bank or
-weights exist. No retry or new scientific-setting change followed.
+[bounded continuation](../results/public/rrd-v8-batch-20261104/README.md) completed
+with exit 0 after 261 server tests and reuse of 138 Teacher/548 Student records.
+The input gate passed 10/10 routes and 14/14 categories. All 52 new responses and
+their schema identities obeyed the configured limits; seven criteria were retained.
+Search stopped at the configured 16-rejection cap with 12 queued candidates.
 
-All 439 evidence members and 45 request/response/schema identities were checked
-locally. The new any-region Pod (allocated in AP-IN-1) and temporary disk were
-deleted; the Japanese 300GB volume remains. Conservative cumulative usage was
-$29.31 of $40 at cleanup; retained storage still accrues. Authentication and the
-approved process-only model-key trim are now verified for these services.
+All 460 exported members and 548 score rows were checked. Covariance and weights
+were reproduced; maximum weight is 0.209442 and the top-three sum 0.542411, without
+adjustments. The [G1 semantic review](../results/public/rrd-v8-batch-20261104/semantic_review.json)
+found exact-match wording for three graded evaluators. Preserve the original bank;
+review a versioned criterion-binding correction and release before training use.
+JSON/numerical validity is not human approval or scientific validity.
 
-The proposed correction binds the existing stage-specific proposal limit to
-JSON Schema `maxItems`; it is not applied. Obtain owner authorization for this
-correction and another bounded attempt under the stop-on-error condition.
-See [failure details](../results/public/rrd-v8-structured-20261104/rrd_failure.json)
-and the future-attempt template in [RUNPOD_PILOT](../RUNPOD_PILOT.md#0-required-checks).
-Retain every coverage, discrimination and weighting check. Schema constraints
-do not prove correct reasoning. No 49,000-reference generation or campaign ran.
+The US-NE-1 Pod and temporary disk were deleted after export; Japanese 300GB storage
+remains. Conservative cumulative usage was $34.98 of $40 at cleanup; the guard is
+paused and retained storage still accrues. No validation reassessment, learning,
+49,000-reference generation or final-test evaluation ran. A later execution needs
+a new bounded decision, an unused run ID and the remaining cumulative budget.
+See [pilot operations](../RUNPOD_PILOT.md#0-required-checks) and
+[offline handoff](closed_network_handoff.md).
 
 Historical progression follows; these earlier failures remain unchanged.
 
