@@ -17,7 +17,7 @@
       "seconds": 38.46,
       "result": "pass",
       "skips": 0,
-      "note": "separate execution of the previously skipped class; do not add counts as distinct tests"
+      "note": "At execution source ae028c0, discovery contains 274 methods. The initial 270-test count excludes four methods in the class skipped by setUpClass; those four then passed separately, not in one uninterrupted full-suite invocation."
     },
     {
       "command": "python -m unittest discover -s tests -v",
@@ -64,6 +64,35 @@
     {
       "command": "new runbook completion-token check, against the unchanged 32-reference smoke release",
       "result": "pass; maximum 167 including EOS, zero overflow; no model weights loaded"
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_transfer_archive.py -v",
+      "host": "Windows Python 3.12.14 with workspace TMP/TEMP",
+      "tests": 6,
+      "seconds": 0.186,
+      "result": "pass",
+      "skips": 0
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_handoff_package.py -v",
+      "host": "Windows Python 3.12.14 with workspace TMP/TEMP",
+      "tests": 4,
+      "seconds": 1.006,
+      "result": "pass",
+      "skips": 0
+    },
+    {
+      "command": "python scripts/check_repository.py",
+      "result": "pass",
+      "local_links": 518,
+      "configurations": 16,
+      "external_urls_checked": false
+    },
+    {
+      "command": "verify_transfer on completed model and dependency TARs",
+      "result": "pass; exact membership and all payload hashes/sizes",
+      "model_payloads": 46,
+      "dependency_payloads": 292
     }
   ],
   "preserved_environment_failures": [
@@ -130,6 +159,34 @@
     {
       "path": "runbook-completion-check.log",
       "sha256": "3cef9e960371f85af984f211607da1c18433a101ac8e736e2b9ec0f0f9804e58"
+    },
+    {
+      "path": "final-transfer-tests.log",
+      "sha256": "12b2f07334f1babf4f5d4a5bca30240a0777145e1e9ebf813384f07c78e8d375"
+    },
+    {
+      "path": "final-handoff-tests.log",
+      "sha256": "6d644ef1de78c404aa3e79a6191e544724cbcd28742cee64f5ed8a81b66ed860"
+    },
+    {
+      "path": "repository-check-06.json",
+      "sha256": "cca6790ce21f51f8fb34628f89191c6490f31479751e82724264d28a3c89f321"
+    },
+    {
+      "path": "model-complete-transfer-verification.json",
+      "sha256": "f668ca635b9f2c620afb0a91cec6380cfdca83c97bea4fa934ac5e524c2d83b3"
+    },
+    {
+      "path": "dependency-transfer-verification.json",
+      "sha256": "568c3862824ad4dc7cff55e1fd82479d7cf935fbe96a81372a47678eaa1bf7af"
+    },
+    {
+      "path": "offline-editable-check.json",
+      "sha256": "2e6c97890f7744d4452a9c192286604215c420e5b1a8541e8f0a6ce2479d72ff"
+    },
+    {
+      "path": "evaluation-progress-19.log",
+      "sha256": "db2a8736281122000c192fc169d7e642f478708c2abd8cbd97cbb1651b499a66"
     }
   ],
   "gpu_evidence": "Separate training-summary.json, strict-verification.json, reward-replay.json and resume-comparison.json",
@@ -142,8 +199,14 @@
       "en",
       "ko"
     ],
-    "pages_each": 25,
-    "visual_review": "rendered pages 21-25 of both editions; no clipping, overlap or missing glyphs",
-    "final_campaign_table": "TBD"
-  }
+    "visual_review": "rendered pages 22-26 English and 22-25 Korean; no clipping, overlap or missing glyphs",
+    "final_campaign_table": "TBD",
+    "pages": {
+      "en": 26,
+      "ko": 25
+    },
+    "font_warning": "Malgun Gothic italic fallback retained; visually checked"
+  },
+  "checkpoint_validation": "interrupted; last observed 821/1000, full score unavailable",
+  "complete_raw_run_exported": false
 }

@@ -27,7 +27,11 @@ results and AI-assisted Gold limitations remain visible; output validity is not 
 
 **Server connection alone is insufficient.** All five two-update SFT/RL
 smokes passed checkpoint, optimizer/RNG and reward-replay verification on the source
-H100. Destination offline H100 acceptance remains necessary.
+H100. Fixed Student checkpoint validation was interrupted after 821/1,000
+predictions were last observed; recovery and complete raw-run export remain
+pending. After an initial balance error and confirmed funding, new/restarted
+H100 allocation was blocked by AP-JP-1 capacity.
+Destination offline H100 acceptance remains necessary.
 The preparation authorization does not cover 49,000-reference
 generation, the campaign or final-test evaluation. See [readiness](RESEARCH_STATUS.md),
 [runbook](configs/gpu_runbook.md) and [handoff](configs/closed_network_handoff.md).

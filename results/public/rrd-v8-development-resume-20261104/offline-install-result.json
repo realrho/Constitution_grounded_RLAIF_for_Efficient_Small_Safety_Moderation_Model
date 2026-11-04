@@ -1,0 +1,36 @@
+{
+  "status": "verified",
+  "network_indexes_disabled_during_install": true,
+  "source_commit": "ae028c05171f20abef51dcd8d8c569f9811fef4e",
+  "destination_accepted": false,
+  "gpu_work_executed": false,
+  "environments": [
+    {
+      "name": "client",
+      "packages": 84,
+      "versions_match_source": true,
+      "pip_check": "passed",
+      "cpu_imports": "passed"
+    },
+    {
+      "name": "serving",
+      "packages": 179,
+      "versions_match_source": true,
+      "pip_check": "passed",
+      "cpu_imports": "passed"
+    }
+  ],
+  "project_wheel_sha256": "f15c40ca17a721e489ff5d9f84c411a735db59e6892dea28d3af92e4a781edad",
+  "build_tools": [
+    {
+      "name": "setuptools-80.9.0-py3-none-any.whl",
+      "sha256": "062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922",
+      "bytes": 1201486
+    },
+    {
+      "name": "wheel-0.45.1-py3-none-any.whl",
+      "sha256": "708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248",
+      "bytes": 72494
+    }
+  ]
+}

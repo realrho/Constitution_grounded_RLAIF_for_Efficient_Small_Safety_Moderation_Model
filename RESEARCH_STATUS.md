@@ -31,8 +31,16 @@ stop/resume. Independent audits verified every nonzero gradient, optimizer/RNG
 state, changed adapter and final checkpoint, plus exact replay of all 168 RL
 rewards and group selections. A separate continuous two-update B4 control reproduced
 both adapter byte sequences, optimizer/RNG values and logical rollout records
-exactly. Checkpoint-validation inference is in progress; these smoke results do
-not establish useful model learning or general CUDA bitwise determinism.
+exactly. Fixed checkpoint validation was interrupted: the last progress record
+observed 821/1,000 predictions, 814 valid and zero truncated. The Pod subsequently
+became unavailable. A later provider audit records Runpod terminating it at
+09:45:34 UTC without stating a reason. The 300GB network
+volume is still listed, but its run files must be recovered and checked. A
+replacement request initially returned HTTP 402. After the owner confirmed funding,
+new allocation and an existing Pod restart both failed for GPU capacity. These observations
+are recorded in the [incident record](results/public/rrd-v8-development-resume-20261104/infrastructure-interruption.json).
+No full Student validation score or complete local checkpoint backup is claimed.
+The successful smokes do not establish useful learning or general CUDA bitwise determinism.
 
 Gold remains AI-assisted human annotation with disclosed batch approval of
 unflagged rows, missing initial-draft generation provenance and no independent
@@ -110,8 +118,10 @@ correction; subsequent GPU evidence is recorded separately above.
    rewrite old records to appear generated under the revised descriptions.
 2. Shared validation and **32 train-only smoke references** are complete. Five
    two-update SFT/RL stop/resume smokes and their independent audits also passed.
-3. Transfer pinned model snapshots and separate Linux Python 3.11 wheelhouses,
-   then verify offline serving, learning and resume on the destination H100.
+3. Recover the original run, finish only missing fixed-checkpoint validation rows,
+   and export the complete raw run/checkpoints. Model snapshots and separate Linux
+   Python 3.11 wheelhouses are already locally verified; source-host offline
+   installation passed. Verify serving, learning and resume on the destination H100.
 4. Freeze the intended main-experiment inputs and obtain the separately required
    authorization before generating 49,000 references or starting the campaign.
 

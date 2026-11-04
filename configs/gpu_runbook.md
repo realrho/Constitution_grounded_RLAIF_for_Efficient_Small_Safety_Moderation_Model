@@ -9,7 +9,7 @@ Every command that needs a GPU, in execution order. Run from the repository root
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
 | RRD pilot (G1) | 3 | yes | recorded v8 and transport-continuation approval; original cumulative $40 cap | G1 technical checks pass; approved descriptions corrected, numerical values unchanged |
-| SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
+| SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | five two-update source-H100 arms verified with 32 smoke references; destination acceptance remains |
 | Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
 | Baselines B0, B1, B5 and final test | 8 | yes | **yes**: final-test evaluation | test sealed until all selection records exist |
@@ -326,15 +326,26 @@ The 32-reference smoke cannot establish completion lengths for future answers.
 
 Two-update copies of the real arms, on 32 references, test backward, checkpointing and resume before the campaign. They may run before section 5 using the bounded reference subset in the [closed-network handoff](closed_network_handoff.md). Do not shorten `max_steps` to simulate resume.
 
+Reuse the verified 32-reference release when transferring this preparation to a
+new host. Set `SMOKE_REFERENCE_JSONL` to its extracted `references.jsonl`; preserve
+the accompanying manifest and integrity report. The loader still checks the
+reference, policy, bank and model identities. These commands start fresh bounded
+acceptance runs; archived checkpoints retain their original source locks.
+
 ```bash
+set -euo pipefail
 python scripts/preflight.py --stage sft --require-ready
-smoke=outputs/train-smoke-v1; mkdir -p "$smoke"
+: "${SMOKE_REFERENCE_JSONL:?Set the path to the verified 32-reference smoke release}"
+export SMOKE_REFERENCE_JSONL
+smoke=outputs/train-smoke-v1
+test ! -e "$smoke"
+mkdir -p "$smoke"
 python - <<'PY'
-import random
+import os, random
 from pathlib import Path
 from policy_rlaif.io import read_json, read_jsonl, write_json, write_jsonl
 smoke = Path('outputs/train-smoke-v1')
-rows = read_jsonl(Path('data/references/smoke-v1/references.jsonl'))
+rows = read_jsonl(Path(os.environ['SMOKE_REFERENCE_JSONL']))
 assert len(rows) == 32, 'require the complete 32-query smoke reference release'
 write_jsonl(smoke / 'references.jsonl', random.Random(17).sample(rows, 32))
 for arm in ['B2_sft', 'B3_scalar', 'B3p_scalar_penalty', 'B4_rrd', 'B4_no_dynamic']:

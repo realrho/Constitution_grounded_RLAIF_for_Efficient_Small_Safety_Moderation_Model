@@ -37,8 +37,18 @@ Neither a technically valid bank nor successful GPU execution resolves answer qu
    execution authorization. This correction does not promote the canonical RRD
    corpus or permit 49,000-reference generation, the campaign or final-test use.
 
-Use the Teacher server and fresh identity from runbook section 4. Choose new
-paths for later attempts; never overwrite an earlier run:
+Prefer reusing the already verified 32-reference release. Once the complete raw
+run archive has been recovered and verified, extract it into a fresh directory
+with `scripts/verify_transfer.py` and set `SMOKE_REFERENCE_JSONL` to
+`<extracted>/repository/data/references/development-v8-20261104-r2/references.jsonl`.
+Runbook section 6 accepts this explicit path; no new Teacher sampling is needed.
+The current [interruption record](../results/public/rrd-v8-development-resume-20261104/infrastructure-interruption.json)
+distinguishes downloaded summaries/assets from the still-unrecovered raw run.
+
+The following is a **new-release template**, not a requirement to regenerate the
+completed smoke inputs. Use the Teacher server and fresh identity from runbook
+section 4 only when a new release is actually needed. Choose new paths for later
+attempts; never overwrite an earlier run:
 
 ```bash
 export RRD_BANK=artifacts/rrd/releases/rrd-v8-description-v1/rubric_bank.json
@@ -74,6 +84,7 @@ policy-rlaif reference-generate --queries outputs/train-smoke-inputs-v1/queries.
   --constitution "$policy" --taxonomy "$taxonomy" --rubrics "$RRD_BANK" \
   --teacher outputs/teacher-refs-v1/teacher-service.json --out data/references/smoke-v1
 # Stop the Teacher process, then use runbook section 6 with bank="$RRD_BANK".
+export SMOKE_REFERENCE_JSONL="$PWD/data/references/smoke-v1/references.jsonl"
 ```
 
 Require 32 aligned references or explicitly report invalid/hard cases and stop;
@@ -150,6 +161,19 @@ virtual environments are not portable replacements.
 - Preserve the two pinned snapshot directories **and their referenced blobs**,
   tokenizer/configuration assets and license/access records. Transfer the required
   model cache subtrees, not the whole HF_HOME (which may contain a token file).
+  On the measured source host, snapshot links resolve to the shared
+  `hub/blobs/<prefix>/<Xet hash>` store outside the individual `models--...`
+  directories. Copying only those model directories would leave broken links.
+  Use the source-host `host/model-transfer-manifest-v2.json` in the private result
+  archive to transfer every listed snapshot and resolved blob, or materialize
+  each listed snapshot file as a regular file at the same revision path. Verify
+  its measured SHA-256 on arrival. Do not assume a Xet blob's filename equals its
+  file SHA-256; [Hugging Face documents the shared cache layout](https://huggingface.co/docs/huggingface_hub/guides/manage-cache).
+  The separate [complete upstream check](../results/public/rrd-v8-development-resume-20261104/model-complete-upstream-verification.json)
+  matched all 20 weight files and 26 metadata files to public LFS or Git identities
+  at the two pinned revisions. The original core-only inventory is retained; v2
+  adds exact cached processor/provenance files that its first whitelist omitted.
+  These transfer checks do not establish destination GPU acceptance.
 - Maintain separate training/client (torch 2.9.1) and serving (vLLM 0.18.1,
   torch 2.10.0) wheelhouses. Save installed name/version lists, download all
   transitive wheels plus build tools, and hash every transfer file. Check editable
@@ -168,6 +192,51 @@ indexes. Reuse the same pinned versions and independently verify the environment
 Set `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` after staging the complete cache;
 bind vLLM to `127.0.0.1`. Inject a new local `MODEL_API_KEY` through the process
 environment, never copy a Runpod secret into the handoff or Git.
+
+The source-host [offline installation check](../results/public/rrd-v8-development-resume-20261104/offline-install-result.json)
+recreated both environments in separate directories using downloaded wheels and
+disabled package indexes: 84 client packages including the repository, and 179
+serving packages. Exact installed versions, `pip check` and CPU imports passed;
+Torch reported 2.9.1+cu128 and 2.10.0+cu128 respectively. This was performed on the
+connected source host with CUDA hidden, not on the destination or in a physically
+isolated network. Build tools are separately pinned (setuptools 80.9.0 and wheel
+0.45.1), leaving the runtime environments' recorded versions unchanged.
+
+For a received model or wheelhouse TAR, use the standard-library-only verifier
+before installation. Obtain the expected outer hash from the approved transfer
+record. These destination commands are **templates, not executed acceptance**:
+
+```bash
+# From the restored repository. Both destination directories must be new.
+set -euo pipefail
+python3.11 scripts/verify_transfer.py --archive <model-cache.tar> \
+  --sha256 <verified-model-archive-sha256> --destination output/offline-model-cache
+python3.11 scripts/verify_transfer.py --archive <dependency-archive.tar> \
+  --sha256 <verified-dependency-archive-sha256> --destination output/offline-dependencies
+export HF_HOME="$PWD/output/offline-model-cache"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PIP_NO_INDEX=1
+wheelhouse="$PWD/output/offline-dependencies/offline-dependencies-v2"
+test ! -e .venv
+python3.11 -m venv .venv
+.venv/bin/python -m pip install --no-index --find-links "$wheelhouse/client/wheels" \
+  -r "$wheelhouse/client/requirements.txt"
+# Runtime dependencies already match the exported lock. Build isolation uses local tools.
+.venv/bin/python -m pip install --no-index --no-deps --find-links "$wheelhouse/build-tools" -e .
+.venv/bin/python -m pip check
+test ! -e .venv-serving
+python3.11 -m venv .venv-serving
+.venv-serving/bin/python -m pip install --no-index --find-links "$wheelhouse/serving/wheels" \
+  -r "$wheelhouse/serving/requirements.txt"
+.venv-serving/bin/python -m pip check
+export VLLM_VENV="$PWD/.venv-serving"
+```
+
+Use `requirements.txt` for installation. `download-requirements.txt` records the
+connected download provenance and contains the pinned spaCy model's GitHub URL;
+it is not the offline installation input. The verifier rejects changed payloads,
+extra or duplicate members, links and unsafe paths before creating extraction
+output. It never merges into an existing directory. Keep room for both transfer
+archives and unpacked files, plus the two venvs and future checkpoints.
 
 ## 4. Accept the destination host, then request the next scope
 
