@@ -58,12 +58,14 @@ Here, $G_0$ is the initial coarse rubric set and $G^*$ is the refined final set.
 We apply RRD before training as a rubric construction stage for the moderation task, rather than repeating it for every student candidate. The resulting $G^*$ is frozen as a Moderation Rubric Bank and used both for teacher AI reference adjudication and structured reward design. RRD therefore explicitly defines finer criteria for evaluating student moderation outputs, aiming to improve reward discrimination and consistency.
 
 \subsection{Public Safety Guard Models}
-We use Qwen3Guard-Gen 4B/8B and Llama Guard 4 12B as public moderation baselines. Qwen3Guard supports multilingual generative classification of prompts and responses as safe, controversial, or unsafe. Llama Guard 4 is a 12B safety classifier for prompts and responses using an MLCommons-related hazard taxonomy.\footnote{Zhao et al. 2025; Qwen Team 2025; Meta 2025.}
+We use Qwen3Guard-Gen 4B and 8B as the public moderation baselines. Qwen3Guard supports multilingual generative classification of prompts and responses as safe, controversial, or unsafe. Both sizes are reported separately. The comparison scope was amended before final-test access; it does not measure generalization across Guard model families.\footnote{Zhao et al. 2025; Qwen Team 2025.}
+
 \begin{table}[ht]\centering\small
 \begin{tabularx}{\linewidth}{l l Y Y}\toprule Model & Size & Characteristics & Role\\\midrule
 Qwen3Guard-Gen & 4B / 8B & Multilingual generative safety classification & Parameter-matched / scale baseline\\
-Llama Guard 4 & 12B & Prompt/response safety classifier & Strong public guard baseline\\\bottomrule\end{tabularx}
+\bottomrule\end{tabularx}
 \caption{Public Safety Guard Baseline}\end{table}
+
 Because each model's taxonomy differs from ours, we separate two evaluations.
 \begin{enumerate}
 \item Common Binary Safety Evaluation: shared decisions at the safe versus unsafe level.

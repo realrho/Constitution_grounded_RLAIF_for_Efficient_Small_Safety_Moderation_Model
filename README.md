@@ -45,6 +45,33 @@ B2-1 seed-17 checkpoint. B0, B1 and B5 are evaluation baselines. See
 No arm is compute-matched. The single-update DAPO adaptation has inactive
 Clip-Higher at its initial ratio of one; source-paper replication is not claimed.
 
+B1 comprises Qwen3Guard-Gen 4B and 8B only, under the owner-approved 2026-11-05
+protocol amendment before campaign/final-test execution. Both sizes are reported;
+this comparison does not establish cross-family Guard performance.
+
+## Offline execution units
+
+The private transfer folder contains source/evidence, all four pinned model
+snapshots and separate Linux Python 3.11 wheelhouses. It is excluded from Git.
+Open its `START_HERE.html` for driver-present/driver-missing instructions, then
+run `bash setup.sh /absolute/new/work-directory`. OS/kernel-specific drivers and
+Python itself remain administrator prerequisites.
+
+From the installed repository, `scripts/offline/run.py` exposes `acceptance`,
+`references`, `sft`, `rl`, `final` and `export`. Each unit stops at its boundary;
+`plan` and `status` are read-only. For example:
+
+```bash
+.venv/bin/python scripts/offline/run.py plan
+.venv/bin/python scripts/offline/run.py acceptance --run-id first --execute
+```
+
+See the [HTML guide](docs/h100_experiment_guide_ko.html#acceptance) for local
+Teacher authentication, resume and result export. Receipts bind commands and
+artifact hashes; interrupted training requires `--resume`. Partial inference is
+preserved for inspection. These wrappers have local regression coverage but have
+not been executed end-to-end on the destination GPU.
+
 ## Local checks
 
 ```bash

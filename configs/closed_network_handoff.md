@@ -4,6 +4,46 @@ Use the [Korean HTML guide](../docs/h100_experiment_guide_ko.html) for a complet
 operator walkthrough and [readiness](../RESEARCH_STATUS.md) for current evidence.
 All destination commands below are unexecuted acceptance procedures.
 
+## One-folder installation and execution
+
+The current private `H100_TRANSFER_20261105/` set includes a current-commit source
+and evidence ZIP, the complete 46-file Teacher/Student TAR, a 28-file Qwen Guard
+4B/8B TAR, the 292-file dependency TAR, `setup.sh`, verifier/bootstrap helpers,
+`bundle.json`, `SHA256SUMS`, `README.txt` and standalone `START_HERE.html`.
+All four models belong to the approved scope; Llama Guard was removed by
+`amendment-2026-11-05-qwen-only-guards`. Historical code/citations remain preserved.
+
+OS/kernel-specific drivers, Python itself and system build tools are excluded.
+The HTML distinguishes working installed drivers from missing/broken drivers and
+gives an administrator-only offline Ubuntu/Debian package procedure. One driver
+package cannot be assumed to work across Linux distributions/kernels.
+
+```bash
+# From the transfer folder. Parent exists; the workspace itself must be new.
+bash setup.sh /srv/rlaif-work
+cd /srv/rlaif-work/repository
+.venv/bin/python scripts/offline/run.py plan
+```
+
+Setup checks outer/payload hashes and source commit, restores snapshots and smoke
+references, and installs isolated client/serving environments without indexes.
+It does not run models. `scripts/offline/run.py` then executes one explicit unit:
+`acceptance`, `references`, `sft`, `rl`, `final`, or `export`. Follow the
+[guide](../docs/h100_experiment_guide_ko.html#acceptance) for the local API-key
+environment, exact commands, authorization boundaries and failure handling.
+Each unit saves logs/status/receipts under `outputs/offline/<run-id>/`.
+
+Resume within the existing workspace. Reference generation reuses a stable profile
+and exact request cache; every process attestation stays in its own session directory.
+Only its active identity pointer changes. A request interrupted before cache
+publication may repeat; server-side exactly-once execution is not claimed.
+Partial evaluation prefixes are never automatically overwritten or resampled.
+
+`export` writes a verified TAR and SHA-256 sidecar. It omits checkpoint binaries
+unless `--include-checkpoints` is supplied. Keep the original transfer set too:
+result exports do not duplicate models/wheels. Raw exports remain private.
+Local wrapper tests and the source-H100 evidence do not validate the destination.
+
 ## 1. Transfer scope
 
 Transfer committed source, the frozen bank and its original construction records,
@@ -104,8 +144,9 @@ virtual environments are not portable replacements.
   tools and any required OS libraries through the organization's approved process.
   Measure free space for snapshots, two environments and all retained checkpoints.
   The pilot's 120 GiB free-space check is not a full campaign storage estimate.
-- Guard baseline models in runbook section 8 require their own snapshots and
-  access; they are unnecessary for the current pre-49,000 preparation.
+- Both approved Qwen Guard snapshots are included in the separate baseline TAR.
+  Their native GPU inference still needs destination verification; snapshot integrity
+  does not establish successful baseline execution.
 
 Recreate each venv with `pip install --no-index --find-links <its-wheelhouse>` and
 the exported exact requirements, then run `pip check`. Do not run the online

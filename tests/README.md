@@ -1,5 +1,12 @@
 # Verification
 
+`test_offline_workflow.py` covers source ZIP membership/hash/safe paths, bundle
+corruption, command/output receipts, preserved partial inference, latest-checkpoint
+resume with unchanged budgets, unit prerequisites, the Qwen-only Guard scope,
+stable cache identity across Teacher restarts, missing-baseline refusal before
+final-test inference and verified result export. Synthetic artifacts and mocked
+execution do not validate the offline installer or complete units on a pretrained GPU.
+
 `test_transfer_archive.py` checks TAR/TGZ integrity and safe extraction: corrupt
 payloads, wrong outer hashes, extra/duplicate members, case aliases, traversal,
 Windows device paths and symlinks are rejected. Existing destination files remain

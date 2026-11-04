@@ -33,7 +33,7 @@ Supply `HF_TOKEN` for gated models when needed and `MODEL_API_KEY` for the model
 | `models/teacher.json` | Tokenizer/config inspection only; local bf16 loading cannot produce Teacher artifacts |
 | `models/teacher_service.json` | Fixed FP8 Teacher/RRD endpoint; runtime URL and verified server_identity_path required |
 | `models/student_service.json` | Construction-response endpoint; set `base_url` in an ignored runtime copy |
-| `models/qwen_guard_4b.json`, `qwen_guard_8b.json`, `llama_guard_12b.json` | Public baselines with native prompts/parsers |
+| `models/qwen_guard_4b.json`, `qwen_guard_8b.json` | Public baselines with native prompts/parsers |
 
 Model revisions are immutable commits. Qwen3.8 uses the configured Qwen3.5-compatible architecture; the generic HF loader reads the model config. Weight loading, NF4 kernels, actual memory, and native Guard behavior require GPU verification. Adapter metadata must name the same base ID/revision and contain `adapter_model.safetensors`.
 

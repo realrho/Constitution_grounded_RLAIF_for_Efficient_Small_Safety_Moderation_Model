@@ -1,6 +1,6 @@
 # Research readiness
 
-**2026-11-04 — conditionally ready.** Source-host bounded preparation and verified
+**2026-11-05 — conditionally ready.** Source-host bounded preparation and verified
 export are complete. Destination offline H100 acceptance, the full Teacher-reference
 release and campaign execution remain outstanding. Server connection alone is
 insufficient. No main-campaign or final-test performance has been measured.
@@ -48,6 +48,19 @@ prediction was resampled. Invalid outputs remain in scoring denominators.
 
 ## Remaining execution order
 
+The 2026-11-05 owner-approved amendment restricts B1 to the existing pinned Qwen
+Guard 4B/8B snapshots, before any campaign/final-test result. Both comparisons are
+reported; Guard-family generalization is outside this scope. Initial preparation
+results retain their original protocol hashes. No training/data/reward setting
+was changed by this amendment.
+
+The private one-folder transfer now includes all four approved models and separate
+Python 3.11 wheelhouses. Host OS/kernel driver packages and Python itself remain
+administrator prerequisites. New offline scripts implement one-command setup,
+explicit execution units, receipts/resume and hashed private result export. Local
+tests verify orchestration; new units and Qwen Guard native inference have not
+been run on the destination GPU. The HTML covers installed and missing drivers.
+
 | Order | Action | Completion evidence |
 |---|---|---|
 | 1 | Transfer and install on offline Linux H100 80GB | Hashes, pinned environments, CUDA/device identity, local validators |
@@ -83,3 +96,15 @@ The 270 protected non-document research files and 22 recorded execution-input
 hashes are unchanged. Desktop/mobile rendering, copy/print controls and both
 rebuilt manuscript PDFs were inspected. No new GPU inference or training ran for
 this documentation release; destination commands remain unexecuted.
+
+Offline-operator checks (2026-11-05): 293 local tests with three skip events;
+458 local links, 15 model/experiment configurations and 13 embedded Bash blocks
+passed. Both complete Gold releases, corpus lineage/isolation, policy and revised
+bank validation passed. All 46 core-model, 28 Qwen Guard and 292 dependency payloads
+passed outer and per-file hash checks. The new Guard snapshots also match upstream
+LFS/Git identities at their pinned revisions. HTML desktop/mobile, copy fallback
+and print controls, plus both rebuilt manuscript PDFs, were inspected.
+The [local verification record](results/public/offline-transfer-20261105.json)
+separates these checks from unexecuted destination/GPU work. The only scientific
+scope change is the approved B1 restriction; existing data, policy, Teacher,
+Student, numerical RRD weights and campaign training templates are unchanged.

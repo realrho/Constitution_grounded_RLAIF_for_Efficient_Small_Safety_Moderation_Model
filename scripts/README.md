@@ -29,3 +29,7 @@ The imported RRD tools (`audit_rrd_pool.py`, `build_rrd_candidate_amendment.py`,
 | `compare_arms.py` | Run every frozen paired comparison per training seed with family bootstrap and Holm; write `results/comparisons/` |
 | `build_paper.py` | Compile the English and Korean manuscripts (`--language en|ko|all`) and check citations/glyphs |
 | `create_fixtures.py` | Regenerate explicitly synthetic software fixtures |
+| `offline/fetch_baselines.py` | Download protocol-listed Guard snapshots at pinned revisions, check upstream Git/LFS identities and export a private TAR |
+| `offline/build_bundle.py` | Assemble a new private folder from explicit archives; verify copy/readback hashes and disclose missing system prerequisites |
+| `offline/setup.sh`, `offline/bootstrap.py` | Check transfer/host identity, restore source/cache/evidence and install two offline environments without modifying drivers |
+| `offline/run.py` | Execute one acceptance/reference/SFT/RL/final/export unit with durable logs, receipts and verified checkpoint resumes |

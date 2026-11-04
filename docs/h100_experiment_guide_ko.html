@@ -8,7 +8,7 @@
 <aside>
 <div class="brand">POLICY-GROUNDED<br>RLAIF</div>
 
-<p>폐쇄망 H100 · 연구 실행 안내서<br>49,000 train queries · 2026.11.04</p>
+<p>폐쇄망 H100 · 연구 실행 안내서<br>49,000 train queries · 2026.11.05</p>
 
 <nav aria-label="목차"><a href="#overview">00 시작</a><a href="#evidence">01 완료한 검증</a><a href="#roles">02 모델과 데이터</a><a href="#transfer">03 파일 반입·설치</a><a href="#acceptance">04 새 서버 수용 검사</a><a href="#references">05 49,000건 참조</a><a href="#campaign">06 Student 본 학습</a><a href="#resume">07 중단·다음 단계</a><a href="#evaluation">08 최종 평가</a><a href="#files">09 파일 위치</a></nav>
 <button type="button" class="print">인쇄 / PDF 저장</button>
@@ -17,7 +17,7 @@
 
 <main>
 <section id="overview">
-<div class="eyebrow">RESEARCH OPERATIONS · 2026.11.04</div>
+<div class="eyebrow">RESEARCH OPERATIONS · 2026.11.05</div>
 
 <h2>49,000개 참조부터 본 실험까지</h2>
 
@@ -44,7 +44,7 @@
 <div class="flow" aria-label="실험 흐름"><span>정책 + query</span><b>→</b><span>Teacher 참조</span><b>→</b><span>Student SFT</span><b>→</b><span>Student RL + RRD 보상</span><b>→</b><span>validation 선택</span><b>→</b><span>봉인된 test</span></div>
 
 
-<p class="small">기준: <a href="../RESEARCH_STATUS.md">연구 상태</a> · <a href="../configs/gpu_runbook.md">실행 명령 원문</a> · <a href="../configs/protocol.json">고정 프로토콜</a>. HTML은 인터넷·외부 폰트·CDN 없이 열립니다. 관련 문서를 열려면 저장소 구조를 함께 보존하세요.</p>
+<p class="small">기준: <a href="../RESEARCH_STATUS.md">연구 상태</a> · <a href="../configs/gpu_runbook.md">실행 명령 원문</a> · <a href="../configs/protocol.json">고정 프로토콜</a>. HTML은 인터넷·외부 폰트·CDN 없이 열립니다. 설치는 03절, 이후 실행은 단위별 한 명령입니다. 관련 문서는 복원한 저장소에서 확인하세요.</p>
 </section>
 
 <section id="evidence">
@@ -157,616 +157,132 @@
 <p>Student 입력은 query + 전체 정책 + 출력 schema입니다. RRD는 학습 보상에 사용되며, Gold 답안은 모델 입력에 들어가지 않습니다. 데이터와 모델 출처·라이선스는 <a href="../data/README.md">데이터 문서</a>에서 확인합니다.</p>
 </section>
 
-<section id="transfer">
-<div class="eyebrow">03 · DESTINATION / 미실행</div>
+<section id="transfer"><h2>03 · 한 폴더 반입과 설치</h2>
 
-<h2>파일 반입과 오프라인 설치</h2>
-
-<p>반입 폴더는 현재 로컬의 <code>output/h100-offline-handoff-20261104/</code>입니다. 새 source ZIP·모델 TAR·의존성 TAR·새 SHA256SUMS를 함께 전달합니다. 모델·raw 답안·비공개 검토 자료는 GitHub에 올리지 않습니다.</p>
-
-<div class="tablewrap">
-<table>
-<thead>
-<tr><th>파일</th><th>역할</th><th>크기</th></tr>
-</thead>
-
-<tbody>
-<tr><td>source-evidence-v8-h100-guide-20261104.zip</td><td>새 안내서와 Git bundle, bank, 원본 결과·checkpoint; source commit은 handoff.json</td><td>새 패키지 manifest 확인</td></tr>
-
-<tr><td>pinned-model-cache-v8-20261104-complete.tar</td><td>고정 Teacher·Student snapshot 46파일</td><td>64.93 GB</td></tr>
-
-<tr><td>offline-dependencies-v8-20261104.tar</td><td>Linux Python 3.11 client/serving wheelhouse 및 build 도구</td><td>9.17 GB</td></tr>
-</tbody>
-</table>
-</div>
-
-<p>이 자산에는 OS, NVIDIA 드라이버, Python 3.11, Git, tmux, 컴파일러/JIT의 시스템 의존성과 B1 Guard 모델이 포함되지 않습니다. 내부 설치 절차로 먼저 준비하세요. 보관 archive + 압축 해제본 + 두 venv + 전체 checkpoint grid의 디스크 공간을 별도로 계산합니다. 120GiB 여유는 예전 파일럿 기준이며 본 실험 용량 보장이 아닙니다.</p>
-
-<details><summary>3-1. 반입 파일 검증 · 저장소 복원 · archive 해제</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code># Linux x86_64 / Python 3.11 / Bash. 실제 반입 위치로 수정하세요.
-set -euo pipefail
-export TRANSFER=/srv/rlaif-transfer
-export WORK=/srv/rlaif-work
-mkdir -p &quot;$WORK&quot;
-cd &quot;$TRANSFER&quot;
-sha256sum -c SHA256SUMS
-# 새 안내서가 포함된 source package. 같은 이름의 기존 폴더에 덮어쓰지 않습니다.
-test ! -e &quot;$WORK/package&quot;
-python3.11 -m zipfile -e source-evidence-v8-h100-guide-20261104.zip &quot;$WORK/package&quot;
-cd &quot;$WORK/package&quot;
-branch=$(python3.11 -c &#x27;import json; print(json.load(open(&quot;handoff.json&quot;))[&quot;source_branch&quot;])&#x27;)
-test ! -e &quot;$WORK/repository&quot;
-git clone repository.bundle --branch &quot;$branch&quot; &quot;$WORK/repository&quot;
-cd &quot;$WORK/repository&quot;
-git bundle verify &quot;$WORK/package/repository.bundle&quot;
-expected=$(python3.11 -c &#x27;import json,os; print(json.load(open(os.environ[&quot;WORK&quot;]+&quot;/package/handoff.json&quot;))[&quot;source_commit&quot;])&#x27;)
-test &quot;$(git rev-parse HEAD)&quot; = &quot;$expected&quot;
-test -z &quot;$(git status --porcelain)&quot;
-python3.11 scripts/verify_transfer.py \
-  --archive &quot;$TRANSFER/pinned-model-cache-v8-20261104-complete.tar&quot; \
-  --sha256 c71dc993414929d17a0bce7d981eba85862d269dbb4515288b99916cb59620c4 \
-  --destination output/offline-model-cache
-python3.11 scripts/verify_transfer.py \
-  --archive &quot;$TRANSFER/offline-dependencies-v8-20261104.tar&quot; \
-  --sha256 a3c736c5a7e8614b7d2ba17b5b3b60aaf009f1764f4da121af0c8fc57104fd40 \
-  --destination output/offline-dependencies
-python3.11 scripts/verify_transfer.py \
-  --archive &quot;$WORK/package/evidence/development-results-v8-20261104-r2-recovered-r3.tgz&quot; \
-  --sha256 d9b8c0b2d441b1e8f1e45d2c1c1d7512266a15aaa57f2ef3ea2e2465bbc3b020 \
-  --destination output/preparation-evidence</code></pre>
-</div>
-</details>
-
-<details><summary>3-2. 별도 가상환경 설치</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code>export HF_HOME=&quot;$PWD/output/offline-model-cache&quot;
-export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PIP_NO_INDEX=1
-wheelhouse=&quot;$PWD/output/offline-dependencies/offline-dependencies-v2&quot;
-test ! -e .venv
-python3.11 -m venv .venv
-.venv/bin/python -m pip install --no-index --find-links &quot;$wheelhouse/client/wheels&quot; -r &quot;$wheelhouse/client/requirements.txt&quot;
-.venv/bin/python -m pip install --no-index --no-deps --find-links &quot;$wheelhouse/build-tools&quot; -e .
-.venv/bin/python -m pip check
-test ! -e .venv-serving
-python3.11 -m venv .venv-serving
-.venv-serving/bin/python -m pip install --no-index --find-links &quot;$wheelhouse/serving/wheels&quot; -r &quot;$wheelhouse/serving/requirements.txt&quot;
-.venv-serving/bin/python -m pip check
-source .venv/bin/activate
-export VLLM_VENV=&quot;$PWD/.venv-serving&quot;
-python scripts/package_handoff.py --verify &quot;$TRANSFER/source-evidence-v8-h100-guide-20261104.zip&quot;</code></pre>
-</div>
-</details>
-
-<div class="check"><b>완료 기준</b> 모든 SHA-256 일치, Git HEAD와 handoff.json 일치, 두 환경의 pip check 성공. 설치 실패 시 인터넷 fallback이나 임의 버전 변경으로 진행하지 않습니다. 폐쇄망에서는 온라인용 setup_host.sh를 그대로 실행하지 않습니다.</div>
-</section>
-
-<section id="acceptance">
-<div class="eyebrow">04 · DESTINATION / 미실행</div>
-
-<h2>새 H100에서 수용 검사</h2>
-
-<p><code>tmux new -s rlaif</code> 안에서 실행하면 터미널 연결이 끊겨도 작업이 유지됩니다. Ctrl+B, D로 분리하고 <code>tmux attach -t rlaif</code>로 돌아옵니다. 이는 프로세스를 살려두는 방법이며 학습 checkpoint 재개와는 다릅니다.</p>
-
-<details><summary>4-0. 공통 환경 — 새 세션마다 실행</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code># 새 터미널/tmux 세션마다 복원. 실제 WORK 경로가 다르면 함께 변경하세요.
-set -euo pipefail
-export WORK=/srv/rlaif-work TRANSFER=/srv/rlaif-transfer
-cd &quot;$WORK/repository&quot;
-source .venv/bin/activate
-export HF_HOME=&quot;$PWD/output/offline-model-cache&quot;
-export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PIP_NO_INDEX=1
-export VLLM_VENV=&quot;$PWD/.venv-serving&quot;
-export RRD_BANK=artifacts/rrd/releases/rrd-v8-description-v1/rubric_bank.json
-policy=constitution/community_guidelines/policy.json
-taxonomy=constitution/community_guidelines/taxonomy.json
-bank=&quot;$RRD_BANK&quot;
-export SMOKE_REFERENCE_JSONL=&quot;$PWD/output/preparation-evidence/repository/data/references/development-v8-20261104-r2/references.jsonl&quot;</code></pre>
-</div>
-</details>
-
-<details><summary>4-1. 하드웨어·파일·테스트 검사</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code>nvidia-smi
+<p>반입할 폴더는 <code>H100_TRANSFER_20261105/</code> 하나입니다. 모델·의존성·소스·기존 결과를 아래 구성으로 묶습니다. 폴더 전체를 승인된 저장매체로 복사하고 <code>START_HERE.html</code>을 여세요. GitHub에는 코드와 안내서만 올리며, 대용량 모델과 비공개 원본 결과는 이 반입 폴더에 보존합니다.</p>
+<div class="tablewrap"><table><tr><th>파일</th><th>포함 내용</th></tr>
+<tr><td>source-evidence-offline-20261105.zip</td><td>현재 소스의 Git bundle, 원본·수정 RRD bank, 6개 지정 증거 archive와 32개 smoke 참조</td></tr>
+<tr><td>pinned-model-cache-v8-20261104-complete.tar</td><td>고정 Teacher 27B + Student 4B, weight·tokenizer·설정 등 46개 파일</td></tr>
+<tr><td>qwen-guard-models-20261105.tar</td><td>B1 Qwen Guard 4B + 8B의 고정 snapshot 28개 파일, 원본 해시 확인</td></tr>
+<tr><td>offline-dependencies-v8-20261104.tar</td><td>Linux x86_64 / Python 3.11용 client·serving wheelhouse와 build tools, 292개 파일</td></tr>
+<tr><td>setup.sh · bootstrap.py · verify_transfer.py</td><td>해시 확인 → 새 폴더에 복원 → 인터넷 없이 두 환경 설치</td></tr>
+<tr><td>bundle.json · SHA256SUMS · README.txt · START_HERE.html</td><td>반입 목록, 크기·해시, 제외된 시스템 전제와 이 안내서</td></tr></table></div>
+<div class="note"><strong>모델·Python 패키지와 서버 운영체제는 구분합니다.</strong><p>현재 대조군은 Qwen Guard 두 모델입니다. Llama Guard는 2026-11-05 승인 변경으로 제외했습니다. 네 모델의 snapshot은 포함하지만, 배포판·커널을 아직 알 수 없어 NVIDIA 드라이버·Python 자체·OS 패키지는 포함하지 않았습니다. 아래 조건을 확인해야 완전한 폐쇄망 설치가 가능합니다.</p></div>
+<h3>① 드라이버와 시스템이 있는지 확인</h3>
+<div class="codebox"><div class="codebar"><span>Bash · 폐쇄망 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>cat /etc/os-release
+uname -r
+uname -m
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 python3.11 --version
-df -h &quot;$HF_HOME&quot; &quot;$PWD&quot;
-python -c &#x27;import torch; print(torch.__version__, torch.version.cuda); assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))&#x27;
-mkdir -p outputs/destination-check-v1
-python -m unittest discover -s tests -v &gt; outputs/destination-check-v1/tests.log 2&gt;&amp;1
-python scripts/validate_policy_bundle.py --require-approved
-python scripts/validate_query_corpus.py --verify-parent --verify-families
-python scripts/validate_gold.py --split validation --require-complete
-python scripts/validate_gold.py --split test --require-complete
-python scripts/revise_rrd_descriptions.py --verify artifacts/rrd/releases/rrd-v8-description-v1
-python scripts/check_repository.py &gt; outputs/destination-check-v1/repository.json
-python scripts/preflight.py --stage sft --require-ready
-python scripts/check_prompt_budget.py --model configs/models/student.json --kind student \
-  --rubrics &quot;$bank&quot; --queries data/queries/rl/queries.jsonl \
-  --constitution &quot;$policy&quot; --taxonomy &quot;$taxonomy&quot; --out outputs/destination-check-v1/student-budget.json</code></pre>
-</div>
-</details>
+python3.11 -m ensurepip --version
+command -v git gcc g++ make bash</code></pre></div>
+<div class="tablewrap"><table><tr><th>상태</th><th>다음 행동</th></tr>
+<tr><td>nvidia-smi 정상, H100 80GB 1대</td><td>기존 드라이버를 유지합니다. Python 3.11·venv/ensurepip·Git·Bash·gcc/g++·make가 있으면 ③으로 갑니다. 설치 뒤 acceptance가 실제 CUDA 사용과 모델·backward를 검사합니다.</td></tr>
+<tr><td>nvidia-smi 없음 / 드라이버 통신 실패</td><td>②에서 관리자가 배포판·현재 커널에 맞는 드라이버와 종속 패키지를 설치합니다. 통신 실패는 단순 미설치뿐 아니라 커널 모듈·Secure Boot 문제일 수도 있습니다.</td></tr>
+<tr><td>Python 또는 빌드 도구 없음</td><td>같은 OS용 Python 3.11·venv/ensurepip, Git, 컴파일러와 make를 관리자 패키지로 반입합니다. Windows venv를 복사하지 않습니다.</td></tr></table></div>
+<h3>② 없는 경우에만: 관리자의 오프라인 OS 설치</h3>
+<p><strong>Ubuntu/Debian 예시</strong>입니다. 연결 가능한 동일 배포판·버전·아키텍처 환경에서, 대상 커널에 맞는 headers와 NVIDIA 드라이버/DKMS 및 모든 전이 의존성의 <code>.deb</code>를 받아 별도 <code>host-packages/</code>에 반입합니다. Python 3.11·venv 패키지도 필요하면 함께 준비합니다. 조직에서 검증한 드라이버 버전과 서명을 사용하세요. 다른 Linux 배포판에는 이 명령을 실행하지 말고 해당 RPM/관리자 설치 절차를 사용합니다.</p>
+<div class="codebox"><div class="codebar"><span>Bash · 폐쇄망 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code># 관리자 전용. 대상 OS/커널용으로 검증한 .deb 전체가 이 폴더에 있어야 합니다.
+# 의존성이 빠지면 다운로드하지 않고 실패합니다. 온라인 apt 명령으로 우회하지 마세요.
+sudo apt-get --no-download install /mnt/host-packages/*.deb
+# 드라이버/커널 모듈을 새로 설치한 경우, 실행 작업이 없는지 확인한 뒤 재부팅:
+sudo reboot</code></pre></div>
+<p>재접속 후 ①을 반복합니다. <a href="https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/ubuntu.html">NVIDIA 공식 Ubuntu 드라이버 안내</a>와 조직 절차를 따르세요. CUDA 12.8 wheel의 호환성은 드라이버 숫자만으로 보장하지 않습니다. 원본 호스트는 드라이버 595.91.07을 사용했지만 대상 서버는 새 acceptance가 필요합니다. CUDA Toolkit 전체를 임의로 추가하거나 wheel 버전을 바꾸지 않습니다.</p>
+<h3>③ 프로젝트 설치는 한 명령</h3>
+<p>반입 폴더에서 실행합니다. 아래 작업 경로의 부모는 쓰기 가능한 기존 폴더여야 하고, <code>rlaif-work</code> 자체는 없어야 합니다. 경로는 조직 환경에 맞게 바꾸세요. 약 100GB 반입본 외에 압축 해제·두 환경 설치용으로 약 140GiB 이상의 추가 여유를 확보하고, 학습 결과 공간은 별도로 준비합니다. 실제 크기·검사는 bundle.json과 설치 로그를 따릅니다.</p>
+<div class="codebox"><div class="codebar"><span>Bash · 폐쇄망 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>bash setup.sh /srv/rlaif-work</code></pre></div>
+<p>SHA256SUMS → archive 내부 해시 → Git commit → client/serving 별도 venv → pip check 순으로 진행합니다. 인터넷이나 관리자 권한을 사용하지 않으며 모델은 호출하지 않습니다. 실패한 작업 폴더는 보존하고 <code>setup.log</code>를 확인한 뒤 새 작업 폴더로 설치합니다. 설치 완료 메시지는 GPU 검증 완료를 뜻하지 않습니다.</p>
+<div class="check"><b>설치 완료 후 위치</b><code>/srv/rlaif-work/repository/</code>에서 아래 실험 명령을 실행합니다. 모델은 <code>../models/</code>, Qwen Guard는 <code>../baselines/</code>, 의존성은 <code>../dependencies/</code>, 원본 증거는 <code>../package/</code>와 <code>../evidence/</code>에 있습니다. 설치 기록은 <code>outputs/offline-installation.json</code>입니다.</div>
 
-<p>test Gold 명령은 구조·정체성만 검사합니다. test 모델 추론이나 성능 점수는 계산하지 않습니다. 선택적 테스트 skip은 실제 기록하고, 대상 CUDA/NF4 경로를 건너뛴 결과를 학습 통과로 간주하지 않습니다.</p>
+</section>
 
-<details><summary>4-2. Teacher 기동 — 새 MODEL_API_KEY를 환경에만 주입</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
+<section id="acceptance"><h2>04 · 새 서버 수용 검사</h2>
 
-
-<pre><code># 조직 secret 주입 기능 또는 비표시 입력을 사용합니다. 값은 로그/명령 인자에 넣지 않습니다.
-read -rsp &#x27;Local MODEL_API_KEY: &#x27; MODEL_API_KEY; printf &#x27;\n&#x27;
+<p>각 단위는 명령 하나로 내부 작업을 순서대로 실행하고 끝납니다. 다음 단위를 자동으로 시작하지 않습니다. 긴 작업은 미리 설치된 <code>tmux new -s rlaif</code>에서 실행하세요. Ctrl+B, D로 분리하고 <code>tmux attach -t rlaif</code>로 복귀합니다.</p>
+<h3>새 터미널에서 공통 준비</h3>
+<div class="codebox"><div class="codebar"><span>Bash · 폐쇄망 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>cd /srv/rlaif-work/repository
+# 내부 Teacher 서버/클라이언트용 새 비밀 문자열. 값은 화면·Git·명령 인자로 남기지 않습니다.
+read -rsp &#x27;Local MODEL_API_KEY (32+ characters, no spaces): &#x27; MODEL_API_KEY
+printf &#x27;\n&#x27;
 export MODEL_API_KEY
-export TEACHER_RUN=outputs/teacher-acceptance-v1
-run=&quot;$TEACHER_RUN&quot;
-test ! -e &quot;$run&quot; || exit 2
-mkdir -p &quot;$run/logs&quot;
-export VLLM_API_KEY=&quot;$MODEL_API_KEY&quot;
-snapshot=$(python -c &#x27;from pathlib import Path; import os; print((Path(os.environ[&quot;HF_HOME&quot;])/&quot;hub/models--Qwen--Qwen3.8-27B/snapshots/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0&quot;).resolve())&#x27;)
-PATH=&quot;${VLLM_VENV:-$HOME/vllm-0.18.1}/bin:$PATH&quot; setsid nohup vllm serve &quot;$snapshot&quot; \
-  --served-model-name Qwen/Qwen3.8-27B --tokenizer Qwen/Qwen3.8-27B --gdn-prefill-backend triton \
-  --revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0 --tokenizer-revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0 \
-  --dtype bfloat16 --quantization fp8 --kv-cache-dtype auto --max-model-len 131072 \
-  --gpu-memory-utilization 0.92 --max-num-seqs 4 --max-num-batched-tokens 8192 \
-  --language-model-only --no-enable-prefix-caching --enforce-eager --host 127.0.0.1 --port 8000 \
-  &gt; &quot;$run/logs/teacher.log&quot; 2&gt;&amp;1 &lt; /dev/null &amp;
-printf &#x27;{&quot;pid&quot;: %d}\n&#x27; $! &gt; &quot;$run/logs/teacher.process.json&quot;
-python scripts/gpu/wait_for_server.py --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen3.8-27B --pid &quot;$(python -c &#x27;import json;print(json.load(open(&quot;&#x27;&quot;$run&quot;&#x27;/logs/teacher.process.json&quot;))[&quot;pid&quot;])&#x27;)&quot; --timeout 2400
-python scripts/gpu/runtime_profiles.py --run-dir &quot;$run&quot; &gt; &quot;$run/runtime_profiles.json&quot;
-python scripts/record_teacher_server.py --profile &quot;$run/teacher-service.json&quot; --process &quot;$run/logs/teacher.process.json&quot; \
-  --log &quot;$run/logs/teacher.log&quot; --snapshot &quot;$snapshot&quot; \
-  --out &quot;$run/teacher-prepare-identity.json&quot;</code></pre>
-</div>
-</details>
+.venv/bin/python scripts/offline/run.py plan</code></pre></div>
+<p>설치 기록에서 HF_HOME과 두 환경 경로를 읽고 offline 모드를 자동 설정합니다. 모델 snapshot이 완전하면 HF_TOKEN은 필요하지 않습니다. Teacher를 쓰는 acceptance·references·final 전에 위 로컬 키가 있어야 합니다. Teacher는 localhost에만 열고 각 작업 후 해당 프로세스를 종료합니다.</p>
+<div class="codebox"><div class="codebar"><span>Bash · 폐쇄망 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/offline/run.py acceptance --run-id first --execute</code></pre></div>
+<p>순서: 정책·코퍼스·Gold의 구조/identity·bank·환경·테스트 → 실제 전체 정책을 포함한 validation 16입력 Teacher 추론 → 기존 train-only 32참조로 SFT/B3/B3p/B4/B4_no_dynamic 각각 1업데이트 정지·2업데이트 재개. Gold 답안은 smoke 추론에 입력하지 않습니다. 기존 참조를 재생성하지 않으며, 이 B2 smoke adapter는 본 캠페인의 초기값이 아닙니다.</p>
+<div class="check"><b>완료 기준</b><code>acceptance.json</code>이 complete이고 실제 모델 출력 16건·token budget·서버 identity가 남아 있어야 합니다. 유효성 오류 수는 별도로 기록하며 이를 품질 합격으로 해석하지 않습니다. 5개 학습 모두 유한 loss, 0이 아닌 gradient, adapter 변화와 두 checkpoint의 optimizer/RNG·해시 검사를 통과해야 합니다.</div>
+<p class="small">이번 변경에서는 이 실행기의 로컬 계약·재개·파일 무결성 테스트를 수행합니다. 새 통합 명령 자체를 실제 폐쇄망 GPU에서 실행한 결과는 아직 없습니다. 원본 H100의 기존 준비 결과는 01절에 따로 제시했습니다.</p>
 
-<details><summary>4-3. 16개 validation 입력으로 추론 점검</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code>python scripts/select_smoke_queries.py --out outputs/destination-inference-inputs-v1
-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service \
-  --service-profile configs/models/teacher_service.json --rubrics &quot;$bank&quot; \
-  --queries outputs/destination-inference-inputs-v1/queries.jsonl \
-  --constitution &quot;$policy&quot; --taxonomy &quot;$taxonomy&quot; --out outputs/destination-check-v1/teacher-budget.json
-policy-rlaif infer --kind teacher --service &quot;$TEACHER_RUN/teacher-service.json&quot; --rubrics &quot;$bank&quot; \
-  --queries outputs/destination-inference-inputs-v1/queries.jsonl \
-  --constitution &quot;$policy&quot; --taxonomy &quot;$taxonomy&quot; --out outputs/destination-check-v1/teacher-predictions.jsonl
-nvidia-smi</code></pre>
-</div>
-</details>
-
-<p>16개는 source/style 대표 입력과 긴 입력을 포함합니다. 모든 입력은 원문 그대로이며 긴 실제 정책 prompt를 함께 사용합니다. 응답 생성·오류·잘림·지연·메모리를 확인합니다. 이 작은 검사에는 Gold가 필요 없으며, 성능을 보장하는 검사가 아닙니다. 서버 재기동 때는 새 출력 폴더와 새 identity를 사용하세요.</p>
-
-<details><summary>4-4. Teacher 종료</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code># 이 안내서에서 시작한 Teacher process group만 종료합니다.
-pid=$(python -c &#x27;import json,os; print(json.load(open(os.environ[&quot;TEACHER_RUN&quot;]+&quot;/logs/teacher.process.json&quot;))[&quot;pid&quot;])&#x27;)
-ps -p &quot;$pid&quot; -o pid,pgid,args
-# 위 출력이 방금 시작한 vLLM인지 확인한 뒤 실행하세요.
-kill -TERM -- &quot;-$pid&quot;
-nvidia-smi
-# Teacher 메모리가 해제된 것을 확인한 뒤 Student 단계로 이동합니다.</code></pre>
-</div>
-</details>
-
-<details><summary>4-5. 기존 32개 참조로 SFT/RL 중단·재개 검사</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code>set -euo pipefail
-policy=constitution/community_guidelines/policy.json
-taxonomy=constitution/community_guidelines/taxonomy.json
-: &quot;${RRD_BANK:?Set the verified revised rubric_bank.json}&quot;
-bank=&quot;$RRD_BANK&quot;
-python scripts/preflight.py --stage sft --require-ready
-: &quot;${SMOKE_REFERENCE_JSONL:?Set the path to the verified 32-reference smoke release}&quot;
-export SMOKE_REFERENCE_JSONL
-smoke=outputs/train-smoke-v1
-test ! -e &quot;$smoke&quot;
-mkdir -p &quot;$smoke&quot;
-python - &lt;&lt;&#x27;PY&#x27;
-import os, random
-from pathlib import Path
-from policy_rlaif.io import read_json, read_jsonl, write_json, write_jsonl
-smoke = Path(&#x27;outputs/train-smoke-v1&#x27;)
-rows = read_jsonl(Path(os.environ[&#x27;SMOKE_REFERENCE_JSONL&#x27;]))
-assert len(rows) == 32, &#x27;require the complete 32-query smoke reference release&#x27;
-write_jsonl(smoke / &#x27;references.jsonl&#x27;, random.Random(17).sample(rows, 32))
-for arm in [&#x27;B2_sft&#x27;, &#x27;B3_scalar&#x27;, &#x27;B3p_scalar_penalty&#x27;, &#x27;B4_rrd&#x27;, &#x27;B4_no_dynamic&#x27;]:
-    config = read_json(Path(f&#x27;configs/experiments/{arm}.json&#x27;))
-    config[&#x27;max_steps&#x27;] = 2  # all reward, group-size and sampling conditions unchanged
-    write_json(smoke / f&#x27;{arm}.json&#x27;, config)
-PY
-args=(--constitution &quot;$policy&quot; --taxonomy &quot;$taxonomy&quot; --rubrics &quot;$bank&quot; --references &quot;$smoke/references.jsonl&quot;)
-policy-rlaif train-external --config &quot;$smoke/B2_sft.json&quot; --model configs/models/student.json &quot;${args[@]}&quot; --out &quot;$smoke/B2&quot; --check-only
-policy-rlaif train-external --config &quot;$smoke/B2_sft.json&quot; --model configs/models/student.json &quot;${args[@]}&quot; --out &quot;$smoke/B2&quot; --stop-after-step 1
-policy-rlaif train-external --config &quot;$smoke/B2_sft.json&quot; --model configs/models/student.json &quot;${args[@]}&quot; --out &quot;$smoke/B2&quot; --resume &quot;$smoke/B2/checkpoint-1&quot;
-python scripts/campaign.py profile --checkpoint &quot;$smoke/B2/final&quot; --out &quot;$smoke/student_b2.json&quot;
-for arm in B3_scalar B3p_scalar_penalty B4_rrd B4_no_dynamic; do
-  policy-rlaif train-external --config &quot;$smoke/$arm.json&quot; --model &quot;$smoke/student_b2.json&quot; &quot;${args[@]}&quot; --out &quot;$smoke/$arm&quot; --stop-after-step 1 || exit 1
-  policy-rlaif train-external --config &quot;$smoke/$arm.json&quot; --model &quot;$smoke/student_b2.json&quot; &quot;${args[@]}&quot; --out &quot;$smoke/$arm&quot; --resume &quot;$smoke/$arm/checkpoint-1&quot; || exit 1
-done
-python - &lt;&lt;&#x27;PY&#x27;
-from pathlib import Path
-from policy_rlaif.io import read_json, read_jsonl
-from policy_rlaif.schemas import digest
-from policy_rlaif.training.checkpoints import artifact_hashes, verify_checkpoint
-for arm in [&#x27;B2&#x27;, &#x27;B3_scalar&#x27;, &#x27;B3p_scalar_penalty&#x27;, &#x27;B4_rrd&#x27;, &#x27;B4_no_dynamic&#x27;]:
-    run = Path(&#x27;outputs/train-smoke-v1&#x27;) / arm
-    lock_hash = digest(read_json(run / &#x27;training_lock.json&#x27;))
-    for step in (1, 2):
-        verify_checkpoint(run / f&#x27;checkpoint-{step}&#x27;, lock_hash)
-    metrics = read_jsonl(run / &#x27;training_metrics.jsonl&#x27;)
-    assert [row[&#x27;step&#x27;] for row in metrics] == [1, 2]
-    assert any(row[&#x27;gradient_norm&#x27;] &gt; 0 for row in metrics)
-    assert read_json(run / &#x27;completion.json&#x27;)[&#x27;final_files_sha256&#x27;] == artifact_hashes(run / &#x27;final&#x27;)
-    print(arm, &#x27;checkpoint integrity and updates verified&#x27;)
-PY</code></pre>
-</div>
-</details>
-
-<div class="check"><b>완료 기준</b> 5개 arm 모두 step 1의 checkpoint를 검증하고 step 2로 재개. 유한 loss, 0이 아닌 gradient, adapter 변경, optimizer/RNG·hash 일치. partial output·sampling cap·0-gradient 실패는 통과가 아닙니다. 이 단계의 B2 checkpoint를 본 캠페인의 초기값으로 쓰지 않습니다.</div>
-
-
-<p>전체 validation 점수 경로까지 새 서버에서 다시 확인하려면 아래를 실행합니다. 원본 서버에서는 이미 완료됐습니다. smoke 결과로 새 checkpoint 선택을 하지는 않습니다.</p>
-
-<details><summary>선택: 새 smoke B4의 validation 추론·점수</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code>python scripts/campaign.py profile --checkpoint &quot;$smoke/B4_rrd/final&quot; --out &quot;$smoke/student_b4_eval.json&quot;
-policy-rlaif infer --kind student --model &quot;$smoke/student_b4_eval.json&quot; --rubrics &quot;$bank&quot; --queries data/queries/validation/queries.jsonl \
-  --constitution &quot;$policy&quot; --taxonomy &quot;$taxonomy&quot; --out &quot;$smoke/B4-validation.jsonl&quot;
-python scripts/validate_gold.py --split validation --require-complete
-policy-rlaif score --gold data/golden/validation --queries data/queries/validation/queries.jsonl --predictions &quot;$smoke/B4-validation.jsonl&quot; \
-  --constitution &quot;$policy&quot; --taxonomy &quot;$taxonomy&quot; --out &quot;$smoke/B4-validation.json&quot;</code></pre>
-</div>
-</details>
-
-<p class="small">새 소스에서 시작한 acceptance는 그 소스의 checkpoint를 재개합니다. 보관된 과거 checkpoint는 원래 <code>ae028c0</code> 소스·library·입력 lock을 유지하므로, 새 소스에 맞춰 hash를 바꿔 붙이지 않습니다.</p>
 </section>
 
-<section id="references">
-<div class="eyebrow">05 · MAIN INPUTS / 미실행</div>
+<section id="references"><h2>05 · Teacher 49,000입력 처리</h2>
 
-<h2>49,000건 Teacher 참조 생성</h2>
+<p>수용 검사를 마치고 전체 참조 생성의 실행·자원 범위를 승인받은 뒤 시작합니다. Teacher는 고정 정책과 RRD bank로 학습 입력만 판단합니다. validation/test는 참조 생성에 들어가지 않습니다.</p>
+<div class="codebox"><div class="codebar"><span>Bash · 폐쇄망 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/offline/run.py references --run-id first --execute</code></pre></div>
+<p>토큰 예산 확인 → Teacher 기동·identity 기록 → 49,000건 처리 → ID·원문·hash 대조 → Student target 길이 확인 → 참조 release 기록 순서입니다. 합의된 정상 참조와 hard case를 분리합니다. <strong>49,000개 정상 답안을 보장하는 명령은 아닙니다.</strong> 미해결·불일치 응답은 삭제하거나 Teacher를 반복 호출해 정답으로 바꾸지 않습니다.</p>
+<div class="check"><b>완료 기준</b>accepted + hard cases = 49,000; 모든 입력 ID가 정확히 한 번 존재하고 원문·policy·Teacher·bank identity가 일치합니다. accepted가 비어 있지 않고 모든 target이 기존 completion cap 안에 들어야 합니다. <code>outputs/offline/first/references-release.json</code>이 정확한 release 경로와 해시를 가리킵니다.</div>
+<p>중단 후 <code>--resume</code>은 새 번호의 출력 폴더를 만들고, 동일 profile·prompt·seed의 완료 요청 cache를 재사용합니다. 새 서버 identity 원본은 매 세션 별도로 보존합니다. 전송 성공 후 cache 기록 직전에 중단된 요청은 결과가 없으므로 재요청될 수 있으며, exact-once 서버 실행을 보장하지는 않습니다. 부분 추론 결과 파일을 임의로 덮어쓰지 않습니다.</p>
 
-<p><strong>새 서버 수용 검사와 이 작업의 실행 승인을 마친 뒤</strong> 진행합니다. 4-2 명령을 다시 쓰되 <code>TEACHER_RUN=outputs/teacher-refs-v1</code>처럼 새 경로로 시작하세요. Teacher 모델·revision·정책·bank·sampling 조건은 그대로입니다.</p>
-
-
-<p>입력은 49,000건으로 고정입니다. 유효한 참조 수는 결과에 따라 더 적을 수 있습니다. 잘못된 형식이나 2차 판정 불일치는 <code>hard_cases.jsonl</code>에 보존하며, validation/test를 보충하거나 원하는 답이 나올 때까지 다시 뽑지 않습니다.</p>
-
-<details><summary>5-1. 전체 prompt 예산 검사와 생성</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code>policy=constitution/community_guidelines/policy.json; taxonomy=constitution/community_guidelines/taxonomy.json
-: &quot;${RRD_BANK:?Set RRD_BANK to the verified effective revised bank}&quot;
-bank=&quot;$RRD_BANK&quot;
-python scripts/check_prompt_budget.py --model configs/models/teacher.json --kind teacher --service --service-profile configs/models/teacher_service.json --rubrics &quot;$bank&quot; \
-  --queries data/queries/rl/queries.jsonl --constitution &quot;$policy&quot; --taxonomy &quot;$taxonomy&quot; --out &quot;$TEACHER_RUN/budget.json&quot;
-policy-rlaif reference-generate --queries data/queries/rl/queries.jsonl --constitution &quot;$policy&quot; --taxonomy &quot;$taxonomy&quot; \
-  --rubrics &quot;$bank&quot; --teacher &quot;$TEACHER_RUN/teacher-service.json&quot; --out data/references/train-v1</code></pre>
-</div>
-</details>
-
-<details><summary>5-2. 49,000개 ID를 정상 참조 + 보류 사례로 대조</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code>export REFERENCE_MANIFEST=&quot;$PWD/data/references/train-v1/reference_manifest.json&quot;
-export REFERENCE_JSONL=&quot;${REFERENCE_MANIFEST%/*}/references.jsonl&quot;
-python - &lt;&lt;&#x27;PY&#x27;
-import json, os
-from pathlib import Path
-from policy_rlaif.experiment import load_queries
-from policy_rlaif.io import read_json, read_jsonl
-from policy_rlaif.schemas import AIReference, digest
-source = load_queries(Path(&#x27;data/queries/rl/queries.jsonl&#x27;))
-expected = {q.query_id: q.model_dump() for q in source}
-release = Path(os.environ[&#x27;REFERENCE_MANIFEST&#x27;]).parent
-manifest = read_json(release / &#x27;reference_manifest.json&#x27;)
-accepted = read_jsonl(release / &#x27;references.jsonl&#x27;)
-hard = read_jsonl(release / &#x27;hard_cases.jsonl&#x27;)
-rows = accepted + hard
-ids = [row[&#x27;query&#x27;][&#x27;query_id&#x27;] for row in rows]
-assert len(source) == 49000 and len(ids) == len(set(ids)) == 49000
-assert set(ids) == set(expected)
-assert all(row[&#x27;query&#x27;] == expected[row[&#x27;query&#x27;][&#x27;query_id&#x27;]] for row in rows)
-assert manifest[&#x27;accepted&#x27;] == len(accepted) and manifest[&#x27;hard_cases&#x27;] == len(hard)
-assert manifest[&#x27;dataset_hash&#x27;] == digest([q.model_dump() for q in source])
-assert all(row[&#x27;dataset_hash&#x27;] == manifest[&#x27;dataset_hash&#x27;] for row in rows)
-assert all(not row[&#x27;is_mock&#x27;] and row[&#x27;policy_hash&#x27;] == manifest[&#x27;policy_hash&#x27;]
-           and row[&#x27;rubric_hash&#x27;] == manifest[&#x27;rubric_hash&#x27;] for row in rows)
-for row in accepted:
-    AIReference.model_validate(row)
-print(json.dumps({&#x27;inputs&#x27;: len(ids), &#x27;accepted&#x27;: len(accepted), &#x27;hard_cases&#x27;: len(hard)}))
-PY</code></pre>
-</div>
-</details>
-
-<details><summary>5-3. Student target 길이 검사 (EOS 포함 512 token)</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code>export REFERENCE_JSONL=data/references/train-v1/references.jsonl
-python - &lt;&lt;&#x27;PY&#x27;
-import os
-from pathlib import Path
-from transformers import AutoTokenizer
-from policy_rlaif.io import read_json
-from policy_rlaif.schemas import AIReference, ExperimentConfig
-config = ExperimentConfig.model_validate(read_json(Path(&#x27;configs/experiments/B2_sft.json&#x27;)))
-tokenizer = AutoTokenizer.from_pretrained(config.model, revision=config.model_revision, trust_remote_code=False)
-assert tokenizer.eos_token_id is not None
-count = maximum = overflows = 0
-with Path(os.environ[&#x27;REFERENCE_JSONL&#x27;]).open(encoding=&#x27;utf-8&#x27;) as source:
-    for line in source:
-        reference = AIReference.model_validate_json(line)
-        assert reference.query.split == &#x27;train&#x27;
-        # This is the exact target serialization used by the SFT runtime, including EOS.
-        length = len(tokenizer.encode(reference.output.model_dump_json(), add_special_tokens=False)) + 1
-        count += 1
-        maximum = max(maximum, length)
-        overflows += length &gt; config.max_completion_length
-print({&#x27;references&#x27;: count, &#x27;maximum_completion_tokens&#x27;: maximum, &#x27;overflows&#x27;: overflows})
-assert count and not overflows, &#x27;Preserve the release; investigate overflow without truncating answers&#x27;
-PY</code></pre>
-</div>
-</details>
-
-<p>이후 4-4 방식으로 Teacher를 종료합니다. 참조 manifest·답안·hard cases·model_calls·cache·service identity를 한 release로 고정하고 SHA-256을 보관하세요. <code>train-external --check-only</code>와 campaign materialization이 bank·정책·참조·모델의 호환성을 추가 검사합니다.</p>
-
-
-<div class="check"><b>완료 기준</b> missing/extra/duplicate ID 0, 입력 원문·family 일치, 정상 참조 + 보류 사례 = 49,000, 모든 학습 대상의 target 길이 충족. 보류 사례를 유지한 실제 accepted 수와 제외 이유를 보고한 뒤 모든 arm에 같은 release를 사용합니다. 길이 초과 답안을 잘라 통과시키지 않습니다.</div>
-
-
-<div class="note"><strong>시간을 지금 확정할 수 없는 이유</strong>
-<p>현재 참조 생성 루프는 순차 실행입니다. validation의 동시성 4 처리 속도를 49배로 곱하면 잘못된 견적이 됩니다. 시작 후 실제 model_calls의 시각·token·2차 호출 수로 처리량을 측정하세요. RRD를 다시 만들거나 전체 답안을 여러 번 생성하는 작업은 이 순서에 포함되지 않습니다.</p>
-</div>
 </section>
 
-<section id="campaign">
-<div class="eyebrow">06 · TRAINING / 미실행</div>
+<section id="campaign"><h2>06 · Student 학습은 두 단위</h2>
 
-<h2>Student 본 학습과 validation 선택</h2>
+<p>고정 protocol은 seeds 17/29/43을 사용합니다. 아래 명령은 실제 본 학습이며 별도 자원 승인 후 실행합니다. 준비 문서를 만든 이번 작업에서는 실행하지 않았습니다.</p>
+<div class="tablewrap"><table><tr><th>단위</th><th>내용</th><th>validation 선택</th></tr>
+<tr><td>sft</td><td>B2-1 2,000 steps + B2-2 4,000 steps × 3 seeds = 6 runs; LR 1e-4</td><td>250-step grid 전체와 마지막 step</td></tr>
+<tr><td>rl</td><td>B3/B3p/B4/B4_no_dynamic 300 steps × 3 seeds = 12 runs; LR 1e-5</td><td>50-step grid 전체와 마지막 step</td></tr></table></div>
+<h3>① SFT 6 runs와 checkpoint 선택</h3>
+<div class="codebox"><div class="codebar"><span>Bash · 폐쇄망 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/offline/run.py sft --run-id first --execute</code></pre></div>
+<h3>② SFT 완료 후 RL 12 runs와 checkpoint 선택</h3>
+<div class="codebox"><div class="codebar"><span>Bash · 폐쇄망 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/offline/run.py rl --run-id first --execute</code></pre></div>
+<p>각 run의 입력을 먼저 고정하고 학습을 끝낸 뒤 validation grid를 평가하여 기존 선택 규칙을 적용합니다. RL은 모두 <strong>B2-1 seed-17에서 선택된 같은 checkpoint</strong>로 시작합니다. RL 업데이트는 저장된 Teacher 참조와 실행 가능한 보상 계산을 사용하며 Teacher를 다시 호출하지 않습니다. 실제 gradient update에는 validation/test가 들어가지 않습니다.</p>
+<p>기존 checkpoint 보존 규칙은 <strong>validation grid + 최신 복구 상태</strong>입니다. 중간 checkpoint는 정상 publication 후 기존 runtime 규칙에 따라 정리되며, wrapper가 보존 규칙을 바꾸지 않습니다. 시작 전 실측 smoke checkpoint를 바탕으로 여유 공간을 검사하지만, raw rollout·log 증가까지 보장하는 용량 예측은 아니므로 지속적으로 저장 공간을 확인하세요.</p>
+<div class="check"><b>완료 기준</b>SFT는 6개, RL은 12개 run 모두 전체 step budget을 마치고 validation 평가와 selection record가 있어야 합니다. steps를 줄여 완료 처리하거나 일부 seed·grid만 선택하지 않습니다.</div>
 
-<div class="tablewrap">
-<table>
-<thead>
-<tr><th>arm</th><th>학습</th><th>시작점 / 선택</th></tr>
-</thead>
-
-<tbody>
-<tr><td>B2-1</td><td>SFT 2,000 steps · LR 1e-4</td><td>base Student; seed 17 선택 결과가 모든 RL 초기값</td></tr>
-
-<tr><td>B2-2</td><td>SFT 4,000 steps · LR 1e-4</td><td>동일 base, 더 긴 SFT 대조군 (compute-matched 아님)</td></tr>
-
-<tr><td>B3</td><td>scalar RL 300 steps · LR 1e-5</td><td>B2-1 seed-17 선택 checkpoint</td></tr>
-
-<tr><td>B3p</td><td>scalar + decision penalty RL 300 steps</td><td>동일 B2-1 checkpoint</td></tr>
-
-<tr><td>B4</td><td>RRD structured reward RL 300 steps</td><td>동일 B2-1 checkpoint</td></tr>
-
-<tr><td>B4_no_dynamic</td><td>B4의 informative-group filtering 제거 · 300 steps</td><td>동일 B2-1 checkpoint</td></tr>
-</tbody>
-</table>
-</div>
-
-<p>각 arm의 seeds는 17/29/43입니다. SFT는 250 step, RL은 50 step 간격과 마지막 step에서 validation을 평가합니다. 선택 순서는 binary macro-F1 → 낮은 invalid rate → 이른 step이며 early stopping은 없습니다. learning rate나 duration을 임의로 바꾸려면 기존 frozen protocol을 버전 변경해야 합니다.</p>
-
-
-<p>다음 블록은 <strong>한 arm / 한 seed</strong>를 완료합니다. 먼저 <code>arm=B2-1; seed=17</code>로 실행하고 selection record가 생긴 다음 plan의 다음 항목으로 이동하세요. 기존 run 폴더를 덮어쓰지 않습니다. 모든 checkpoint의 optimizer 상태를 저장하므로 디스크를 계속 확인합니다.</p>
-
-<details><summary>6-1. 한 arm 실행 → 전체 validation grid → 선택 기록</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code>export REFERENCE_MANIFEST=&quot;$PWD/data/references/train-v1/reference_manifest.json&quot;
-arm=B2-1
-seed=17
-: &quot;${RRD_BANK:?Set RRD_BANK to the full real bank rubric_bank.json}&quot;
-: &quot;${REFERENCE_MANIFEST:?Set REFERENCE_MANIFEST to data/references/&lt;version&gt;/reference_manifest.json}&quot;
-python scripts/campaign.py plan
-python scripts/preflight.py --stage sft --purpose campaign --require-ready
-: &quot;${arm:?Set arm from the printed plan}&quot;; : &quot;${seed:?Set seed from the printed plan}&quot;
-run=&quot;outputs/campaign/$arm/seed-$seed&quot;
-python scripts/campaign.py materialize --arm &quot;$arm&quot; --seed &quot;$seed&quot; --references-manifest &quot;$REFERENCE_MANIFEST&quot; --rubrics &quot;$RRD_BANK&quot; --out &quot;$run/inputs&quot;
-policy-rlaif train-external --config &quot;$run/inputs/experiment.json&quot; --model &quot;$run/inputs/model.json&quot; --references &quot;${REFERENCE_MANIFEST%/*}/references.jsonl&quot; \
-  --constitution &quot;$policy&quot; --taxonomy &quot;$taxonomy&quot; --rubrics &quot;$run/inputs/rubric_bank.json&quot; --out &quot;$run/run&quot;
-steps=$(python -c &#x27;import json,sys; from policy_rlaif.campaign import candidate_steps; c=json.load(open(&quot;configs/experiments/campaign/&quot;+sys.argv[1]+&quot;.json&quot;)); print(*candidate_steps(c[&quot;experiment&quot;][&quot;max_steps&quot;], c[&quot;evaluation_interval_steps&quot;]))&#x27; &quot;$arm&quot;)
-score_args=()
-for step in $steps; do
-  evaluation=&quot;$run/eval/step-$step&quot;
-  python scripts/campaign.py profile --checkpoint &quot;$run/run/checkpoint-$step&quot; --out &quot;$evaluation/model.json&quot;
-  policy-rlaif infer --kind student --model &quot;$evaluation/model.json&quot; --rubrics &quot;$run/inputs/rubric_bank.json&quot; --queries data/queries/validation/queries.jsonl \
-    --constitution &quot;$policy&quot; --taxonomy &quot;$taxonomy&quot; --out &quot;$evaluation/validation_predictions.jsonl&quot;
-  policy-rlaif score --gold data/golden/validation --queries data/queries/validation/queries.jsonl --predictions &quot;$evaluation/validation_predictions.jsonl&quot; \
-    --constitution &quot;$policy&quot; --taxonomy &quot;$taxonomy&quot; --out &quot;$evaluation/validation_score.json&quot;
-  score_args+=(--score &quot;$step=$evaluation/validation_score.json&quot;)
-done
-python scripts/select_checkpoint.py --arm &quot;$arm&quot; --seed &quot;$seed&quot; --run &quot;$run/run&quot; &quot;${score_args[@]}&quot;</code></pre>
-</div>
-</details>
-
-<p>학습 결과는 <code>outputs/campaign/&lt;arm&gt;/seed-&lt;seed&gt;/run/</code>, 선택 기록은 <code>results/selection/&lt;arm&gt;/seed-&lt;seed&gt;/selection_record.json</code>입니다. RL 중에는 Teacher가 꺼져 있어도 됩니다. 생성·reward·sampling을 거친 Student 응답으로 학습합니다.</p>
-
-
-<div class="check"><b>완료 기준</b> 고정 update 수의 completion.json, 전체 validation grid, 변조 검사를 통과한 selection_record.json. 최고 점수 하나만 골라 보고하지 않고 모든 seed와 arm을 남깁니다. 아직 학습되지 않은 결과는 TBD입니다.</div>
 </section>
 
-<section id="resume">
-<div class="eyebrow">07 · CONTINUITY</div>
+<section id="resume"><h2>07 · 멈췄거나 다음에 이어 할 때</h2>
 
-<h2>한 단계가 끝나면 무엇을 입력하나</h2>
+<p>같은 작업 폴더·소스 commit·환경·입력으로 이어갑니다. 진행 중 코드를 업데이트하거나 기존 training lock의 hash를 고치지 마세요. 아래 status는 모델을 시작하지 않습니다.</p>
+<div class="codebox"><div class="codebar"><span>Bash · 폐쇄망 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/offline/run.py status --run-id first</code></pre></div>
+<p>정상 complete이면 다음 단위를 명시적으로 실행합니다. failed/running 기록을 확인한 뒤 같은 단위를 이어갈 때만 <code>--resume</code>을 붙입니다. 아래는 SFT 예시입니다.</p>
+<div class="codebox"><div class="codebar"><span>Bash · 폐쇄망 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/offline/run.py sft --run-id first --execute --resume</code></pre></div>
+<div class="tablewrap"><table><tr><th>상태</th><th>동작</th></tr>
+<tr><td>완료된 하위 단계</td><td>명령과 파일 해시를 확인한 뒤 재사용합니다. 모델을 다시 호출하지 않습니다.</td></tr>
+<tr><td>중단된 학습</td><td>가장 최신의 완전한 checkpoint를 검증하여 재개합니다. 목표 step 수는 바꾸지 않습니다.</td></tr>
+<tr><td>중단된 참조 생성</td><td>새 release attempt + 동일 요청 cache를 사용합니다. 기존 attempt와 호출 기록을 보존합니다.</td></tr>
+<tr><td>부분 validation/test 추론, receipt 없는 완료 파일</td><td>자동 재표본화·덮어쓰기 없이 멈춥니다. 기존 prefix와 로그를 보존하고 누락분만 복구하는 절차를 별도 확인해야 합니다.</td></tr>
+<tr><td>OOM·disk·변경된 입력/환경</td><td>오류 로그와 checkpoint를 보존합니다. 모델·길이·batch·보상을 임의로 바꿔 통과시키지 않습니다.</td></tr></table></div>
+<p>동시에 두 단위를 실행하지 못하도록 실행 lock이 있습니다. 새 run-id는 기존 <code>outputs/campaign/</code>을 지우거나 다른 캠페인으로 바꾸는 기능이 아닙니다. 다른 캠페인은 새 설치/작업 폴더와 별도 연구 버전으로 관리합니다.</p>
 
-<div class="tablewrap">
-<table>
-<thead>
-<tr><th>상황</th><th>다음 행동</th><th>재실행하면 안 되는 것</th></tr>
-</thead>
-
-<tbody>
-<tr><td>단순 접속 종료</td><td>tmux attach -t rlaif; 프로세스·로그를 먼저 확인</td><td>살아 있는 동일 학습을 두 번 기동</td></tr>
-
-<tr><td>목적지 acceptance 완료</td><td>범위 승인 확인 → 새 Teacher service 경로 → 5번 참조 생성</td><td>준비된 RRD bank 재생성</td></tr>
-
-<tr><td>참조 생성 중단</td><td>원래 data/references/.model-cache 보존; 동일 조건 + 새 빈 release 경로로 재호출</td><td>완료 파일 덮어쓰기, 실패 query만 원하는 결과까지 재샘플링</td></tr>
-
-<tr><td>학습 step 중단</td><td>같은 source/config/input/library; 최신 완전한 checkpoint로 --resume</td><td>max_steps 축소, lock 수정, partial staging 사용</td></tr>
-
-<tr><td>학습 완료·validation 미완료</td><td>이미 완료된 추론/score는 보존하고 빠진 grid point만 실행</td><td>완료 학습을 다시 시작하거나 일부 grid 생략</td></tr>
-
-<tr><td>B2-1 seed 17 선택 완료</td><td>campaign.py plan의 다음 arm/seed. RL은 이 선택 기록을 사용</td><td>smoke B2나 다른 seed의 B2를 RL 초기값으로 교체</td></tr>
-
-<tr><td>모든 선택 기록 완료</td><td>최종 평가 범위 승인 → 8번</td><td>test를 보고 프롬프트·학습 설정 변경</td></tr>
-</tbody>
-</table>
-</div>
-
-<details><summary>학습 재개 예시 — 동일 run에서만 사용</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code># 예: 실제로 검증된 최신 checkpoint 번호를 넣습니다. 폴더 이름만 보고 판단하지 않습니다.
-arm=B2-1
-seed=17
-run=&quot;outputs/campaign/$arm/seed-$seed&quot;
-checkpoint=&quot;$run/run/checkpoint-250&quot;
-policy-rlaif train-external \
-  --config &quot;$run/inputs/experiment.json&quot; --model &quot;$run/inputs/model.json&quot; \
-  --references &quot;${REFERENCE_MANIFEST%/*}/references.jsonl&quot; \
-  --constitution &quot;$policy&quot; --taxonomy &quot;$taxonomy&quot; --rubrics &quot;$run/inputs/rubric_bank.json&quot; \
-  --out &quot;$run/run&quot; --resume &quot;$checkpoint&quot;</code></pre>
-</div>
-</details>
-
-<p>참조 cache hit는 동일한 요청 identity일 때만 재사용됩니다. source, 정책, bank, 모델 profile 등을 바꾸면 hit가 보장되지 않습니다. 변경 후 예전 결과를 새 조건의 결과로 이름만 바꾸지 않습니다. 학습 도중에는 코드를 고치거나 환경을 업그레이드하지 말고 원본 로그·checkpoint를 보존하세요.</p>
-
-
-<p>정상 완료한 단계는 수동으로 다음 단계로 넘어갑니다. 전체 단계를 연결한 무조건 자동 실행은 제공하지 않습니다. 기술 오류는 원인을 수정하고 호환성 검증 후 재개할 수 있지만, 연구 조건 변경이나 실패 결과 삭제로 통과를 만들지는 않습니다.</p>
 </section>
 
-<section id="evaluation">
-<div class="eyebrow">08 · FINAL EVALUATION / 미실행</div>
+<section id="evaluation"><h2>08 · 고정 선택 뒤 최종 평가</h2>
 
-<h2>개발 결정 고정 후에만 final test</h2>
+<p>SFT/RL 18개 선택 기록과 실행 승인이 모두 준비된 뒤, final test를 한 번 평가합니다. B0 base Student, <strong>B1 Qwen Guard 4B·8B</strong>, B5 고정 Teacher도 포함합니다. 2026-11-05 변경으로 Llama Guard는 대상이 아니며, 이 범위는 서로 다른 Guard 계열 전반의 비교를 뜻하지 않습니다.</p>
+<div class="codebox"><div class="codebar"><span>Bash · 폐쇄망 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/offline/run.py final --run-id first --execute</code></pre></div>
+<p>필수 모델 snapshot·전체 selection 확인 → 선택된 checkpoint의 test 추론/채점 → B0/B1/B5 validation·test → 결과 등록 → seed 요약 → 고정 paired comparison → 그림 순서입니다. Qwen Guard 4B와 8B의 exploratory 비교를 각각 저장하며 높은 test 점수 하나를 고르지 않습니다. 최종 답안으로 정책·prompt·hyperparameter를 수정하지 않습니다.</p>
+<div class="check"><b>완료 기준</b><code>validate_results.py</code> 통과, 모든 선택에 연결된 결과, 두 Qwen Guard 비교 파일, raw 예측·분모·비용과 프로토콜 identity가 보존되어야 합니다. 결과를 보고한 뒤의 연구 해석과 논문 수치 반영은 별도로 확인합니다. PDF 컴파일은 과학적 검증이 아닙니다.</div>
 
-<p>비교 대상의 selection record가 모두 있는지 확인한 뒤 최종 평가를 시작합니다. Trained arm은 선택된 checkpoint만 평가하고, B0(base), B1(외부 Guard), B5(고정 Teacher)는 별도 baseline입니다. B1 모델과 접근 권한·오프라인 snapshot은 이번 Teacher/Student 패키지에 포함되지 않았으므로 미리 반입해야 합니다.</p>
-
-<details><summary>8-1. 선택된 arm/seed의 test 추론 · 점수 · 등록</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code>python scripts/validate_gold.py --split test --require-complete
-PYTHONPATH=src python scripts/build_strata.py --split test --out outputs/strata/test.jsonl   # approve/violation/challenge, from provenance only
-# Trained arm and seed:
-run=&quot;outputs/campaign/$arm/seed-$seed&quot;; sel=&quot;results/selection/$arm/seed-$seed/selection_record.json&quot;
-selected_step=$(python -c &#x27;import json,sys; print(json.load(open(sys.argv[1]))[&quot;selected_step&quot;])&#x27; &quot;$sel&quot;)
-python scripts/campaign.py profile --checkpoint &quot;$(python -c &quot;import json,sys;print(json.load(open(sys.argv[1]))[&#x27;selected_checkpoint&#x27;])&quot; &quot;$sel&quot;)&quot; --selection-record &quot;$sel&quot; --out &quot;$run/final_model.json&quot;
-policy-rlaif infer --kind student --model &quot;$run/final_model.json&quot; --rubrics &quot;$run/inputs/rubric_bank.json&quot; --queries data/queries/test/queries.jsonl \
-  --protocol configs/protocol.json --selection-record &quot;$sel&quot; --constitution &quot;$policy&quot; --taxonomy &quot;$taxonomy&quot; --out &quot;$run/test_predictions.jsonl&quot;
-policy-rlaif score --gold data/golden/test --queries data/queries/test/queries.jsonl --protocol configs/protocol.json --selection-record &quot;$sel&quot; \
-  --predictions &quot;$run/test_predictions.jsonl&quot; --strata outputs/strata/test.jsonl --constitution &quot;$policy&quot; --taxonomy &quot;$taxonomy&quot; --out &quot;$run/test_score.json&quot;
-python scripts/record_run.py --arm &quot;$arm&quot; --seed &quot;$seed&quot; --score validation=&quot;$run/eval/step-$selected_step/validation_score.json&quot; --score test=&quot;$run/test_score.json&quot; \
-  --predictions test=&quot;$run/test_predictions.jsonl&quot; --run &quot;$run/run&quot; --inputs &quot;$run/inputs&quot; --selection-record &quot;$sel&quot;</code></pre>
-</div>
-</details>
-
-<details><summary>8-2. 결과 검증 · seed 집계 · paired 비교</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code>python scripts/validate_results.py
-python scripts/aggregate_results.py --registry --arm &quot;$arm&quot; --split test --protocol configs/protocol.json --out &quot;results/summaries/$arm-test.json&quot;
-python scripts/compare_arms.py --split test</code></pre>
-</div>
-</details>
-
-<p>최종 점수를 본 뒤 모델·정책·prompt·설정을 다시 선택하지 않습니다. 오류·defer·잘린 응답을 지정된 분모에서 삭제하지 않습니다. family paired bootstrap과 Holm 보정을 사용하고 seed 평균/표준편차, Teacher 준비 비용과 각 arm의 GPU 시간·tokens를 함께 보고합니다.</p>
-
-<details><summary>8-3. 등록 결과로 그림과 논문 생성</summary>
-<div class="codebox">
-<div class="codebar"><span>Bash · 저장소 루트에서 실행</span><button type="button" class="copy">복사</button></div>
-
-
-<pre><code>python scripts/plot_results.py --out paper/figures/generated
-# 집계 JSON에 근거해 manuscript의 TBD 셀을 채운 후:
-python scripts/build_paper.py --language all</code></pre>
-</div>
-</details>
-
-<div class="check"><b>완료 기준</b> validate_results 통과, 동일 protocol과 Gold에 연결된 비교 결과, raw 결과·선택·비용 기록 보존. PDF 컴파일 성공이나 높은 점수만으로 과학적 타당성을 선언하지 않습니다.</div>
 </section>
 
-<section id="files">
-<div class="eyebrow">09 · REFERENCE</div>
+<section id="files"><h2>09 · 자동 저장과 결과 반출</h2>
 
-<h2>무엇을 어디에 보관하나</h2>
+<div class="tablewrap"><table><tr><th>위치</th><th>저장 내용</th></tr>
+<tr><td>outputs/offline/first/</td><td>단위별 complete/failed, 시각, 실행 lock, 하위 단계 receipt, 새 시도별 로그, smoke·Teacher 세션</td></tr>
+<tr><td>data/references/first-train-001/</td><td>accepted·hard cases·model_calls·manifest. 재개 시 002 등 새 attempt</td></tr>
+<tr><td>data/references/.model-cache/</td><td>참조 생성의 동일 요청 cache와 실패 시도 기록</td></tr>
+<tr><td>outputs/campaign/&lt;arm&gt;/seed-&lt;seed&gt;/</td><td>고정 inputs, 학습 checkpoint/optimizer/RNG·rollout·metrics, validation/test 결과</td></tr>
+<tr><td>results/selection/ · runs/ · summaries/ · comparisons/</td><td>선택·등록·집계·두 Guard별 통계 비교; index.jsonl로 연결</td></tr>
+<tr><td>paper/figures/generated/</td><td>실측 등록 결과로 생성한 그림과 데이터</td></tr></table></div>
+<p>어느 단위 경계에서도 다음 명령으로 결과를 한 TAR에 묶습니다. 출력 archive는 원본 결과 폴더 밖의 새 경로를 지정하세요. 내부 파일별 해시 검증 후 <code>.sha256</code>을 함께 저장합니다.</p>
+<div class="codebox"><div class="codebar"><span>Bash · 폐쇄망 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/offline/run.py export --run-id first --execute   --archive /srv/results/first-results-v1.tar</code></pre></div>
+<p>기본 export는 JSONL·metrics·log·그림·요청 cache를 포함하며 adapter/optimizer의 대용량 binary는 제외합니다. 다른 서버에서 학습을 재개할 목적이면 다음처럼 <code>--include-checkpoints</code>를 사용하세요. 반복 export에는 <code>--resume</code>과 새 archive 이름이 필요합니다.</p>
+<div class="codebox"><div class="codebar"><span>Bash · 폐쇄망 서버 · 미실행 절차</span><button type="button" class="copy">복사</button></div><pre><code>.venv/bin/python scripts/offline/run.py export --run-id first --execute --resume   --include-checkpoints --archive /srv/results/first-full-state-v2.tar</code></pre></div>
+<p>full-state도 모델·wheelhouse를 다시 포함하지는 않습니다. 최초 반입 폴더와 함께 보존하고, 경로·환경·소스 lock이 같은 조건에서 복원하세요. 원본 결과를 지우지 않으며, archive에는 비공개 질의·응답이 포함될 수 있으므로 승인된 경로로 반출합니다. GitHub에는 검토한 집계 결과만 올립니다.</p>
+<p class="small">상세 명령: <a href="../configs/gpu_runbook.md">GPU runbook</a> · <a href="../configs/closed_network_handoff.md">반입 규약</a> · <a href="../RESEARCH_STATUS.md">실험 상태</a> · <a href="../data/annotation.md">annotation 방법</a> · <a href="../results/public/README.md">기존 결과</a>. 해시 검사는 총 데이터 크기에 선형이며 메모리는 스트리밍 버퍼 수준입니다. 설치·반입의 병목은 디스크 I/O이고, 실제 캠페인의 병목은 Teacher 생성·Student sampling/backward·validation입니다.</p>
 
-<div class="tablewrap">
-<table>
-<thead>
-<tr><th>위치</th><th>내용</th></tr>
-</thead>
-
-<tbody>
-<tr><td>data/queries/{rl,rrd,validation,test}/</td><td>답안 없는 원문 query snapshot</td></tr>
-
-<tr><td>data/golden/{validation,test}/</td><td>query snapshot + labels + release/provenance; 입력과 답안 분리</td></tr>
-
-<tr><td>constitution/community_guidelines/</td><td>정책, taxonomy, source provenance와 release</td></tr>
-
-<tr><td>artifacts/rrd/releases/rrd-v8-description-v1/</td><td>현재 7개 기준 bank와 원본/변경 identity</td></tr>
-
-<tr><td>configs/models/ · configs/protocol.json</td><td>고정 모델 profile·실험 설계</td></tr>
-
-<tr><td>data/references/train-v1/ (Git 제외)</td><td>49,000건 처리 후 정상 참조·보류 사례·호출·manifest</td></tr>
-
-<tr><td>outputs/ (Git 제외)</td><td>추론 raw·service logs·학습 checkpoint·optimizer/RNG</td></tr>
-
-<tr><td>results/selection/ · results/runs/</td><td>checkpoint 선택 기록과 등록된 결과</td></tr>
-
-<tr><td>results/public/</td><td>현재 결과와 과거 실패의 집계·재현 근거</td></tr>
-
-<tr><td>drafts/</td><td>RRD 입력 버전·원본 계보·hash에 연결된 결정 기록</td></tr>
-
-<tr><td>paper/ · references/</td><td>논문·인용·원문 연구 계획</td></tr>
-</tbody>
-</table>
-</div>
-
-<p>정리 과정에서 중복 실행 안내와 완료된 작업 계획을 제거했습니다. 데이터·수치·코드·라이선스·원본 정책·승인 hash·실패 결과는 유지합니다. 작업자 중심 설명은 현재 안내에서 제외하되, 답안의 생성 출처를 독립적인 정답처럼 바꾸지 않습니다.</p>
-
-
-<p class="small">명령 원문: <a href="../configs/gpu_runbook.md">GPU runbook</a> · <a href="../configs/closed_network_handoff.md">오프라인 설치</a> · <a href="../src/policy_rlaif/README.md">실행 구조</a> · <a href="../data/annotation.md">annotation 방법</a> · <a href="../results/public/README.md">결과 목록</a></p>
 </section>
-<footer>Policy-grounded RLAIF · Offline H100 research operations · 2026-11-04</footer></main>
+<footer>Policy-grounded RLAIF · Offline H100 research operations · 2026-11-05</footer></main>
 
 <script>document.querySelectorAll('.copy').forEach(button=>button.addEventListener('click',async()=>{const text=button.closest('.codebox').querySelector('code').textContent;try{await navigator.clipboard.writeText(text);button.textContent='복사됨';}catch{const range=document.createRange();range.selectNodeContents(button.closest('.codebox').querySelector('code'));getSelection().removeAllRanges();getSelection().addRange(range);button.textContent='선택됨 · Ctrl+C';}setTimeout(()=>button.textContent='복사',2200);}));let previouslyOpen=[];addEventListener('beforeprint',()=>{previouslyOpen=[...document.querySelectorAll('details[open]')];document.querySelectorAll('details').forEach(d=>d.open=true);});addEventListener('afterprint',()=>document.querySelectorAll('details').forEach(d=>d.open=previouslyOpen.includes(d)));document.querySelector('.print').addEventListener('click',()=>window.print());</script>
 </body>

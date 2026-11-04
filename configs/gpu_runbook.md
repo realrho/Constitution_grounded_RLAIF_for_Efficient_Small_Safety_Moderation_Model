@@ -4,6 +4,13 @@ Every command that needs a GPU, in execution order. Run from the repository root
 
 ## 1. Status and order of work
 
+For the packaged offline destination, the [Korean HTML guide](../docs/h100_experiment_guide_ko.html)
+provides `scripts/offline/run.py` units for acceptance, references, all SFT runs,
+all RL runs, final evaluation and verified result export. They call the commands
+below, preserve budgets/selection rules, and stop at each unit boundary. Local
+regressions pass; destination GPU execution is pending. Active B1 is Qwen Guard
+4B/8B only under the 2026-11-05 amendment; report both comparisons separately.
+
 | Step | Section | Needs GPU | Needs human approval | Status |
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
@@ -389,7 +396,7 @@ Evaluation-only arms have no checkpoint and are recorded once, without `--seed`,
 | Arm | Inference |
 |---|---|
 | B0 | `--kind student --model configs/models/student.json` |
-| B1 | `--kind qwen_guard --model configs/models/qwen_guard_4b.json`, `--kind qwen_guard --model configs/models/qwen_guard_8b.json`, `--kind llama_guard --model configs/models/llama_guard_12b.json` |
+| B1 | `--kind qwen_guard --model configs/models/qwen_guard_4b.json`, `--kind qwen_guard --model configs/models/qwen_guard_8b.json` |
 | B5 | `--kind teacher --service <runtime teacher-service.json>` with the frozen bank (section 4) |
 
 Use `--protocol configs/protocol.json` for their test inference and scoring, then score validation and test and run `record_run.py --arm <arm> --score validation=... --score test=... --predictions test=...`.
