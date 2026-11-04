@@ -1,0 +1,83 @@
+{
+  "description_revision_regressions": {
+    "run": 5,
+    "status": "passed"
+  },
+  "numerical_replay": "numerical_verification.json",
+  "model_calls": 0,
+  "new_gpu_execution": false,
+  "original_results_preserved": true,
+  "initial_full_suite": {
+    "tests_run": 263,
+    "failures": 1,
+    "skipped": 3,
+    "reason": "Documentation scan ran before verification.json existed; report now supplied."
+  },
+  "pdf_build_initial_attempt": "Sandbox denied MiKTeX user-directory access; rerun with normal host permissions.",
+  "full_local_suite": {
+    "tests_run": 263,
+    "status": "OK",
+    "skipped": 3,
+    "seconds": 67.514
+  },
+  "handoff_regressions_after_shared_hash_helper": {
+    "tests_run": 4,
+    "status": "OK"
+  },
+  "release_recreation": {
+    "json_files_byte_identical": 5,
+    "new_directory_used": true,
+    "line_endings": "LF"
+  },
+  "g1_technical_status": "PASS for bounded pilot and owner-authorized description correction",
+  "description_findings_resolved": 3,
+  "description_findings_remaining": 0,
+  "training_campaign_approved": false,
+  "scientific_validation": false,
+  "repository_check": {
+    "errors": [],
+    "local_links_checked": 459,
+    "configurations_checked": 16,
+    "external_urls_checked": false
+  },
+  "pdf": {
+    "languages": [
+      "en",
+      "ko"
+    ],
+    "pages": {
+      "en": 24,
+      "ko": 23
+    },
+    "build": "passed",
+    "undefined_citations_or_missing_glyphs": false,
+    "rendered_pages_reviewed": {
+      "en": [
+        1,
+        21,
+        22
+      ],
+      "ko": [
+        1,
+        20,
+        21
+      ]
+    },
+    "final_layout": "no clipping or overlap observed"
+  },
+  "original_archive_sha256_verified": "d00031b183e2b36f7f21125c6e32b8b7bdbb43e4110364e585ed57562ef11f93",
+  "protected_paths_unchanged_from": "fadea7b13d8b5ce36aea639c2d0e8db369acab73",
+  "protected_paths": [
+    "src/policy_rlaif/rewards",
+    "src/policy_rlaif/rrd/catalog.py",
+    "src/policy_rlaif/rrd/weighting.py",
+    "src/policy_rlaif/rrd/construction.py",
+    "data",
+    "constitution",
+    "configs/protocol.json",
+    "configs/models",
+    "configs/rrd",
+    "results/public/rrd-v8-batch-20261104"
+  ],
+  "campaign_result_records": 0
+}

@@ -1,44 +1,35 @@
 # H100 handoff before 49,000-reference generation
 
-**Current state (2026-11-04 Asia/Seoul): a real pilot bank is complete;
-G1 criterion/scoring review remains unresolved.** The
-[new H100 run](../results/public/rrd-v8-batch-20261104/README.md) reused 138 Teacher
-records and 548 Student responses and completed 52 RRD calls. All 460 archive
-members, schemas, score rows, covariance and weights were verified. Maximum weight
-is 0.209442, with no adjustments. The new Pod/disk were deleted; Japanese storage
-remains. Conservative cumulative usage at cleanup was $34.98 of $40.
-
-**Not experiment-ready:** three generated criterion descriptions omit their
-evaluators' partial-credit semantics. Review the [exact findings and proposed
-canonical wording](../results/public/rrd-v8-batch-20261104/semantic_review.json)
-before training use. A technical `status=complete` is not G1 owner approval.
+**Current state (2026-11-04): G1 technical checks pass after the authorized
+description correction.** The [revised bank](../artifacts/rrd/releases/rrd-v8-description-v1/README.md)
+and [verification](../results/public/rrd-v8-description-20261104/README.md) resolve the
+three wording findings without changing scores or weights. The full original
+bank, model outputs and bounded-search history remain preserved. No GPU/model
+call was made for this revision; historical $34.98/$40 usage is not current billing.
 Commands below are **unexecuted unless a run record supplies evidence**.
 
 ## 1. Finish bounded preparation on the connected host
 
-1. Review the criterion/scoring findings, all seven weights, the 16-rejection
-   search bound (12 candidates left queued), and 50 invalid Student outputs retained
-   among 548 rows. Approve the scope of a versioned criterion-binding correction;
-   retain the existing graded evaluators and original proposals/history. No fix
-   to this semantic issue has been applied, and the original bank is unchanged.
-2. Verify the separate reviewed release, lineage and hashes at the existing G1
-   boundary. The canonical RRD split stays 1000; the 1002-row proposal and 138-row
-   pilot are not automatically promoted. Keep shrinkage 0.1 and `max_weight=null`.
-   Do not regenerate references or run further model calls without a new decision.
-3. After G1 permits downstream work, perform [shared-validation development
-   reassessment](gpu_runbook.md#4a-shared-validation-reassessment-before-large-reference-generation),
-   generate **only 32** train-only smoke references, then verify
-   [two-update SFT/RL interruption/resume](gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume).
-   These checks do not require generating 49,000 references first.
-4. Transfer pinned snapshots and separate Python 3.11 wheelhouses, then verify
-   offline serving, learning and resume on the destination H100. The source/evidence
-   ZIP alone is not an offline installation or acceptance result.
+1. Verify the revised artifact and use its new bank hash. Keep the original
+   complete construction and old reference identities; do not rewrite past results.
+   G1 still reflects a bounded search with 12 queued candidates and 50 invalid
+   zero-score rows, not independently established answer quality.
+2. Perform [shared-validation development reassessment](gpu_runbook.md#4a-shared-validation-reassessment-before-large-reference-generation),
+   generate **32 train-only smoke references**, and verify
+   [two-update SFT/RL learning and interruption/resume](gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume)
+   under a bounded resource authorization. These checks do not require 49,000 references.
+3. Transfer pinned snapshots and separate Python 3.11 wheelhouses; verify offline
+   serving, learning and resume on the destination H100. A source/evidence ZIP is
+   not an offline installation or acceptance result.
+4. Freeze the intended campaign inputs and obtain the separately required
+   execution authorization. This correction does not promote the canonical RRD
+   corpus or permit 49,000-reference generation, the campaign or final-test use.
 
 Use the Teacher server and fresh identity from runbook section 4. Choose new
 paths for later attempts; never overwrite an earlier run:
 
 ```bash
-export RRD_BANK=artifacts/rrd/<successful-B-RUN_ID>/rubric_bank.json
+export RRD_BANK=artifacts/rrd/releases/rrd-v8-description-v1/rubric_bank.json
 python - <<'PY'
 import hashlib, os, random
 from pathlib import Path
@@ -97,14 +88,19 @@ used Python 3.12.14; GPU environments must still use the pinned Python 3.11 setu
 
 ```bash
 python scripts/package_handoff.py --out output/h100-handoff-v1.zip \
-  --bank "${RRD_BANK%/*}" --evidence output/pilot-results-<RUN_ID>.tgz
+  --bank <original-complete-bank-directory> \
+  --revision artifacts/rrd/releases/rrd-v8-description-v1 \
+  --evidence output/pilot-results-<RUN_ID>.tgz
 python scripts/package_handoff.py --verify output/h100-handoff-v1.zip
 sha256sum output/h100-handoff-v1.zip
 ```
 
 With `--bank`, `complete_real_bank` means that technical manifest/schema checks
-passed; it does **not** approve the criteria or G1. Include the current semantic
-review with this pilot bank and do not treat the package as permission to train.
+passed; it does **not** authorize a campaign. With `--revision`, the package
+verifies the correction against that original bank and includes both. Use the
+manifest's `effective_bank_path` and `effective_bank_hash` for the revised artifact;
+`bank_hash` still identifies the preserved original construction. The source and
+revision must agree, and neither directory may be overwritten.
 
 Without `--bank`, the package is an **evidence-only blocked handoff**; its manifest
 says `blocked_no_complete_bank`. This is useful for review, not permission to
@@ -121,7 +117,8 @@ cd repository
 git bundle verify ../repository.bundle
 git rev-parse HEAD          # must match source_commit in handoff.json
 git status --short         # must be empty
-# If present, copy ../rrd/ into a NEW artifacts/rrd/<release>/ directory.
+# Preserve ../rrd/ as the original build and ../rrd_revision/ as its separate revision.
+# Use handoff.json effective_bank_path; never overwrite the original bank.
 ```
 
 Keep raw request/response archives private. Only reviewed summaries and complete

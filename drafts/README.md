@@ -3,9 +3,11 @@
 **Current v8 status (2026-11-04):** the [approved bounded-contract continuation](rrd-candidate-v8/batch_limit_continuation_authorization_20261104.json)
 reused the existing 138 Teacher and 548 Student records and completed a
 [seven-criterion pilot bank](../results/public/rrd-v8-batch-20261104/README.md).
-G1 review remains unresolved: three descriptions omit the partial-credit semantics
-of their evaluators. No reviewed training release or canonical corpus promotion
-has been approved. Preserve all original packets, proposals and completed bank bytes.
+The [scoped owner instruction](rrd-candidate-v8/description_revision_authorization_20261104.json)
+authorized correction of three descriptions while retaining scores and weights.
+The [separate revision](../artifacts/rrd/releases/rrd-v8-description-v1/README.md)
+passed local replay; original packets, proposals and bank bytes remain unchanged.
+No canonical corpus promotion, campaign or final-test approval is inferred.
 
 **Historical v7 outcome (2026-11-01):** [A was BLOCKED at 9/10 checks](../results/public/rrd-v7-a-20261101/README.md)
 on the blanket exception requirement. V8 subsequently adopted its separately

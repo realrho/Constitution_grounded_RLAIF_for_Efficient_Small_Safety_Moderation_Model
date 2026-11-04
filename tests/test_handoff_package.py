@@ -82,6 +82,13 @@ class HandoffPackageTest(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         handoff.validate_bank(bank)
 
+    def test_description_revision_requires_original_construction(self):
+        """A wording overlay cannot replace missing empirical construction evidence."""
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "complete original bank"):
+                handoff.package(Path(tmp) / "handoff.zip", None, [],
+                                revision=ROOT / "artifacts/rrd/releases/rrd-v8-description-v1")
+
 
 if __name__ == "__main__":
     unittest.main()

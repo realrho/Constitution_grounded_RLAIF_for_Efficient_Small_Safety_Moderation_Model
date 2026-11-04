@@ -43,3 +43,8 @@ The [bounded v8 continuation](rrd-v8-batch-20261104/README.md) completed 52 RRD 
 and a seven-criterion pilot bank, preserving all Teacher/Student preparation.
 Arithmetic and artifact identities passed; three descriptions still need G1
 review against their graded evaluators. This is not a training-approved release.
+
+The [approved description revision](rrd-v8-description-20261104/README.md) resolves
+the three findings in a separate artifact. All 548 scores and weighted totals,
+seven weights and original ledger hashes remain unchanged. G1 technical checks
+pass; no new GPU/model calls or downstream experiments were performed.

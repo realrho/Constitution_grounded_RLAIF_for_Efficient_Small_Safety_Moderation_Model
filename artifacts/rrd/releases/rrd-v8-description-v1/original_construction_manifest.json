@@ -1,0 +1,26 @@
+{
+  "status": "complete",
+  "is_fixture": false,
+  "lock_hash": "a5e90246bda344efce601e5602033b2f481fad26e3d1d8637e22457ae1545f0b",
+  "teacher_identity": {
+    "served_precision": "fp8_dynamic_w8",
+    "quantization": "fp8",
+    "kv_cache_dtype": "bf16",
+    "vllm_version": "0.18.1"
+  },
+  "bank_hash": "1e9fcae17b40bbe086d28ac4b934a624260ce95011f32352cc896fd5157fe6fa",
+  "stop_reason": "rejection_cap",
+  "weight_adjustments": [],
+  "files_sha256": {
+    "construction_lock.json": "56e16e5cc3bc972075c54075e120fd0378a4e1236450dc04dc1b067e64bbe7fc",
+    "construction_input.json": "33af8e4721d5f4f3bb0ccd142f119c762faad5d019a0e020d2ef0d14d2a98709",
+    "candidate_log.jsonl": "25ac7e2c792e98e580c3e679cb388adeeff61bc32e247ca48743d66f55beeb68",
+    "filter_log.jsonl": "f594479a05564798746480d2454f75ff5519c1dcb523d155758fbdca44e663ff",
+    "score_matrix.json": "f583b8db5e76596bd9b536eb0a3d52fb5cba49feec54d62b21c1513a088b1bd4",
+    "covariance.json": "3700d1ff59edc20a9cdb37192e29dfb40dc03034ce41e5ac77a9c51bf32d3d79",
+    "weights.json": "579a19a325a1679cb824a6507e67fee26f8d1b8c168c60132a17e022e654bac7",
+    "rubric_bank.json": "6b4b0b4c008256d0c0ab8af134cd6aedaa299d3097287bd7705242e517d80bee",
+    "model_calls.jsonl": "1021c27072673778f06794779ad7a5a272173234990c3bf0bc2d83d5927c16b8",
+    "progress.json": "d9d377f69cf3408d20a8635f1f464d4bf946316b793e14d9abd87bfb8464a36e"
+  }
+}

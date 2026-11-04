@@ -1,12 +1,14 @@
 # Research readiness
 
-**Verdict (2026-11-04 Asia/Seoul): implementation and numerical construction passed;
-G1 semantic review remains blocked before training use.** The
-[bounded continuation](results/public/rrd-v8-batch-20261104/README.md) completed on
-a new US-NE-1 H100 with exit 0. A complete manifest is technical evidence, not
-research-owner approval or scientific validation.
+**Verdict (2026-11-04): G1 technical checks pass with the owner-authorized
+description revision; downstream preparation remains.** The
+[local correction](results/public/rrd-v8-description-20261104/README.md) resolves all
+three wording/scoring findings without changing calculations or weights. It is
+separate from the preserved H100 run and does not establish training success or
+scientific performance. The user's scoped authorization covers these descriptions
+and preservation of weights, not a campaign or final-test access.
 
-## Implemented and verified in this continuation
+## Inherited H100 execution evidence (not rerun for the description correction)
 
 | Area | Actual evidence and limit |
 |---|---|
@@ -28,35 +30,37 @@ recovery, including 191 repairs and 50 invalid outputs retained as zero-score ro
 Teacher raw-strict validity remains 103/138 and recovered validity 137/138. These
 are output-contract diagnostics, not independently reviewed semantic accuracy.
 
-## G1 finding and remaining work
+## Resolved G1 finding and remaining work
 
-The [engineering review](results/public/rrd-v8-batch-20261104/semantic_review.json)
-identified three retained descriptions that use exact-match wording but omit
-their actual graded scoring semantics: severity uses ordinal distance, while
-clause and evidence use set F1. The score matrix contains partial credit on
-86, 59 and 107 rows respectively (out of 548; counts can overlap). Together they
-carry 46.2672% of the weight. The model alignment filter accepted the wording;
-passing JSON/count/numerical checks does not resolve this issue.
+The [original review](results/public/rrd-v8-batch-20261104/semantic_review.json)
+identified exact-match wording for three graded evaluators. The owner authorized
+the correction while retaining existing scores and weights. The
+[separate release](artifacts/rrd/releases/rrd-v8-description-v1/README.md) now uses
+the existing catalog descriptions. All other descriptions, IDs, bindings and
+weights are unchanged; original AI proposals and ledgers are preserved.
 
-1. Review the seven criteria and weights, the three wording/scoring findings,
-   bounded search and retained invalid rows. **Recommended, not applied:** preserve
-   the existing graded evaluators and weights; approve a versioned binding to
-   canonical catalog semantics while retaining original AI proposals and history.
-   Do not silently rewrite the completed bank or change scores to exact match.
-2. Define and verify the separately reviewed release, its lineage and new hashes.
-   The current bank is preserved, and no G1 approval or canonical corpus promotion
-   has been recorded. Further model calls need a new bounded authorization.
-3. After G1 permits downstream preparation, reassess shared validation for
-   development, generate only **32 train-only smoke references**, and verify
-   two-update SFT/RL learning and interruption/resume.
-4. Transfer pinned snapshots and separate Linux Python 3.11 wheelhouses, then
-   verify offline serving, learning and resume on the destination H100.
+[Local replay](results/public/rrd-v8-description-20261104/numerical_verification.json)
+recomputed 548 rows and covariance/weighting within `1e-10`; revised weights and
+weighted totals are exactly equal. All three findings are resolved. Their partial
+score counts remain 86/59/107 and affected weight 46.2672%; these are not accuracy.
+G1 passes the measured bounded-pilot and description-contract checks. Search still
+stopped at the rejection cap with 12 candidates queued; 50 invalid rows remain.
+No new GPU execution, scientific validation or broader approval is inferred.
 
-**Server connection alone is insufficient.** No shared-validation reassessment,
-GPU learning/resume, 49,000 references, campaign or final-test evaluation ran.
-Canonical queries/Gold, policy, Teacher, scientific settings and final-test
-isolation are unchanged. Gold remains AI-assisted human annotation with disclosed
-bulk approval. See [runbook](configs/gpu_runbook.md) and
+1. Use the revised bank hash for subsequent authorized preparation. Preserve old
+   reference/cache identities and the original complete construction; do not
+   rewrite old records to appear generated under the revised descriptions.
+2. Reassess shared validation for development, generate only **32 train-only smoke
+   references**, and verify two-update SFT/RL learning and interruption/resume.
+3. Transfer pinned model snapshots and separate Linux Python 3.11 wheelhouses,
+   then verify offline serving, learning and resume on the destination H100.
+4. Freeze the intended main-experiment inputs and obtain the separately required
+   authorization before generating 49,000 references or starting the campaign.
+
+**Server connection alone is insufficient.** These downstream checks remain
+unexecuted. Canonical queries/Gold, policy, Teacher, scientific settings and
+final-test isolation are unchanged. Gold remains AI-assisted human annotation
+with disclosed bulk approval. See [runbook](configs/gpu_runbook.md) and
 [handoff](configs/closed_network_handoff.md).
 
 ## Preserved earlier evidence
@@ -142,6 +146,7 @@ Development evidence only, never scientific validation. Shared validation is use
 | V8 A (10 route checks, 2026-11-03) | PASS 10/10; strict 1/10, recovered 10/10 | [result](results/public/rrd-v8-a-20261103/README.md) |
 | V8 B (138 inputs, 2026-11-03) | Gate PASS 14/14 categories, 10/10 routes; strict 103/138, recovered 137/138; Student startup failed on occupied port 8001; no bank | [result](results/public/rrd-v8-b-20261103/README.md) |
 | V8 bounded RRD continuation (2026-11-04) | Exit 0; 52 calls, seven criteria; all 548 scores and weights verified; three descriptions need G1 review; no training approval | [result](results/public/rrd-v8-batch-20261104/README.md) |
+| V8 approved description revision (2026-11-04) | G1 technical checks PASS; three descriptions corrected; all 548 scores, weighted totals and seven weights unchanged; no new GPU/model calls | [result](results/public/rrd-v8-description-20261104/README.md) |
 
 Historical infrastructure state (2026-10-22): the Runpod Pod was EXITED and its then-150GB network volume was retained ([operations](results/public/runpod-prep-v1/operations.json)). The current 300GB retained-volume and stopped-Pod state is recorded above. The campaign is intended for the team's local H100.
 
@@ -167,15 +172,15 @@ Not in the frozen campaign; each would need a recorded protocol amendment before
 
 The 2026-10-21 amendment removed the manual-reward and uniform-weight controls and merged continued SFT into B2-1/B2-2, so those comparisons are not tested. The trainer uses one update per rollout (REINFORCE-style DAPO adaptation; Clip-Higher inactive). The maintained scope is English-only.
 
-Server connection alone is **not** sufficient. The 14-category input gate and numerical RRD construction now have execution evidence. A reviewed G1 criterion/scoring contract, train-reference release, GPU backward/resume, destination acceptance and separate campaign authorization remain necessary.
+Server connection alone is **not** sufficient. The 14-category input gate and numerical RRD construction now have execution evidence. The description contract is now corrected and verified. Train-reference release, GPU backward/resume, destination acceptance and separate campaign authorization remain necessary.
 
 ## Next actions
 
 | Order | Action | Runbook | Human approval |
 |---|---|---|---|
-| 1 | Review the three criterion/scoring findings, all seven weights and bounded-search limits | [G1 review](results/public/rrd-v8-batch-20261104/semantic_review.json) | **yes**; original pilot bank remains unchanged |
-| 2 | Verify a versioned criterion-binding correction and separately reviewed release | [section 3](configs/gpu_runbook.md#3-rrd-pilot-g1) | G1 owner decision; any new model calls need bounded authorization |
-| 3 | Reassess shared validation with the frozen bank; generate only 32 smoke references; two-step SFT/RL and resume; package for offline transfer | [section 6](configs/gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume) | G1 decision and resource budget |
+| 1 | Description correction and preservation of weights | [G1 result](results/public/rrd-v8-description-20261104/README.md) | **done** under the recorded user authorization; original preserved |
+| 2 | Verify versioned correction, source lineage and numerical equivalence | [release](artifacts/rrd/releases/rrd-v8-description-v1/README.md) | **done** locally; no new model calls |
+| 3 | Reassess shared validation with the frozen bank; generate only 32 smoke references; two-step SFT/RL and resume; package for offline transfer | [section 6](configs/gpu_runbook.md#6-training-smoke-sft-and-rl-with-interruption-and-resume) | Bounded downstream resource authorization; no campaign approval |
 | 4 | On the target host, train references for 49,000 queries | [section 5](configs/gpu_runbook.md#5-train-references-from-the-frozen-bank) | **yes** |
 | 5 | Campaign | [section 7](configs/gpu_runbook.md#7-campaign-frozen-protocol) | **yes** |
 | 6 | Baselines and final test, registry, comparisons | [section 8](configs/gpu_runbook.md#8-baselines-and-final-test) | **yes** |

@@ -8,7 +8,7 @@ Every command that needs a GPU, in execution order. Run from the repository root
 |---|---|---|---|---|
 | Optional one-command wrapper (not used for A-then-B) | 3a | yes | covered by the pilot approval; operator sets `I_APPROVE_RRD_PILOT=1` | scripted |
 | Host setup | 2 | yes | no | scripted |
-| RRD pilot (G1) | 3 | yes | recorded v8 and transport-continuation approval; original cumulative $40 cap | complete pilot bank; criterion/scoring review before training |
+| RRD pilot (G1) | 3 | yes | recorded v8 and transport-continuation approval; original cumulative $40 cap | G1 technical checks pass; approved descriptions corrected, numerical values unchanged |
 | SFT/RL smoke with interruption and resume | 6 | yes | bounded preparation resource authorization | use 32 smoke references; no need to generate 49,000 first |
 | Train references (49,000 queries) | 5 | yes | **yes**: separate approval | after the real bank, bounded smoke and offline host acceptance |
 | Campaign B2-1, B2-2, B3, B3p, B4, B4_no_dynamic | 7 | yes | **yes**: campaign resource authorization | frozen in `configs/protocol.json` |
@@ -24,10 +24,20 @@ Search stopped at the configured 16-rejection cap with 12 queued candidates.
 
 All 460 exported members and 548 score rows were checked. Covariance and weights
 were reproduced; maximum weight is 0.209442 and the top-three sum 0.542411, without
-adjustments. The [G1 semantic review](../results/public/rrd-v8-batch-20261104/semantic_review.json)
-found exact-match wording for three graded evaluators. Preserve the original bank;
-review a versioned criterion-binding correction and release before training use.
-JSON/numerical validity is not human approval or scientific validity.
+adjustments. The [approved description revision](../results/public/rrd-v8-description-20261104/README.md)
+resolved all three wording findings locally. Scores, weighted totals and weights
+remain unchanged. The original bank and model filter decisions are preserved.
+G1 technical checks pass; this is not scientific validity or campaign permission.
+
+Verify and use the new bank for subsequent authorized preparation:
+
+```bash
+python scripts/revise_rrd_descriptions.py --verify artifacts/rrd/releases/rrd-v8-description-v1
+export RRD_BANK=artifacts/rrd/releases/rrd-v8-description-v1/rubric_bank.json
+```
+
+The revised hash must be used in future reference/cache identities. Do not retag
+old reference records or lock files as though generated with this new bank.
 
 The US-NE-1 Pod and temporary disk were deleted after export; Japanese 300GB storage
 remains. Conservative cumulative usage was $34.98 of $40 at cleanup; the guard is

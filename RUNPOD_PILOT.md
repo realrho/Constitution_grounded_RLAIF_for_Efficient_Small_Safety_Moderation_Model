@@ -3,25 +3,23 @@
 This repository runs the G1 pilot only: inputs -> budget -> teacher -> gate -> student -> build.
 Do not generate Teacher references for the 49,000 training queries (runbook section 5), run the training campaign (section 7), or run baseline/final-test evaluation (section 8).
 
-**Latest outcome (2026-11-04 Asia/Seoul): construction completed, exit 0;
-G1 criterion/scoring review is pending.** The [new run](results/public/rrd-v8-batch-20261104/README.md)
-passed 261 server tests, reused 138 Teacher records and 548 Student responses,
-and retained the 10/10-route, 14/14-category input gate. The
-[authorized stage-specific limit](drafts/rrd-candidate-v8/batch_limit_continuation_authorization_20261104.json)
-executed across 52 RRD calls; a seven-criterion bank was produced. The rejection
-cap ended search with 16 rejections and 12 candidates unprocessed.
+**Latest outcome (2026-11-04): G1 technical checks PASS after the approved
+description-only correction.** The [revision](results/public/rrd-v8-description-20261104/README.md)
+resolves severity/clause/evidence wording while preserving all scores, weights and
+original artifacts. No GPU/model calls occurred for this change. Use the
+[revised bank](artifacts/rrd/releases/rrd-v8-description-v1/README.md) for subsequent
+authorized preparation; do not rehash old references or overwrite the original bank.
 
-All 460 export members, request/schema identities and numerical results were
-verified. Maximum weight is 0.209442 and the top-three sum 0.542411, with no
-adjustments. However, [three descriptions](results/public/rrd-v8-batch-20261104/semantic_review.json)
-omit the partial-credit semantics of their evaluators. Do not approve, repair in
-place or use the bank for training. Review a versioned correction with the owner.
+The inherited H100 run passed 261 tests, reused 138 Teacher/548 Student records,
+passed 10/10 routes and 14/14 categories, and completed 52 RRD calls. Seven criteria
+were retained, with 16 rejections and 12 candidates queued. Maximum weight remains
+0.209442 and the top-three sum 0.542411. All 548 scores and weighted totals were
+reverified locally after the description change.
 
-The new US-NE-1 Pod and temporary disk were deleted; the Japanese 300GB volume
-remains. The guard is paused. Conservative cumulative usage at cleanup was
-$34.98 of $40; retained storage still accrues. No downstream phase ran.
-The [previous failure](results/public/rrd-v8-structured-20261104/README.md) remains
-unchanged. The templates below do not authorize an automatic new model run.
+The US-NE-1 Pod/disk were deleted after export; Japanese 300GB storage remains.
+The historical conservative cumulative estimate was $34.98/$40 at cleanup, not
+settled current billing. The templates below preserve the executed procedure;
+they do not authorize another run, learning, 49,000 references or final-test access.
 
 ## 0. Required checks
 
