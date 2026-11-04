@@ -48,3 +48,10 @@ The [approved description revision](rrd-v8-description-20261104/README.md) resol
 the three findings in a separate artifact. All 548 scores and weighted totals,
 seven weights and original ledger hashes remain unchanged. G1 technical checks
 pass; no new GPU/model calls or downstream experiments were performed.
+
+The [subsequent revised-bank preparation](rrd-v8-development-resume-20261104/README.md)
+completed 1,000 Teacher and 1,000 fixed-Student validation inputs, 32 train-only
+silver references, and five real two-update learning/resume checks. The interrupted
+Student run was recovered without resampling existing outputs; the full raw run
+was exported and verified locally. These bounded development results are separate
+from campaign records, independent final evaluation and destination-H100 acceptance.

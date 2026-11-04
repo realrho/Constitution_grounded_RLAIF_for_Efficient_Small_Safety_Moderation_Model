@@ -6,13 +6,15 @@ Use [the GPU runbook](gpu_runbook.md) for every GPU command in execution order, 
 
 The main campaign is intended for the team's closed-network H100. Runpod preparation
 uses MCP for infrastructure and approved SSH; `environment.json` does not provision
-a host. The [latest H100 run](../results/public/rrd-v8-batch-20261104/README.md)
+a host. The [RRD construction run](../results/public/rrd-v8-batch-20261104/README.md)
 passed 261 server tests and built a real seven-criterion pilot bank from unchanged
 Teacher/Student preparation. The [approved description correction](../results/public/rrd-v8-description-20261104/README.md)
 passed local replay with unchanged scores and weights; G1 technical checks pass. The new Pod
-was deleted after export. See [readiness](../RESEARCH_STATUS.md) and
-[handoff](closed_network_handoff.md) for remaining validation,
-learning/resume and destination-host requirements.
+was deleted after that export. The [subsequent source-host preparation](../results/public/rrd-v8-development-resume-20261104/README.md)
+completed Teacher and fixed-Student validation, 32 smoke references, five two-update
+learning/resume checks and verified raw-result export. See [readiness](../RESEARCH_STATUS.md)
+and [handoff](closed_network_handoff.md) for destination-host acceptance and
+the separate authorization required before the 49,000-reference release and campaign.
 
 The verified GPU setup uses Python 3.11 and Linux with a compatible NVIDIA driver; local CPU checks also used Python 3.12. Training is single-process and single-GPU; choose sufficient VRAM for a 4B NF4 Student, optimizer, and at least 16,384 prompt tokens. The fixed 27B Teacher uses FP8 dynamic weights with bf16 KV at the same pinned checkpoint. No minimum VRAM claim has been benchmarked. Teacher generation and Student training can run sequentially after references are frozen.
 

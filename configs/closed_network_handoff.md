@@ -37,13 +37,19 @@ Neither a technically valid bank nor successful GPU execution resolves answer qu
    execution authorization. This correction does not promote the canonical RRD
    corpus or permit 49,000-reference generation, the campaign or final-test use.
 
-Prefer reusing the already verified 32-reference release. Once the complete raw
-run archive has been recovered and verified, extract it into a fresh directory
+Source-side bounded preparation is complete, including all 1,000 fixed-checkpoint
+validation predictions and a verified full raw-run archive. Reuse the preserved
+32-reference release. Extract the received archive into a fresh directory
 with `scripts/verify_transfer.py` and set `SMOKE_REFERENCE_JSONL` to
 `<extracted>/repository/data/references/development-v8-20261104-r2/references.jsonl`.
 Runbook section 6 accepts this explicit path; no new Teacher sampling is needed.
-The current [interruption record](../results/public/rrd-v8-development-resume-20261104/infrastructure-interruption.json)
-distinguishes downloaded summaries/assets from the still-unrecovered raw run.
+The [interruption record](../results/public/rrd-v8-development-resume-20261104/infrastructure-interruption.json)
+preserves the original failure and completed recovery. Check the separate
+[raw transfer verification](../results/public/rrd-v8-development-resume-20261104/raw-transfer-verification.json).
+The raw TGZ contains `repository/outputs/development-v8-20261104-r2/` and
+`repository/data/references/development-v8-20261104-r2/`; keep their relative
+structure and immutable original identities. The completed Student records are
+in `checkpoint-validation-recovery-r3/`, alongside the unchanged interrupted run.
 
 The following is a **new-release template**, not a requirement to regenerate the
 completed smoke inputs. Use the Teacher server and fresh identity from runbook
@@ -237,6 +243,11 @@ it is not the offline installation input. The verifier rejects changed payloads,
 extra or duplicate members, links and unsafe paths before creating extraction
 output. It never merges into an existing directory. Keep room for both transfer
 archives and unpacked files, plus the two venvs and future checkpoints.
+Payloads are checked in physical TAR order so reordered manifests do not cause
+repeated gzip decompression. On Windows, use a short extraction destination:
+the source desktop's first long destination exceeded the host's path limit;
+an isolated short destination passed with the same unchanged archive. Preserve
+any incomplete extraction and select a new destination rather than merging it.
 
 ## 4. Accept the destination host, then request the next scope
 

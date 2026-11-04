@@ -1,7 +1,10 @@
 # Research readiness
 
-**Verdict (2026-11-04): G1 technical checks pass with the owner-authorized
-description revision; revised-bank Teacher validation and 32 smoke references are complete, with five real SFT/RL interruption/resume smokes independently verified.** The
+**Verdict (2026-11-04): conditionally ready. Source-host bounded preparation and
+verified export are complete; destination offline H100 acceptance is pending.**
+G1 technical checks pass with the owner-authorized description revision. Teacher
+and fixed-Student validation, 32 smoke references and five real SFT/RL
+interruption/resume checks are independently verified. The
 [local correction](results/public/rrd-v8-description-20261104/README.md) resolves all
 three wording/scoring findings without changing calculations or weights. It is
 separate from the preserved H100 run and does not establish training success or
@@ -31,15 +34,17 @@ stop/resume. Independent audits verified every nonzero gradient, optimizer/RNG
 state, changed adapter and final checkpoint, plus exact replay of all 168 RL
 rewards and group selections. A separate continuous two-update B4 control reproduced
 both adapter byte sequences, optimizer/RNG values and logical rollout records
-exactly. Fixed checkpoint validation was interrupted: the last progress record
-observed 821/1,000 predictions, 814 valid and zero truncated. The Pod subsequently
-became unavailable. A later provider audit records Runpod terminating it at
-09:45:34 UTC without stating a reason. The 300GB network
-volume is still listed, but its run files must be recovered and checked. A
-replacement request initially returned HTTP 402. After the owner confirmed funding,
-new allocation and an existing Pod restart both failed for GPU capacity. These observations
-are recorded in the [incident record](results/public/rrd-v8-development-resume-20261104/infrastructure-interruption.json).
-No full Student validation score or complete local checkpoint backup is claimed.
+exactly. After Runpod terminated the original Pod at 09:45:34 UTC without a
+stated reason, recovery found 853 complete predictions on the retained volume.
+Only the remaining 147 inputs were inferred with the unchanged checkpoint/profile;
+existing predictions were not resampled. [All 1,000 identities and output contracts](results/public/rrd-v8-development-resume-20261104/checkpoint-validation-integrity.json)
+were audited, and [development scoring](results/public/rrd-v8-development-resume-20261104/checkpoint-validation-score.json)
+retains 9 invalid outputs: decision accuracy 81.0%, binary macro-F1
+0.828619, three-class macro-F1 0.570135. No checkpoint selection occurred.
+The complete raw run, references, response caches and optimizer/RNG checkpoints
+were exported and every payload hash verified locally before stopping the recovery
+Pod; the 300GB volume remains. The [incident record](results/public/rrd-v8-development-resume-20261104/infrastructure-interruption.json)
+preserves the original failure, capacity/balance errors and later recovery.
 The successful smokes do not establish useful learning or general CUDA bitwise determinism.
 
 Gold remains AI-assisted human annotation with disclosed batch approval of
@@ -118,10 +123,10 @@ correction; subsequent GPU evidence is recorded separately above.
    rewrite old records to appear generated under the revised descriptions.
 2. Shared validation and **32 train-only smoke references** are complete. Five
    two-update SFT/RL stop/resume smokes and their independent audits also passed.
-3. Recover the original run, finish only missing fixed-checkpoint validation rows,
-   and export the complete raw run/checkpoints. Model snapshots and separate Linux
-   Python 3.11 wheelhouses are already locally verified; source-host offline
-   installation passed. Verify serving, learning and resume on the destination H100.
+3. Source-side bounded preparation and complete raw-run export are verified.
+   Transfer the source/evidence ZIP, pinned snapshots and separate Linux Python
+   3.11 wheelhouses. Source-host offline installation passed; verify serving,
+   learning and resume on the destination H100 with the preserved smoke references.
 4. Freeze the intended main-experiment inputs and obtain the separately required
    authorization before generating 49,000 references or starting the campaign.
 

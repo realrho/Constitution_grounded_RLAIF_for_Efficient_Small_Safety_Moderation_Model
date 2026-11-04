@@ -5,8 +5,9 @@ safety moderation beyond AI-SFT **under the same Teacher supervision, with every
 arm's training cost reported**. The normative **Constitution** is distinct from the
 Student's learned **RL policy**.
 
-**Current readiness (2026-11-04): G1 technical checks pass after the approved
-description-only correction.** The [revised bank](artifacts/rrd/releases/rrd-v8-description-v1/README.md)
+**Current readiness (2026-11-04): source-host bounded preparation is complete;
+destination offline H100 acceptance remains pending.** G1 technical checks pass
+after the approved description-only correction. The [revised bank](artifacts/rrd/releases/rrd-v8-description-v1/README.md)
 states the existing graded semantics for severity, clauses and evidence. Original
 results are preserved; all 548 score rows, weighted totals and seven weights remain
 unchanged. The [G1 report](results/public/rrd-v8-description-20261104/README.md)
@@ -27,11 +28,13 @@ results and AI-assisted Gold limitations remain visible; output validity is not 
 
 **Server connection alone is insufficient.** All five two-update SFT/RL
 smokes passed checkpoint, optimizer/RNG and reward-replay verification on the source
-H100. Fixed Student checkpoint validation was interrupted after 821/1,000
-predictions were last observed; recovery and complete raw-run export remain
-pending. After an initial balance error and confirmed funding, new/restarted
-H100 allocation was blocked by AP-JP-1 capacity.
-Destination offline H100 acceptance remains necessary.
+H100. After a provider interruption, 853 complete fixed-Student predictions were
+recovered unchanged and only the remaining 147 were generated. All 1,000 now pass
+identity/scoring audits (991 accepted outputs; decision accuracy 81.0%).
+The raw references, checkpoints, optimizer/RNG states and predictions are exported
+and locally hash-verified. These two-update results do not establish useful learning.
+Source-side bounded preparation is complete; destination offline H100 acceptance
+remains necessary.
 The preparation authorization does not cover 49,000-reference
 generation, the campaign or final-test evaluation. See [readiness](RESEARCH_STATUS.md),
 [runbook](configs/gpu_runbook.md) and [handoff](configs/closed_network_handoff.md).

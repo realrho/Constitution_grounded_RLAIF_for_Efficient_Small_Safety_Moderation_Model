@@ -1,0 +1,10 @@
+{
+  "status": "merged_identity_verified",
+  "queries": 1000,
+  "reused_rows": 853,
+  "new_rows": 147,
+  "predictions_sha256": "d546ab653872e9035041c585cd72a72ed78e9fe2d2a632cc314c19c324f4bf40",
+  "original_rows_unchanged": true,
+  "existing_rows_resampled": false,
+  "gold_read": false
+}

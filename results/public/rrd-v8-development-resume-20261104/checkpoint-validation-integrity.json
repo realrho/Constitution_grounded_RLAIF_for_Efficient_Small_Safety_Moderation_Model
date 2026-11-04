@@ -1,0 +1,58 @@
+{
+  "status": "verified",
+  "queries": 1000,
+  "adapter_hash": "a8c9890b1d1b6055fb3521ec40d0897ee61e11870bebad691c223e9af557efcb",
+  "training_lock_hash": "d0ebf100fcc23892f3bcb8221b51e6ae671489ebd08ce49b2b34ad63e6976f15",
+  "query_and_profile_identity": "exact",
+  "reconstructed_unlabeled_prompt_token_counts": 1000,
+  "local_prompt_evidence": "recorded execution source and reconstructed token counts; local inference does not store HTTP request bodies",
+  "valid": 991,
+  "strict_valid": 627,
+  "valid_with_evidence_repairs": 364,
+  "invalid_error_types": {
+    "ValidationError": 8,
+    "TruncatedGeneration": 1
+  },
+  "output_validation_replayed": 1000,
+  "truncated": 1,
+  "input_tokens": 11029349,
+  "output_tokens": 161649,
+  "latency_p50_seconds": 5.718069046037272,
+  "latency_p95_seconds_nearest_rank": 10.526222266023979,
+  "peak_torch_allocated_bytes": 6451916288,
+  "five_second_gpu_samples": 1372,
+  "sampled_gpu_peak_mib": 8169,
+  "recovery_stage_wall_seconds_including_model_loading_and_scoring": 1229.0,
+  "summed_inference_seconds": 6672.11119129858,
+  "predictions_sha256": "d546ab653872e9035041c585cd72a72ed78e9fe2d2a632cc314c19c324f4bf40",
+  "memory_segments": [
+    {
+      "segment": "checkpoint-validation",
+      "samples": 1126,
+      "sampled_peak_mib": 8169,
+      "incomplete_final_sample": false,
+      "started_at": "2026-11-04T08:11:46Z",
+      "ended_at": null
+    },
+    {
+      "segment": "checkpoint-validation-recovery-r3",
+      "samples": 246,
+      "sampled_peak_mib": 8169,
+      "incomplete_final_sample": false,
+      "started_at": "2026-11-04T10:58:04Z",
+      "ended_at": "2026-11-04T11:18:33Z"
+    }
+  ],
+  "original_predictions_sha256": "ea7fcadf7743c4d51b6756c218b7937b2df2293f1a9376c75e713226ab0aaf8c",
+  "preserved_rows": 853,
+  "new_rows": 147,
+  "existing_predictions_resampled": false,
+  "original_execution_interrupted": true,
+  "original_checkpoint_exit": null,
+  "recovery_exit": 0,
+  "timing_limit": "Combined records span two Pods and interruption; not a controlled throughput benchmark.",
+  "weights_loaded_by_audit": false,
+  "checkpoint_selection_performed": false,
+  "final_test_accessed": false,
+  "scientific_validation": false
+}

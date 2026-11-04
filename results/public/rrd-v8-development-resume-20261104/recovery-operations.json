@@ -1,0 +1,43 @@
+{
+  "pod_id": "85ciw5pe58wijn",
+  "created_at_utc": "2026-11-04T10:48:54.307Z",
+  "stop_verified_at_utc": "2026-11-04 11:31:40 UTC",
+  "verified_status": "EXITED",
+  "hourly_gpu_price_usd": 3.99,
+  "volume_id": "gupaz3e8lb",
+  "volume_size_gb": 300,
+  "volume_retained": true,
+  "resource_deleted": false,
+  "prior_conservative_carry_usd": 54.1,
+  "estimated_rate_including_storage_usd_per_hour": 4.1,
+  "conservative_cumulative_usd": 57.03,
+  "cumulative_cap_usd": 60,
+  "estimate_is_settled_billing": false,
+  "posted_pod_billing": {
+    "query": {
+      "bucketSize": "hour",
+      "endTime": "2026-11-04T12:00:00Z",
+      "podId": "85ciw5pe58wijn",
+      "startTime": "2026-11-04T10:00:00Z"
+    },
+    "recordCount": 0,
+    "totals": {
+      "cpuAmount": 0,
+      "diskAmount": 0,
+      "gpuAmount": 0,
+      "totalAmount": 0
+    },
+    "uniquePodCount": 0
+  },
+  "retained_storage_continues_accruing": true,
+  "raw_export_verified_before_stop": true,
+  "raw_archive_sha256": "d9b8c0b2d441b1e8f1e45d2c1c1d7512266a15aaa57f2ef3ea2e2465bbc3b020",
+  "model_calls_during_recovery": {
+    "teacher": 0,
+    "student": 147
+  },
+  "training_repeated": false,
+  "source_execution_commit": "ae028c05171f20abef51dcd8d8c569f9811fef4e",
+  "billing_note": "No replacement-Pod billing records had posted at stop verification; this is not evidence of zero cost.",
+  "budget_guard_status": "PAUSED after verified stopping"
+}

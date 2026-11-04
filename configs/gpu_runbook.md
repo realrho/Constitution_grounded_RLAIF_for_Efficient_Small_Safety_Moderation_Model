@@ -18,7 +18,11 @@ Every command that needs a GPU, in execution order. Run from the repository root
 **Latest downstream execution:** the [revised-bank development run](../results/public/rrd-v8-development-resume-20261104/README.md)
 has completed all 1,000 Teacher validation predictions and 32 train-only smoke
 references. Five real two-update SFT/RL interruption/resume smokes and their independent
-checkpoint/optimizer/reward audits passed. The owner
+checkpoint/optimizer/reward audits passed. Fixed-checkpoint validation also completed
+all 1,000 inputs after preserving 853 interrupted predictions and generating only
+147 missing ones. Its raw archive and all checkpoint payloads were verified locally.
+This completes bounded source-host preparation, not destination acceptance or
+scientific validation. The owner
 authorized implementation fixes and raised the cumulative preparation cap to $60;
 49,000-reference generation, the campaign and final-test evaluation remain excluded.
 

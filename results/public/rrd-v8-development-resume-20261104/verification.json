@@ -199,7 +199,7 @@
       "en",
       "ko"
     ],
-    "visual_review": "rendered pages 22-26 English and 22-25 Korean; no clipping, overlap or missing glyphs",
+    "visual_review": "Rendered and inspected pages 1 and 22-24 in both final manuscripts; no clipping, overlap or missing glyphs",
     "final_campaign_table": "TBD",
     "pages": {
       "en": 26,
@@ -207,6 +207,101 @@
     },
     "font_warning": "Malgun Gothic italic fallback retained; visually checked"
   },
-  "checkpoint_validation": "interrupted; last observed 821/1000, full score unavailable",
-  "complete_raw_run_exported": false
+  "checkpoint_validation": "complete; 853 preserved plus 147 new; all 1000 identities and scoring audited",
+  "complete_raw_run_exported": true,
+  "latest_recovery_verification": {
+    "host": "Windows Python 3.12.14; original ae028c0 on recovery H100 Python 3.11",
+    "scope": "recovery, output-contract replay and transfer; no repeated Teacher generation or training",
+    "checks": [
+      "5 prefix/tail recovery unit tests passed",
+      "6 transfer tests passed in 0.193 seconds; 4 handoff tests passed in 0.885 seconds",
+      "query corpus 56000 with parent lineage and known family isolation passed",
+      "validation Gold 1000; test Gold 5000 structural checks passed; no test inference/scoring",
+      "approved policy, exported guidelines, RRD revision and result registry passed",
+      "recovered original training, all 168 reward replays and exact resume-control comparison passed",
+      "all 1000 checkpoint-output identities, reconstructed prompts and output parsers passed",
+      "local validation rescoring: exact identities/denominators; maximum aggregate float difference 2.220446049250313e-16",
+      "complete raw archive outer hash, exact membership, payload hashes and sizes passed",
+      "8 final transfer tests passed in 0.204 seconds; reordered gzip regression fails on the previous verifier as expected",
+      "530 local Markdown links and 16 configurations passed; no external URL requests",
+      "22 frozen input hashes unchanged; six campaign templates match the frozen protocol; no campaign materialization",
+      "All 2474 payloads verified and extracted to a new short local directory"
+    ],
+    "original_inputs_changed": false,
+    "preserved_operator_failures": [
+      "Original transfer verification interrupted for repeated backward gzip reads before destination creation",
+      "Long Windows extraction destination failed after successful payload verification; partial directory retained and a new shorter destination succeeded",
+      "Exact local/server aggregate-float comparison failed at up to 2.220446049250313e-16; both score files retained and canonical server values unchanged"
+    ],
+    "private_logs": [
+      {
+        "path": "prefix-recovery-tests.log",
+        "sha256": "9db4d2b3a16926e8175e893f3201cef0dcfbddc845fcd4c6db4b9bbcc7811716"
+      },
+      {
+        "path": "final-transfer-tests-v3.log",
+        "sha256": "8575a854ede1fff7d02dfe19f2cdd58e2375b9865a3b6ba09c15ad5c88afa137"
+      },
+      {
+        "path": "transfer-regression-original.log",
+        "sha256": "c3cd07320585cbd947b1bf9b7599652015af3d5bcdd7b8665096c38c28c1c0be"
+      },
+      {
+        "path": "final-handoff-tests.log",
+        "sha256": "b8157f2456ce175850ef08732968bd27460048c88d46bdc1e02d0d28896eee4d"
+      },
+      {
+        "path": "final-corpus.json",
+        "sha256": "bd9efb96047ae8851443e03391a9ccac113169c91f93ebcaa61e725cd5d4ffc6"
+      },
+      {
+        "path": "final-validation-gold.json",
+        "sha256": "a37dd29f72836bae9a75dc5a281c056039bd6955cd0394f4c429668823fe5a5d"
+      },
+      {
+        "path": "final-test-gold-structural.json",
+        "sha256": "9e161abc373ce7dbc22e99e77dcf3c0fed0d7d7983d911f0972b5dc8cd69eec6"
+      },
+      {
+        "path": "final-policy.json",
+        "sha256": "e764aae62ca9446f6032f9964802f6796c141df2a3a125e550593de114905db2"
+      },
+      {
+        "path": "final-bank.json",
+        "sha256": "35d80e46c8bfa277f7f72fdcd0285cbd42ef573822e956a9e6984deb90a87356"
+      },
+      {
+        "path": "final-results.json",
+        "sha256": "691a94ef7f38a241ef99abd9bdce11993f00b90ddde5fd38d86f408ea4eed8e3"
+      },
+      {
+        "path": "final-input-identities.json",
+        "sha256": "40877c93d6c762f4c4b05097c63d78b307d432f8906bcaf10ef14cef716b3fec"
+      },
+      {
+        "path": "final-campaign-templates.json",
+        "sha256": "3de926f0e1e01c1e665c14c50c7dee484aa7865a7d849b91b09ccbf70dc34bff"
+      },
+      {
+        "path": "final-repository-check.json",
+        "sha256": "cc90c4b583bc676fc0489261840f476da5f1de40ef88812676188f825e2edcea"
+      },
+      {
+        "path": "raw-transfer-verification-v3.json",
+        "sha256": "dbeedda184509964bd0f76147e8e12e6042080e09ea1b714294c5c24b45caaf7"
+      },
+      {
+        "path": "raw-extraction-verification.json",
+        "sha256": "4be9583c2c3c854d7c5a6b5683bf9c0fc149af0dc60be2e7b61234e195ce3f97"
+      },
+      {
+        "path": "local-scoring-comparison.json",
+        "sha256": "8bb81de1f3e8c8779d6ae40a5f03944c62784fa997af802c6256303f06b8267f"
+      },
+      {
+        "path": "final-paper-build.log",
+        "sha256": "56d5d4926fde6c3818167f312d62d794dcb62824e6de129af218b02d195ad601"
+      }
+    ]
+  }
 }

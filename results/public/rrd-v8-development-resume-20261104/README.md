@@ -99,23 +99,57 @@ found identical adapter bytes at both checkpoints, identical optimizer and RNG
 values, and identical logical rollout records after excluding session IDs and
 timings. This establishes reproducibility for this fixed-seed, two-update,
 single-H100 case only; it does not promise general GPU bitwise determinism.
-Inference of the original fixed B4 smoke checkpoint was interrupted. The last
-progress observation at 09:42:32 UTC recorded 821/1,000 predictions, 814 valid and
-zero truncated. Subsequent SSH connections failed; the Pod returned HTTP 404 and
-was absent from the complete Pod list. A later provider audit records actor
-`runpod` terminating it at 09:45:34 UTC; the event states no reason.
-The network volume is still present, but run-file recovery remains unverified.
-The first replacement request returned HTTP 402 (account balance too low). After
-the owner confirmed funding, a fresh same-volume H100 request returned no capacity;
-starting the existing H100 Pod also failed for unavailable host GPUs. Its status
-remained EXITED. No recovery GPU was allocated, and the cost guard is paused until
-a specific replacement is available. The cumulative $60 cap is unchanged.
-See the [incident record](infrastructure-interruption.json). No full Student
-validation score, normal exit, or complete local checkpoint archive is claimed.
-On recovery, preserve and hash the partial predictions, generate only missing
-query IDs under the same fixed profile into a fresh continuation directory, and
-audit all 1,000 identities before scoring. Do not resample existing predictions
-or select a checkpoint from these results.
+
+### Recovered fixed-checkpoint validation
+
+The original Pod was terminated by Runpod at 09:45:34 UTC; the provider audit
+states no reason. The last progress observation saw 821 rows, but the recovered
+file actually contains **853 complete rows**, no partial tail. Initial balance and
+capacity failures remain in the [incident record](infrastructure-interruption.json).
+A replacement H100 mounted the same volume and verified the clean execution source,
+checkpoint files, training audits and original Teacher prediction hash.
+
+Only the missing **147 inputs** were generated under the original profile in a
+fresh continuation directory. [Recovery inputs](checkpoint-recovery-inputs.json)
+and the [merge record](checkpoint-recovery-merge.json) bind the preserved bytes,
+query order, adapter, training lock, policy and bank. No prior output was resampled.
+The old missing exit record remains missing; continuation exit 0 is separate.
+
+[Independent output auditing](checkpoint-validation-integrity.json) reconstructs
+all 1,000 unlabeled prompts and replays the strict/recovered parsers. Accepted
+outputs number 991, comprising 627 strict-valid and 364 repaired-valid;
+Nine invalid outputs remain in the scoring denominator, including one truncated output.
+[Shared-development scores](checkpoint-validation-score.json) give decision
+accuracy 81.0%, binary macro-F1 0.828619 and three-class macro-F1 0.570135.
+This fixed two-update smoke checkpoint was not selected using these scores.
+An independent [Windows score replay](checkpoint-score-replay.json) preserves
+all identities and denominators exactly; four aggregate floats differ by at most
+2.23e-16 from the Python 3.11 server. Both outputs are preserved and the server
+score remains canonical; this is numerical agreement, not byte-for-byte identity.
+There is no matched untrained-control comparison, learning-effectiveness claim,
+independent final evaluation or scientific-performance validation.
+
+Latency records span two Pods and a provider interruption; memory is sampled at
+five-second intervals. They are diagnostic measurements, not a controlled
+throughput benchmark. The [complete raw transfer](raw-transfer-verification.json)
+includes 32 references, caches, adapters, optimizer/RNG states, original partial
+predictions, completed predictions and operator/audit scripts. All payload sizes,
+hashes and exact archive membership were checked locally. Actual credential bytes
+were screened privately before export without logging their values or hashes.
+Raw outputs and annotations stay outside Git. The [recovery Pod was stopped](recovery-operations.json)
+after verified export, within the cumulative $60 cap, retaining the 300GB volume.
+The conservative cumulative estimate at stop verification was $57.03; no billing
+records for the replacement Pod had posted yet, which does not mean zero cost.
+Retained storage continues accruing.
+
+The first local TGZ verification was interrupted because manifest order caused
+repeated backward gzip reads. The verifier now traverses physical archive order,
+preserving every membership/hash/path check; eight regressions pass. A subsequent
+extraction failed on Windows path length after payload verification. Verification
+without extraction then passed all 2,474 payloads (1,001,638,341 bytes), and a new
+short destination successfully extracted the same archive. The incomplete
+attempts are retained separately; no existing destination was overwritten.
+
 The 49,000-reference release, campaign and final test remain excluded.
 
 Both full-training input scans ran locally with pinned tokenizers only:
@@ -171,8 +205,8 @@ The [local archive verification](offline-transfer-verification.json) covers the
 complete model TAR (46 payload files, 64,929,105,920 archive bytes) and dependency
 TAR (292 payload files, 9,173,637,120 archive bytes). Every payload hash, size and
 archive member was checked after transfer. The initial core model archive and
-seven-file supplement remain preserved separately. These downloaded assets and
-the local summary reports do not replace recovery of the raw training checkpoints.
+seven-file supplement remain preserved separately. These downloaded assets are separate from the subsequently recovered and locally
+verified raw training-checkpoint archive.
 
 The Student used the pinned PyTorch reference kernels because optional
 `causal_conv1d` and `flash-linear-attention` were unavailable. Timings therefore
