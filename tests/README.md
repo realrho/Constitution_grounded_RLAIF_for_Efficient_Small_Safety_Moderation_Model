@@ -1,5 +1,10 @@
 # Verification
 
+`test_transfer_archive.py` checks TAR/TGZ integrity and safe extraction: corrupt
+payloads, wrong outer hashes, extra/duplicate members, case aliases, traversal,
+Windows device paths and symlinks are rejected. Existing destination files remain
+untouched. These checks verify transfer handling, not model quality or GPU execution.
+
 `test_prompt_budget.py` drives the budget CLI with synthetic token counts to check
 explicit service-profile limits, model/revision identity, context overflow,
 conflicting options and unchanged local-model budgets. These regressions reproduce
