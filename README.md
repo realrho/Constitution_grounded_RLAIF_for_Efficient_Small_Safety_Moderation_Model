@@ -57,7 +57,10 @@ ZIP or shallow clone is insufficient. The server needs outbound HTTPS to GitHub
 (repository and release assets), PyPI (index and wheel files), and Hugging Face
 (model metadata and weight downloads, including redirected hosts). The
 [Korean running guide](docs/h100_experiment_guide_ko.html#transfer) includes
-connectivity checks and optional OS/Python installation requirements.
+connectivity checks and optional OS/Python installation requirements. Before cloning
+this private repository, follow the [GitHub access check](docs/h100_experiment_guide_ko.html#github-access)
+as the Linux user who will run setup. The server needs its own authenticated Git
+session with repository read access.
 
 ```bash
 git clone --branch main https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model.git rlaif &&

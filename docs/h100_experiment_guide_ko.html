@@ -23,6 +23,13 @@ if ! command -v python3.11 &gt;/dev/null &amp;&amp; ! command -v uv &gt;/dev/nul
   curl -LsSf https://astral.sh/uv/install.sh | sh
 fi
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre></div></details>
+<h3 id="github-access">비공개 저장소 읽기 권한 확인</h3><p>H100에 접속한 뒤 <b>설치를 실행할 Linux 사용자</b>로 아래 명령을 실행하세요. 커밋 해시와 <code>refs/heads/main</code>이 나오면 바로 클론할 수 있습니다. 개인 PC나 Codex에서 로그인한 정보는 서버에 자동 전달되지 않습니다.</p>
+<div class="codebox"><button type="button" class="copy">복사</button><pre><code>git ls-remote --exit-code https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model.git refs/heads/main</code></pre></div>
+<details><summary>처음 인증하거나 Repository not found가 나오는 경우</summary><p>먼저 본인 GitHub 계정으로 브라우저에서 <a href="https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model">저장소</a>를 열어 보세요. 보이지 않으면 소유자에게 읽기 권한을 요청하고 초대를 수락하세요.</p>
+<p>서버에 GitHub CLI(<code>gh</code>)가 있으면 아래 명령으로 인증합니다. SSH 터미널에 표시된 주소를 본인 PC 브라우저에서 열어 일회용 코드를 입력할 수 있습니다.</p>
+<div class="codebox"><button type="button" class="copy">복사</button><pre><code>gh auth login --hostname github.com --git-protocol https --web &amp;&amp;
+gh auth setup-git --hostname github.com</code></pre></div>
+<p><code>gh</code> 없이 HTTPS를 쓸 때는 Git의 Username 프롬프트에 본인 GitHub 아이디를, Password 프롬프트에 이 저장소를 읽을 수 있는 <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens">개인 액세스 토큰(PAT)</a>을 입력하세요. 토큰은 URL·명령어·채팅에 넣지 마세요. 인증 후 위 권한 확인 명령을 다시 실행합니다.</p></details>
 <h3>공통 설치 · GitHub의 main 클론</h3><p><code>rlaif</code>가 아직 없는 상위 폴더에서 실행하세요. 설치기가 과거 커밋으로 데이터 출처를 확인하므로 ZIP을 풀어 실행하거나 <code>--depth</code>를 붙이면 안 됩니다.</p>
 <div class="codebox"><button type="button" class="copy">복사</button><pre><code>git clone --branch main https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model.git rlaif &amp;&amp;
 cd rlaif &amp;&amp;
@@ -41,8 +48,7 @@ bash scripts/gpu/setup_experiment.sh</code></pre></div><p class="done"><b>완료
 <tr><td>OOM / 디스크 부족 / 포트 사용 중</td><td><code>nvidia-smi</code>, <code>df -h</code>, 오류 로그를 확인합니다. 다른 작업을 임의 종료하거나 모델·batch 설정을 바꾸지 마세요.</td></tr>
 <tr><td>partial / hash / identity 오류</td><td>반복 실행하지 말고 오류 전문과 log를 보존하여 점검을 요청하세요. 불완전한 답안·결과를 덮어쓰지 않습니다.</td></tr>
 </tbody></table></div><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py sft --run-id first --execute --resume</code></pre></div><p class="muted">로그 마지막 부분: <code>tail -n 80 실제-log-파일-경로</code>. 설치 로그는 <code>outputs/experiment-setup/</code> 아래에 있습니다. 반복 결과 묶음은 <code>--resume</code>과 새 archive 이름을 사용합니다.</p></section>
-<details><summary>방화벽·프록시 연결 점검 (GPU 미사용)</summary><p>GPU 서버의 설치 계정으로 실행하세요. 각 줄이 성공하면 서비스 이름이 표시됩니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>git ls-remote --exit-code https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model.git refs/heads/main &gt;/dev/null &amp;&amp; echo 'GitHub OK'
-curl -fsSL --max-time 20 -o /dev/null https://pypi.org/simple/pip/ &amp;&amp; echo 'PyPI OK'
+<details><summary>방화벽·프록시 연결 점검 (GPU 미사용)</summary><p>GitHub는 1단계의 <a href="#github-access">비공개 저장소 권한 확인</a>을 사용하세요. 같은 서버 계정에서 다음 두 줄도 실행합니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>curl -fsSL --max-time 20 -o /dev/null https://pypi.org/simple/pip/ &amp;&amp; echo 'PyPI OK'
 curl -fsSL --max-time 20 -o /dev/null https://huggingface.co/api/models/Qwen/Qwen3.5-4B &amp;&amp; echo 'Hugging Face OK'</code></pre></div>
 <p>이 점검은 저장소·색인·모델 메타데이터 접근을 확인합니다. 점검 후에도 다운로드가 멈추면 관리자에게 <b>GitHub 릴리스 다운로드 호스트</b>, <code>files.pythonhosted.org</code>, <a href="https://huggingface.co/docs/hub/models-downloading">Hugging Face 가중치 전송 호스트(Xet/CDN)</a>까지 HTTPS를 허용해 달라고 요청하세요. 401/403이면 해당 저장소·모델의 접근 권한도 확인하세요.</p></details>
 <footer><a href="https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/blob/main/RESEARCH_STATUS.md">검증 결과·한계</a> · <a href="https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/blob/main/configs/gpu_runbook.md">상세 실행 규약</a> · <a href="https://ubuntu.com/server/docs/nvidia-drivers-installation/">Ubuntu 드라이버</a> · <a href="https://docs.astral.sh/uv/getting-started/installation/">uv 설치</a></footer>
