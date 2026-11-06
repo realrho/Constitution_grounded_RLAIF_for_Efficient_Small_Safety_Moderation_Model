@@ -7,6 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -18,7 +20,7 @@ jobs:
       - run: policy-rlaif schemas --out tmp/schemas
       - run: python scripts/validate_policy_bundle.py
       - run: python scripts/export_guidelines.py --check
-      - run: python scripts/validate_query_corpus.py --verify-families
+      - run: python scripts/validate_query_corpus.py --verify-parent --verify-release --verify-families
       - run: python scripts/validate_gold.py --split validation --require-complete
       - run: python scripts/validate_gold.py --split test --require-complete
       - run: python scripts/validate_results.py

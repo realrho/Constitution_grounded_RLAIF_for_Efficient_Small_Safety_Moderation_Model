@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "parent_commit": "08dac3545d001dc4e0c5bb6a5198438c35928fec",
+  "pre_allocation_commit": "d686a606d5e693cb22673e5df33074176672cef1",
+  "files": {
+    "data/manifest.json": "ae0134a41e4631ba445d6af0fa26fceb0eec7c7f97c60c62373a8be0c6e842a9",
+    "data/corpus/english_search_v2/summary.json": "381ef3da611d9a372c6c300cedf07bb385659d54124f9d49697f88dac32b2743",
+    "data/corpus/english_search_v2/sources.lock.json": "d1abbf6d9aeda1515120981c58ae5f07c32a49962191f5162235a95b2a37038a",
+    "data/corpus/english_search_v2/validation_selection.json": "ea866798d9091e41157c19887049509864ff23abbfa31089d131ab2e8eecc72c",
+    "data/corpus/english_search_v2/test_query_amendment.json": "716378444fcd73c5114daa9cae888c31ea4751db4aac9ccb4067c73679e9ce9b"
+  }
+}

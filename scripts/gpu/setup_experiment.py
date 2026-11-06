@@ -21,6 +21,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from verify_transfer import _portable_name
+from source_archive import INVENTORY, archive_identity, archive_inventory, installed_inventory, verify_members
 
 
 def sha(path: Path) -> str:
@@ -150,33 +151,63 @@ def verify_environment(requirements: Path, out: Path, serving: bool) -> None:
                 "pretrained_inference_executed": False})
 
 
-def setup(cache: Path, references: Path | None, resume: bool) -> None:
+def checkout_commit(root: Path) -> str:
+    """Return the clean checkout's HEAD, or raise ValueError if setup cannot verify lineage.
+
+    root must be the project checkout itself. An extracted ZIP can sit inside
+    another repository, and even a locally initialized ZIP can have a valid HEAD.
+    The corpus manifest names the historical commit the later row audit reads.
+    """
+    if not (root / ".git").exists():
+        raise ValueError("for an extracted GitHub ZIP, pass --source-zip /path/to/original.zip")
+    if not shutil.which("git"):
+        raise ValueError("install Git before running setup")
+    if subprocess.check_output(["git", "rev-parse", "--is-shallow-repository"], cwd=root, text=True).strip() == "true":
+        raise ValueError("full Git history is required; run git fetch --unshallow or clone main without --depth")
+    parent = read(root / "data/corpus/english_search_v2/summary.json")["parent_commit"]
+    if subprocess.run(["git", "cat-file", "-e", f"{parent}^{{commit}}"], cwd=root, stderr=subprocess.DEVNULL).returncode:
+        raise ValueError("missing the corpus parent commit; make a fresh full clone of main from GitHub")
+    if subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True).strip():
+        raise ValueError("start from a clean Git checkout")
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+
+
+def setup(cache: Path, references: Path | None, resume: bool, source_zip: Path | None = None) -> None:
     """Install two environments and four pinned models, preserving partial setup logs.
 
     Args: cache: Server-local HF_HOME; references: Optional existing 32-row smoke
-        JSONL; resume: Continue only an identical setup lock after interruption.
+        JSONL; resume: Continue only an identical setup lock after interruption;
+        source_zip: Original owner-supplied GitHub Download ZIP for archive installations.
     Raises: ValueError/CalledProcessError on incompatibility; never deletes an
         existing environment or silently changes scientific configuration.
     """
-    host = host_report()
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip():
-        raise ValueError("start from a clean Git checkout")
-    if subprocess.check_output(["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT, text=True).strip() == "true":
-        raise ValueError("full Git history is required for corpus lineage checks; run git fetch --unshallow")
     record = ROOT / "outputs/experiment-setup"
-    lock = {"source_commit": head, "hf_home": str(cache), "requirements_sha256": {
+    state = record / "setup_lock.json"
+    previous = read(state) if state.exists() else {}
+    inventory = None
+    if source_zip is not None:
+        inventory = archive_inventory(source_zip)
+    elif resume and "source_archive_sha256" in previous:
+        inventory = installed_inventory(ROOT, previous)
+    if inventory is not None:
+        verify_members(ROOT, inventory)
+        identity = archive_identity(inventory)
+    else:
+        identity = {"source_commit": checkout_commit(ROOT)}
+    host = host_report()
+    lock = {**identity, "hf_home": str(cache), "requirements_sha256": {
         role: sha(ROOT / f"configs/dependencies/{role}.txt") for role in ["client", "serving"]},
         "smoke_references": str(references) if references else None,
         "smoke_references_sha256": sha(references) if references else None}
-    state = record / "setup_lock.json"
     if state.exists():
-        if read(state) != lock or not resume:
+        if previous != lock or not resume:
             raise ValueError("setup exists; use --resume with identical source, cache and reference arguments")
     elif any((ROOT / name).exists() for name in [".venv", ".venv-serving"]):
         raise ValueError("unmanaged environment exists; use a fresh checkout, not an overwrite")
     cache.mkdir(parents=True, exist_ok=True)
     host["cache_free_bytes"] = shutil.disk_usage(cache).free
+    if inventory is not None:
+        write(ROOT / INVENTORY, inventory)
     write(state, lock)
     attempt = record / str(time.time_ns())
     write(attempt / "host.json", host)
@@ -213,7 +244,8 @@ def setup(cache: Path, references: Path | None, resume: bool) -> None:
     client = ROOT / ".venv/bin/python"
     # Cheap configuration/lineage checks precede large weight downloads.
     for script, arguments in [("check_repository.py", []), ("validate_policy_bundle.py", ["--require-approved"]),
-                              ("validate_query_corpus.py", ["--verify-parent", "--verify-families"])]:
+                              ("validate_query_corpus.py", ["--verify-release" if inventory is not None else "--verify-parent",
+                                                            "--verify-families"])]:
         run(client, ROOT / "scripts" / script, *arguments)
     run(client, __file__, "--download-models", "--cache", cache, "--out", attempt / "models.json")
     models = read(attempt / "models.json")
@@ -235,6 +267,7 @@ if __name__ == "__main__":
     parser.add_argument("--cache", type=Path, default=ROOT / ".model-cache/huggingface")
     parser.add_argument("--smoke-references", type=Path)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--source-zip", type=Path, help="Original GitHub Download ZIP to verify against the extracted files")
     internal = parser.add_mutually_exclusive_group()
     internal.add_argument("--download-models", action="store_true", help=argparse.SUPPRESS)
     internal.add_argument("--verify-environment", choices=["client", "serving"], help=argparse.SUPPRESS)
@@ -246,8 +279,10 @@ if __name__ == "__main__":
         elif args.verify_environment:
             verify_environment(ROOT / f"configs/dependencies/{args.verify_environment}.txt", args.out, args.verify_environment == "serving")
         else:
-            setup(args.cache.resolve(), args.smoke_references.resolve() if args.smoke_references else None, args.resume)
+            setup(args.cache.resolve(), args.smoke_references.resolve() if args.smoke_references else None,
+                  args.resume, args.source_zip)
     except Exception as error:
         # Download exception text may contain signed URLs. Logs retain local step evidence.
         message = str(error) if isinstance(error, ValueError) else type(error).__name__
-        parser.exit(2, f"Setup stopped: {message}. Preserve outputs/experiment-setup and inspect the latest setup.log.\n")
+        parser.exit(2, f"Setup stopped: {message}. See docs/h100_experiment_guide_ko.html#resume. "
+                       "If setup created a log, preserve outputs/experiment-setup.\n")

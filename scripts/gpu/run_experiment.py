@@ -26,6 +26,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
+from source_archive import INVENTORY, archive_identity, installed_inventory, verify_members
+
 STAGES = ("acceptance", "references", "sft", "rl", "final", "export")
 
 
@@ -139,15 +141,18 @@ class Workflow:
         self.bank = ROOT / "artifacts/rrd/releases/rrd-v8-description-v1/rubric_bank.json"
         self.policy = ROOT / "constitution/community_guidelines/policy.json"
         self.taxonomy = ROOT / "constitution/community_guidelines/taxonomy.json"
-        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-        # Selection/run records are expected outputs; scientific source edits are not.
-        dirty = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, text=True)
-        if dirty:
-            raise ValueError("tracked worktree changed; commit/freeze source before running")
-        lock = {"source_commit": head, "protocol_sha256": sha(ROOT / "configs/protocol.json"),
+        if "source_archive_sha256" in self.installation:
+            inventory = installed_inventory(ROOT, self.installation)
+            verify_members(ROOT, inventory)
+            identity = archive_identity(inventory)
+        else:
+            head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+            dirty = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, text=True)
+            if dirty or head != self.installation["source_commit"]:
+                raise ValueError("source differs from the installed commit")
+            identity = {"source_commit": head}
+        lock = {**identity, "protocol_sha256": sha(ROOT / "configs/protocol.json"),
                 "bank_sha256": sha(self.bank), "installation_sha256": sha(ROOT / "outputs/experiment-installation.json")}
-        if head != self.installation["source_commit"]:
-            raise ValueError("source differs from the installed commit")
         path = self.base / "operator_lock.json"
         if path.exists():
             if read(path) != lock:
@@ -343,7 +348,8 @@ class Workflow:
     def acceptance(self) -> None:
         """Run destination checks, a 16-input Teacher smoke and five two-update resume runs."""
         for name, args in [("validate_policy_bundle.py", ["--require-approved"]),
-                           ("validate_query_corpus.py", ["--verify-parent", "--verify-families"]),
+                           ("validate_query_corpus.py", ["--verify-release" if "source_archive_sha256" in self.installation
+                                                         else "--verify-parent", "--verify-families"]),
                            ("validate_gold.py", ["--split", "validation", "--require-complete"]),
                            ("validate_gold.py", ["--split", "test", "--require-complete"]),
                            ("check_repository.py", []), ("preflight.py", ["--stage", "sft", "--require-ready"]),
@@ -389,7 +395,7 @@ class Workflow:
     def smoke_references(self) -> Path:
         """Reuse supplied smoke answers or create one fresh 32-input acceptance release.
 
-        A clean Git clone needs no private archive. Fresh Teacher calls happen only
+        The source release contains the smoke input IDs. Fresh Teacher calls happen only
         in the explicitly executed acceptance unit; old evidence is never replaced.
         Partial outputs or fewer than 32 accepted references stop without resampling.
         """
@@ -581,6 +587,8 @@ class Workflow:
                    ROOT / "outputs/experiment-installation.json"]
         if evidence := getattr(self, "installation", {}).get("setup_evidence"):
             sources.append(Path(evidence))
+        if "source_archive_sha256" in getattr(self, "installation", {}):
+            sources.append(ROOT / INVENTORY)
         # Failed attempts can contain useful raw answers even without a frozen release.
         sources.extend((ROOT / "data/references").glob(f"{self.base.name}-train-*"))
         files = []

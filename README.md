@@ -51,15 +51,18 @@ this comparison does not establish cross-family Guard performance.
 
 ## Connected H100 setup and execution
 
-Use a network-connected independent Linux x86_64 H100 80GB server. Clone the
-repository normally (full Git history), then install/download directly on that
-server. No 100 GB transfer folder or private preparation archive is required.
-Until this PR is merged, use its working branch:
+After the PR is merged, the owner downloads **main → Code → Download ZIP** and
+sends the original archive to the operator. On the Linux x86_64 H100 80GB host,
+save it as `~/rlaif-main.zip`. The operator needs no private GitHub repository
+credentials. Outbound HTTPS to **public GitHub release assets**, **PyPI and wheel
+hosts**, and **Hugging Face and its model download hosts** is required.
 
 ```bash
-git clone --branch codex/rrd-batch-limit-20261104 https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model.git rlaif
-cd rlaif
-bash scripts/gpu/setup_experiment.sh
+archive="$HOME/rlaif-main.zip"
+mkdir "$HOME/rlaif-run" &&
+unzip -q "$archive" -d "$HOME/rlaif-run" &&
+cd "$HOME/rlaif-run/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model-main" &&
+bash scripts/gpu/setup_experiment.sh --source-zip "$archive"
 ```
 
 The installer checks the existing driver/tools, creates separate `.venv` and

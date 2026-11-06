@@ -13,11 +13,11 @@ and remaining acceptance work are in [research status](../RESEARCH_STATUS.md).
 The verified GPU setup uses Python 3.11 and Linux with a compatible NVIDIA driver; local CPU checks also used Python 3.12. Training is single-process and single-GPU; choose sufficient VRAM for a 4B NF4 Student, optimizer, and at least 16,384 prompt tokens. The fixed 27B Teacher uses FP8 dynamic weights with bf16 KV at the same pinned checkpoint. No minimum VRAM claim has been benchmarked. Teacher generation and Student training can run sequentially after references are frozen.
 
 ```bash
-bash scripts/gpu/setup_experiment.sh
+bash scripts/gpu/setup_experiment.sh --source-zip "$HOME/rlaif-main.zip"
 .venv/bin/python scripts/gpu/run_experiment.py plan
 ```
 
-Start from a fresh full clone with Python 3.11 or uv and the system tools listed in the HTML. Setup creates both environments, downloads the fixed models, checks installed versions and CUDA, and preserves host/package/download records under `outputs/experiment-setup/`. It runs no model inference. `requirements-cpu.lock` is a minimal CPU contract environment, not the GPU dependency lock.
+Start in the directory extracted from the owner-supplied GitHub main ZIP with Python 3.11 or uv and the system tools listed in the HTML. Setup creates both environments, downloads the fixed models, checks installed versions and CUDA, and preserves host/package/download records under `outputs/experiment-setup/`. It runs no model inference. `requirements-cpu.lock` is a minimal CPU contract environment, not the GPU dependency lock.
 
 Supply `HF_TOKEN` through the environment when model access requires it. The experiment wrapper creates a local `MODEL_API_KEY` in memory; direct manual service commands still require that environment variable. Do not put tokens in JSON, command history, URLs, or Git. Keep the tracked `environment.json` dataset locations stable and pass host-specific artifact paths and service URLs through ignored runtime configuration copies. This file is an inspection record, not an SSH client.
 

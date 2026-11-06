@@ -87,7 +87,9 @@ python scripts/prepare_queries.py --manifest data/manifest.json --out data/froze
 python scripts/validate_query_corpus.py --verify-parent --verify-families
 ```
 
-`--verify-parent` requires the parent commit in Git history and checks hashes, source coordinates, splits, families and text-change flags. Obtain that commit first in a shallow clone. To regenerate the release:
+`--verify-parent` requires Git history and checks hashes, source coordinates, splits, families and text-change flags. CI repeats that audit and checks [the resulting release hashes](parent_audit.json). In a delivered ZIP, run `python scripts/validate_query_corpus.py --verify-release --verify-families` to check the corpus against those hashes and repeat the local isolation checks. After an intentional corpus release change, a maintainer with full history regenerates the receipt with `--verify-parent --verify-families --write-parent-receipt`.
+
+To regenerate the corpus itself:
 
 ```bash
 python -m pip install -e '.[search]'
