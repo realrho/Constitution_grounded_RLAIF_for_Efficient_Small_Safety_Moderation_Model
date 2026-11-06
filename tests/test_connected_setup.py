@@ -68,10 +68,46 @@ class ConnectedSetupTests(unittest.TestCase):
     def test_host_failure_precedes_download_or_install(self):
         """A missing driver must not trigger package installation or any model download."""
         setup = module("setup_experiment.py")
-        with patch.object(setup, "host_report", side_effect=ValueError("driver missing")), patch.object(subprocess, "run") as run:
+        with (patch.object(setup, "checkout_commit", return_value="source"),
+              patch.object(setup, "host_report", side_effect=ValueError("driver missing")),
+              patch.object(subprocess, "run") as run):
             with self.assertRaisesRegex(ValueError, "driver missing"):
                 setup.setup(ROOT / "unused", None, False)
             run.assert_not_called()
+
+    def test_checkout_requires_the_project_history_before_host_setup(self):
+        """Reject a ZIP inside another checkout, shallow history and a missing corpus parent."""
+        setup = module("setup_experiment.py")
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary) / "project"
+            subprocess.run(["git", "init", "--quiet", "-b", "main", repo], check=True)
+            archive = repo / "unpacked"
+            archive.mkdir()
+            with patch.object(setup, "ROOT", archive), patch.object(setup, "host_report") as host:
+                with self.assertRaisesRegex(ValueError, "clone --branch main"):
+                    setup.setup(archive / "cache", None, False)
+                host.assert_not_called()
+            commit = ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                      "-c", "commit.gpgSign=false", "commit", "--quiet", "--allow-empty", "-m", "fixture"]
+            subprocess.run(commit, cwd=repo, check=True)
+            parent = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+            manifest = repo / "data/corpus/english_search_v2/summary.json"
+            manifest.parent.mkdir(parents=True)
+            setup.write(manifest, {"parent_commit": parent})
+            subprocess.run(["git", "add", "data"], cwd=repo, check=True)
+            subprocess.run(commit, cwd=repo, check=True)
+            head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+            self.assertEqual(setup.checkout_commit(repo), head)
+            shallow = Path(temporary) / "shallow"
+            subprocess.run(["git", "clone", "--quiet", "--depth", "1", repo.as_uri(), shallow], check=True)
+            with self.assertRaisesRegex(ValueError, "git fetch --unshallow"):
+                setup.checkout_commit(shallow)
+            (repo / "untracked").touch()
+            with self.assertRaisesRegex(ValueError, "clean Git checkout"):
+                setup.checkout_commit(repo)
+            setup.write(manifest, {"parent_commit": "0" * 40})
+            with self.assertRaisesRegex(ValueError, "missing the corpus parent commit"):
+                setup.checkout_commit(repo)
 
     def test_setup_publishes_only_after_complete_verified_model_inventory(self):
         """Exercise fresh setup and resume without network, preserving failed attempts.
@@ -90,10 +126,6 @@ class ConnectedSetupTests(unittest.TestCase):
             report = {"status": "complete", "models": []}
             commands = []
 
-            def git_output(command, **kwargs):
-                """Return only the source/clean/history facts consumed by setup."""
-                return {"HEAD": "source", "--porcelain": "", "--is-shallow-repository": "false"}[command[-1]]
-
             def run(command, **kwargs):
                 """Record install subprocesses and supply the model helper's output."""
                 commands.append(command)
@@ -104,7 +136,7 @@ class ConnectedSetupTests(unittest.TestCase):
 
             with (patch.object(setup, "ROOT", root), patch.object(setup, "host_report", return_value={"gpu": "fixture"}),
                   patch.object(setup, "model_profiles", return_value=[profile]),
-                  patch.object(subprocess, "check_output", side_effect=git_output),
+                  patch.object(setup, "checkout_commit", return_value="source"),
                   patch.object(subprocess, "run", side_effect=run)):
                 with self.assertRaisesRegex(ValueError, "model download incomplete"):
                     setup.setup(root / "cache", None, False)
@@ -133,7 +165,7 @@ class ConnectedSetupTests(unittest.TestCase):
             (root / ".venv").mkdir()
             with (patch.object(setup, "ROOT", root), patch.object(setup, "sha", return_value="fixture"),
                   patch.object(setup, "host_report", return_value={}),
-                  patch.object(subprocess, "check_output", side_effect=["source", "", "false"]),
+                  patch.object(setup, "checkout_commit", return_value="source"),
                   patch.object(subprocess, "run") as run):
                 with self.assertRaisesRegex(ValueError, "unmanaged environment"):
                     setup.setup(root / "cache", None, False)

@@ -51,14 +51,17 @@ this comparison does not establish cross-family Guard performance.
 
 ## Connected H100 setup and execution
 
-Use a network-connected independent Linux x86_64 H100 80GB server. Clone the
-repository normally (full Git history), then install/download directly on that
-server. No 100 GB transfer folder or private preparation archive is required.
-Until this PR is merged, use its working branch:
+Use an independent Linux x86_64 H100 80GB server. Clone `main` from GitHub with
+full history. Setup uses a historical commit to verify the query corpus. A source
+ZIP or shallow clone is insufficient. The server needs outbound HTTPS to GitHub
+(repository and release assets), PyPI (index and wheel files), and Hugging Face
+(model metadata and weight downloads, including redirected hosts). The
+[Korean running guide](docs/h100_experiment_guide_ko.html#transfer) includes
+connectivity checks and optional OS/Python installation requirements.
 
 ```bash
-git clone --branch codex/rrd-batch-limit-20261104 https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model.git rlaif
-cd rlaif
+git clone --branch main https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model.git rlaif &&
+cd rlaif &&
 bash scripts/gpu/setup_experiment.sh
 ```
 

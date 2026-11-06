@@ -4,6 +4,11 @@ set -euo pipefail
 set +x
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
+# Catch unpacked ZIPs before uv can download a Python interpreter.
+if [[ ! -e .git ]]; then
+  echo 'Git history is required. Clone main from GitHub into a new directory (no ZIP or --depth); see docs/h100_experiment_guide_ko.html#transfer.' >&2
+  exit 2
+fi
 PYTHON="${PYTHON:-python3.11}"
 if ! command -v "$PYTHON" >/dev/null; then
   if command -v uv >/dev/null; then

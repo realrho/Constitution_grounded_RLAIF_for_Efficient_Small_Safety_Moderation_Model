@@ -150,6 +150,27 @@ def verify_environment(requirements: Path, out: Path, serving: bool) -> None:
                 "pretrained_inference_executed": False})
 
 
+def checkout_commit(root: Path) -> str:
+    """Return the clean checkout's HEAD, or raise ValueError if setup cannot verify lineage.
+
+    root must be the project checkout itself. An extracted ZIP can sit inside
+    another repository, and even a locally initialized ZIP can have a valid HEAD.
+    The corpus manifest names the historical commit the later row audit reads.
+    """
+    if not (root / ".git").exists():
+        raise ValueError("Git history is required: use git clone --branch main from GitHub into a new directory, not a ZIP")
+    if not shutil.which("git"):
+        raise ValueError("install Git before running setup")
+    if subprocess.check_output(["git", "rev-parse", "--is-shallow-repository"], cwd=root, text=True).strip() == "true":
+        raise ValueError("full Git history is required; run git fetch --unshallow or clone main without --depth")
+    parent = read(root / "data/corpus/english_search_v2/summary.json")["parent_commit"]
+    if subprocess.run(["git", "cat-file", "-e", f"{parent}^{{commit}}"], cwd=root, stderr=subprocess.DEVNULL).returncode:
+        raise ValueError("missing the corpus parent commit; make a fresh full clone of main from GitHub")
+    if subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True).strip():
+        raise ValueError("start from a clean Git checkout")
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+
+
 def setup(cache: Path, references: Path | None, resume: bool) -> None:
     """Install two environments and four pinned models, preserving partial setup logs.
 
@@ -158,12 +179,8 @@ def setup(cache: Path, references: Path | None, resume: bool) -> None:
     Raises: ValueError/CalledProcessError on incompatibility; never deletes an
         existing environment or silently changes scientific configuration.
     """
+    head = checkout_commit(ROOT)
     host = host_report()
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip():
-        raise ValueError("start from a clean Git checkout")
-    if subprocess.check_output(["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT, text=True).strip() == "true":
-        raise ValueError("full Git history is required for corpus lineage checks; run git fetch --unshallow")
     record = ROOT / "outputs/experiment-setup"
     lock = {"source_commit": head, "hf_home": str(cache), "requirements_sha256": {
         role: sha(ROOT / f"configs/dependencies/{role}.txt") for role in ["client", "serving"]},
@@ -250,4 +267,5 @@ if __name__ == "__main__":
     except Exception as error:
         # Download exception text may contain signed URLs. Logs retain local step evidence.
         message = str(error) if isinstance(error, ValueError) else type(error).__name__
-        parser.exit(2, f"Setup stopped: {message}. Preserve outputs/experiment-setup and inspect the latest setup.log.\n")
+        parser.exit(2, f"Setup stopped: {message}. See docs/h100_experiment_guide_ko.html#resume. "
+                       "If setup created a log, preserve outputs/experiment-setup.\n")
