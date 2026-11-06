@@ -84,7 +84,7 @@ class ConnectedSetupTests(unittest.TestCase):
             archive = repo / "unpacked"
             archive.mkdir()
             with patch.object(setup, "ROOT", archive), patch.object(setup, "host_report") as host:
-                with self.assertRaisesRegex(ValueError, "clone --branch main"):
+                with self.assertRaisesRegex(ValueError, "--source-zip"):
                     setup.setup(archive / "cache", None, False)
                 host.assert_not_called()
             commit = ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
@@ -210,8 +210,12 @@ class ConnectedSetupTests(unittest.TestCase):
 
     def test_serving_environment_is_ignored(self):
         """The connected installer must not expose its serving environment to Git scans."""
-        result = subprocess.run(["git", "check-ignore", ".venv-serving/bin/python"], cwd=ROOT, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            subprocess.run(["git", "init", "--quiet", root], check=True)
+            (root / ".gitignore").write_bytes((ROOT / ".gitignore").read_bytes())
+            result = subprocess.run(["git", "check-ignore", ".venv-serving/bin/python"], cwd=root, capture_output=True)
+            self.assertEqual(result.returncode, 0)
 
 
 if __name__ == "__main__":

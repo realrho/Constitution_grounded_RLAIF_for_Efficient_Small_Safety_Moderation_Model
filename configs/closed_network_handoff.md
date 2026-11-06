@@ -1,5 +1,5 @@
 > **Optional only.** The current target is a network-connected independent H100.
-> Use `bash scripts/gpu/setup_experiment.sh` after a full Git clone; no model or
+> Extract the owner's main ZIP and run `bash scripts/gpu/setup_experiment.sh --source-zip "$HOME/rlaif-main.zip"`; no model or
 > dependency archive is required. The [HTML guide](../docs/h100_experiment_guide_ko.html#transfer)
 > is the primary setup path. This document preserves the alternative for hosts
 > that truly cannot download files, and records the earlier private transfer set.

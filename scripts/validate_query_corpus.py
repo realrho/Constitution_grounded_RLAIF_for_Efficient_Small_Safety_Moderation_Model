@@ -29,7 +29,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify-parent", action="store_true", help="Also compare every row with the pinned Git parent (requires history)")
     parser.add_argument("--verify-families", action="store_true", help="Recheck validation lexical neighbors against every input")
+    receipt_mode = parser.add_mutually_exclusive_group()
+    receipt_mode.add_argument("--write-parent-receipt", action="store_true", help="Publish hashes after the full historical audit")
+    receipt_mode.add_argument("--verify-release", action="store_true", help="Verify the release against the historical audit receipt")
     args = parser.parse_args()
+    if not __debug__:
+        parser.error("corpus validation requires enabled assertions")
+    if args.write_parent_receipt and not (args.verify_parent and args.verify_families):
+        parser.error("publishing a receipt requires --verify-parent --verify-families")
     summary = json.loads((RELEASE / "summary.json").read_text(encoding="utf-8"))
     manifest = json.loads((ROOT / "data/manifest.json").read_text(encoding="utf-8"))
     assert manifest["corpus"] == summary["version"] == "english_search_v2"
@@ -41,7 +48,9 @@ def main() -> None:
     replacements = {}
     parents = {}
     if args.verify_parent:
-        from build_query_corpus import load_parents
+        from build_query_corpus import PARENT, load_parents
+        from build_validation_split import BASE
+        assert summary["parent_commit"] == PARENT and selection["baseline_commit"] == BASE
         parent_queries, parent_provenance, _ = load_parents()
         parents = {q["query_id"]: (q, p) for split, rows in parent_queries.items() for q, p in zip(rows, parent_provenance[split])}
     sources = json.loads((RELEASE / "sources.lock.json").read_text(encoding="utf-8"))["sources"]
@@ -146,6 +155,19 @@ def main() -> None:
     assert summary["human_gold_labels_created"] == summary["teacher_references_created"] == summary["model_runs"] == 0
     assert summary["cross_split_token_order_overlap_groups"] == 0
     assert read_lines(RELEASE / "lexical_overlap_audit.jsonl") == []
+    if args.write_parent_receipt or args.verify_release:
+        # The audited summary binds every query and provenance file by hash.
+        metadata = [ROOT / "data/manifest.json", RELEASE / "summary.json", RELEASE / "sources.lock.json",
+                    RELEASE / "validation_selection.json", RELEASE / "test_query_amendment.json"]
+        receipt = {"schema_version": 1, "parent_commit": summary["parent_commit"],
+                   "pre_allocation_commit": selection["baseline_commit"],
+                   "files": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in metadata}}
+        path = RELEASE / "parent_audit.json"
+        if args.write_parent_receipt:
+            path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        elif json.loads(path.read_text(encoding="utf-8")) != receipt:
+            raise ValueError("corpus release differs from the historical audit receipt")
+        print("Corpus release matches the files audited against the recorded historical commits.")
     print("PASS: 56,000 query candidates; Gold completeness is checked separately; unrecorded semantic overlap remains unaudited")
 
 

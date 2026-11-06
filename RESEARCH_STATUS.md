@@ -54,8 +54,8 @@ reported; Guard-family generalization is outside this scope. Initial preparation
 results retain their original protocol hashes. No training/data/reward setting
 was changed by this amendment.
 
-The current target is a network-connected independent H100. A full Git clone and
-`scripts/gpu/setup_experiment.sh` install the recorded environments and download all
+The current target is a network-connected independent H100. An owner-supplied GitHub main source ZIP and
+`scripts/gpu/setup_experiment.sh --source-zip /path/to/original.zip` install the recorded environments and download all
 four pinned models directly. No 100 GB transfer folder or private evidence archive
 is required. Drivers/Python/system tools remain host prerequisites. The local
 Teacher API key is generated in memory; no cloud account or paid API is needed.
@@ -67,7 +67,7 @@ is historical evidence, not a current prerequisite.
 
 | Order | Action | Completion evidence |
 |---|---|---|
-| 1 | Clone and install on connected Linux H100 80GB | Hashes, pinned environments, CUDA/device identity, local validators |
+| 1 | Extract the owner's main ZIP and install on the connected Linux H100 80GB | Archive and file hashes, pinned environments, CUDA/device identity, local validators |
 | 2 | Fresh destination inference and 32-reference SFT/RL stop/resume acceptance | Fresh service identity, valid outputs, nonzero updates and intact resumed checkpoints |
 | 3 | Separately authorized 49,000-query Teacher generation | Every source ID accounted for in accepted references or preserved hard cases; all accepted target lengths fit; frozen manifest |
 | 4 | Authorized campaign on seeds 17/29/43 | Complete training budgets and full validation grid; rule-based checkpoint selection |

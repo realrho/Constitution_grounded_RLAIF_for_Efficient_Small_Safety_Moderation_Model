@@ -24,7 +24,7 @@ regressions pass; destination GPU execution is pending. Active B1 is Qwen Guard
 
 Use the [current readiness table](../RESEARCH_STATUS.md) for measured results and
 [public evidence index](../results/public/README.md) for prior attempts. On the
-current connected destination, use `bash scripts/gpu/setup_experiment.sh` to install
+current connected destination, extract the owner's main ZIP and use the setup command in section 2 to install
 from recorded dependency locks and download all four pinned models. The pilot-only
 setup below remains historical support; do not rerun the completed pilot.
 [Local wheelhouses](closed_network_handoff.md) are optional for disconnected hosts. The existing RRD bank does not need to be regenerated:
@@ -50,9 +50,9 @@ are scoped to those attempts, not a new authorization to run them again.
 | Access | Hugging Face access to the pinned revisions; `HF_TOKEN` only if gated |
 
 ```bash
-bash scripts/gpu/setup_experiment.sh
+bash scripts/gpu/setup_experiment.sh --source-zip "$HOME/rlaif-main.zip"
 # Optional storage override, supplied consistently on subsequent --resume:
-# bash scripts/gpu/setup_experiment.sh --cache /data/huggingface
+# bash scripts/gpu/setup_experiment.sh --source-zip "$HOME/rlaif-main.zip" --cache /data/huggingface
 ```
 
 The primary installer uses [recorded dependencies](dependencies/README.md) in

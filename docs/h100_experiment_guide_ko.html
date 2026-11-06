@@ -8,39 +8,36 @@
 </style></head><body><main>
 <header id="overview"><h1>H100 실험 실행 순서</h1>
 <p>인터넷에 연결된 <b>Linux x86_64 · H100 80GB 1대</b> 기준입니다. 새 설치는 약 200GiB 여유 공간을 준비하세요. 모델은 서버에서 다운로드합니다.</p>
-<p><b>서버에서 나가는 HTTPS(443)</b>가 필요합니다. GitHub에서 저장소와 릴리스 파일, PyPI에서 패키지, Hugging Face에서 모델 4개를 받습니다.</p>
+<p><b>서버에서 나가는 HTTPS(443)</b>가 필요합니다. 팀원은 비공개 GitHub 저장소에 로그인할 필요가 없습니다. 서버에서는 공개 GitHub 릴리스(설치용 파일), PyPI(패키지), Hugging Face(모델 4개)에 접근할 수 있어야 합니다.</p>
 <p class="muted">각 단계의 완료 표시를 확인한 뒤 다음 명령을 실행하세요. 이 안내의 새 서버 실행은 아직 미검증입니다.</p>
 <nav aria-label="목차"><a href="#transfer">1. 설치</a><a href="#acceptance">2. 실행</a><a href="#resume">오류·재개</a><button type="button" class="print">인쇄</button></nav></header>
-<section id="transfer"><h2>1. 드라이버 확인 → 환경 설치</h2>
+<section id="transfer"><h2>1. main ZIP 전달 → 드라이버 확인 → 설치</h2>
+<p><b>전달자</b> · PR이 <b>Merged</b>인지 확인한 뒤 GitHub의 <code>main</code>에서 <b>Code → Download ZIP</b>을 누르세요. 원본 파일 이름만 <code>rlaif-main.zip</code>으로 바꿔 팀원에게 전달합니다.</p>
+<p><b>팀원</b> · Linux H100 서버의 홈 폴더에 ZIP을 저장하세요. 아래 명령은 새 폴더에 압축을 풀고 원본과 비교합니다. 가이드는 ZIP 안의 <code>docs/h100_experiment_guide_ko.html</code>에서도 열 수 있습니다.</p>
 <div class="codebox"><button type="button" class="copy">복사</button><pre><code>nvidia-smi</code></pre></div><div class="cases"><div class="case"><h3>이미 드라이버가 있으면</h3><p>표에 H100 80GB가 표시되면 드라이버를 그대로 두고 아래 <b>공통 설치</b>로 이동합니다.</p></div>
 <div class="case"><h3>드라이버가 없으면</h3><p>Ubuntu 관리자용 명령입니다. 다른 배포판이거나 드라이버 통신 오류라면 서버 관리자에게 확인하세요.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>sudo apt-get update
 sudo apt-get install -y ubuntu-drivers-common &quot;linux-headers-$(uname -r)&quot;
 sudo ubuntu-drivers install --gpgpu
 sudo reboot</code></pre></div><p>재접속 후 <code>nvidia-smi</code>에 H100이 표시되는지 확인합니다.</p></div></div>
-<details><summary>시스템 도구가 빠진 경우만 · Ubuntu</summary><p>Git, gcc/g++, make, curl, tmux와 venv를 지원하는 Python 3.11이 갖춰졌다면 건너뜁니다. 아래 명령에는 Ubuntu 패키지 저장소 또는 내부 미러가 필요합니다. Python 3.11 설치에 uv를 쓰면 GitHub 릴리스에 접근해야 하며, uv 자체도 없다면 설치에 <code>astral.sh</code>가 필요합니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>sudo apt-get update
-sudo apt-get install -y build-essential git curl tmux
+<details><summary>시스템 도구가 빠진 경우만 · Ubuntu</summary><p>unzip, Git(로컬 회귀 테스트용), gcc/g++, make, curl, tmux와 venv를 지원하는 Python 3.11이 갖춰졌다면 건너뜁니다. 아래 명령에는 Ubuntu 패키지 저장소 또는 내부 미러가 필요합니다. Python 3.11 설치에 uv를 쓰면 GitHub 릴리스에 접근해야 하며, uv 자체도 없다면 설치에 <code>astral.sh</code>가 필요합니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>sudo apt-get update
+sudo apt-get install -y build-essential git unzip curl tmux
 if ! command -v python3.11 &gt;/dev/null &amp;&amp; ! command -v uv &gt;/dev/null; then
   curl -LsSf https://astral.sh/uv/install.sh | sh
 fi
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre></div></details>
-<h3 id="github-access">비공개 저장소 읽기 권한 확인</h3><p>H100에 접속한 뒤 <b>설치를 실행할 Linux 사용자</b>로 아래 명령을 실행하세요. 커밋 해시와 <code>refs/heads/main</code>이 나오면 바로 클론할 수 있습니다. 개인 PC나 Codex에서 로그인한 정보는 서버에 자동 전달되지 않습니다.</p>
-<div class="codebox"><button type="button" class="copy">복사</button><pre><code>git ls-remote --exit-code https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model.git refs/heads/main</code></pre></div>
-<details><summary>처음 인증하거나 Repository not found가 나오는 경우</summary><p>먼저 본인 GitHub 계정으로 브라우저에서 <a href="https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model">저장소</a>를 열어 보세요. 보이지 않으면 소유자에게 읽기 권한을 요청하고 초대를 수락하세요.</p>
-<p>서버에 GitHub CLI(<code>gh</code>)가 있으면 아래 명령으로 인증합니다. SSH 터미널에 표시된 주소를 본인 PC 브라우저에서 열어 일회용 코드를 입력할 수 있습니다.</p>
-<div class="codebox"><button type="button" class="copy">복사</button><pre><code>gh auth login --hostname github.com --git-protocol https --web &amp;&amp;
-gh auth setup-git --hostname github.com</code></pre></div>
-<p><code>gh</code> 없이 HTTPS를 쓸 때는 Git의 Username 프롬프트에 본인 GitHub 아이디를, Password 프롬프트에 이 저장소를 읽을 수 있는 <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens">개인 액세스 토큰(PAT)</a>을 입력하세요. 토큰은 URL·명령어·채팅에 넣지 마세요. 인증 후 위 권한 확인 명령을 다시 실행합니다.</p></details>
-<h3>공통 설치 · GitHub의 main 클론</h3><p><code>rlaif</code>가 아직 없는 상위 폴더에서 실행하세요. 설치기가 과거 커밋으로 데이터 출처를 확인하므로 ZIP을 풀어 실행하거나 <code>--depth</code>를 붙이면 안 됩니다.</p>
-<div class="codebox"><button type="button" class="copy">복사</button><pre><code>git clone --branch main https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model.git rlaif &amp;&amp;
-cd rlaif &amp;&amp;
-bash scripts/gpu/setup_experiment.sh</code></pre></div><p class="done"><b>완료 표시</b><code>Setup complete; no pretrained inference/training executed.</code><br><code>outputs/experiment-installation.json</code>이 생성됩니다.</p>
-<p class="muted">모든 이후 명령은 <code>rlaif</code> 폴더에서 실행합니다. 진행 중 소스 코드를 업데이트하지 마세요.</p></section>
+<h3>공통 설치 · 새 폴더에서 한 번</h3><p>아래 명령을 한 번에 복사하세요. <code>~/rlaif-run</code>이 이미 있으면 기존 작업을 덮어쓰지 않습니다.</p>
+<div class="codebox"><button type="button" class="copy">복사</button><pre><code>archive="$HOME/rlaif-main.zip"
+mkdir "$HOME/rlaif-run" &amp;&amp;
+unzip -q "$archive" -d "$HOME/rlaif-run" &amp;&amp;
+cd "$HOME/rlaif-run/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model-main" &amp;&amp;
+bash scripts/gpu/setup_experiment.sh --source-zip "$archive"</code></pre></div><p class="done"><b>완료 표시</b><code>Setup complete; no pretrained inference/training executed.</code><br><code>outputs/experiment-installation.json</code>이 생성됩니다.</p>
+<p class="muted">이후 명령은 방금 이동한 프로젝트 폴더에서 실행합니다. 이미 압축을 풀었다면 그 폴더에서 마지막 줄만 실행하되 <code>--source-zip "$HOME/rlaif-main.zip"</code>을 지정하세요. ZIP 원본은 결과와 함께 보관하세요.</p></section>
 <section id="acceptance"><h2>2. GPU 동작·학습 재개 검사</h2><p>SSH라면 먼저 <code>tmux new -s rlaif</code>를 별도로 실행하고, 열린 세션에서 아래 명령을 실행합니다. 검사는 validation 16입력, train 32참조와 짧은 학습·재개를 수행합니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py acceptance --run-id first --execute</code></pre></div><p class="done"><b>완료 표시</b> <code>Completed acceptance.</code></p></section><p class="warning">3~6은 본 실험입니다. 실행·자원 승인이 준비된 경우에만 진행하세요. 각 명령은 다음 단계를 자동 시작하지 않습니다.</p><section id="references"><h2>3. Teacher 참조 생성</h2><p>학습 입력 49,000건을 처리합니다. 정상 참조와 hard case를 별도로 저장합니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py references --run-id first --execute</code></pre></div><p class="done"><b>완료 표시</b> <code>Completed references.</code></p></section><div id="campaign"><section id="sft"><h2>4. Student SFT</h2><p>6개 학습 run과 validation 기반 checkpoint 선택을 실행합니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py sft --run-id first --execute</code></pre></div><p class="done"><b>완료 표시</b> <code>Completed sft.</code></p></section><section id="rl"><h2>5. Student RL</h2><p>12개 학습 run과 validation 기반 checkpoint 선택을 실행합니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py rl --run-id first --execute</code></pre></div><p class="done"><b>완료 표시</b> <code>Completed rl.</code></p></section></div><section id="evaluation"><h2>6. 최종 평가</h2><p>학습·checkpoint 선택이 모두 끝나고 설정을 고정한 뒤 실행합니다. 이 결과로 다시 튜닝하지 않습니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py final --run-id first --execute</code></pre></div><p class="done"><b>완료 표시</b> <code>Completed final.</code></p></section><section id="files"><h2>7. 결과 보관</h2><p>결과와 재개용 checkpoint를 함께 묶습니다. 저장 공간을 확보하고 새 파일 이름을 사용하세요.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py export --run-id first --execute \
   --include-checkpoints --archive &quot;$HOME/rlaif-results/first-v1.tar&quot;</code></pre></div><p class="done"><b>완료 표시</b> <code>Completed export.</code></p></section><p class="muted">생성 파일: <code>~/rlaif-results/first-v1.tar</code>와 <code>first-v1.tar.sha256</code>. 실험 로그는 <code>outputs/experiments/first/logs/</code>, 학습 checkpoint는 <code>outputs/campaign/</code>, 지표는 <code>results/</code>에 자동 저장됩니다. 결과 묶음에는 모델과 설치 환경은 포함되지 않습니다.</p>
 <section id="resume"><h2>오류가 나거나 연결이 끊겼을 때</h2>
 <p>오류가 나면 다음 단계로 넘어가지 말고, 터미널에 표시된 log 경로의 끝부분을 확인하세요. 결과 폴더는 지우지 않습니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py status --run-id first</code></pre></div><p class="muted"><code>"status": "complete"</code>이면 다음 단계로 갑니다. <code>running</code>은 기록만 남은 상태일 수도 있으므로 프로세스·로그도 확인합니다.</p>
 <div class="tablewrap"><table><thead><tr><th>증상</th><th>대처</th></tr></thead><tbody>
-<tr><td>ZIP 또는 이력 오류</td><td>ZIP이면 새 폴더에서 1단계의 전체 클론 명령을 사용하세요. 기존 shallow clone이면 저장소에서 <code>git fetch --unshallow</code> 후 설치를 다시 실행합니다.</td></tr>
+<tr><td>ZIP 파일 또는 해시 오류</td><td>전달받은 원본 ZIP 경로와 압축을 푼 폴더가 서로 맞는지 확인하세요. 파일을 수정했다면 원본을 새 폴더에 다시 풉니다. 이전 실행의 설치 기록이나 체크포인트를 새 버전과 섞지 마세요.</td></tr>
 <tr><td>설치·다운로드 실패</td><td>아래 연결 점검으로 실패한 서비스를 찾으세요. 디스크·접근 권한도 확인한 뒤 <code>bash scripts/gpu/setup_experiment.sh --resume</code>으로 같은 옵션에서 재개합니다.</td></tr>
 <tr><td>Python / ensurepip 오류</td><td>Python 3.11의 venv 지원을 설치하거나 서버 관리자에게 요청하세요. 이후 동일 설치 명령에 <code>--resume</code>을 붙입니다.</td></tr>
 <tr><td>SSH 연결만 끊김</td><td><code>tmux attach -t rlaif</code>로 돌아옵니다. 기존 프로세스가 실행 중이면 새로 실행하지 않습니다.</td></tr>
@@ -48,10 +45,11 @@ bash scripts/gpu/setup_experiment.sh</code></pre></div><p class="done"><b>완료
 <tr><td>OOM / 디스크 부족 / 포트 사용 중</td><td><code>nvidia-smi</code>, <code>df -h</code>, 오류 로그를 확인합니다. 다른 작업을 임의 종료하거나 모델·batch 설정을 바꾸지 마세요.</td></tr>
 <tr><td>partial / hash / identity 오류</td><td>반복 실행하지 말고 오류 전문과 log를 보존하여 점검을 요청하세요. 불완전한 답안·결과를 덮어쓰지 않습니다.</td></tr>
 </tbody></table></div><div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py sft --run-id first --execute --resume</code></pre></div><p class="muted">로그 마지막 부분: <code>tail -n 80 실제-log-파일-경로</code>. 설치 로그는 <code>outputs/experiment-setup/</code> 아래에 있습니다. 반복 결과 묶음은 <code>--resume</code>과 새 archive 이름을 사용합니다.</p></section>
-<details><summary>방화벽·프록시 연결 점검 (GPU 미사용)</summary><p>GitHub는 1단계의 <a href="#github-access">비공개 저장소 권한 확인</a>을 사용하세요. 같은 서버 계정에서 다음 두 줄도 실행합니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>curl -fsSL --max-time 20 -o /dev/null https://pypi.org/simple/pip/ &amp;&amp; echo 'PyPI OK'
+<details><summary>방화벽·프록시 연결 점검 (GPU 미사용)</summary><p>설치 계정에서 공개 다운로드 경로를 확인합니다. 각 줄이 성공하면 서비스 이름이 표시됩니다.</p><div class="codebox"><button type="button" class="copy">복사</button><pre><code>curl -fsSIL --max-time 30 -o /dev/null https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl &amp;&amp; echo 'GitHub release OK'
+curl -fsSL --max-time 20 -o /dev/null https://pypi.org/simple/pip/ &amp;&amp; echo 'PyPI OK'
 curl -fsSL --max-time 20 -o /dev/null https://huggingface.co/api/models/Qwen/Qwen3.5-4B &amp;&amp; echo 'Hugging Face OK'</code></pre></div>
-<p>이 점검은 저장소·색인·모델 메타데이터 접근을 확인합니다. 점검 후에도 다운로드가 멈추면 관리자에게 <b>GitHub 릴리스 다운로드 호스트</b>, <code>files.pythonhosted.org</code>, <a href="https://huggingface.co/docs/hub/models-downloading">Hugging Face 가중치 전송 호스트(Xet/CDN)</a>까지 HTTPS를 허용해 달라고 요청하세요. 401/403이면 해당 저장소·모델의 접근 권한도 확인하세요.</p></details>
-<footer><a href="https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/blob/main/RESEARCH_STATUS.md">검증 결과·한계</a> · <a href="https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/blob/main/configs/gpu_runbook.md">상세 실행 규약</a> · <a href="https://ubuntu.com/server/docs/nvidia-drivers-installation/">Ubuntu 드라이버</a> · <a href="https://docs.astral.sh/uv/getting-started/installation/">uv 설치</a></footer>
+<p>이 점검은 공개 릴리스·색인·모델 메타데이터 접근을 확인합니다. 점검 후에도 다운로드가 멈추면 관리자에게 <b>GitHub 릴리스 다운로드 호스트</b>, <code>files.pythonhosted.org</code>, <a href="https://huggingface.co/docs/hub/models-downloading">Hugging Face 가중치 전송 호스트(Xet/CDN)</a>까지 HTTPS를 허용해 달라고 요청하세요. 401/403이면 해당 다운로드·모델의 접근 권한도 확인하세요.</p></details>
+<footer><a href="../RESEARCH_STATUS.md">검증 결과·한계</a> · <a href="../configs/gpu_runbook.md">상세 실행 규약</a> · <a href="https://ubuntu.com/server/docs/nvidia-drivers-installation/">Ubuntu 드라이버</a> · <a href="https://docs.astral.sh/uv/getting-started/installation/">uv 설치</a></footer>
 </main><script>
 // File-open pages may deny clipboard access; selecting the code still supports copying.
 document.querySelectorAll('.copy').forEach(button=>button.addEventListener('click',async()=>{const code=button.closest('.codebox').querySelector('code');try{await navigator.clipboard.writeText(code.textContent);button.textContent='복사됨';}catch{const range=document.createRange();range.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(range);button.textContent='선택됨 · Ctrl+C';}setTimeout(()=>button.textContent='복사',2200);}));

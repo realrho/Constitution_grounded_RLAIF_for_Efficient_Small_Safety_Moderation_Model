@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -13,6 +14,8 @@ from policy_rlaif.rrd.construction import ConstructionConfig
 from policy_rlaif.schemas import ExperimentConfig
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from source_archive import installed_inventory
 KOREAN = re.compile(r"[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]")
 
 
@@ -31,12 +34,17 @@ def anchors(text: str) -> set[str]:
 def inspect(root: Path = ROOT) -> dict:
     """Return errors and documented exceptions without contacting external links.
 
-    Args: root: Git working tree, including untracked nonignored additions.
+    Args: root: Git working tree or an extracted ZIP with a verified setup inventory.
     Raises: subprocess/IO errors if the tree cannot be inspected. Research datasets,
         names, original PDFs and Unicode test strings are never translated by this tool.
     """
-    paths = subprocess.check_output(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=root)
-    files = [root / name for name in paths.decode("utf-8").split("\0") if name and (root / name).is_file()]
+    if (root / ".git").exists():
+        paths = subprocess.check_output(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=root)
+        names = paths.decode("utf-8").split("\0")
+    else:
+        lock = json.loads((root / "outputs/experiment-setup/setup_lock.json").read_text(encoding="utf-8"))
+        names = installed_inventory(root, lock)["files"]
+    files = [root / name for name in names if name and (root / name).is_file()]
     errors, retained = [], []
     link_count = 0
     for path in files:

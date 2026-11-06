@@ -51,21 +51,18 @@ this comparison does not establish cross-family Guard performance.
 
 ## Connected H100 setup and execution
 
-Use an independent Linux x86_64 H100 80GB server. Clone `main` from GitHub with
-full history. Setup uses a historical commit to verify the query corpus. A source
-ZIP or shallow clone is insufficient. The server needs outbound HTTPS to GitHub
-(repository and release assets), PyPI (index and wheel files), and Hugging Face
-(model metadata and weight downloads, including redirected hosts). The
-[Korean running guide](docs/h100_experiment_guide_ko.html#transfer) includes
-connectivity checks and optional OS/Python installation requirements. Before cloning
-this private repository, follow the [GitHub access check](docs/h100_experiment_guide_ko.html#github-access)
-as the Linux user who will run setup. The server needs its own authenticated Git
-session with repository read access.
+After the PR is merged, the owner downloads **main → Code → Download ZIP** and
+sends the original archive to the operator. On the Linux x86_64 H100 80GB host,
+save it as `~/rlaif-main.zip`. The operator needs no private GitHub repository
+credentials. Outbound HTTPS to **public GitHub release assets**, **PyPI and wheel
+hosts**, and **Hugging Face and its model download hosts** is required.
 
 ```bash
-git clone --branch main https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model.git rlaif &&
-cd rlaif &&
-bash scripts/gpu/setup_experiment.sh
+archive="$HOME/rlaif-main.zip"
+mkdir "$HOME/rlaif-run" &&
+unzip -q "$archive" -d "$HOME/rlaif-run" &&
+cd "$HOME/rlaif-run/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model-main" &&
+bash scripts/gpu/setup_experiment.sh --source-zip "$archive"
 ```
 
 The installer checks the existing driver/tools, creates separate `.venv` and
