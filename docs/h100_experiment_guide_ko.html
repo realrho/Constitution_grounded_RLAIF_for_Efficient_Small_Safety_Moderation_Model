@@ -2,60 +2,52 @@
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="네트워크에 연결된 H100 서버: 설치, 단계별 실행 명령, 완료 표시와 오류 대응">
-<title>ZIP으로 H100 실험 실행하기</title>
+<title>전달받은 ZIP으로 H100 실험 실행하기</title>
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f3f5f7;color:#21313c;font:16px/1.65 system-ui,-apple-system,"Malgun Gothic",sans-serif}main{max-width:920px;margin:auto;padding:32px 22px}header{padding:8px 0 20px}h1{font-size:32px;line-height:1.3;margin:0 0 10px}h2{font-size:22px;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}p{margin:10px 0}.muted{color:#546674;font-size:14px}a{color:#056970;text-underline-offset:3px}nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}section{background:#fff;border:1px solid #dce4e8;border-radius:10px;padding:24px;margin:16px 0;scroll-margin-top:18px}.cases{display:grid;grid-template-columns:1fr 1fr;gap:14px}.case{min-width:0;padding:16px;border:1px solid #dce4e8;border-radius:7px}.case p{font-size:14px}code{font:13px/1.55 Consolas,monospace;overflow-wrap:anywhere}p code,td code{background:#edf3f5;padding:2px 4px}.codebox{position:relative;margin:12px 0}pre{margin:0;padding:45px 16px 16px;background:#122e38;color:#eaf4f2;border-radius:6px;overflow:auto}pre code{white-space:pre;overflow-wrap:normal;font-size:13px}.copy{position:absolute;right:10px;top:9px;background:#2c515d;border:1px solid #5e7d87;border-radius:4px;padding:3px 12px;color:#fff;cursor:pointer}.done{background:#edf7f1;border-left:3px solid #27845b;padding:11px 14px;font-size:14px}.done b{display:inline-block;margin-right:8px}.warning{background:#fff5dd;padding:12px 15px;border-left:3px solid #b68113;font-size:14px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:11px 10px;border-bottom:1px solid #dce4e8;text-align:left;vertical-align:top}th{background:#f2f6f7}td:first-child{min-width:130px}details{margin:15px 0}summary{cursor:pointer;font-weight:600}.print{border:1px solid #b8cbd0;background:white;border-radius:5px;padding:6px 12px;cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ba8628;outline-offset:3px}footer{font-size:13px;padding:18px 0;color:#546674}@media(max-width:600px){main{padding:22px 12px}section{padding:19px 14px}.cases{grid-template-columns:1fr}h1{font-size:27px}pre code{font-size:12px}}@media print{body{background:white;font-size:10pt}main{padding:0;max-width:none}nav,.copy,.print{display:none}section{border:0;padding:12px 0;margin:0;break-inside:avoid}pre{background:#f1f4f5;color:#172f3a;padding:10px;white-space:pre-wrap}pre code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt}h2{font-size:16pt}.cases{display:block}.case{margin:8px 0}.tablewrap{overflow:visible}}
 </style></head><body><main>
-<header id="overview"><h1>ZIP으로 H100 실험 실행하기</h1>
-<p>팀원은 전달받은 ZIP과 인터넷에 연결된 Linux x86_64 서버(H100 80GB 1대)를 사용합니다. 처음 설치할 때 약 200 GiB의 여유 공간을 권장합니다.</p>
-<nav aria-label="목차"><a href="#handoff">ZIP 전달</a><a href="#transfer">서버 설치</a><a href="#acceptance">실험 순서</a><a href="#files">결과 보관</a><a href="#resume">오류·재개</a><button type="button" class="print">인쇄</button></nav>
+<header id="overview"><h1>전달받은 ZIP으로 H100 실험 실행하기</h1>
+<p>원본 ZIP을 Linux H100 서버의 홈 폴더에 <code>rlaif-main.zip</code>으로 저장하세요. 아래 명령은 그 서버의 Bash 터미널에서 실행합니다.</p>
+<p class="muted">Linux x86_64 · H100 80GB 1대 · 설치 공간 약 200 GiB 권장. 모델 4개와 패키지는 서버에서 다운로드하므로 공개 GitHub 릴리스, PyPI, Hugging Face에 HTTPS로 접근할 수 있어야 합니다.</p>
+<nav aria-label="목차"><a href="#transfer">설치</a><a href="#acceptance">실험</a><a href="#files">결과 저장</a><a href="#resume">오류·재개</a><button type="button" class="print">인쇄</button></nav>
 </header>
-<section id="handoff">
-<h2>저장소 담당자 · ZIP 전달</h2>
-<ol>
-<li>GitHub에서 PR을 머지하고 <b>Merged</b> 표시를 확인합니다.</li>
-<li>저장소의 <b>main → Code → Download ZIP</b>을 선택합니다. 다운로드한 원본의 이름만 <code>rlaif-main.zip</code>으로 바꿔 팀원에게 전달합니다.</li>
-</ol>
-<p><b>팀원</b>은 원본 ZIP을 H100 서버의 <code>~/rlaif-main.zip</code>에 보관합니다. 가이드는 압축을 푼 프로젝트의 <code>docs/h100_experiment_guide_ko.html</code>을 브라우저로 열면 됩니다. 비공개 저장소 로그인은 필요 없습니다.</p>
-</section>
 <section id="transfer">
-<h2>1. 서버 설치</h2>
-<p>아래 명령은 서버의 Bash 터미널에서 실행합니다. SSH로 긴 작업을 할 때는 먼저 <code>tmux new -s rlaif</code>를 실행하고 그 안에서 시작하세요. 모델 4개와 패키지를 받으려면 공개 GitHub 릴리스, PyPI, Hugging Face 다운로드 서버로 HTTPS(443) 연결이 필요합니다.</p>
+<h2>1. 드라이버 확인 후 ZIP 설치</h2>
 <div class="codebox"><button type="button" class="copy">복사</button><pre><code>nvidia-smi</code></pre></div>
-<div class="cases"><div class="case"><h3>드라이버가 있으면</h3><p>H100 80GB 한 대가 보이고 드라이버가 CUDA 12.8 환경을 지원하면 아래 <b>처음 설치</b>로 이동하세요. 드라이버 통신 오류가 뜨면 관리자에게 확인합니다.</p></div>
-<div class="case"><h3>드라이버가 없으면</h3><p>Ubuntu 관리자는 아래 명령을 실행합니다. 마지막 줄에서 서버가 재부팅됩니다. 다른 배포판은 관리자에게 맞는 설치 방법을 확인하세요.</p>
+<p>H100 80GB 한 대가 표시되고 드라이버가 CUDA 12.8을 지원하면 아래 <b>ZIP 설치</b>로 이동하세요. 드라이버 통신 오류가 표시되면 기존 드라이버 상태를 관리자에게 확인하세요.</p>
+<details><summary>드라이버가 없는 경우만 · Ubuntu 관리자용</summary>
 <div class="codebox"><button type="button" class="copy">복사</button><pre><code>sudo apt-get update &amp;&amp;
 sudo apt-get install -y ubuntu-drivers-common "linux-headers-$(uname -r)" &amp;&amp;
 sudo ubuntu-drivers install --gpgpu &amp;&amp;
 sudo reboot</code></pre></div>
-<p>재접속한 뒤 <code>nvidia-smi</code>로 확인하고 설치를 진행하세요.</p></div></div>
-<details><summary>시스템 도구가 빠진 경우만 · Ubuntu</summary>
-<p>Git은 로컬 회귀 테스트에 사용합니다. Python 3.11(venv 포함) 또는 uv가 필요합니다. 아래 명령은 Ubuntu 패키지 저장소 또는 내부 미러를 사용합니다. uv 설치에는 astral.sh, Python 다운로드에는 공개 GitHub 릴리스 접근이 필요합니다.</p>
+<p>마지막 줄은 서버를 재부팅합니다. 재접속한 뒤 <code>nvidia-smi</code>를 다시 확인하세요. 다른 배포판에서는 서버 관리자에게 드라이버 설치를 요청하세요.</p></details>
+<details><summary>Python 또는 시스템 도구가 없는 경우만</summary>
+<p>Python 3.11(venv 포함) 또는 uv, Bash, unzip, Git, gcc/g++, make가 필요합니다. Git은 설치 후 로컬 테스트에서 사용합니다. 아래는 Ubuntu용 명령입니다.</p>
 <div class="codebox"><button type="button" class="copy">복사</button><pre><code>sudo apt-get update &amp;&amp; sudo apt-get install -y build-essential git unzip curl tmux
 export PATH="$HOME/.local/bin:$PATH"
 if ! command -v python3.11 &gt;/dev/null &amp;&amp; ! command -v uv &gt;/dev/null; then
   (set -o pipefail; curl -fsSL https://astral.sh/uv/install.sh | sh)
 fi</code></pre></div>
 </details>
-<h3>처음 설치 · ZIP 원본만 받은 경우</h3>
-<p>아래 블록을 한 번 복사하세요. ZIP을 확인한 뒤 새 폴더에 풉니다. <code>~/rlaif-run</code>이 이미 있으면 멈춥니다.</p>
+<h3>ZIP 설치</h3>
+<p>서버에 ZIP만 복사했다면 아래 블록을 한 번 실행하세요. 새 작업 폴더 <code>~/rlaif-run</code>을 만들고, 압축을 푼 뒤 원본 ZIP과 대조해 설치합니다.</p>
 <div class="codebox"><button type="button" class="copy">복사</button><pre><code>unzip -tq "$HOME/rlaif-main.zip" &amp;&amp;
 mkdir "$HOME/rlaif-run" &amp;&amp;
 unzip -q "$HOME/rlaif-main.zip" -d "$HOME/rlaif-run" &amp;&amp;
 cd "$HOME/rlaif-run/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model-main" &amp;&amp;
 bash scripts/gpu/setup_experiment.sh --source-zip "$HOME/rlaif-main.zip"</code></pre></div>
-<details><summary>서버에 이미 압축을 풀었고 설치는 아직 시작하지 않은 경우</summary>
-<p>압축을 푼 폴더 중 <code>README.md</code>와 <code>scripts/</code>가 보이는 곳에서 아래 한 줄만 실행하세요. 설치기는 풀린 파일을 홈 폴더의 원본 ZIP과 비교합니다.</p>
+<details><summary>서버에서 이미 압축을 풀었다면</summary>
+<p>풀어 둔 프로젝트 폴더(<code>README.md</code>와 <code>scripts/</code>가 보이는 위치)에서 이 한 줄만 실행하세요. 홈 폴더에 원본 ZIP을 보관하세요.</p>
 <div class="codebox"><button type="button" class="copy">복사</button><pre><code>bash scripts/gpu/setup_experiment.sh --source-zip "$HOME/rlaif-main.zip"</code></pre></div></details>
-<p class="done"><b>설치 완료 표시</b> <code>Setup complete; no pretrained inference/training executed.</code><br>설치 기록은 <code>outputs/experiment-installation.json</code>에 저장됩니다. 다음 단계부터 GPU에서 모델을 실행합니다.</p>
+<p class="done"><b>설치 완료</b> <code>Setup complete; no pretrained inference/training executed.</code><br>설치 기록은 <code>outputs/experiment-installation.json</code>에 저장됩니다.</p>
 </section>
 <section id="acceptance">
 <h2>2. 대상 H100에서 실행·학습 재개 확인</h2>
-<p>이후 명령은 모두 <b>설치한 프로젝트 폴더</b>에서 실행합니다. ZIP의 CPU 검증은 끝났고, 팀원의 H100은 이 단계에서 처음 확인합니다. validation 입력 16건으로 Teacher 추론을, 학습용 입력 32건의 참조로 짧은 학습과 체크포인트 재개를 확인합니다.</p>
+<p>설치한 프로젝트 폴더에서 실행하세요. 검증 입력 16건으로 Teacher 추론을, 학습용 참조 32건으로 짧은 학습·재개를 확인합니다. SSH로 연결했다면 먼저 <code>tmux new -s rlaif</code>를 열어 두면 연결이 끊겨도 작업을 이어갈 수 있습니다.</p>
 <div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py acceptance --run-id first --execute</code></pre></div>
 <p class="done"><b>완료 표시</b> <code>Completed acceptance.</code></p>
 </section>
-<p class="warning">3~6단계는 본 실험입니다. 각 단계의 실행·자원 승인을 확인하고, 이전 단계의 완료 표시가 뜬 뒤 다음 블록을 복사하세요. 다음 단계는 자동으로 시작되지 않습니다.</p>
+<p class="warning">3~6단계는 본 실험입니다. 각 단계의 실행·자원 승인을 확인하고, 앞 단계의 완료 표시가 뜨면 다음 명령을 실행하세요.</p>
 <section id="references">
 <h2>3. Teacher 학습용 참조 생성</h2>
 <p>학습 입력 49,000건을 처리합니다. 유효한 참조 수와 별도로 분류된 hard case 수는 <code>outputs/experiments/first/references-release.json</code>에서 확인합니다.</p>
@@ -91,32 +83,18 @@ bash scripts/gpu/setup_experiment.sh --source-zip "$HOME/rlaif-main.zip"</code><
 <p class="muted">프로젝트 안의 원본 결과는 <code>outputs/experiments/first/logs/</code>(실행 로그), <code>outputs/campaign/</code>(학습 체크포인트), <code>results/</code>(평가 지표)에 있습니다.</p>
 </section>
 <section id="resume">
-<h2>오류 또는 SSH 연결 중단</h2>
-<p>SSH만 끊겼다면 <code>tmux attach -t rlaif</code>로 돌아가세요. 작업이 계속 실행 중이면 기다립니다. 새 터미널이라면 먼저 설치한 프로젝트로 이동하세요. 기본 경로는 아래와 같습니다.</p>
+<h2>오류가 나거나 연결이 끊겼을 때</h2>
+<p>tmux로 실행 중이었다면 <code>tmux attach -t rlaif</code>로 돌아가세요. 새 터미널을 열었다면 설치했던 프로젝트 폴더로 이동합니다. 위 명령으로 압축을 푼 경우의 경로는 다음과 같습니다.</p>
 <div class="codebox"><button type="button" class="copy">복사</button><pre><code>cd "$HOME/rlaif-run/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model-main"</code></pre></div>
-<h3>설치 중 멈췄을 때</h3>
-<p>표시된 오류와 <code>outputs/experiment-setup/</code>의 설치 로그를 확인하세요. 원인을 해결한 뒤 아래 블록을 실행하면 설치 기록이 있는 경우만 재개합니다. 별도로 캐시 경로나 참조 파일을 지정했다면 처음과 같은 옵션을 사용하세요.</p>
-<div class="codebox"><button type="button" class="copy">복사</button><pre><code>if [ -f outputs/experiment-setup/setup_lock.json ]; then
-  bash scripts/gpu/setup_experiment.sh --source-zip "$HOME/rlaif-main.zip" --resume
-else
-  bash scripts/gpu/setup_experiment.sh --source-zip "$HOME/rlaif-main.zip"
-fi</code></pre></div>
-<h3>실험 중 멈췄을 때</h3>
+<h3>설치 실패</h3>
+<p><code>outputs/experiment-setup/</code>의 로그에서 원인을 확인하세요. 다운로드 오류는 외부 HTTPS 연결과 <code>df -h</code>의 여유 공간을 확인합니다. ZIP 해시가 다르면 원본과 작업 폴더의 짝을 확인하세요. 원인을 해결한 뒤 원래 설치 옵션으로 재개합니다.</p>
+<div class="codebox"><button type="button" class="copy">복사</button><pre><code>bash scripts/gpu/setup_experiment.sh --source-zip "$HOME/rlaif-main.zip" --resume</code></pre></div>
+<h3>실험 중단</h3>
 <div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py status --run-id first</code></pre></div>
-<p>해당 단계가 <code>complete</code>이면 다음 단계로 넘어갑니다. <code>running</code>이면 프로세스와 <code>outputs/experiments/first/logs/</code>를 확인하세요. <code>failed</code>이거나 프로세스가 종료된 경우 로그에서 원인을 해결한 뒤 같은 단계·같은 실행 ID로 재개합니다. 아래는 SFT 예시입니다.</p>
+<p><code>complete</code>이면 다음 단계, <code>not_started</code>이면 해당 단계의 기본 명령을 실행하세요. <code>running</code>이면 프로세스와 실행 로그를 먼저 확인하세요. 실제로 중단됐다면 원인을 해결한 뒤 같은 단계·실행 ID에 <code>--resume</code>을 붙입니다. 아래는 SFT 예시입니다.</p>
 <div class="codebox"><button type="button" class="copy">복사</button><pre><code>.venv/bin/python scripts/gpu/run_experiment.py sft --run-id first --execute --resume</code></pre></div>
-<p class="muted">단계를 처음 실행할 때(<code>not_started</code>)는 위의 해당 단계 명령을 사용하세요. 결과 묶음을 다시 만들 때는 <code>--resume</code>과 새 TAR 이름을 사용합니다.</p>
-<div class="tablewrap"><table><thead><tr><th>증상</th><th>확인할 곳</th></tr></thead><tbody>
-<tr><td>ZIP 또는 결과 해시 불일치</td><td>ZIP과 프로젝트 폴더가 같은 배포본인지 확인하세요. 파일이 바뀌었거나 일부 출력만 남았으면 로그·결과를 보존하고 점검을 요청하세요.</td></tr>
-<tr><td>다운로드 / 디스크 / GPU 오류</td><td>아래 연결 점검, <code>df -h</code>, <code>nvidia-smi</code>와 로그를 확인하세요. Python의 <code>ensurepip</code> 오류는 Python 3.11의 venv 지원을 확인합니다.</td></tr>
-</tbody></table></div>
-<details><summary>방화벽·프록시 연결 점검 (GPU 미사용)</summary>
-<div class="codebox"><button type="button" class="copy">복사</button><pre><code>curl -fsSIL --max-time 30 -o /dev/null https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl &amp;&amp; echo 'GitHub release OK'
-curl -fsSL --max-time 20 -o /dev/null https://pypi.org/simple/pip/ &amp;&amp; echo 'PyPI OK'
-curl -fsSL --max-time 20 -o /dev/null https://huggingface.co/api/models/Qwen/Qwen3.5-4B &amp;&amp; echo 'Hugging Face OK'</code></pre></div>
-<p>위 명령은 릴리스·색인·모델 메타데이터 접근을 확인합니다. 실제 다운로드가 멈추면 관리자에게 공개 GitHub 릴리스 호스트, <code>files.pythonhosted.org</code>, <a href="https://huggingface.co/docs/hub/models-downloading">Hugging Face 가중치 다운로드 호스트</a> 접근을 확인해 달라고 하세요.</p></details>
+<p class="muted">로그는 <code>outputs/experiments/first/logs/</code>에 있습니다. 결과 해시가 다르거나 불완전한 출력이 남았으면 그대로 보관하고 점검을 요청하세요. TAR을 다시 만들 때는 새 파일 이름과 <code>--resume</code>을 사용하세요.</p>
 </section>
-<footer><a href="../RESEARCH_STATUS.md">검증 결과·한계</a> · <a href="../configs/gpu_runbook.md">상세 실행 규약</a> · <a href="https://ubuntu.com/server/docs/nvidia-drivers-installation/">Ubuntu 드라이버</a> · <a href="https://docs.astral.sh/uv/getting-started/installation/">uv 설치</a></footer>
 </main><script>
 // File-open pages may deny clipboard access; selecting the code still supports copying.
 document.querySelectorAll('.copy').forEach(button=>button.addEventListener('click',async()=>{const code=button.closest('.codebox').querySelector('code');try{await navigator.clipboard.writeText(code.textContent);button.textContent='복사됨';}catch{const range=document.createRange();range.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(range);button.textContent='선택됨 · Ctrl+C';}setTimeout(()=>button.textContent='복사',2200);}));

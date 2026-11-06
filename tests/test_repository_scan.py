@@ -1,6 +1,8 @@
 """Keep documentation checks outside the sealed answer-release boundary."""
+from html import unescape
 import importlib.util
 from pathlib import Path
+import re
 import unittest
 from unittest.mock import patch
 
@@ -10,6 +12,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class RepositoryScanTests(unittest.TestCase):
     """Verify that general text scans never open human answer releases."""
+
+    def test_recipient_guide_installs_from_the_delivered_zip(self):
+        """Reject clone/login instructions and setup examples that omit the supplied ZIP."""
+        guide = (ROOT / "docs/h100_experiment_guide_ko.html").read_text(encoding="utf-8")
+        commands = [unescape(block) for block in re.findall(r"<pre><code>(.*?)</code></pre>", guide, re.S)]
+        setup_lines = [line for block in commands for line in block.splitlines()
+                       if "bash scripts/gpu/setup_experiment.sh" in line]
+        self.assertTrue(setup_lines, "The recipient needs a copyable setup command")
+        for line in setup_lines:
+            self.assertIn('--source-zip "$HOME/rlaif-main.zip"', line)
+        self.assertNotRegex(unescape(guide), r"(?i)\b(?:git\s+clone|gh\s+(?:auth\s+login|repo\s+clone))\b")
 
     def test_documentation_scan_does_not_read_gold_answers(self):
         """Run the real scanner with answer reads forbidden, including the final test.
