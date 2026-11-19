@@ -79,7 +79,7 @@ The Web-Augmented Context Resolver is defined only as a future deployment extens
 \section{Scope and Problem Definition}
 We define search-query safety moderation as the mapping
 \begin{equation}f_\theta(x,C_x)\rightarrow Y,\end{equation}
-where $x$ is a user's search query, $C_x$ contains related retrieved policy clauses, and $Y$ is a structured moderation decision.
+where $x$ is a user's search query, $C_x$ contains related retrieved policy clauses, and $Y$ is a structured moderation decision. The implementation in this study performs no per-query retrieval: every query receives all 41 constitution clauses as $C_x$ (Section~\ref{sec:policy-corpus}).
 
 \subsection{Structured Moderation Decision}
 The student output is defined as follows.

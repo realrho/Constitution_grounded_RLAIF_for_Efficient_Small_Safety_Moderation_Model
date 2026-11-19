@@ -79,7 +79,7 @@ Web-Augmented Context Resolver는 future deployment extension으로만 정의한
 \section{연구 범위 및 문제 정의}
 본 연구는 검색어 안전 모더레이션을 다음 mapping으로 정의한다.
 \begin{equation}f_\theta(x,C_x)\rightarrow Y,\end{equation}
-여기서 $x$는 사용자 검색어, $C_x$는 검색어와 관련된 retrieved policy clauses, $Y$는 구조화된 moderation decision이다.
+여기서 $x$는 사용자 검색어, $C_x$는 검색어와 관련된 retrieved policy clauses, $Y$는 구조화된 moderation decision이다. 다만 본 연구의 구현은 검색어별 retrieval을 수행하지 않으며, 모든 검색어에 Constitution 조항 41개 전체를 $C_x$로 제공한다(제~\ref{sec:policy-corpus}절).
 
 \subsection{구조화된 모더레이션 결정}
 Student output을 다음과 같이 정의한다.
