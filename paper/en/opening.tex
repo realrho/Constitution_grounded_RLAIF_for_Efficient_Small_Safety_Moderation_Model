@@ -122,6 +122,8 @@ This is particularly important for safety moderation. Ordinary queries may const
 
 We therefore use Macro-F1 as a central measure of overall moderation performance and analyze it with Accuracy, Precision, Recall, Under-block Rate, and Over-block Rate to assess classification accuracy and safety comprehensively.
 
+Under the frozen protocol, the primary metric for checkpoint selection and the confirmatory comparisons is binary decision Macro-F1 ($K=2$). It uses only items whose Gold decision is allow or block, and counts predicted defer or invalid outputs as errors. Three-class (allow/block/defer) decision Macro-F1 and category Macro-F1 are reported as secondary metrics (Section~\ref{sec:protocol}).
+
 \subsection{Research Questions and Hypotheses}
 \subsubsection{RQ1. Learning Effectiveness}
 With the same strong teacher and AI-generated reference source, does RLAIF-DAPO further improve a small moderation model over the base student and AI-SFT?

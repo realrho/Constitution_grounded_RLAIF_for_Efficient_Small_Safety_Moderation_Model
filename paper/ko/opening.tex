@@ -122,6 +122,8 @@ Macro-F1은 각 클래스별 F1-score를 독립적으로 계산한 뒤 이를 �
 
 따라서 본 연구에서는 Macro-F1을 전체 moderation 성능을 평가하는 핵심 지표로 사용하고, 이를 Accuracy, Precision, Recall, Under-block Rate, Over-block Rate와 함께 분석하여 분류 정확도와 안전성을 종합적으로 평가한다.
 
+고정 프로토콜에서 checkpoint 선택과 확증적 비교에 사용하는 주 지표는 binary decision Macro-F1이다($K=2$). 이 지표는 Gold가 allow 또는 block인 항목만 사용하며, defer나 invalid로 예측된 출력은 오류로 계산한다. Allow, block, defer의 3-class decision Macro-F1과 category Macro-F1은 보조 지표로 함께 보고한다(제~\ref{sec:protocol}절).
+
 \subsection{연구 질문 및 가설}
 \subsubsection{RQ1. Learning Effectiveness}
 동일한 Strong Teacher와 동일한 AI-generated reference source를 사용할 때 RLAIF-DAPO는 Base Student 및 AI-SFT보다 small moderation model의 성능을 추가적으로 향상시키는가?
