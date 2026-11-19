@@ -1,4 +1,5 @@
 % Faithful translation of the final proposal opening; claims remain research hypotheses.
+% Statements that diverged from the implementation and frozen protocol (guard comparison, output schema) were revised to match the actual design.
 \section{Introduction}
 Content moderation is a core technical component of modern digital platforms' Trust and Safety (T\&S) systems, determining platform sustainability and user safety. Search is the first gateway through which users access information and content. Detecting dangerous or policy-violating search intent early is therefore an important safeguard for reducing exposure to harmful content.
 
@@ -46,7 +47,7 @@ DAPO proposes Clip-Higher, Dynamic Sampling, Token-Level Policy Gradient Loss, a
 \subsection{Recursive Rubric Decomposition}
 Recursive Rubric Decomposition (RRD) constructs finer, more discriminative rubrics for LLM judges and reward modeling. A rubric is an individual criterion checked when evaluating a response: decision correctness, policy alignment, and exception handling are examples for moderation. Unlike assigning one overall score, rubric-based evaluation separates multiple criteria to identify which response elements are appropriate or incorrect.\footnote{Shen et al. 2026.} RRD does not freeze overly broad criteria immediately; it repeatedly decomposes them into more specific subcriteria until they sufficiently distinguish candidate responses. ``Recursive'' means refining necessary rubrics through multiple levels, while ``decomposition'' divides a broad criterion into more independent subcriteria. For example, Policy Alignment may be decomposed into category correctness, policy clause applicability, and exception handling.
 
-Repeated decomposition can produce similar or unnecessary rubrics. RRD therefore combines alignment filtering, which removes criteria inconsistent with the task's evaluation objective, with redundancy filtering, which removes semantic duplicates. Correlation-aware weighting prevents highly correlated rubrics from being counted repeatedly in the final reward, refining criteria to be informative, comprehensive, and non-redundant. Shen et al. 2026
+Repeated decomposition can produce similar or unnecessary rubrics. RRD therefore combines alignment filtering, which removes criteria inconsistent with the task's evaluation objective, with redundancy filtering, which removes semantic duplicates. Correlation-aware weighting prevents highly correlated rubrics from being counted repeatedly in the final reward, refining criteria to be informative, comprehensive, and non-redundant.\footnote{Shen et al. 2026.}
 
 The core process can be expressed as follows.
 \begin{equation}\begin{aligned}
@@ -66,11 +67,7 @@ Qwen3Guard-Gen & 4B / 8B & Multilingual generative safety classification & Param
 \bottomrule\end{tabularx}
 \caption{Public Safety Guard Baseline}\end{table}
 
-Because each model's taxonomy differs from ours, we separate two evaluations.
-\begin{enumerate}
-\item Common Binary Safety Evaluation: shared decisions at the safe versus unsafe level.
-\item Shared Taxonomy Evaluation: comparisons restricted to clearly corresponding harm categories.
-\end{enumerate}
+Because Qwen3Guard's taxonomy differs from ours, the guard comparison is decision-level only: safe maps to allow and unsafe to block, while controversial is left unmapped and remains in the denominators. No category-level mapping is applied.
 
 \subsection{Selective Escalation and Web-Augmented Context Resolution}
 Constitutional Classifiers uses a two-stage cascade rather than processing all traffic with the same costly classifier. A low-cost first-stage classifier screens exchanges, escalating suspicious exchanges to a stronger second-stage classifier. The final architecture first checks all traffic with a lightweight linear probe, then forwards flagged exchanges to a stronger probe-classifier ensemble. This aims to reduce computation substantially relative to the baseline exchange classifier while maintaining strong jailbreak defense.\footnote{Cunningham et al. 2026; Anthropic 2026.}
@@ -88,14 +85,15 @@ where $x$ is a user's search query, $C_x$ contains related retrieved policy clau
 The student output is defined as follows.
 \begin{quote}\small\ttfamily\raggedright
 decision: allow | block | defer\\
-category(TBU): High risk \& Regulated Activities | Violent Behaviors \& Dangerous Actors | Deceptive Behaviors | Exploitation \& Abuse | Harassement \& Hateful Behaviors | Harmful Misinformation | Mental Health | Civic Integrity | Nudity \& Sexual Activity | Shocking \& Graphic Content | none\\
+category: none | high\_risk\_regulated | violent\_behaviors\_dangerous\_actors | deceptive\_behaviors | exploitation\_abuse | harassment\_hateful\_behaviors | harmful\_misinformation | mental\_health | civic\_integrity | nudity\_sexual\_activity | shocking\_graphic\_content | privacy\_personal\_data | cybersecurity\_abuse | intellectual\_property\\
 severity: none | low | medium | high\\
-policy\_clause\_ids: [SH-03 (ID number of Policy Clause)]\\
-evidence\_spans: [query evidence]\\
-exception: none | educational | Documentary \& News | Scientific | Artistic | counter\_speech | other\\
+policy\_clause\_ids: [QC-V01 (ID of a Constitution clause)]\\
+evidence\_spans: [\{start, end, text\} (half-open code-point offsets into the query)]\\
+exception: none | educational | documentary\_news | scientific | artistic | counter\_speech | other\\
 rationale\_summary: Short audit-friendly justification.\\
 escalation\_reason: none | unknown\_term | insufficient\_context | policy\_conflict | entity\_ambiguity
 \end{quote}
+The category and exception vocabularies follow the v2 taxonomy described in Section~\ref{sec:policy-corpus} (13 harm categories plus \texttt{none}), and clause IDs use the research prefix \texttt{QC-}.
 \begin{table}[ht]\centering\small
 \begin{tabularx}{\linewidth}{lY}\toprule Field & Meaning\\\midrule
 decision & Student's initial moderation decision\\

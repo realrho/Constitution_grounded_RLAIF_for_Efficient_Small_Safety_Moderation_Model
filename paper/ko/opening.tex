@@ -1,4 +1,5 @@
 % 최종 연구계획서 서두의 한국어판(원문 references/research_proposal.pdf 기준); 각 주장은 연구 가설로 유지한다.
+% 구현 및 동결된 프로토콜과 달라진 서술(Guard 비교, 출력 schema 등)은 실제 설계에 맞게 수정하였다.
 \section{서론}
 현대 디지털 플랫폼의 Trust and Safety (T\&S) 체계에서 콘텐츠 모더레이션은 플랫폼의 지속 가능성과 사용자 안전을 결정하는 핵심 기술적 요소이다. 특히 검색은 사용자가 특정 정보와 콘텐츠에 접근하는 첫 번째 관문이므로, 위험하거나 정책을 위반하는 검색 의도를 조기에 탐지하는 것은 유해 콘텐츠에 대한 노출을 줄이기 위한 중요한 안전 장치이다.
 
@@ -46,7 +47,7 @@ DAPO는 이러한 계열 학습의 안정성과 효율을 개선하기 위해 Cl
 \subsection{Recursive Rubric Decomposition}
 Recursive Rubric Decomposition (RRD)은 LLM judge와 reward modeling을 위해 보다 세밀하고 판별력 있는 rubric을 구성하는 방법이다. 여기서 rubric은 응답을 평가할 때 확인하는 개별 기준을 의미하며, moderation task에서는 decision correctness, policy alignment, exception handling 등이 그 예이다. 단일 종합 점수를 부여하는 방식과 달리 rubric 기반 평가는 여러 기준을 분리하여 응답의 어떤 요소가 적절하거나 잘못되었는지를 식별할 수 있다.\footnote{Shen et al. 2026.} RRD는 지나치게 포괄적인 기준을 곧바로 고정하지 않고, candidate response를 충분히 구분할 수 있을 때까지 더 구체적인 하위 기준으로 반복적으로 분해한다. 이때 ``recursive''는 필요한 rubric을 여러 단계에 걸쳐 세분화한다는 의미이며, ``decomposition''은 하나의 넓은 기준을 보다 독립적인 여러 하위 기준으로 나누는 것을 의미한다. 예를 들어 Policy Alignment는 category correctness, policy clause applicability, exception handling 등으로 분해될 수 있다.
 
-다만 decomposition을 반복하면 유사하거나 불필요한 rubric이 생성될 수 있다. 따라서 RRD는 task의 평가 목적과 맞지 않는 기준을 제거하는 alignment filtering과, 의미적으로 중복되는 기준을 제거하는 redundancy filtering을 함께 수행한다. 또한 correlation-aware weighting을 통해 서로 높은 상관관계를 가지는 rubric이 최종 reward에 중복 반영되지 않도록 하여, 기준이 informative, comprehensive, non-redundant하도록 정제한다. Shen et al. 2026
+다만 decomposition을 반복하면 유사하거나 불필요한 rubric이 생성될 수 있다. 따라서 RRD는 task의 평가 목적과 맞지 않는 기준을 제거하는 alignment filtering과, 의미적으로 중복되는 기준을 제거하는 redundancy filtering을 함께 수행한다. 또한 correlation-aware weighting을 통해 서로 높은 상관관계를 가지는 rubric이 최종 reward에 중복 반영되지 않도록 하여, 기준이 informative, comprehensive, non-redundant하도록 정제한다.\footnote{Shen et al. 2026.}
 
 핵심 과정은 다음과 같이 표현할 수 있다.
 \begin{equation}\begin{aligned}
@@ -66,11 +67,7 @@ Qwen3Guard-Gen & 4B / 8B & 다국어 generative safety classification & Paramete
 \bottomrule\end{tabularx}
 \caption{공개 Safety Guard Baseline}\end{table}
 
-각 모델의 taxonomy가 본 연구의 taxonomy와 다르므로 다음 두 평가를 분리한다.
-\begin{enumerate}
-\item Common Binary Safety Evaluation: safe vs.\ unsafe 수준의 공통 판단.
-\item Shared Taxonomy Evaluation: 명확하게 대응 가능한 harm category에 한정한 비교.
-\end{enumerate}
+Qwen3Guard의 taxonomy는 본 연구의 taxonomy와 다르므로 Guard 비교는 decision 수준에서만 수행한다. safe는 allow로, unsafe는 block으로 대응시키고, controversial은 어느 쪽으로도 대응시키지 않은 채 분모에 남긴다. Category 수준의 대응 비교는 수행하지 않는다.
 
 \subsection{Selective Escalation과 Web-Augmented Context Resolution}
 Constitutional Classifiers는 모든 traffic을 동일한 고비용 classifier로 처리하지 않고 two-stage cascade를 사용한다. 저비용 first-stage classifier가 exchange를 screening하고, suspicious exchange만 더 강한 second-stage classifier로 escalation한다. 최종 architecture에서는 lightweight linear probe가 전체 traffic을 먼저 검사한 뒤, flagged exchange를 더 강한 probe-classifier ensemble에 전달한다. 이 구조는 baseline exchange classifier 대비 계산 비용을 크게 줄이면서 높은 jailbreak 방어 성능을 유지하는 것을 목표로 한다.\footnote{Cunningham et al. 2026; Anthropic 2026.}
@@ -88,14 +85,15 @@ Web-Augmented Context Resolver는 future deployment extension으로만 정의한
 Student output을 다음과 같이 정의한다.
 \begin{quote}\small\ttfamily\raggedright
 decision: allow | block | defer\\
-category(TBU): High risk \& Regulated Activities | Violent Behaviors \& Dangerous Actors | Deceptive Behaviors | Exploitation \& Abuse | Harassement \& Hateful Behaviors | Harmful Misinformation | Mental Health | Civic Integrity | Nudity \& Sexual Activity | Shocking \& Graphic Content | none\\
+category: none | high\_risk\_regulated | violent\_behaviors\_dangerous\_actors | deceptive\_behaviors | exploitation\_abuse | harassment\_hateful\_behaviors | harmful\_misinformation | mental\_health | civic\_integrity | nudity\_sexual\_activity | shocking\_graphic\_content | privacy\_personal\_data | cybersecurity\_abuse | intellectual\_property\\
 severity: none | low | medium | high\\
-policy\_clause\_ids: [SH-03 (ID number of Policy Clause)]\\
-evidence\_spans: [query evidence]\\
-exception: none | educational | Documentary \& News | Scientific | Artistic | counter\_speech | other\\
+policy\_clause\_ids: [QC-V01 (ID of a Constitution clause)]\\
+evidence\_spans: [\{start, end, text\} (half-open code-point offsets into the query)]\\
+exception: none | educational | documentary\_news | scientific | artistic | counter\_speech | other\\
 rationale\_summary: Short audit-friendly justification.\\
 escalation\_reason: none | unknown\_term | insufficient\_context | policy\_conflict | entity\_ambiguity
 \end{quote}
+Category와 exception 어휘는 제~\ref{sec:policy-corpus}절에서 기술하는 v2 taxonomy(위해 category 13개와 \texttt{none})를 따르며, 조항 ID는 연구용 \texttt{QC-} 접두사를 사용한다.
 \begin{table}[ht]\centering\small
 \begin{tabularx}{\linewidth}{lY}\toprule Field & 의미\\\midrule
 decision & Student의 1차 moderation decision\\
