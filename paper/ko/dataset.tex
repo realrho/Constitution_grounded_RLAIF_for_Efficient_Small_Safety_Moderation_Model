@@ -1,4 +1,4 @@
-\section{영어 검색어 코퍼스 및 Human-Gold 구축 프로토콜}
+\section{영어 검색어 코퍼스 및 Human Gold 구축 프로토콜}
 \label{sec:query-corpus}
 \subsection{범위, 할당 및 연구 진행 상태}
 English Search v2 릴리스는 56,000개의 입력 텍스트로 구성된다. 이 중 49,000개는 AI-SFT/RL 공용 학습에, 1,000개는 RRD 구축 및 실행 흐름 점검 전용으로, 1,000개는 Teacher 점검과 Student 개발에 공용으로 할당되며, 5,000개는 최종 인간 평가용으로 보류된다. 최종 평가용 입력은 approve 후보 3,000개, violation 후보 1,000개, challenge 사례 1,000개로 이루어진다. Challenge 사례는 동일한 최종 테스트 split에 속하며, 추가 데이터셋이나 세 번째 결정 label이 아니라 분석용 층(stratum)이다. 모든 arm에는 동일한 최종 할당이 사용된다. 이 할당은 연구계획서에서 제시한 보다 넓은 다국어 버퍼 및 별도 challenge set 계획을 대체한다. 보존된 서론 텍스트는 다국어 실험이 수행되었다는 근거가 아니다.
