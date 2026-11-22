@@ -1,6 +1,6 @@
 % Faithful translation of the final proposal opening; claims remain research hypotheses.
 % Statements that diverged from the implementation and frozen protocol (guard comparison, output schema) were revised to match the actual design.
-\section{Introduction}
+\section{Introduction}\label{sec:intro}
 Content moderation is a core technical component of modern digital platforms' Trust and Safety (T\&S) systems, determining platform sustainability and user safety. Search is the first gateway through which users access information and content. Detecting dangerous or policy-violating search intent early is therefore an important safeguard for reducing exposure to harmful content.
 
 Early search safety systems primarily used rule-based keyword filtering, such as lists of prohibited words. Actual queries, however, frequently contain deliberate misspellings, manipulated spacing, slang, mixed languages, and newly coined terms. The same expression may require different policy decisions depending on whether its purpose is education, news, medicine, or actual harmful activity. Major platforms' public Community Guidelines distinguish harm areas such as violence, self-harm, sexual content, and fraud while separately addressing contextual exceptions for education and reporting~\citep{tiktok2025,youtube2026}.
@@ -76,7 +76,7 @@ We do not reproduce that paper. We draw on the design principle that inexpensive
 
 The Web-Augmented Context Resolver is defined only as a future deployment extension. The core experiment does not implement online web search.
 
-\section{Scope and Problem Definition}
+\section{Scope and Problem Definition}\label{sec:scope}
 We define search-query safety moderation as the mapping
 \begin{equation}f_\theta(x,C_x)\rightarrow Y,\end{equation}
 where $x$ is a user's search query, $C_x$ contains related retrieved policy clauses, and $Y$ is a structured moderation decision. The implementation in this study performs no per-query retrieval: every query receives all 41 constitution clauses as $C_x$ (Section~\ref{sec:policy-corpus}).
