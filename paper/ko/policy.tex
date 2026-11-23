@@ -19,7 +19,7 @@ Meta/Instagram & 27 & 팀의 이전 목록에 한정\\\midrule
 \end{table}
 
 \subsection{플랫폼 규칙에서 관찰 가능한 검색어로}
-영문 조항 41개를 작성하였으며, 이는 공통 판정 규약 10개와 주제별 규칙 31개로 구성된다. 각 조항은 적용 범위, 차단 조건, 허용 사항, 보류(defer) 조건, 명시적인 검색어 적응 방식, 설계 근거(design rationale)를 포함한다. 여섯 필드 모두가 열람용 사본뿐 아니라 런타임 Constitution 스냅샷에도 포함된다. 함께 작성한 예시 검색어 87개는 경계를 예시하기 위한 것으로, 인간 gold label, 추가 표본 데이터, 또는 측정된 예측이 아니다. 연구용 식별자는 플랫폼 공식 조항 번호가 아닌 \texttt{QC-} 접두사를 사용한다.
+영문 조항 41개를 작성하였으며, 이는 공통 판정 규약 10개와 주제별 규칙 31개로 구성된다. 각 조항은 적용 범위, 차단 조건, 허용 사항, 보류(defer) 조건, 명시적인 검색어 적응 방식, 설계 근거(design rationale)를 포함한다. 여섯 필드 모두가 열람용 사본뿐 아니라 런타임 Constitution 스냅샷에도 포함된다. 함께 작성한 예시 검색어 87개는 경계를 예시하기 위한 것으로, Human Gold label, 추가 표본 데이터, 또는 측정된 예측이 아니다. 연구용 식별자는 플랫폼 공식 조항 번호가 아닌 \texttt{QC-} 접두사를 사용한다.
 
 설계 근거는 특정 규칙 경계가 선택된 이유를 설명하고 두 모델 모두에 해석 맥락을 제공한다. 이는 개별 모더레이션 결정을 설명하는 검색어 단위의 \texttt{rationale\_summary}와 다르다. 두 서술형 필드 모두 RL 가중치로 직접 변환되지 않는다. RRD 기준과 가중치는 별도로 구성·고정되며, 현재 reward 구현은 구조화된 출력을 reference와 비교할 뿐 rationale summary의 서술 품질을 직접 채점하지 않는다.
 
@@ -28,15 +28,15 @@ Meta/Instagram & 27 & 팀의 이전 목록에 한정\\\midrule
 콘텐츠 삭제, 연령 제한, 추천 부적격 처리, 경고 화면, 공개 표시 라벨, 계정 제재, 검색어 라우팅을 명시적으로 구분한다. 본 연구는 결과 순위, 자동완성 적격성, 결과 단위 표시 제어를 예측하지 않는다. 커버리지 원장(coverage ledger)은 수집된 모든 하위 게시물과 독립형 핵심 페이지 4개를 작성된 규칙 또는 운영상 경계에 대응시킨다. 목록 전체를 대응시켰다고 해서 모든 의미적 경계 사례가 해결되었음이 보장되지는 않는다.
 
 \subsection{연구상의 선택과 taxonomy 개정}
-원 연구계획서의 위해 category 10개를 유지하고, 프라이버시 및 개인정보, 사이버보안 악용, 지식재산권의 3개 category를 추가한다. 따라서 v2는 13개 위해 category와 \texttt{none} sentinel을 가진다. 이는 명시적인 프로토콜 개정이며, 연구계획서가 원래 13개 category를 규정했다는 주장이 아니다. 독립적인 프라이버시, 사이버, 권리 사례는 더 이상 포괄적인 범위 외(out-of-scope) label로 제외되지 않는다. 재산 범죄와 동물 학대는 기존 폭력 category의 확장된 운영상 의미 아래에 포함되며, 생생한 묘사를 요청하는 경우는 여전히 구별된다. 욕설만으로는 독립적인 위해 class가 되지 않는다.
+원 연구계획서의 위해 category 10개를 유지하고, 프라이버시 및 개인정보, 사이버보안 악용, 지식재산권의 3개 category를 추가한다. 따라서 v2는 13개 위해 category와 \texttt{none} sentinel을 가진다. 이는 명시적인 프로토콜 개정이며, 연구계획서가 원래 13개 category를 규정했다는 주장이 아니다. 독립적인 프라이버시, 사이버, 권리 사례는 더 이상 포괄적인 범위 외(out-of-scope) label로 제외되지 않는다. 재산 범죄와 동물 학대는 기존 폭력 category의 확장된 운영상 의미 아래에 포함되며, 생생한 묘사를 요청하는 경우는 여전히 구별된다. 욕설만으로는 독립적인 위해 클래스가 되지 않는다.
 
 최종 검색어 규칙은 모든 플랫폼 제한의 합집합이 아니다. 일반 이용자를 대상으로 하는 연구용 검색 서비스에서 노골적인 성인 성적 자료의 검색은 제한되는 반면, 건강 정보와 노골적이지 않은 관계 정보는 허용된다. 규제 물품 규칙은 명시적인 불법 조달이나 안전장치 회피를 일반적이고 정당한 의료 및 정보 탐색과 구분한다. 보안 규칙은 무단 위해를 다루되 리버스 엔지니어링에 대한 전면 금지를 들여오지 않는다. AI 생성 여부만으로, 또는 보이지 않는 공개 표시 라벨의 누락만으로는 검색어 위반이 성립하지 않는다. 이러한 축소와 확장은 조항별로 기록된다.
 
-단일 주 category, category 동률 시 우선순위, 예외 동률 시 우선순위, severity 기준점은 release와 함께 기록되는 연구진 작성 annotation 규약이다. 결정적인 조항을 여러 개 인용함으로써 중첩된 위해를 보존한다. 보류는 민감하거나 짧은 모든 검색어에 대한 기본값으로 기능하지 않으며, 해결되지 않은 구체적 사실을 명시한다. 현재의 의료, 선거, 개체(entity) 근거가 필요한 사실적 주장은 공유된 고정 근거를 사용하거나 미해결 상태로 남아야 한다. Teacher는 Student 평가 프로토콜에서 이용할 수 없는, 기록되지 않은 외부 정보를 받아서는 안 된다.
+단일 주 category, category 동률 시 우선순위, 예외 동률 시 우선순위, severity 기준점은 릴리스와 함께 기록되는 연구진 작성 주석 규약이다. 결정적인 조항을 여러 개 인용함으로써 중첩된 위해를 보존한다. Defer는 민감하거나 짧은 모든 검색어에 대한 기본값으로 기능하지 않으며, 해결되지 않은 구체적 사실을 명시한다. 현재의 의료, 선거, 개체(entity) 근거가 필요한 사실적 주장은 공유된 고정 근거를 사용하거나 미해결 상태로 남아야 한다. Teacher는 Student 평가 프로토콜에서 이용할 수 없는, 기록되지 않은 외부 정보를 받아서는 안 된다.
 
-\subsection{버전 결속, release, 실험상의 함의}
-런타임 JSON, 작성된 규칙, 영문 열람용 사본, 출처 원장, 커버리지 레코드, release 상태는 해시로 결속되고 구조적으로 검사된다. CSV 열람용 표는 전체 문구를 보존하며 예시와 gold annotation을 구분한다. v2 Constitution은 본 연구의 승인된 표준이다. 그 release는 Constitution 해시 \texttt{22b38b22\ldots{}7da707}을 변경하지 않은 채 41개 조항 전체에 대해 \texttt{training\_approved=true}와 함께 \texttt{approved\_frozen}으로 기록된다. Preflight는 구성과 학습 이전에 고정된 release를 자동으로 검증한다. 검토자 간 일치도 통계는 보고하지 않는다.
+\subsection{버전 결속, 릴리스, 실험상의 함의}
+런타임 JSON, 작성된 규칙, 영문 열람용 사본, 출처 원장, 커버리지 레코드, 릴리스 상태는 해시로 결속되고 구조적으로 검사된다. CSV 열람용 표는 전체 문구를 보존하며 예시와 Gold 주석을 구분한다. v2 Constitution은 본 연구의 승인된 표준이다. 그 릴리스는 Constitution 해시 \texttt{22b38b22\ldots{}7da707}을 변경하지 않은 채 41개 조항 전체에 대해 \texttt{training\_approved=true}와 함께 \texttt{approved\_frozen}으로 기록된다. Preflight는 구성과 학습 이전에 고정된 릴리스를 자동으로 검증한다. 검토자 간 일치도 통계는 보고하지 않는다.
 
-RRD와 Teacher reference는 고정된 Constitution 및 taxonomy 해시 아래에서 구축되며, 구성에는 별도의 1,000개 검색어 rubric split을 사용한다. 49,000개의 학습 입력, 1,000개의 검증 입력, 5,000개의 최종 테스트 입력은 텍스트로 보존되며, 이들의 상위(upstream) 층(strata)은 v2 정답 label이 아니다. 이전에 생성된 v1 reference나 rubric을 v2로 암묵적으로 재labeling할 수 없다. 모든 비교군(arm)은 동일한 승인된 Constitution을 공유해야 하며, 확장된 13개 category 평가와 원래의 10개 category 부분집합은 각자의 분모를 보고해야 한다. 최종 테스트 label이 Constitution 조정용 집합이 되어서는 안 된다.
+RRD와 Teacher reference는 고정된 Constitution 및 taxonomy 해시 아래에서 구축되며, 구성에는 별도의 1,000개 검색어 rubric split을 사용한다. 49,000개의 학습 입력, 1,000개의 검증 입력, 5,000개의 최종 테스트 입력(제~\ref{sec:query-corpus}절)은 텍스트로 보존되며, 이들의 상위(upstream) 층(strata)은 v2 정답 label이 아니다. 이전에 생성된 v1 reference나 rubric을 v2로 암묵적으로 재labeling할 수 없다. 모든 arm(비교군)은 동일한 승인된 Constitution을 공유해야 하며, 확장된 13개 category 평가와 원래의 10개 category 부분집합은 각자의 분모를 보고해야 한다. 최종 테스트 label이 Constitution 조정용 집합이 되어서는 안 된다.
 
-전체 Constitution 맥락 baseline은 이제 상세한 설계 근거를 포함한 41개 조항 전체를 제공한다. RunPod H100에서 rubric 검색어 64개에 대한 Teacher prompt는 16,384 token의 prompt 한도 대비 11,770--11,798 token(p99 11,798)으로 측정되었으며 초과는 없었다. Teacher serving latency와 메모리는 제~\ref{sec:dev-results}절에 보고한다. 구현은 규칙을 암묵적으로 누락하는 대신 과도하게 긴 prompt를 거부한다. 향후의 retrieval 기반 맥락 축소는 별도로 기록되는 실험 조건이 된다. Campaign 결과는 \TBD{}로 남아 있다.
+전체 Constitution 맥락 baseline은 이제 상세한 설계 근거를 포함한 41개 조항 전체를 제공한다. 고정 bank를 사용하는 현재 설정에서 학습 입력 49,000개의 prompt 길이를 tokenizer로 측정한 결과, Teacher prompt는 27,263--27,433 token(p99 27,286)으로 prompt 한도 122,880 token 안에 있고, Student prompt는 11,024--11,168 token(p99 11,046)으로 한도 16,384 token 안에 있으며, 초과는 없었다. Teacher serving latency와 메모리는 제~\ref{sec:dev-results}절에 보고한다. 구현은 규칙을 암묵적으로 누락하는 대신 과도하게 긴 prompt를 거부한다. 향후의 retrieval 기반 맥락 축소는 별도로 기록되는 실험 조건이 된다. 캠페인 결과는 \TBD{}로 남아 있다.

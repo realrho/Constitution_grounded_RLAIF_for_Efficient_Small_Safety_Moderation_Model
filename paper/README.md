@@ -11,6 +11,9 @@ learning nor final-test performance. Dataset allocations, annotation limitations
 source-paper deviations, citations and the original [proposal](../references/research_proposal.pdf)
 remain research evidence. The Korean edition and original author names are intentional.
 
+Korean terminology is fixed in the [glossary](ko/GLOSSARY.md). Follow it when editing
+the Korean sources, so that each concept keeps one name from its definition to the results.
+
 ```bash
 python scripts/build_paper.py --language all
 ```
