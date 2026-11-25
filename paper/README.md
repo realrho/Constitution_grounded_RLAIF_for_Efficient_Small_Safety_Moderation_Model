@@ -1,8 +1,9 @@
 # Manuscript
 
 [English](en/main.tex) and [Korean](ko/main.tex) sources share the bibliography and
-preamble under `shared/`. Both editions report the same measured development evidence;
-final campaign cells remain `\TBD` until supported by registered results.
+preamble under `shared/`. Both editions report the same measured development evidence
+and the same results of the final campaign. Report a campaign number only when a
+registered result supports it.
 
 The PDFs are build outputs and are not tracked in Git. CI compiles both editions on
 every push and pull request. For `main`, the
