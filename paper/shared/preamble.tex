@@ -1,5 +1,5 @@
 \usepackage{fontspec,kotex}
-\setmainfont{Latin Modern Roman}
+\IfFontExistsTF{Latin Modern Roman}{\setmainfont{Latin Modern Roman}}{}
 \IfFontExistsTF{Noto Serif CJK KR}{\setmainhangulfont{Noto Serif CJK KR}}{\setmainhangulfont{Malgun Gothic}}
 \usepackage[margin=25mm]{geometry}
 \usepackage{amsmath,amssymb,booktabs,tabularx,array,enumitem,graphicx}

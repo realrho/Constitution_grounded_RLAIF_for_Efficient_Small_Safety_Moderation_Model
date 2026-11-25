@@ -30,6 +30,9 @@ python scripts/build_paper.py --language all
 The build uses XeLaTeX, BibTeX, kotex and Korean fonts (Noto Serif CJK KR on Linux,
 Malgun Gothic on Windows) and writes `en/manuscript.pdf` and `ko/manuscript.pdf`.
 These PDFs and the intermediate files remain ignored. CI builds on Linux, so the
-published PDFs use Noto Serif CJK KR. Use
+published PDFs use Noto Serif CJK KR. On macOS, install Noto Serif CJK KR as a
+system font. XeTeX there cannot find the fonts of the TeX distribution by name, so
+the preamble falls back to fontspec's default Latin Modern files when it does not
+find `Latin Modern Roman`. Use
 `scripts/plot_results.py` only with registered measurements; missing values stay
 missing. Compilation checks typesetting, not scientific claims.
