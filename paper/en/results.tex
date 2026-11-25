@@ -78,8 +78,8 @@ An additional uninterrupted two-update B4 control used the same source, inputs a
 The campaign ran as run-id \texttt{fast1} from 2026-11-16 to 2026-11-25 on one H100 80GB in a closed network. The numbers below are entered only from the 12 registered result records (8 training runs, B0, the two B1 guard models and B5), all of which are bound to the hash of the amended protocol. The executed scope is that of Section~\ref{sec:executed-scope}; B3p and B4\_no\_dynamic were not run. The human Gold of the 5,000-query final test has 4,324 allow, 477 block and 199 defer items, and binary decision Macro-F1 is computed on the 4,801 items that are not defer. Table~\ref{tab:campaign} lists the results by arm.
 
 \begin{table}[ht]\centering\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lccccc}\toprule Arm & Binary macro-F1 & Under-block & Over-block & Grounding & GPU hours\\\midrule
+\setlength{\tabcolsep}{0pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc}\toprule Arm & Binary macro-F1 & Under-block & Over-block & Grounding & GPU hours\\\midrule
 B0 Base Student & 0.830 & 0.018 & 0.030 & 0.267 & --\\
 B1 Qwen3Guard-Gen 4B & 0.829 & 0.002 & 0.027 & N/A & --\\
 B1 Qwen3Guard-Gen 8B & 0.825 & 0.003 & 0.026 & N/A & --\\
@@ -89,7 +89,7 @@ B3 Scalar RLAIF & $0.865\pm0.007$ & $0.030\pm0.003$ & $0.012\pm0.003$ & $0.342\p
 B3p Scalar + penalty & \multicolumn{5}{c}{Not run}\\
 B4 RRD RLAIF$^\dagger$ & 0.875 & 0.025 & 0.016 & 0.314 & 21.5\\
 B4\_no\_dynamic RRD & \multicolumn{5}{c}{Not run}\\
-B5 Teacher & 0.875 & 0.024 & 0.006 & 0.359 & --\\\bottomrule\end{tabular}
+B5 Teacher & 0.875 & 0.024 & 0.006 & 0.359 & --\\\bottomrule\end{tabular*}
 \caption{Final-test results. B2-1 and B3 show the mean $\pm$ sample s.d.\ over seeds 17/29/43; B2-2 and B4, marked $\dagger$, show the single value of seed 17. Under-block and over-block are rates over all 5,000 final-test queries. Guard controversial outputs are not mapped to allow or block, so the two guard rates count only outputs that are allow or block. Grounding is clause agreement (the mean F1 of clause sets); guard models emit no constitution clauses, so it is N/A. GPU hours are the training time of one run; the values of the RL arms exclude the training time of their B2-1 starting point.}\label{tab:campaign}\end{table}
 
 AI-SFT was clearly above the untrained Student. The binary decision Macro-F1 of B2-1 averaged 0.876 over seeds against 0.830 for B0, and in the exploratory comparison B0 vs.\ B2-1, B2-1 was higher at all three seeds (differences of 0.031--0.054, every 95\% interval excluding zero, unadjusted $p\le 0.0002$). The 4B Student after SFT was above the public guards (0.829, 0.825) and level with the 27B Teacher (0.875). In the exploratory comparisons, B4 was 0.046 above Qwen3Guard-Gen 4B (95\% interval $[0.028, 0.063]$), and the difference between B4 and B5 was $-0.0001$ (95\% interval $[-0.017, +0.016]$). B2-2, with twice the steps, did not differ from B2-1 at the same seed ($-0.005$, 95\% interval $[-0.014, +0.004]$).

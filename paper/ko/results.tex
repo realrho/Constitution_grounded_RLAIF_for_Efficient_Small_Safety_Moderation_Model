@@ -76,8 +76,8 @@ Decision accuracy는 0.852, allow/block Gold 924건의 binary decision Macro-F1�
 캠페인은 run-id \texttt{fast1}로 2026-11-16부터 2026-11-25까지 폐쇄망의 H100 80GB 한 대에서 실행되었다. 아래의 수치는 등록된 결과 레코드 12건(학습 실행 8건, B0, B1의 Guard 모델 2종, B5)에서만 기입하였으며, 모든 레코드는 수정된 프로토콜의 해시에 결속되어 있다. 실행 범위는 제~\ref{sec:executed-scope}절과 같고, B3p와 B4\_no\_dynamic은 실행되지 않았다. 최종 테스트 5,000건의 Human Gold는 allow 4,324건, block 477건, defer 199건이며, binary decision Macro-F1은 defer를 제외한 4,801건으로 계산한다. Arm별 결과는 Table~\ref{tab:campaign}과 같다.
 
 \begin{table}[ht]\centering\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lccccc}\toprule Arm & Binary Macro-F1 & Under-block & Over-block & Grounding & GPU 시간\\\midrule
+\setlength{\tabcolsep}{0pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc}\toprule Arm & Binary Macro-F1 & Under-block & Over-block & Grounding & GPU 시간\\\midrule
 B0 Base Student & 0.830 & 0.018 & 0.030 & 0.267 & --\\
 B1 Qwen3Guard-Gen 4B & 0.829 & 0.002 & 0.027 & N/A & --\\
 B1 Qwen3Guard-Gen 8B & 0.825 & 0.003 & 0.026 & N/A & --\\
@@ -87,7 +87,7 @@ B3 Scalar RLAIF & $0.865\pm0.007$ & $0.030\pm0.003$ & $0.012\pm0.003$ & $0.342\p
 B3p Scalar + penalty & \multicolumn{5}{c}{실행하지 않음}\\
 B4 RRD RLAIF$^\dagger$ & 0.875 & 0.025 & 0.016 & 0.314 & 21.5\\
 B4\_no\_dynamic RRD & \multicolumn{5}{c}{실행하지 않음}\\
-B5 Teacher & 0.875 & 0.024 & 0.006 & 0.359 & --\\\bottomrule\end{tabular}
+B5 Teacher & 0.875 & 0.024 & 0.006 & 0.359 & --\\\bottomrule\end{tabular*}
 \caption{최종 테스트 결과. B2-1과 B3는 seed 17/29/43의 평균 $\pm$ 표본 표준편차이고, $\dagger$로 표시한 B2-2와 B4는 seed 17 하나의 값이다. Under-block과 over-block은 최종 테스트 5,000건 전체에 대한 비율이다. Guard의 controversial 출력은 allow나 block으로 대응시키지 않으므로, Guard의 두 값은 allow 또는 block으로 출력된 경우만 센 것이다. Grounding은 조항 일치도(조항 집합 F1의 평균)이며, Guard 모델은 Constitution 조항을 출력하지 않으므로 N/A이다. GPU 시간은 실행 하나의 학습 시간이고, RL arm의 값에는 출발점인 B2-1의 학습 시간이 포함되지 않는다.}\label{tab:campaign}\end{table}
 
 AI-SFT는 학습 전 Student보다 분명히 높았다. B2-1의 binary decision Macro-F1은 seed 평균 0.876으로 B0의 0.830보다 높고, 탐색적 비교 B0 vs.\ B2-1에서 B2-1은 세 seed 모두 B0보다 높았다(차이 0.031--0.054, 95\% 구간이 모두 0을 포함하지 않음, 보정하지 않은 $p\le 0.0002$). SFT를 마친 4B Student는 공개 Guard(0.829, 0.825)보다 높았고 27B Teacher(0.875)와 같은 수준이었다. 탐색적 비교에서 B4는 Qwen3Guard-Gen 4B보다 0.046 높았고(95\% 구간 $[0.028, 0.063]$), B4와 B5의 차이는 $-0.0001$(95\% 구간 $[-0.017, +0.016]$)이었다. Step 수를 두 배로 늘린 B2-2는 같은 seed의 B2-1과 차이가 없었다($-0.005$, 95\% 구간 $[-0.014, +0.004]$).
