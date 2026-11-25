@@ -15,7 +15,9 @@ The [research status](../RESEARCH_STATUS.md) indexes current RRD, validation and
 learning/resume measurements. These bounded checks establish neither useful
 learning nor final-test performance. Dataset allocations, annotation limitations,
 source-paper deviations, citations and the original [proposal](../references/research_proposal.pdf)
-remain research evidence. The Korean edition and original author names are intentional.
+remain research evidence. The Korean edition is intentional. Author names are romanized
+in the English edition and kept in Korean in the Korean edition; both editions give the
+same affiliation.
 
 Korean terminology is fixed in the [glossary](ko/GLOSSARY.md). Follow it when editing
 the Korean sources, so that each concept keeps one name from its definition to the results.
