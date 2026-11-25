@@ -29,6 +29,7 @@ data/challenge/
 *.toc
 *.synctex.gz
 paper/**/main.pdf
+paper/**/manuscript.pdf
 output/
 .model-cache/
 **/.model-cache/

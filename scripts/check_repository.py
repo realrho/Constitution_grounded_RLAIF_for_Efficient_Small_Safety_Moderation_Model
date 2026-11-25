@@ -118,9 +118,7 @@ def inspect(root: Path = ROOT) -> dict:
             errors.append(f"{path.relative_to(root)}: {error}")
     return {"errors": errors, "local_links_checked": link_count, "configurations_checked": len(profiles),
             "retained_korean": retained,
-            "binary_source_exceptions": ["references/research_proposal.pdf: original Korean proposal",
-                                         "paper/en/manuscript.pdf: preserved author names",
-                                         "paper/ko/manuscript.pdf: Korean manuscript mirror"],
+            "binary_source_exceptions": ["references/research_proposal.pdf: original Korean proposal"],
             "external_urls_checked": False}
 
 

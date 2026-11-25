@@ -1,9 +1,15 @@
 # Manuscript
 
 [English](en/main.tex) and [Korean](ko/main.tex) sources share the bibliography and
-preamble under `shared/`. [English PDF](en/manuscript.pdf) and
-[Korean PDF](ko/manuscript.pdf) report the same measured development evidence;
+preamble under `shared/`. Both editions report the same measured development evidence;
 final campaign cells remain `\TBD` until supported by registered results.
+
+The PDFs are build outputs and are not tracked in Git. CI compiles both editions on
+every push and pull request. For `main`, the
+[English PDF](https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/releases/download/manuscript-latest/manuscript-en.pdf)
+and [Korean PDF](https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/releases/download/manuscript-latest/manuscript-ko.pdf)
+of the `manuscript-latest` release are replaced after each push. For any other branch
+or pull request, download the `manuscripts` artifact of its workflow run.
 
 The [research status](../RESEARCH_STATUS.md) indexes current RRD, validation and
 learning/resume measurements. These bounded checks establish neither useful
@@ -19,6 +25,8 @@ python scripts/build_paper.py --language all
 ```
 
 The build uses XeLaTeX, BibTeX, kotex and Korean fonts (Noto Serif CJK KR on Linux,
-Malgun Gothic on Windows). Intermediate files remain ignored. Use
+Malgun Gothic on Windows) and writes `en/manuscript.pdf` and `ko/manuscript.pdf`.
+These PDFs and the intermediate files remain ignored. CI builds on Linux, so the
+published PDFs use Noto Serif CJK KR. Use
 `scripts/plot_results.py` only with registered measurements; missing values stay
 missing. Compilation checks typesetting, not scientific claims.
