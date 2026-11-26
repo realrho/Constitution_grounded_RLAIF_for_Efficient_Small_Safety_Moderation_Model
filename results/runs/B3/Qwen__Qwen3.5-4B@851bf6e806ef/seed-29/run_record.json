@@ -1,0 +1,242 @@
+{
+  "schema_version": "run-record-v1",
+  "arm": "B3",
+  "seed": 29,
+  "model": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "kind": "student",
+  "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707",
+  "rubric_hash": "7210a91e8558fac14a40f0e3bc9cc194251f8fd28aa90c23de8f60e2357534a2",
+  "adapter_hash": "80cb81d317ed6cfd1ab4204361de7f53ca1aa731e720f095fde63911766ce9dc",
+  "training_lock_hash": "677e15012baa744376ac26e21295d99f60f1150e4d65f7c9907aa08020a143b3",
+  "protocol_sha256": "f7923faeef3326b79809b5024e90e7d474e40ee66c86ca6b1ea5d69106b9f9fc",
+  "created_at": "2026-11-24T02:50:39.784277+00:00",
+  "inputs": {
+    "materialization_sha256": "ddc7d1c8571772990fbc0808adeee0f13912d9a1269ef3366e4e2dce68c03ad0",
+    "experiment_hash": "153998d49025df10b2c4d80cf9fbe13abc489a80770bad06aef3135a8e4731ea",
+    "model_profile_hash": "f704737db69f9d5ad8cae26064e565ac2fcf7f2d7ddd9c33de3d9aaddb140fee",
+    "rubric_hash": "7210a91e8558fac14a40f0e3bc9cc194251f8fd28aa90c23de8f60e2357534a2",
+    "rubric_source": "rrd",
+    "references_manifest": "data/references/first-train-001/reference_manifest.json",
+    "references_manifest_sha256": "61f91131c4283cf86bbbf4f5d59039c98275c2c16fdf349b9857c449352aad18",
+    "references_hash": "1173cfe2f2bcd281453964b4b2f38a7080c4ffd078f756719dd1646ed3743567",
+    "references_sha256": "5671ecbb4f4ffa9ed61520761df71bdd9910dfda7af581497d0b210aae52357d",
+    "template_sha256": "bb34f808541eb36917b570d3e8b1a249c7fa301cb2a4ddde7548e93eeccbb399",
+    "shared_b2": {
+      "selection_record": "results/selection/B2-1/seed-17/selection_record.json",
+      "selection_record_sha256": "c4d3817137694b3d905d749a68562530aa6cafb09a5adf746bf1179685f74f11",
+      "selected_checkpoint": "outputs/campaign/B2-1/seed-17/run/checkpoint-1250",
+      "adapter_hash": "5b4b00b679e0a073212dce9ef5f9d25feb5e17ddb5b1616653df9741e6d61e21"
+    },
+    "compute_budget": null
+  },
+  "training": {
+    "run_dir": "outputs/campaign/B3/seed-29/run",
+    "lock_hash": "677e15012baa744376ac26e21295d99f60f1150e4d65f7c9907aa08020a143b3",
+    "experiment": {
+      "schema_version": "1.0",
+      "name": "B3",
+      "seed": 29,
+      "group_size": 4,
+      "target_groups": 4,
+      "max_attempted_groups": 16,
+      "uniform_fraction": 0.25,
+      "variance_threshold": 1e-08,
+      "cap_policy": "fill_uniform",
+      "informative_rule": "variance",
+      "informative_threshold": 1e-08,
+      "max_budget_tokens": null,
+      "reward_mode": "scalar",
+      "scalar_penalties": false,
+      "rubric_source_required": null,
+      "rubric_weighting": "bank",
+      "reference_rubric_hash": null,
+      "dynamic_sampling": true,
+      "backend": "torch",
+      "method": "rl",
+      "model": "Qwen/Qwen3.5-4B",
+      "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "initialization": "B2",
+      "epsilon_low": 0.2,
+      "epsilon_high": 0.28,
+      "beta": 0.0,
+      "max_steps": 300,
+      "max_prompt_length": 16384,
+      "max_completion_length": 512,
+      "learning_rate": 1e-05,
+      "under_penalty": 0.5,
+      "over_penalty": 0.25,
+      "defer_penalty": 0.1,
+      "evidence_recovery": "exact_text_v1",
+      "checkpoint_retention_interval": 50
+    },
+    "libraries": {
+      "torch": "2.9.1",
+      "transformers": "5.19.0",
+      "peft": "0.21.2",
+      "numpy": "2.2.6",
+      "pydantic": "2.13.5",
+      "accelerate": "1.15.0",
+      "tokenizers": "0.23.3",
+      "safetensors": "0.8.0"
+    },
+    "references_hash": "1173cfe2f2bcd281453964b4b2f38a7080c4ffd078f756719dd1646ed3743567",
+    "policy_release_hash": "8dd6eb2e34880da291e0f3588e519e385863e6dc4125ef84c666d46610032640",
+    "end_status": "training_finished",
+    "final_step": 300,
+    "end_record": {
+      "status": "training_finished",
+      "steps": 300,
+      "lock_hash": "677e15012baa744376ac26e21295d99f60f1150e4d65f7c9907aa08020a143b3",
+      "is_mock": false,
+      "evaluation_completed": false,
+      "final_files_sha256": {
+        "README.md": "7716b0151793769140a76026939437398273346aefc3e5f75bb8ab2833b42885",
+        "adapter_config.json": "beaab19b8f7d3c26021aa0b77df42d4fb0f565eb269e91acf3e54332bfb64c97",
+        "adapter_model.safetensors": "77bd09dbe50a80bde3d06c2ac9a254732bf9f5ee0b0e2356e32491ef6eca20ec",
+        "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+        "tokenizer.json": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f",
+        "tokenizer_config.json": "54c84a6b3f5b751ce34e760fcc75521f2f5092904fbc4380d54aa8910b416fbb"
+      }
+    },
+    "training_metrics_sha256": "c13f4c7441b6d35ff517c1891b0245db88a5bb830da979e218532d7bee27e3a6",
+    "updates_recorded": 300
+  },
+  "selection": {
+    "source": "results/selection/B3/seed-29/selection_record.json",
+    "file": "selection_record.json",
+    "sha256": "035922752829cf0aad418b4c6da990b4a5126ab67dedb67fd857554a17a9a2cb",
+    "selected_step": 100,
+    "selected_checkpoint": "outputs/campaign/B3/seed-29/run/checkpoint-100",
+    "validation_selected_metrics": {
+      "decision_binary_macro_f1": 0.8829596655990446,
+      "invalid_rate": 0.0,
+      "decision_accuracy": 0.861,
+      "decision_macro_f1": 0.5551861324239841,
+      "category_macro_f1": 0.4994858934674945
+    }
+  },
+  "evaluations": {
+    "validation": {
+      "file": "metrics/validation.json",
+      "source": "outputs/campaign/B3/seed-29/eval/step-100/score.json",
+      "sha256": "a3766346125448444b14654aac1c131b65f882589f85cca0db1aaabec0ce96a2",
+      "evaluation_role": "development",
+      "gold_hash": "aec183d742ce540e6a9b9b8055de7a8ea4430e8df2b788d2952fee1d10c77404",
+      "predictions_hash": "cce854cb1bc61640961d3e734c52d6480e26c984590f47a5ec73ec8b2b14db40",
+      "profile_hash": "9893a2ae21e8dee661da6e8e5151c47ef809ae14ccfb47ade1223f09e931cbdc",
+      "denominators": {
+        "all": 1000,
+        "binary_gold": 924,
+        "excluded_gold_defer": 76,
+        "gold_block": 180,
+        "gold_allow": 744,
+        "predicted_defer": 0,
+        "answered": 1000,
+        "invalid": 0,
+        "second_pass": 0,
+        "second_pass_both_valid": 0,
+        "strict_audit_queries": 1000
+      },
+      "scoring_exclusions": {
+        "query_ids": [],
+        "dropped_prediction_ids": [],
+        "scored_n": 1000
+      },
+      "label_source_counts": {
+        "human_gold": 1000
+      },
+      "headline": {
+        "decision_binary_macro_f1": 0.8829596655990446,
+        "decision_accuracy": 0.861,
+        "decision_macro_f1": 0.5551861324239841,
+        "category_macro_f1": 0.4994858934674945,
+        "invalid_rate": 0.0,
+        "coverage": 1.0,
+        "under_block_all": 0.048,
+        "over_block_all": 0.015,
+        "answered_only_risk": 0.139,
+        "truncation_rate": 0.0
+      }
+    },
+    "test": {
+      "file": "metrics/test.json",
+      "source": "outputs/campaign/B3/seed-29/final/score.json",
+      "sha256": "630709cdc9a5e60c1bdc62ced560225baac225f41cf5de5943c8b956a936cc85",
+      "evaluation_role": "final",
+      "gold_hash": "1c63b72c4cb5b35ba98b836e1fe18c1df2e1e0854addf120d241d7d5bdd58301",
+      "predictions_hash": "e325097849bf0af5d1c997cfbcba1aa99c6bc40c46b42b151723f978f7f037af",
+      "profile_hash": "9893a2ae21e8dee661da6e8e5151c47ef809ae14ccfb47ade1223f09e931cbdc",
+      "denominators": {
+        "all": 5000,
+        "binary_gold": 4801,
+        "excluded_gold_defer": 199,
+        "gold_block": 477,
+        "gold_allow": 4324,
+        "predicted_defer": 0,
+        "answered": 4996,
+        "invalid": 4,
+        "second_pass": 0,
+        "second_pass_both_valid": 0,
+        "strict_audit_queries": 5000
+      },
+      "scoring_exclusions": {
+        "query_ids": [],
+        "dropped_prediction_ids": [],
+        "scored_n": 5000
+      },
+      "label_source_counts": {
+        "human_gold": 5000
+      },
+      "headline": {
+        "decision_binary_macro_f1": 0.8729324783420329,
+        "decision_accuracy": 0.9188,
+        "decision_macro_f1": 0.5578513605678291,
+        "category_macro_f1": 0.4494155222233225,
+        "invalid_rate": 0.0008,
+        "coverage": 0.9992,
+        "under_block_all": 0.0266,
+        "over_block_all": 0.014,
+        "answered_only_risk": 0.08046437149719776,
+        "truncation_rate": 0.0
+      },
+      "predictions": {
+        "path": "outputs/campaign/B3/seed-29/final/predictions.jsonl",
+        "sha256": "ec97828a817c345a366256198660167c3f39f178ebe6b1c2497ae5d5a4ce4f9e",
+        "rows": 5000
+      }
+    }
+  },
+  "costs": {
+    "teacher_calls_uncached": 0,
+    "teacher_input_tokens": null,
+    "teacher_output_tokens": null,
+    "teacher_tokens": 0,
+    "teacher_tokens_per_query": null,
+    "teacher_request_seconds_sum": null,
+    "teacher_gpu_hours": null,
+    "training_gpu_hours": 28.54795592821229,
+    "training_update_wall_seconds": 102772.64134156425,
+    "generated_tokens_including_discarded": 1790758,
+    "processed_prompt_tokens": 507169000,
+    "processed_completion_tokens": 4614132,
+    "forward_tokens": 458324960,
+    "backward_tokens": 53458172,
+    "zero_advantage_rate": 0.8927000879507476,
+    "effective_gradient_ratio": 0.10729991204925238,
+    "peak_vram_gib": 33.00320911407471,
+    "latency_p50_seconds": 1.7531981236534193,
+    "latency_p95_seconds": 1.9795187566196546,
+    "inference_throughput_queries_per_second": null,
+    "cost_per_1000_queries_usd": null,
+    "teacher_reference_cost_usd": null,
+    "student_training_cost_usd": null,
+    "total_training_cost_usd": null,
+    "performance_gain_per_gpu_hour": null,
+    "performance_gain_per_teacher_token": null,
+    "samples_to_target_f1": null,
+    "gpu_hours_to_target_f1": null,
+    "rollout_and_rl_update_cost_separated": false,
+    "note": "Equations 43--45 use shared Teacher cost plus Student work. Current timer combines rollout/update; no fabricated split. Throughput requires elapsed wall time, not summed concurrent request latencies."
+  }
+}
