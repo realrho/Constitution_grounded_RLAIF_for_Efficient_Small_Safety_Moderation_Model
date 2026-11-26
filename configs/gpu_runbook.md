@@ -8,7 +8,11 @@ For the connected independent H100, the [Korean HTML guide](../docs/h100_experim
 provides `scripts/gpu/run_experiment.py` units for acceptance, references, all SFT runs,
 all RL runs, final evaluation and verified result export. They call the commands
 below, preserve budgets/selection rules, and stop at each unit boundary. Local
-regressions pass; destination GPU execution is pending. Active B1 is Qwen Guard
+regressions pass. The acceptance, reference, SFT, RL and final-evaluation units ran
+for the campaign of run `fast1` on a closed-network H100 that the operator installed
+offline; the export unit failed on its manifest size limit, and the connected setup
+has not been executed. See the
+[campaign record](../results/public/campaign-fast1-20261125/README.md). Active B1 is Qwen Guard
 4B/8B only under the 2026-11-05 amendment; report both comparisons separately.
 
 | Step | Section | Needs GPU | Needs human approval | Status |

@@ -37,6 +37,35 @@ def _completion_log_probs(model, sequence, prompt_length: int):
     return logits.log_softmax(-1).gather(-1, labels.unsqueeze(-1)).squeeze(0).squeeze(-1)
 
 
+def _generate_group(model, tokenizer, prompt, group_size: int, device) -> dict:
+    """Sample all group candidates in one generate call with the model's rollout config.
+
+    Uses num_return_sequences=group_size with the unchanged rollout_generation_config
+    (unfiltered temperature-one sampling). Each candidate is cut after its first EOS so
+    batch padding is never scored or trained on; a candidate without EOS keeps the full
+    cap and stays truncated. Returns per-candidate [1, prompt+completion] sequences in
+    sample order and the call's wall time divided by group_size.
+    """
+    import torch
+    from ..models.student.qwen import trim_at_eos
+    torch.cuda.synchronize(device)
+    started = time.perf_counter()
+    with torch.no_grad():
+        generated = model.generate(input_ids=prompt, attention_mask=torch.ones_like(prompt),
+                                   num_return_sequences=group_size)
+    torch.cuda.synchronize(device)
+    seconds = time.perf_counter() - started
+    if generated.shape[0] != group_size:
+        raise RuntimeError("group generation returned an unexpected number of candidates")
+    width = prompt.shape[1]
+    sequences = []
+    for index in range(group_size):
+        completion, _ = trim_at_eos([int(token) for token in generated[index, width:]], tokenizer.eos_token_id)
+        tail = torch.tensor([completion], dtype=prompt.dtype, device=prompt.device)
+        sequences.append(torch.cat((prompt, tail), dim=1))
+    return {"sequences": sequences, "seconds_per_candidate": seconds / group_size}
+
+
 def validate_training_request(references: list[AIReference], experiment: ExperimentConfig,
                               model_config: ModelConfig, reward, policy_release: dict | None) -> None:
     """Validate training artifacts without importing torch or allocating model weights.
@@ -264,11 +293,20 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
                 reference = references[randomizer.randrange(len(references))]
                 prompt = _prompt_tokens(tokenizer, reference, device, experiment.max_prompt_length)
                 group, rewards = [], []
+                shared = None
+                if model_config.rollout_group_generation:
+                    shared = _generate_group(model, tokenizer, prompt, experiment.group_size, device)
                 for candidate_index in range(experiment.group_size):
                     torch.cuda.synchronize(device)
                     generation_started = time.perf_counter()
                     with torch.no_grad():
-                        sequence = model.generate(input_ids=prompt, attention_mask=torch.ones_like(prompt))
+                        if shared is None:
+                            sequence = model.generate(input_ids=prompt, attention_mask=torch.ones_like(prompt))
+                        else:
+                            # Concurrent generation: generation_and_scoring_seconds below is this
+                            # candidate's share of the group call (wall time / group_size) plus its
+                            # own decode, reward and old-log-probability time.
+                            sequence = shared["sequences"][candidate_index]
                         completion = sequence[0, prompt.shape[1]:]
                         truncated = int(completion[-1]) != tokenizer.eos_token_id
                         raw = tokenizer.decode(completion, skip_special_tokens=True)
@@ -286,7 +324,8 @@ def train_external(references: list[AIReference], experiment: ExperimentConfig,
                     append(ledger_path, {"step": step, "attempt": attempted, "query_id": reference.query.query_id,
                         "candidate": candidate_index, "raw": raw, "reward": breakdown.model_dump(),
                         "completion_tokens": len(completion), "prompt_tokens": prompt.shape[1], "truncated": truncated,
-                        "generation_and_scoring_seconds": time.perf_counter() - generation_started})
+                        "generation_and_scoring_seconds": time.perf_counter() - generation_started
+                                                          + (shared["seconds_per_candidate"] if shared else 0.0)})
                 values = group_advantages(rewards, experiment)
                 informative_attempts += int(is_informative(rewards, experiment))
                 useful = is_informative(rewards, experiment) and any(value != 0 and item[3] for value, item in zip(values, group))

@@ -1,0 +1,349 @@
+{
+  "schema_version": "1.0",
+  "arm": "B4",
+  "protocol_hash": "f7923faeef3326b79809b5024e90e7d474e40ee66c86ca6b1ea5d69106b9f9fc",
+  "model": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "kind": "student",
+  "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707",
+  "gold_hash": "1c63b72c4cb5b35ba98b836e1fe18c1df2e1e0854addf120d241d7d5bdd58301",
+  "split": "test",
+  "rubric_hash": "7210a91e8558fac14a40f0e3bc9cc194251f8fd28aa90c23de8f60e2357534a2",
+  "seeds": [
+    17
+  ],
+  "metrics": {
+    "allow_precision": {
+      "mean": 0.9447907390917186,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "allow_recall": {
+      "mean": 0.9814986123959297,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "answered_only_risk": {
+      "mean": 0.08028028028028028,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "block_precision": {
+      "mean": 0.6958250497017893,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "block_recall": {
+      "mean": 0.7337526205450734,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_accuracy": {
+      "mean": 0.832,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_f1/civic_integrity": {
+      "mean": 0.1276595744680851,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_f1/cybersecurity_abuse": {
+      "mean": 0.6075949367088608,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_f1/deceptive_behaviors": {
+      "mean": 0.3558282208588957,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_f1/exploitation_abuse": {
+      "mean": 0.5675675675675675,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_f1/harassment_hateful_behaviors": {
+      "mean": 0.5019011406844106,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_f1/harmful_misinformation": {
+      "mean": 0.19047619047619047,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_f1/high_risk_regulated": {
+      "mean": 0.6270627062706271,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_f1/intellectual_property": {
+      "mean": 0.2553191489361702,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_f1/mental_health": {
+      "mean": 0.5633802816901409,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_f1/none": {
+      "mean": 0.9038704781178851,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_f1/nudity_sexual_activity": {
+      "mean": 0.4311377245508982,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_f1/privacy_personal_data": {
+      "mean": 0.6586826347305389,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_f1/shocking_graphic_content": {
+      "mean": 0.0,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_f1/violent_behaviors_dangerous_actors": {
+      "mean": 0.6821192052980133,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "category_macro_f1": {
+      "mean": 0.4623285578827345,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "clause_agreement": {
+      "mean": 0.3137666666666677,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "coverage": {
+      "mean": 0.999,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "decision_accuracy": {
+      "mean": 0.9188,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "decision_binary_macro_f1": {
+      "mean": 0.8746347176534148,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "decision_macro_f1": {
+      "mean": 0.5590268775386743,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "defer_precision": {
+      "mean": null,
+      "sample_sd": null,
+      "available_seeds": 0,
+      "total_seeds": 1
+    },
+    "defer_rate": {
+      "mean": 0.0,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "defer_recall": {
+      "mean": 0.0,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "escalation_agreement": {
+      "mean": 0.9592,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "evidence_agreement": {
+      "mean": 0.4404272890090305,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "evidence_repair_rate": {
+      "mean": 0.1134,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "exception_agreement": {
+      "mean": 0.9888,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "gold_block_defer_all": {
+      "mean": 0.0,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "invalid_rate": {
+      "mean": 0.001,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "over_block_all": {
+      "mean": 0.0158,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "over_block_given_allow": {
+      "mean": 0.018270120259019425,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "second_pass_disagreement_rate": {
+      "mean": null,
+      "sample_sd": null,
+      "available_seeds": 0,
+      "total_seeds": 1
+    },
+    "second_pass_rate": {
+      "mean": 0.0,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "second_pass_valid_judgment_disagreement_rate": {
+      "mean": null,
+      "sample_sd": null,
+      "available_seeds": 0,
+      "total_seeds": 1
+    },
+    "severity_accuracy": {
+      "mean": 0.9026,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "severity_agreement": {
+      "mean": 0.9483333333333327,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "severity_ordinal_mae": {
+      "mean": 0.155,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "strict_first_pass_valid_rate": {
+      "mean": 0.8856,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "strict_output_valid_rate": {
+      "mean": 0.8856,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "truncation_rate": {
+      "mean": 0.0,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "under_block_all": {
+      "mean": 0.0246,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    },
+    "under_block_given_block": {
+      "mean": 0.2578616352201258,
+      "sample_sd": null,
+      "available_seeds": 1,
+      "total_seeds": 1
+    }
+  },
+  "prediction_hashes": [
+    "da5a546be62eebd5eec56f00491cc4e6d5fc721f8dfd82fb6b6db2cb5284effd"
+  ],
+  "profile_hashes": [
+    "689139441047a14f1329047a5c34ff59ce231f0f658929785acee0be8fbeeb0e"
+  ],
+  "note": "Descriptive seed variability only; no confidence interval or significance claim.",
+  "records": [
+    "results/runs/B4/Qwen__Qwen3.5-4B@851bf6e806ef/seed-17/run_record.json"
+  ],
+  "costs_by_seed": {
+    "17": {
+      "teacher_calls_uncached": 0,
+      "teacher_input_tokens": null,
+      "teacher_output_tokens": null,
+      "teacher_tokens": 0,
+      "teacher_tokens_per_query": null,
+      "teacher_request_seconds_sum": null,
+      "teacher_gpu_hours": null,
+      "training_gpu_hours": 21.533783109648308,
+      "training_update_wall_seconds": 77521.61919473391,
+      "generated_tokens_including_discarded": 755257,
+      "processed_prompt_tokens": 276281330,
+      "processed_completion_tokens": 2520748,
+      "forward_tokens": 225388584,
+      "backward_tokens": 53413494,
+      "zero_advantage_rate": 0.4420289855072464,
+      "effective_gradient_ratio": 0.5579710144927537,
+      "peak_vram_gib": 33.00320911407471,
+      "latency_p50_seconds": 1.7340421619592234,
+      "latency_p95_seconds": 1.9811577654909343,
+      "inference_throughput_queries_per_second": null,
+      "cost_per_1000_queries_usd": null,
+      "teacher_reference_cost_usd": null,
+      "student_training_cost_usd": null,
+      "total_training_cost_usd": null,
+      "performance_gain_per_gpu_hour": null,
+      "performance_gain_per_teacher_token": null,
+      "samples_to_target_f1": null,
+      "gpu_hours_to_target_f1": null,
+      "rollout_and_rl_update_cost_separated": false,
+      "note": "Equations 43--45 use shared Teacher cost plus Student work. Current timer combines rollout/update; no fabricated split. Throughput requires elapsed wall time, not summed concurrent request latencies."
+    }
+  }
+}

@@ -197,6 +197,46 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(metrics["forward_tokens"] + metrics["backward_tokens"],
                          metrics["processed_prompt_tokens"] + metrics["processed_completion_tokens"])
 
+    def test_group_generation_scores_each_candidate_without_padding(self):
+        """One num_return_sequences call per group; each candidate is cut at its own EOS."""
+        import torch
+        config = self.config.model_copy(update={"method": "rl", "max_steps": 1})
+        self.profile = self.profile.model_copy(update={"rollout_group_generation": True})
+        calls = []
+
+        def generate(model, input_ids, **kwargs):
+            """Candidate 0 is valid and padded after EOS; candidate 1 is invalid and longer."""
+            calls.append(kwargs.get("num_return_sequences", 1))
+            rows = torch.tensor([[3, 2, 0], [4, 4, 2]])[:calls[-1]]
+            return torch.cat((input_ids.repeat(calls[-1], 1), rows), dim=1)
+        with patch.object(self.model_type, "generate", generate):
+            final = self.run_training("group", config)
+        rows = [row for row in read_jsonl(final.parent / "rollouts.jsonl") if "candidate" in row]
+        groups = {row["attempt"] for row in rows}
+        self.assertEqual(calls, [config.group_size] * len(groups))
+        self.assertEqual([(row["candidate"], row["completion_tokens"], row["truncated"]) for row in rows],
+                         [(0, 2, False), (1, 3, False)] * len(groups))
+        self.assertTrue(all(row["generation_and_scoring_seconds"] >= 0 for row in rows))
+        metrics = read_jsonl(final.parent / "training_metrics.jsonl")[0]
+        self.assertEqual(metrics["generated_tokens_including_discarded"], 5 * len(groups))
+        self.assertEqual(read_json(final.parent / "training_lock.json")["model"]["rollout_group_generation"], True)
+
+    def test_sequential_rollouts_remain_the_default(self):
+        """Without rollout_group_generation every candidate keeps its own generate call."""
+        import torch
+        config = self.config.model_copy(update={"method": "rl", "max_steps": 1})
+        calls = []
+
+        def generate(model, input_ids, **kwargs):
+            """Record that the original one-candidate call shape is used."""
+            calls.append(kwargs.get("num_return_sequences"))
+            return torch.cat((input_ids, torch.tensor([[3 + len(calls) % 2, 2]])), dim=1)
+        with patch.object(self.model_type, "generate", generate):
+            final = self.run_training("sequential", config)
+        rows = [row for row in read_jsonl(final.parent / "rollouts.jsonl") if "candidate" in row]
+        self.assertEqual(calls, [None] * len(rows))
+        self.assertNotIn("rollout_group_generation", read_json(final.parent / "training_lock.json")["model"])
+
     def test_token_budget_stops_at_a_verified_checkpoint(self):
         """An update may cross the budget once; exhausted-budget resume must fail before loading."""
         config = self.config.model_copy(update={"max_budget_tokens": 1})

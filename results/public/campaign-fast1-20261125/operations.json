@@ -1,0 +1,147 @@
+{
+  "run_id": "fast1",
+  "summary": "Final campaign under amendment-2026-11-10-schedule-reduction on a closed-network server with one NVIDIA H100 80GB.",
+  "sources": {
+    "stage_receipts": "outputs/experiments/fast1/*.json written by scripts/gpu/run_experiment.py (private)",
+    "run_log": "the operator's run log of fast1 (private)",
+    "gate_report": "the operator's pre-campaign check report and its 32-row prediction files (private)",
+    "operator_notes": "the operator's handoff notes dated 2026-11-09 to 2026-11-16 (private; they contain infrastructure details)"
+  },
+  "identities": {
+    "base_commit": "e76411be31b12ad481d7b37b606d64410d2e5255",
+    "execution_patch_sha256": "9460483e90583a1f6d7d87e93c95d000a8bf358a081f71a85be42fdafbe4a967",
+    "source_archive_sha256": "92f43ca83f9331f3432fe2a5d68ce1d70afd96e911a3c68d82ff2ff0481aad58",
+    "source_inventory_sha256": "283d38864ef08a6426968fd905765e714f18b6d5574dd345aa803d87bf3c0c8c",
+    "protocol_sha256": "f7923faeef3326b79809b5024e90e7d474e40ee66c86ca6b1ea5d69106b9f9fc",
+    "previous_protocol_sha256": "166ba56ba82b230d6a5ca563a721c8e3597ee90f3a2ea94663d5256d76aebaed",
+    "rubric_bank_file_sha256": "6313d2e5e9d553d3e4de7087073371a5b1b3c6fe683367d6e566a7460b9b47e9",
+    "installation_record_sha256": "197063725700b9714491ac5f8533de4d87ea5d78b886a4756d4c112d75e0de91",
+    "operator_lock_sha256": "3ecfe5070cb89b351512468b7f67889909974ad1372d269d44e8d3e0eab4a1cf"
+  },
+  "environment": {
+    "gpu": "one NVIDIA H100 80GB (operator-reported)",
+    "network": "closed network; client and serving environments were installed offline from transferred wheels and model snapshots (installation mode closed_network_offline, operator-reported)",
+    "training_libraries": {
+      "torch": "2.9.1",
+      "transformers": "5.19.0",
+      "peft": "0.21.2",
+      "numpy": "2.2.6",
+      "pydantic": "2.13.5",
+      "accelerate": "1.15.0",
+      "tokenizers": "0.23.3",
+      "safetensors": "0.8.0"
+    },
+    "teacher_service": {
+      "model": "Qwen/Qwen3.8-27B",
+      "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+      "served_precision": "fp8_dynamic_w8",
+      "quantization": "fp8",
+      "kv_cache_dtype": "bf16",
+      "vllm_version": "0.18.1",
+      "max_model_len": 131072,
+      "max_concurrency": 1
+    }
+  },
+  "stages_utc": [
+    {
+      "stage": "acceptance",
+      "status": "complete",
+      "started": "2026-11-16T02:22:43Z",
+      "ended": "2026-11-16T03:05:13Z",
+      "hours": 0.71
+    },
+    {
+      "stage": "references",
+      "status": "complete",
+      "started": "2026-11-16T03:37:35Z",
+      "ended": "2026-11-16T03:37:53Z",
+      "hours": 0.0
+    },
+    {
+      "stage": "sft",
+      "status": "complete",
+      "started": "2026-11-16T03:37:53Z",
+      "ended": "2026-11-18T12:03:10Z",
+      "hours": 56.42
+    },
+    {
+      "stage": "rl",
+      "status": "complete",
+      "started": "2026-11-18T12:03:11Z",
+      "ended": "2026-11-23T11:57:05Z",
+      "hours": 119.9
+    },
+    {
+      "stage": "final",
+      "status": "complete",
+      "started": "2026-11-23T11:57:06Z",
+      "ended": "2026-11-25T01:20:53Z",
+      "hours": 37.4
+    },
+    {
+      "stage": "export",
+      "status": "failed",
+      "started": "2026-11-25T01:20:53Z",
+      "ended": "2026-11-25T01:21:39Z",
+      "hours": 0.01,
+      "error_type": "ValueError"
+    }
+  ],
+  "pre_campaign_check": {
+    "source": "gate report and prediction files",
+    "purpose": "Operator tooling run after acceptance and before campaign training; it is not part of the protocol.",
+    "verdict": "PASS",
+    "finished_server_local_time": "2026-11-16 12:09:03 (UTC+9)",
+    "smoke_peak_memory_gb": 21.5,
+    "smoke_peak_memory_limit_gb": 72.0,
+    "batch_equivalence": {
+      "validation_queries": 32,
+      "rows_with_equal_decision_and_category": 31,
+      "pass_threshold": 29,
+      "rows_with_equal_raw_output": 21,
+      "rows_with_errors": {
+        "batch_size_1": 1,
+        "batch_size_8": 0
+      },
+      "mean_latency_seconds": {
+        "batch_size_1": 4.113,
+        "batch_size_8": 2.393
+      },
+      "peak_cuda_gb": {
+        "batch_size_1": 12.2,
+        "batch_size_8": 35.3
+      }
+    },
+    "threshold_note": "The operator set both thresholds before measurement. They are not frozen in the protocol."
+  },
+  "reference_release": {
+    "release": "data/references/first-train-001 (private)",
+    "generated_by": "run first under protocol 166ba56ba82b230d6a5ca563a721c8e3597ee90f3a2ea94663d5256d76aebaed, before the amendment",
+    "inputs": 49000,
+    "accepted": 47693,
+    "hard_cases": 1307,
+    "maximum_target_tokens_including_eos": 388,
+    "references_sha256": "5671ecbb4f4ffa9ed61520761df71bdd9910dfda7af581497d0b210aae52357d",
+    "manifest_sha256": "61f91131c4283cf86bbbf4f5d59039c98275c2c16fdf349b9857c449352aad18",
+    "reuse": {
+      "source": "run log, reuse log and operator notes",
+      "event": "Run fast1 began to regenerate all 49,000 references because the Teacher request cache key contains a run-specific path. The operator interrupted the stage and registered the existing release for fast1 at 2026-11-16T03:34:33Z. The repository's reference accounting accepted it with the same record as run first.",
+      "left_over": "About 70 newly generated responses stayed in the cache and were not used (operator-reported)."
+    },
+    "completion_cap_overflow": {
+      "source": "operator note of 2026-11-16; the audit file cap_overflow_moved.json stays with the private release",
+      "observed": "The final reference check of run first stopped on 2026-11-14 because 3 of 47,696 accepted references exceeded the Student completion cap of 512 tokens (547, 643 and 726 tokens in the operator's note).",
+      "decision": "Operator decision on 2026-11-16: keep the cap and the protocol, and move the 3 references to hard cases with the reason reference_target_exceeds_completion_cap.",
+      "accepted_before": 47696,
+      "accepted_after": 47693,
+      "hard_cases_after": 1307
+    }
+  },
+  "export": {
+    "source": "export receipt, run log and archive note",
+    "event": "scripts/gpu/run_experiment.py export failed with ValueError because the transfer manifest exceeded its 10 MiB limit. The operator's wrapper packed the same paths as a plain tar.",
+    "archive": "fast1-v1.tar",
+    "archive_sha256": "3973245d19693e484c0d57ca4b50f7188841e99ae337b75cb2a1da0c73391839"
+  },
+  "not_registered": "No registered record holds the duration, GPU hours or token counts of the Teacher reference generation in run first."
+}

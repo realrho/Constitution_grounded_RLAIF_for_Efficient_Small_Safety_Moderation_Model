@@ -19,6 +19,7 @@ _helpers = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_helpers)
 MODEL, fake_root, fake_run, fake_scores = _helpers.MODEL, _helpers.fake_root, _helpers.fake_run, _helpers.fake_scores
 
+ROOT_DIR = Path(__file__).resolve().parents[1]
 QUERIES = [f"q{i}" for i in range(12)]
 TRUTH = ["allow", "block"] * 6
 
@@ -136,6 +137,31 @@ class ResultsRegistryTests(unittest.TestCase):
             copy.write_text(copy.read_text().replace('"measured": true', '"measured": true '))
             with self.assertRaisesRegex(ValueError, "metric copy changed"):
                 validate_results(root)
+
+    def test_scoped_single_seed_arm_aggregates_and_reports_missing_comparisons(self):
+        """campaign_scope seeds define a complete arm; excluded arms stay missing, never estimated."""
+        spec_path = ROOT_DIR / "scripts/aggregate_results.py"
+        spec = importlib.util.spec_from_file_location("aggregate_results_under_test", spec_path)
+        aggregate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(aggregate)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fake_root(Path(tmp))
+            self.assertEqual(campaign.campaign_scope(campaign.load_protocol(root))["B4"], [17])
+            record_run(root, **trained(root, "B4", 17, list(TRUTH)))
+            record_run(root, **trained(root, "B3", 17, list(TRUTH)))
+            args = SimpleNamespace(arm="B4", split="test", model=None, protocol=root / "configs/protocol.json",
+                                   out=root / "results/summaries/B4-test.json")
+            report = aggregate.registry_summary(args)
+            self.assertEqual(report["seeds"], [17])
+            self.assertIsNone(report["metrics"]["decision_binary_macro_f1"]["sample_sd"])
+            # B3 is scoped to three seeds, so one registered seed is still incomplete.
+            with self.assertRaisesRegex(ValueError, "registered seeds"):
+                aggregate.registry_summary(SimpleNamespace(**{**vars(args), "arm": "B3"}))
+            protocol = json.loads((root / "configs/protocol.json").read_text())
+            report = compare(root, GOLD, protocol, iterations=50)
+            missing = {row["comparison"] for row in report["missing"] if "absent_arms" in row}
+            self.assertTrue({"B4_vs_B3p", "B4_vs_B4_no_dynamic_cost_efficiency"} <= missing)
+            self.assertEqual(report["holm_family_size"], 12)
 
     def test_record_rejections(self):
         """Unselected checkpoints, other runs and evaluation-only misuse are refused."""

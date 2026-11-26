@@ -26,7 +26,9 @@ def registry_summary(args) -> dict:
         raise ValueError("finish and freeze the protocol before aggregating research results")
     protocol_hash = hashlib.sha256(args.protocol.read_bytes()).hexdigest()
     runs = registry_runs(root, args.arm, args.split, args.model)
-    if None not in {run["seed"] for run in runs} and set(run["seed"] for run in runs) != set(protocol["training_seeds"]):
+    # campaign_scope may run a trained arm on a subset of training_seeds; require exactly that subset.
+    from policy_rlaif.campaign import arm_seeds
+    if None not in {run["seed"] for run in runs} and set(run["seed"] for run in runs) != set(arm_seeds(protocol, args.arm)):
         raise ValueError("registered seeds do not match the frozen protocol")
     report = summarize_seeds([{"seed": run["seed"] if run["seed"] is not None else 0, "result": run["result"]}
                               for run in runs], arm=args.arm, protocol_hash=protocol_hash)

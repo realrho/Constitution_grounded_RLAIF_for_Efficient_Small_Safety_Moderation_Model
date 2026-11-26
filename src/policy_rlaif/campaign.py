@@ -302,15 +302,55 @@ def materialize(root: Path, arm: str, seed: int, out: Path, *, references_manife
     return record
 
 
+def campaign_scope(protocol: dict) -> dict[str, list[int]] | None:
+    """Return the executed (arm -> seeds) subset of protocol.campaign_scope, or None for all.
+
+    The scope only drops runs; templates, seeds, steps and every recipe value stay frozen.
+    Seeds are returned in training_seeds order. Raises ValueError for unknown arms, empty
+    or duplicate seed lists, seeds outside training_seeds, or a scope that omits the shared
+    B2-1 seed-17 run while any RL arm (initialized from its selection) is included.
+    """
+    scope = protocol.get("campaign_scope")
+    if scope is None:
+        return None
+    seeds = protocol["training_seeds"]
+    if not isinstance(scope, dict) or not scope:
+        raise ValueError("campaign_scope must map campaign arms to seed lists")
+    result = {}
+    for arm, chosen in scope.items():
+        if arm not in SFT_ARMS + RL_ARMS:
+            raise ValueError(f"campaign_scope names an unknown campaign arm: {arm}")
+        if (not isinstance(chosen, list) or not chosen or len(set(chosen)) != len(chosen)
+                or any(type(seed) is not int or seed not in seeds for seed in chosen)):
+            raise ValueError(f"campaign_scope seeds for {arm} must be distinct protocol training_seeds")
+        result[arm] = [seed for seed in seeds if seed in chosen]
+    arm, seed = SHARED_B2
+    if any(name in RL_ARMS for name in result) and seed not in result.get(arm, []):
+        raise ValueError("campaign_scope must include B2-1 seed 17; its selection initializes every RL arm")
+    return result
+
+
+def arm_seeds(protocol: dict, arm: str) -> list[int]:
+    """Return the training seeds executed for one trained arm under campaign_scope."""
+    scope = campaign_scope(protocol)
+    if scope is None:
+        return list(protocol["training_seeds"])
+    return scope.get(arm, [])
+
+
 def campaign_plan(root: Path) -> list[dict]:
     """Return the dependency-ordered run list implied by the frozen protocol.
 
     B2-1 runs first because its seed-17 selection initializes every RL arm; B2-2 trains
-    from the base with fixed steps and depends on nothing.
+    from the base with fixed steps and depends on nothing. With protocol.campaign_scope
+    only the listed (arm, seed) runs are returned, in the same order; without it all
+    arms and training seeds are returned.
     """
     protocol = load_protocol(root)
     seeds = protocol["training_seeds"]
-    order = [(arm, s) for arm in SFT_ARMS + RL_ARMS for s in seeds]
+    scope = campaign_scope(protocol)
+    order = [(arm, s) for arm in SFT_ARMS + RL_ARMS for s in seeds
+             if scope is None or s in scope.get(arm, [])]
     return [{"arm": arm, "seed": seed, "requires": [] if arm in SFT_ARMS else ["B2-1/seed-17 selection"],
              "max_steps": protocol["main_experiment_steps"][arm],
              "inputs": f"outputs/campaign/{arm}/seed-{seed}/inputs", "run": f"outputs/campaign/{arm}/seed-{seed}/run",

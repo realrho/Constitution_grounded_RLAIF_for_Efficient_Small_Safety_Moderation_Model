@@ -1,5 +1,8 @@
 # Measured research evidence
 
+Main campaign: [run `fast1`](campaign-fast1-20261125/README.md), 8 of the 18 planned
+training runs under the amended protocol, with 12 registered result records.
+
 Latest software check: [connected H100 setup](connected-setup-20261105.json), with no new GPU execution.
 
 Current preparation: [revised-bank validation and training/resume](rrd-v8-development-resume-20261104/README.md).
@@ -22,6 +25,7 @@ below describe their original conditions; their proposed next actions are histor
 | Description revision | Three descriptions corrected; 548 scores and seven weights unchanged | [Replay](rrd-v8-description-20261104/README.md) |
 | First revised-bank preparation | Tokenizer checker/profile mismatch before inference | [Result](rrd-v8-development-20261104/README.md) |
 | Completed preparation | 1,000 Teacher + 1,000 fixed-Student validation, 32 train-only references, five two-update stop/resume checks | [Result](rrd-v8-development-resume-20261104/README.md) |
+| Main campaign (run `fast1`) | Eight training runs and four evaluation-only records; final-test scores on 5,000 queries; 4 of 12 confirmatory tests observed | [Record](campaign-fast1-20261125/README.md) |
 
 Original setup, capacity and credential diagnostics remain in
 [v5 setup](rrd-v5-setup-20261031/summary.json),
@@ -35,5 +39,7 @@ none is a final performance result. Raw answers and checkpoints remain private.
 Campaign results use the [results registry](../README.md). Publish arm/seed/model,
 policy/Gold/bank/protocol identities, sample sizes, error/deferral denominators and
 measured costs. Missing values stay null. Seed summaries are not paired confidence
-intervals; use the frozen family bootstrap and Holm procedure. No campaign record
-exists yet, and no preparation result substitutes for one.
+intervals; use the frozen family bootstrap and Holm procedure. The campaign records
+of run `fast1` are registered there, and the
+[campaign record](campaign-fast1-20261125/README.md) describes their approval and
+execution. No preparation result substitutes for a campaign record.

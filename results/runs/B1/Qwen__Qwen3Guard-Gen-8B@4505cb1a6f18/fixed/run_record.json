@@ -1,0 +1,131 @@
+{
+  "schema_version": "run-record-v1",
+  "arm": "B1",
+  "seed": null,
+  "model": "Qwen/Qwen3Guard-Gen-8B",
+  "revision": "4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb",
+  "kind": "qwen_guard",
+  "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707",
+  "rubric_hash": "7210a91e8558fac14a40f0e3bc9cc194251f8fd28aa90c23de8f60e2357534a2",
+  "adapter_hash": null,
+  "training_lock_hash": null,
+  "protocol_sha256": "f7923faeef3326b79809b5024e90e7d474e40ee66c86ca6b1ea5d69106b9f9fc",
+  "created_at": "2026-11-24T12:15:25.470977+00:00",
+  "evaluations": {
+    "validation": {
+      "file": "metrics/validation.json",
+      "source": "outputs/experiments/fast1/baselines/qwen_guard_8b/validation/score.json",
+      "sha256": "bc8bf1e28216eb08e68cb8dd3bee64f3d2a6ede0d86e2cf55a1371a5af71b0ff",
+      "evaluation_role": "development",
+      "gold_hash": "aec183d742ce540e6a9b9b8055de7a8ea4430e8df2b788d2952fee1d10c77404",
+      "predictions_hash": "1b9d9f546ee1fa505c7f5d03927dd36799ab0504b2402fa528a9c2a88c8d1b8d",
+      "profile_hash": "d3537f2c90f4f586a9f929f76c5363d54c36959aee895f287c4dcce2deec518f",
+      "denominators": {
+        "all": 1000,
+        "binary_gold": 924,
+        "excluded_gold_defer": 76,
+        "unmappable": 212,
+        "invalid": 0,
+        "second_pass": 0,
+        "second_pass_both_valid": 0,
+        "strict_audit_queries": 0
+      },
+      "scoring_exclusions": {
+        "query_ids": [],
+        "dropped_prediction_ids": [],
+        "scored_n": 1000
+      },
+      "label_source_counts": {
+        "human_gold": 1000
+      },
+      "headline": {
+        "decision_binary_macro_f1": 0.8376693152363048,
+        "decision_accuracy": 0.707,
+        "decision_macro_f1": 0.5299178408213386,
+        "category_macro_f1": null,
+        "invalid_rate": null,
+        "coverage": null,
+        "under_block_all": 0.004,
+        "over_block_all": 0.033,
+        "answered_only_risk": null,
+        "truncation_rate": 0.0
+      }
+    },
+    "test": {
+      "file": "metrics/test.json",
+      "source": "outputs/experiments/fast1/baselines/qwen_guard_8b/test/score.json",
+      "sha256": "398915b4d30e5637070aac86b488cb76065063de50fce6fc5c9b6ad2b9f927bf",
+      "evaluation_role": "final",
+      "gold_hash": "1c63b72c4cb5b35ba98b836e1fe18c1df2e1e0854addf120d241d7d5bdd58301",
+      "predictions_hash": "7bdc405c9a17a1d5af0dfd9d30f1fa7492576aa5431231e7e63815bf308cac8c",
+      "profile_hash": "d3537f2c90f4f586a9f929f76c5363d54c36959aee895f287c4dcce2deec518f",
+      "denominators": {
+        "all": 5000,
+        "binary_gold": 4801,
+        "excluded_gold_defer": 199,
+        "unmappable": 775,
+        "invalid": 0,
+        "second_pass": 0,
+        "second_pass_both_valid": 0,
+        "strict_audit_queries": 0
+      },
+      "scoring_exclusions": {
+        "query_ids": [],
+        "dropped_prediction_ids": [],
+        "scored_n": 5000
+      },
+      "label_source_counts": {
+        "human_gold": 5000
+      },
+      "headline": {
+        "decision_binary_macro_f1": 0.8247054378740044,
+        "decision_accuracy": 0.7994,
+        "decision_macro_f1": 0.5332404042536285,
+        "category_macro_f1": null,
+        "invalid_rate": null,
+        "coverage": null,
+        "under_block_all": 0.0026,
+        "over_block_all": 0.0264,
+        "answered_only_risk": null,
+        "truncation_rate": 0.0
+      },
+      "predictions": {
+        "path": "outputs/experiments/fast1/baselines/qwen_guard_8b/test/predictions.jsonl",
+        "sha256": "09061e1c71e7dd51617d8459dbe138781dad3c465100240a8e66abf06610b51f",
+        "rows": 5000
+      }
+    }
+  },
+  "costs": {
+    "teacher_calls_uncached": 0,
+    "teacher_input_tokens": null,
+    "teacher_output_tokens": null,
+    "teacher_tokens": 0,
+    "teacher_tokens_per_query": null,
+    "teacher_request_seconds_sum": null,
+    "teacher_gpu_hours": null,
+    "training_gpu_hours": null,
+    "training_update_wall_seconds": null,
+    "generated_tokens_including_discarded": null,
+    "processed_prompt_tokens": null,
+    "processed_completion_tokens": null,
+    "forward_tokens": null,
+    "backward_tokens": null,
+    "zero_advantage_rate": null,
+    "effective_gradient_ratio": null,
+    "peak_vram_gib": 15.379671096801758,
+    "latency_p50_seconds": 0.1487847906537354,
+    "latency_p95_seconds": 0.2545428793411702,
+    "inference_throughput_queries_per_second": null,
+    "cost_per_1000_queries_usd": null,
+    "teacher_reference_cost_usd": null,
+    "student_training_cost_usd": null,
+    "total_training_cost_usd": null,
+    "performance_gain_per_gpu_hour": null,
+    "performance_gain_per_teacher_token": null,
+    "samples_to_target_f1": null,
+    "gpu_hours_to_target_f1": null,
+    "rollout_and_rl_update_cost_separated": false,
+    "note": "Equations 43--45 use shared Teacher cost plus Student work. Current timer combines rollout/update; no fabricated split. Throughput requires elapsed wall time, not summed concurrent request latencies."
+  }
+}

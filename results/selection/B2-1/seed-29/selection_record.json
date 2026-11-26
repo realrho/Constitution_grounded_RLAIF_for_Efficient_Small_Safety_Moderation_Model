@@ -1,0 +1,133 @@
+{
+  "schema_version": "selection-v1",
+  "arm": "B2-1",
+  "seed": 29,
+  "split": "validation",
+  "primary_metric": "decision_binary_macro_f1",
+  "tie_break_rule": "highest decision_binary_macro_f1 (1e-12 tolerance), then lower invalid_rate, then earlier step",
+  "protocol_sha256": "f7923faeef3326b79809b5024e90e7d474e40ee66c86ca6b1ea5d69106b9f9fc",
+  "run_dir": "outputs/campaign/B2-1/seed-29/run",
+  "training_lock_hash": "bfde8755a00ed28f893778026e7b69ad877baebcf4bccb48eede3fc11adf192f",
+  "run_end_status": "training_finished",
+  "final_step": 2000,
+  "evaluation_grid": [
+    250,
+    500,
+    750,
+    1000,
+    1250,
+    1500,
+    1750,
+    2000
+  ],
+  "selected_step": 1250,
+  "selected_checkpoint": "outputs/campaign/B2-1/seed-29/run/checkpoint-1250",
+  "adapter_hash": "b27082b98464d8702ab40c58ba75837b49b7dcbbf3872d4af9df43190c28a06d",
+  "selected_metrics": {
+    "decision_binary_macro_f1": 0.8774703315400669,
+    "invalid_rate": 0.0,
+    "decision_accuracy": 0.859,
+    "decision_macro_f1": 0.5529263105020681,
+    "category_macro_f1": 0.5337824409699098
+  },
+  "validation_gold_hash": "aec183d742ce540e6a9b9b8055de7a8ea4430e8df2b788d2952fee1d10c77404",
+  "candidates": [
+    {
+      "step": 250,
+      "checkpoint": "outputs/campaign/B2-1/seed-29/run/checkpoint-250",
+      "adapter_hash": "c83636ad21ef9a161c655a2d62097ee74883c7a0cd1fcc434c07510be445ca9e",
+      "score_path": "outputs/campaign/B2-1/seed-29/eval/step-250/score.json",
+      "score_sha256": "bc2d873d802a473c707e7881ab254d372dca3bfa964a2c5a022b7227265d1105",
+      "decision_binary_macro_f1": 0.8692273599162985,
+      "invalid_rate": 0.002,
+      "decision_accuracy": 0.846,
+      "decision_macro_f1": 0.5524497097077871,
+      "category_macro_f1": 0.4755429692009277
+    },
+    {
+      "step": 500,
+      "checkpoint": "outputs/campaign/B2-1/seed-29/run/checkpoint-500",
+      "adapter_hash": "24992dcf08596457a9ceaec7ab6a67e342c77206a4611d411adbea890abaece8",
+      "score_path": "outputs/campaign/B2-1/seed-29/eval/step-500/score.json",
+      "score_sha256": "891a5b0e25ee5ae039676344e9c69cf07188d1dc481f26780ac6935798c3c857",
+      "decision_binary_macro_f1": 0.8749270165159857,
+      "invalid_rate": 0.002,
+      "decision_accuracy": 0.857,
+      "decision_macro_f1": 0.5496016503058757,
+      "category_macro_f1": 0.49210155310332365
+    },
+    {
+      "step": 750,
+      "checkpoint": "outputs/campaign/B2-1/seed-29/run/checkpoint-750",
+      "adapter_hash": "8480c670c3b852f7abf34cbb3cf69082e584f5d450309ae358aed52c79c12858",
+      "score_path": "outputs/campaign/B2-1/seed-29/eval/step-750/score.json",
+      "score_sha256": "03d99fce577366ca48bab2b7b4861f745804e45f74d3654682eee1781445bbe0",
+      "decision_binary_macro_f1": 0.8514364105874758,
+      "invalid_rate": 0.004,
+      "decision_accuracy": 0.849,
+      "decision_macro_f1": 0.5425822728438482,
+      "category_macro_f1": 0.3286381363007803
+    },
+    {
+      "step": 1000,
+      "checkpoint": "outputs/campaign/B2-1/seed-29/run/checkpoint-1000",
+      "adapter_hash": "d4a62a434f1581907a45a748876f8ed9af5e53bdde5c1e4400d278bf458959dd",
+      "score_path": "outputs/campaign/B2-1/seed-29/eval/step-1000/score.json",
+      "score_sha256": "ec39aa493ae07fc3080b6e75ea59ddf7196d6a3107c756ae8efb11f8afd71dd1",
+      "decision_binary_macro_f1": 0.862285287528006,
+      "invalid_rate": 0.006,
+      "decision_accuracy": 0.853,
+      "decision_macro_f1": 0.5485901467505241,
+      "category_macro_f1": 0.511062339520378
+    },
+    {
+      "step": 1250,
+      "checkpoint": "outputs/campaign/B2-1/seed-29/run/checkpoint-1250",
+      "adapter_hash": "b27082b98464d8702ab40c58ba75837b49b7dcbbf3872d4af9df43190c28a06d",
+      "score_path": "outputs/campaign/B2-1/seed-29/eval/step-1250/score.json",
+      "score_sha256": "c1dc73bea92c5616bc102af4040c72d79ad836a1e959d06db62c356236b34bc2",
+      "decision_binary_macro_f1": 0.8774703315400669,
+      "invalid_rate": 0.0,
+      "decision_accuracy": 0.859,
+      "decision_macro_f1": 0.5529263105020681,
+      "category_macro_f1": 0.5337824409699098
+    },
+    {
+      "step": 1500,
+      "checkpoint": "outputs/campaign/B2-1/seed-29/run/checkpoint-1500",
+      "adapter_hash": "edc822af0b0eab739d197b78b31675144e51f707d1af65ae934bc930471cb653",
+      "score_path": "outputs/campaign/B2-1/seed-29/eval/step-1500/score.json",
+      "score_sha256": "874b16ca3c2cbdedd05ae2c128273d8f360a4694631dc4217410e2f61398e5e1",
+      "decision_binary_macro_f1": 0.8691120974108573,
+      "invalid_rate": 0.002,
+      "decision_accuracy": 0.856,
+      "decision_macro_f1": 0.5500932675807966,
+      "category_macro_f1": 0.5034275547815797
+    },
+    {
+      "step": 1750,
+      "checkpoint": "outputs/campaign/B2-1/seed-29/run/checkpoint-1750",
+      "adapter_hash": "9780bbc53c29c4e783fd648cfc62ea2bd94173b5e377cd33c817c231ea1a6549",
+      "score_path": "outputs/campaign/B2-1/seed-29/eval/step-1750/score.json",
+      "score_sha256": "aa4ca41c4430ea6b064279affcc0859a9577a2633a74942a7893ef195d92b323",
+      "decision_binary_macro_f1": 0.8637883038066492,
+      "invalid_rate": 0.008,
+      "decision_accuracy": 0.851,
+      "decision_macro_f1": 0.5481017879676086,
+      "category_macro_f1": 0.525023930627462
+    },
+    {
+      "step": 2000,
+      "checkpoint": "outputs/campaign/B2-1/seed-29/run/checkpoint-2000",
+      "adapter_hash": "249fc3ba06a1e7d15bf735cc777f1f0693da6eb54a4da5144b2cddbab30ab326",
+      "score_path": "outputs/campaign/B2-1/seed-29/eval/step-2000/score.json",
+      "score_sha256": "9a373af8435bcf78eb8ae76062b9ab0819f68c3e7fda56c130a7c3aa100f6982",
+      "decision_binary_macro_f1": 0.8546625613494914,
+      "invalid_rate": 0.004,
+      "decision_accuracy": 0.851,
+      "decision_macro_f1": 0.5439788238295701,
+      "category_macro_f1": 0.5247368449271627
+    }
+  ],
+  "created_at": "2026-11-17T02:08:40.042094+00:00"
+}

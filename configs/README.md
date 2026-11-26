@@ -10,7 +10,7 @@ Archive installation is [optional for disconnected hosts](closed_network_handoff
 is an inspection record; it does not provision a host. Current execution evidence
 and remaining acceptance work are in [research status](../RESEARCH_STATUS.md).
 
-The verified GPU setup uses Python 3.11 and Linux with a compatible NVIDIA driver; local CPU checks also used Python 3.12. Training is single-process and single-GPU; choose sufficient VRAM for a 4B NF4 Student, optimizer, and at least 16,384 prompt tokens. The fixed 27B Teacher uses FP8 dynamic weights with bf16 KV at the same pinned checkpoint. No minimum VRAM claim has been benchmarked. Teacher generation and Student training can run sequentially after references are frozen.
+The verified GPU setup uses Python 3.11 and Linux with a compatible NVIDIA driver; local CPU checks also used Python 3.12. Training is single-process and single-GPU; choose sufficient VRAM for a 4B bf16 LoRA Student, optimizer, batched rollouts/evaluation, and at least 16,384 prompt tokens. The fixed 27B Teacher uses FP8 dynamic weights with bf16 KV at the same pinned checkpoint. No minimum VRAM claim has been benchmarked. Teacher generation and Student training can run sequentially after references are frozen.
 
 ```bash
 bash scripts/gpu/setup_experiment.sh --source-zip "$HOME/rlaif-main.zip"
@@ -25,14 +25,14 @@ Supply `HF_TOKEN` through the environment when model access requires it. The exp
 
 | Profile | Role and required preparation |
 |---|---|
-| `models/student.json` | Qwen3.5-4B base with NF4 and LoRA |
+| `models/student.json` | Qwen3.5-4B bf16 base with LoRA; batched evaluation (`inference_batch_size`) and per-group rollout generation (`rollout_group_generation`) |
 | `models/student_b2.json` | Same model/revision, with `adapter_path` set to the shared B2-1 adapter |
 | `models/teacher.json` | Tokenizer/config inspection only; local bf16 loading cannot produce Teacher artifacts |
 | `models/teacher_service.json` | Fixed FP8 Teacher/RRD endpoint; runtime URL and verified server_identity_path required |
 | `models/student_service.json` | Construction-response endpoint; set `base_url` in an ignored runtime copy |
 | `models/qwen_guard_4b.json`, `qwen_guard_8b.json` | Public baselines with native prompts/parsers |
 
-Model revisions are immutable commits. Qwen3.8 uses the configured Qwen3.5-compatible architecture; the generic HF loader reads the model config. Weight loading, NF4 kernels, actual memory, and native Guard behavior require GPU verification. Adapter metadata must name the same base ID/revision and contain `adapter_model.safetensors`.
+Model revisions are immutable commits. Qwen3.8 uses the configured Qwen3.5-compatible architecture; the generic HF loader reads the model config. Weight loading, optional NF4 kernels, actual memory, batched-generation equivalence, and native Guard behavior require GPU verification. Adapter metadata must name the same base ID/revision and contain `adapter_model.safetensors`.
 
 Services must expose `/v1/chat/completions`, support JSON-object responses, seeds, `chat_template_kwargs.enable_thinking=false`, and report model identity and usage. Load the pinned revision and record server launch settings. A returned model name alone cannot establish weight identity. Use HTTPS or a localhost SSH tunnel. The connected `scripts/gpu/setup_experiment.sh` installs the pinned separate vLLM environment; `setup_host.sh` is retained for historical pilot reproduction. RRD additionally requires JSON Schema decoding with stage-specific array limits. Generic JSON-object support alone is insufficient. Repeat host acceptance on the independent destination.
 

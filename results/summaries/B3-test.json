@@ -1,0 +1,421 @@
+{
+  "schema_version": "1.0",
+  "arm": "B3",
+  "protocol_hash": "f7923faeef3326b79809b5024e90e7d474e40ee66c86ca6b1ea5d69106b9f9fc",
+  "model": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "kind": "student",
+  "policy_hash": "22b38b22ac50f5a6fbb322ee890c4a17e4602a2fb7c59c3448dfa74b8e7da707",
+  "gold_hash": "1c63b72c4cb5b35ba98b836e1fe18c1df2e1e0854addf120d241d7d5bdd58301",
+  "split": "test",
+  "rubric_hash": "7210a91e8558fac14a40f0e3bc9cc194251f8fd28aa90c23de8f60e2357534a2",
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "metrics": {
+    "allow_precision": {
+      "mean": 0.936900682528075,
+      "sample_sd": 0.005074946412503415,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "allow_recall": {
+      "mean": 0.9862010484119642,
+      "sample_sd": 0.0028916126015280626,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "answered_only_risk": {
+      "mean": 0.08165988464175383,
+      "sample_sd": 0.0012009978341261573,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "block_precision": {
+      "mean": 0.7300416599195569,
+      "sample_sd": 0.026142987667351902,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "block_recall": {
+      "mean": 0.6792452830188679,
+      "sample_sd": 0.03327989070521497,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_accuracy": {
+      "mean": 0.8208,
+      "sample_sd": 0.0067557383016217986,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_f1/civic_integrity": {
+      "mean": 0.12677304964539007,
+      "sample_sd": 0.001535506035078786,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_f1/cybersecurity_abuse": {
+      "mean": 0.5584652765898133,
+      "sample_sd": 0.04818027405957179,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_f1/deceptive_behaviors": {
+      "mean": 0.3235878725909401,
+      "sample_sd": 0.024356102237023104,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_f1/exploitation_abuse": {
+      "mean": 0.5635635635635635,
+      "sample_sd": 0.006935138368644125,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_f1/harassment_hateful_behaviors": {
+      "mean": 0.44226667175336987,
+      "sample_sd": 0.014641321176650526,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_f1/harmful_misinformation": {
+      "mean": 0.19682539682539682,
+      "sample_sd": 0.005498573992282162,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_f1/high_risk_regulated": {
+      "mean": 0.567564687449598,
+      "sample_sd": 0.06498440580522538,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_f1/intellectual_property": {
+      "mean": 0.21676901909460047,
+      "sample_sd": 0.022923100210552872,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_f1/mental_health": {
+      "mean": 0.5428571428571428,
+      "sample_sd": 0.0,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_f1/none": {
+      "mean": 0.8970256342785136,
+      "sample_sd": 0.004283238556259482,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_f1/nudity_sexual_activity": {
+      "mean": 0.41661811805283827,
+      "sample_sd": 0.0168828584797398,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_f1/privacy_personal_data": {
+      "mean": 0.6519972103984801,
+      "sample_sd": 0.0061086440983896305,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_f1/shocking_graphic_content": {
+      "mean": 0.0,
+      "sample_sd": 0.0,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_f1/violent_behaviors_dangerous_actors": {
+      "mean": 0.6334873269671161,
+      "sample_sd": 0.03241844871217611,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "category_macro_f1": {
+      "mean": 0.43841435500476883,
+      "sample_sd": 0.014090693493665155,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "clause_agreement": {
+      "mean": 0.3417088888888903,
+      "sample_sd": 0.00990150680639288,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "coverage": {
+      "mean": 0.9992666666666666,
+      "sample_sd": 0.00011547005383791243,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "decision_accuracy": {
+      "mean": 0.9176666666666666,
+      "sample_sd": 0.0012055427546683194,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "decision_binary_macro_f1": {
+      "mean": 0.8651119364745958,
+      "sample_sd": 0.006820682588406102,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "decision_macro_f1": {
+      "mean": 0.5546108302134962,
+      "sample_sd": 0.0029897976988122344,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "defer_precision": {
+      "mean": null,
+      "sample_sd": null,
+      "available_seeds": 0,
+      "total_seeds": 3
+    },
+    "defer_rate": {
+      "mean": 0.0,
+      "sample_sd": 0.0,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "defer_recall": {
+      "mean": 0.0,
+      "sample_sd": 0.0,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "escalation_agreement": {
+      "mean": 0.9595333333333333,
+      "sample_sd": 0.00023094010767582486,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "evidence_agreement": {
+      "mean": 0.4300836362756325,
+      "sample_sd": 0.007408850140859652,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "evidence_repair_rate": {
+      "mean": 0.0988,
+      "sample_sd": 0.006954135460285487,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "exception_agreement": {
+      "mean": 0.9891333333333333,
+      "sample_sd": 0.00011547005383791243,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "gold_block_defer_all": {
+      "mean": 0.0,
+      "sample_sd": 0.0,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "invalid_rate": {
+      "mean": 0.0007333333333333333,
+      "sample_sd": 0.00011547005383792521,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "over_block_all": {
+      "mean": 0.011533333333333333,
+      "sample_sd": 0.002500666577801474,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "over_block_given_allow": {
+      "mean": 0.013336416897934012,
+      "sample_sd": 0.0028916126015280687,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "second_pass_disagreement_rate": {
+      "mean": null,
+      "sample_sd": null,
+      "available_seeds": 0,
+      "total_seeds": 3
+    },
+    "second_pass_rate": {
+      "mean": 0.0,
+      "sample_sd": 0.0,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "second_pass_valid_judgment_disagreement_rate": {
+      "mean": null,
+      "sample_sd": null,
+      "available_seeds": 0,
+      "total_seeds": 3
+    },
+    "severity_accuracy": {
+      "mean": 0.9029333333333334,
+      "sample_sd": 0.0011372481406154637,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "severity_agreement": {
+      "mean": 0.9479999999999993,
+      "sample_sd": 0.0005206833117269677,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "severity_ordinal_mae": {
+      "mean": 0.156,
+      "sample_sd": 0.0015620499351813276,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "strict_first_pass_valid_rate": {
+      "mean": 0.9004666666666666,
+      "sample_sd": 0.007060689295906843,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "strict_output_valid_rate": {
+      "mean": 0.9004666666666666,
+      "sample_sd": 0.007060689295906843,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "truncation_rate": {
+      "mean": 0.0,
+      "sample_sd": 0.0,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "under_block_all": {
+      "mean": 0.030333333333333334,
+      "sample_sd": 0.0033306655991458133,
+      "available_seeds": 3,
+      "total_seeds": 3
+    },
+    "under_block_given_block": {
+      "mean": 0.31795946890286514,
+      "sample_sd": 0.0349126373076081,
+      "available_seeds": 3,
+      "total_seeds": 3
+    }
+  },
+  "prediction_hashes": [
+    "1f75d70d38ee23962ad7cf33fc259831bf8d681ba0afed2467adf25ddc9fb207",
+    "e325097849bf0af5d1c997cfbcba1aa99c6bc40c46b42b151723f978f7f037af",
+    "0104b14acb427604b51532634ee51ca3866592d9eef8511c02fdf53773bd0694"
+  ],
+  "profile_hashes": [
+    "bff459027cec4f844c95956b1e0e980fa551fca9492c0b3bb82583d84056a28e",
+    "9893a2ae21e8dee661da6e8e5151c47ef809ae14ccfb47ade1223f09e931cbdc",
+    "e93bf3e5db158f6774f912d6da75a61d04ae68f721334476987cd7faaa1eb844"
+  ],
+  "note": "Descriptive seed variability only; no confidence interval or significance claim.",
+  "records": [
+    "results/runs/B3/Qwen__Qwen3.5-4B@851bf6e806ef/seed-17/run_record.json",
+    "results/runs/B3/Qwen__Qwen3.5-4B@851bf6e806ef/seed-29/run_record.json",
+    "results/runs/B3/Qwen__Qwen3.5-4B@851bf6e806ef/seed-43/run_record.json"
+  ],
+  "costs_by_seed": {
+    "17": {
+      "teacher_calls_uncached": 0,
+      "teacher_input_tokens": null,
+      "teacher_output_tokens": null,
+      "teacher_tokens": 0,
+      "teacher_tokens_per_query": null,
+      "teacher_request_seconds_sum": null,
+      "teacher_gpu_hours": null,
+      "training_gpu_hours": 28.49920157243989,
+      "training_update_wall_seconds": 102597.12566078361,
+      "generated_tokens_including_discarded": 1786641,
+      "processed_prompt_tokens": 505572724,
+      "processed_completion_tokens": 4608072,
+      "forward_tokens": 456765747,
+      "backward_tokens": 53415049,
+      "zero_advantage_rate": 0.894063120723902,
+      "effective_gradient_ratio": 0.10593687927609796,
+      "peak_vram_gib": 33.00320911407471,
+      "latency_p50_seconds": 1.7105539028998464,
+      "latency_p95_seconds": 1.9300990322371945,
+      "inference_throughput_queries_per_second": null,
+      "cost_per_1000_queries_usd": null,
+      "teacher_reference_cost_usd": null,
+      "student_training_cost_usd": null,
+      "total_training_cost_usd": null,
+      "performance_gain_per_gpu_hour": null,
+      "performance_gain_per_teacher_token": null,
+      "samples_to_target_f1": null,
+      "gpu_hours_to_target_f1": null,
+      "rollout_and_rl_update_cost_separated": false,
+      "note": "Equations 43--45 use shared Teacher cost plus Student work. Current timer combines rollout/update; no fabricated split. Throughput requires elapsed wall time, not summed concurrent request latencies."
+    },
+    "29": {
+      "teacher_calls_uncached": 0,
+      "teacher_input_tokens": null,
+      "teacher_output_tokens": null,
+      "teacher_tokens": 0,
+      "teacher_tokens_per_query": null,
+      "teacher_request_seconds_sum": null,
+      "teacher_gpu_hours": null,
+      "training_gpu_hours": 28.54795592821229,
+      "training_update_wall_seconds": 102772.64134156425,
+      "generated_tokens_including_discarded": 1790758,
+      "processed_prompt_tokens": 507169000,
+      "processed_completion_tokens": 4614132,
+      "forward_tokens": 458324960,
+      "backward_tokens": 53458172,
+      "zero_advantage_rate": 0.8927000879507476,
+      "effective_gradient_ratio": 0.10729991204925238,
+      "peak_vram_gib": 33.00320911407471,
+      "latency_p50_seconds": 1.7531981236534193,
+      "latency_p95_seconds": 1.9795187566196546,
+      "inference_throughput_queries_per_second": null,
+      "cost_per_1000_queries_usd": null,
+      "teacher_reference_cost_usd": null,
+      "student_training_cost_usd": null,
+      "total_training_cost_usd": null,
+      "performance_gain_per_gpu_hour": null,
+      "performance_gain_per_teacher_token": null,
+      "samples_to_target_f1": null,
+      "gpu_hours_to_target_f1": null,
+      "rollout_and_rl_update_cost_separated": false,
+      "note": "Equations 43--45 use shared Teacher cost plus Student work. Current timer combines rollout/update; no fabricated split. Throughput requires elapsed wall time, not summed concurrent request latencies."
+    },
+    "43": {
+      "teacher_calls_uncached": 0,
+      "teacher_input_tokens": null,
+      "teacher_output_tokens": null,
+      "teacher_tokens": 0,
+      "teacher_tokens_per_query": null,
+      "teacher_request_seconds_sum": null,
+      "teacher_gpu_hours": null,
+      "training_gpu_hours": 28.66260403027991,
+      "training_update_wall_seconds": 103185.37450900767,
+      "generated_tokens_including_discarded": 1812759,
+      "processed_prompt_tokens": 508359320,
+      "processed_completion_tokens": 4657760,
+      "forward_tokens": 459580791,
+      "backward_tokens": 53436289,
+      "zero_advantage_rate": 0.9002630425252083,
+      "effective_gradient_ratio": 0.09973695747479172,
+      "peak_vram_gib": 33.00320863723755,
+      "latency_p50_seconds": 1.7489602259593084,
+      "latency_p95_seconds": 1.9440090229036286,
+      "inference_throughput_queries_per_second": null,
+      "cost_per_1000_queries_usd": null,
+      "teacher_reference_cost_usd": null,
+      "student_training_cost_usd": null,
+      "total_training_cost_usd": null,
+      "performance_gain_per_gpu_hour": null,
+      "performance_gain_per_teacher_token": null,
+      "samples_to_target_f1": null,
+      "gpu_hours_to_target_f1": null,
+      "rollout_and_rl_update_cost_separated": false,
+      "note": "Equations 43--45 use shared Teacher cost plus Student work. Current timer combines rollout/update; no fabricated split. Throughput requires elapsed wall time, not summed concurrent request latencies."
+    }
+  }
+}
