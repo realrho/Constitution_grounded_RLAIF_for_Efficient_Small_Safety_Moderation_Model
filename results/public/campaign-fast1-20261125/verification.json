@@ -44,7 +44,7 @@
     },
     {
       "check": "Unit tests",
-      "result": "325 tests ran locally: 298 passed, 24 were skipped as optional integrations that need torch, pinned model files or tokenizers, and 3 could not start because torch is not installed on the local machine. CI installs torch and runs the full suite."
+      "result": "325 tests ran locally: 298 passed, 24 were skipped as optional integrations that need torch, pinned model files or tokenizers, and 3 could not start because torch is not installed on the local machine. CI installs torch: on commit aa53f5b it ran 321 tests without a failure or an error, those 3 among them. The 4 tests of tests/test_construction_budget.py ran in neither environment, because CI has no cached copy of the pinned Teacher tokenizer and the local environment has no transformers package; the patch changes none of the modules or files they load."
     }
   ],
   "not_verified": [
