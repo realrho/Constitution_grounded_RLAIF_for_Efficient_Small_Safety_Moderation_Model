@@ -4,9 +4,13 @@ Compare fixed Teacher supervision, AI-SFT, scalar RLAIF and structured RRD rewar
 for English search-query moderation. The Constitution is the normative policy;
 the Student learns a separate model policy.
 
-**Bounded H100 preparation is complete; acceptance on the independent H100 server
-is pending.** The 49,000-query Teacher-reference release and main campaign have not
-run. Validation measurements are development evidence, not final-test performance.
+**The main campaign has run (run `fast1`, 2026-11-16 to 2026-11-25) under a reduced,
+amended protocol: 8 of the 18 planned training runs.** Its 12 result records are in
+the [results registry](results/README.md), and the
+[campaign record](results/public/campaign-fast1-20261125/README.md) gives the executed
+scope, the approval and the final-test results. No improvement of RLAIF over AI-SFT
+was confirmed within the executed scope, and the confirmatory tests of the RRD reward
+could not be performed because their control arms were not run.
 
 | Start here | Purpose |
 |---|---|
@@ -16,7 +20,7 @@ run. Validation measurements are development evidence, not final-test performanc
 | [Dependency locks](configs/dependencies/README.md) | Pinned connected-server client and serving environments |
 | [Architecture](src/policy_rlaif/README.md) · [Configuration](configs/README.md) | Execution path, reward/sampling semantics and model identities |
 | [Data](data/README.md) · [Annotation](data/annotation.md) | Split isolation, labels, provenance and licenses |
-| [Results](results/public/README.md) · [Manuscript](paper/README.md) | Measured preparation evidence and research text |
+| [Results](results/public/README.md) · [Manuscript](paper/README.md) | Campaign record, measured preparation evidence and research text |
 
 ## Data and fixed design
 
@@ -42,6 +46,9 @@ The frozen campaign uses seeds 17/29/43: B2-1 SFT 2,000 steps, B2-2 SFT 4,000 st
 and B3/B3p/B4/B4_no_dynamic RL 300 steps. Every RL arm starts from the selected
 B2-1 seed-17 checkpoint. B0, B1 and B5 are evaluation baselines. See
 [protocol](configs/protocol.json) for selection and statistical comparisons.
+Under amendment-2026-11-10-schedule-reduction the campaign executed eight of these
+18 runs: B2-1 and B3 at all three seeds, and B2-2 and B4 at seed 17. B3p and
+B4_no_dynamic were not run.
 No arm is compute-matched. The single-update DAPO adaptation has inactive
 Clip-Higher at its initial ratio of one; source-paper replication is not claimed.
 
@@ -50,6 +57,10 @@ protocol amendment before campaign/final-test execution. Both sizes are reported
 this comparison does not establish cross-family Guard performance.
 
 ## Connected H100 setup and execution
+
+The campaign itself ran on a closed-network host that the operator installed
+offline, so the connected procedure below was not used for it. It remains the
+documented path for a connected server.
 
 After the PR is merged, the owner downloads **main → Code → Download ZIP** and
 sends the original archive to the operator. On the Linux x86_64 H100 80GB host,

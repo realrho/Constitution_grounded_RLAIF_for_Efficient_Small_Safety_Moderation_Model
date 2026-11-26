@@ -1,6 +1,6 @@
 # Results
 
-Every final metric is stored per arm, model and training seed by `scripts/record_run.py`; raw model outputs and checkpoints stay in ignored `outputs/`. No campaign result is registered yet. The historical [Runpod validation development release](public/README.md) is separate.
+Every final metric is stored per arm, model and training seed by `scripts/record_run.py`; raw model outputs and checkpoints stay in ignored `outputs/`. The registry holds the 12 records of the final campaign (run `fast1`); the [campaign record](public/campaign-fast1-20261125/README.md) describes its scope, approval and execution. The historical [Runpod validation development release](public/README.md) is separate.
 
 ```text
 results/
@@ -11,7 +11,7 @@ results/
     selection_record.json                                    byte copy (trained arms)
   index.jsonl                                                one row per record with sha256 and headline metrics
   summaries/<arm>-<split>.json                               aggregate_results.py --registry
-  comparisons/final_test_comparisons.json                    compare_arms.py
+  comparisons/final_test_comparisons-<guard profile>.json    compare_arms.py, one report per B1 guard model
 ```
 
 `run_record.json` (`run-record-v1`) binds the model/revision, Student kind, constitution `policy_hash`, rubric hash, adapter content hash and training-lock hash; the protocol SHA-256; the materialized inputs (experiment, reference manifest, RRD bank, template); the training run (lock, libraries, end status, final step, metrics-log hash); the selected step and its validation metrics; and, per split, the score-file hash, Gold hash, predictions hash, denominators, scoring exclusions, label-source counts and headline metrics (binary and three-class decision macro-F1, accuracy, category macro-F1, invalid, coverage, under/over-block, answered-only risk, truncation). Costs come from the training metrics and test predictions (GPU hours, forward/backward/generated tokens).
