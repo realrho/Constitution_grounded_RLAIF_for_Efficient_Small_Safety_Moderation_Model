@@ -1,0 +1,113 @@
+{
+  "verified_on": "2026-11-26",
+  "environment": "local macOS checkout, Python 3.12, no GPU; the delivered run materials were read, never executed",
+  "checks": [
+    {
+      "check": "Executed source archive against this repository",
+      "result": "The archive named in the run's operator lock has 447 file members. 431 are byte-identical to commit e76411b and 16 are byte-identical to the patched files in this repository; none differs, none is extra and none is missing."
+    },
+    {
+      "check": "Protocol bytes",
+      "result": "configs/protocol.json has SHA-256 f7923faeef3326b79809b5024e90e7d474e40ee66c86ca6b1ea5d69106b9f9fc, the value in the operator lock and in all 12 run records."
+    },
+    {
+      "check": "scripts/validate_results.py",
+      "result": "12 records accepted: B0 1, B1 2, B2-1 3, B2-2 1, B3 3, B4 1, B5 1."
+    },
+    {
+      "check": "Seed summaries",
+      "result": "scripts/aggregate_results.py --registry reproduces all four registered summaries (B2-1, B2-2, B3, B4) byte for byte."
+    },
+    {
+      "check": "Gold identity",
+      "result": "The Gold releases in data/golden hash to the gold_hash of every record: validation 1,000 rows and test 5,000 rows."
+    },
+    {
+      "check": "Policy and rubric bank",
+      "result": "The constitution's content hash equals policy_hash and the released rubric bank's content hash equals rubric_hash in every record; the bank file hash equals the operator lock."
+    },
+    {
+      "check": "Campaign templates and Student profile",
+      "result": "Each trained record's template_sha256 equals the hash of its file in configs/experiments/campaign. The digest of configs/models/student.json equals model_profile_hash of the four SFT records."
+    },
+    {
+      "check": "Selected adapters",
+      "result": "For all eight trained runs the checkpoint manifest's file table digests to the record's adapter_hash, its lock hash equals training_lock_hash and every delivered file equals its table entry. The delivered folders omit optimizer_rng.pt."
+    },
+    {
+      "check": "Pre-campaign check recount",
+      "result": "The 32-row prediction files agree in decision for 31 rows, in decision and category for 31 rows and in raw output for 21 rows. The differing row has no parsed output at batch size 1 and a valid allow decision at batch size 8."
+    },
+    {
+      "check": "Content scan of the added files",
+      "result": "No private network address, absolute host path, credential, e-mail address or non-English text."
+    },
+    {
+      "check": "Unit tests",
+      "result": "325 tests ran locally: 298 passed, 24 were skipped as optional integrations that need torch, pinned model files or tokenizers, and 3 could not start because torch is not installed on the local machine. CI installs torch and runs the full suite."
+    }
+  ],
+  "not_verified": [
+    "The final-test comparisons were not recomputed: they need per-query predictions, which were not delivered. Their gold_hash, the Holm family size and every referenced record with its macro-F1 were checked against the registry.",
+    "Training was not rerun and no model was loaded.",
+    "The reference release, the Teacher cache and the audit file of the completion-cap move were not delivered; their facts come from the operator's notes and from the hashes in the run records."
+  ],
+  "selected_adapters": [
+    {
+      "arm": "B2-1",
+      "seed": 17,
+      "selected_step": 1250,
+      "adapter_hash": "5b4b00b679e0a073212dce9ef5f9d25feb5e17ddb5b1616653df9741e6d61e21",
+      "adapter_model_safetensors_sha256": "aa25d28aef786382146ba040cc3b7ea7a417a032bbd4336927a520be1f9933fe"
+    },
+    {
+      "arm": "B2-1",
+      "seed": 29,
+      "selected_step": 1250,
+      "adapter_hash": "b27082b98464d8702ab40c58ba75837b49b7dcbbf3872d4af9df43190c28a06d",
+      "adapter_model_safetensors_sha256": "a81ac39f88b9ca05af871a5b86b5eed295be7176a2f8d20fe787e37b25d6bc84"
+    },
+    {
+      "arm": "B2-1",
+      "seed": 43,
+      "selected_step": 1750,
+      "adapter_hash": "18eae3a98937ad5fb4e162ab469fc915667c50c7e4846cfa7434b4dfc5b724a2",
+      "adapter_model_safetensors_sha256": "96ee4a58ede3728a1e2c5b6c937f0502fce059a3b5728903a2c2c73a4f0ca4df"
+    },
+    {
+      "arm": "B2-2",
+      "seed": 17,
+      "selected_step": 2250,
+      "adapter_hash": "54e563c78968bd72ba777c29bb52b897694b7e15ab2924acdcaeea2388eea2fb",
+      "adapter_model_safetensors_sha256": "d8dbbe498716950971ac1cb36a7373928db3d2edb5c57eb67905404452ee2738"
+    },
+    {
+      "arm": "B3",
+      "seed": 17,
+      "selected_step": 300,
+      "adapter_hash": "c4c3dd7016d7beecaa1ec0500c84d1078899e4edf086f3658969971c414e1689",
+      "adapter_model_safetensors_sha256": "895f56e3a4c2981477fb0959599f62817cc0d4c1ab8dd99d9e1402e8204e42ed"
+    },
+    {
+      "arm": "B3",
+      "seed": 29,
+      "selected_step": 100,
+      "adapter_hash": "80cb81d317ed6cfd1ab4204361de7f53ca1aa731e720f095fde63911766ce9dc",
+      "adapter_model_safetensors_sha256": "d3347027fd7fa658c697e25d9587d9fc8704b061aceeaf358961e801ebe85735"
+    },
+    {
+      "arm": "B3",
+      "seed": 43,
+      "selected_step": 250,
+      "adapter_hash": "d337fef99fd4f9e5feec46f737ed22f5ca2dcfb4c9d4b5aea075440a28aeec76",
+      "adapter_model_safetensors_sha256": "c4e0733e117ade47f79e1d9f165a1a865a2e19290812bd932ce41ebdf98fedfe"
+    },
+    {
+      "arm": "B4",
+      "seed": 17,
+      "selected_step": 50,
+      "adapter_hash": "a5d10273a0f601b4da8ee2d50cb61ffb9c09aa9af7593faf1580e1b69f93176c",
+      "adapter_model_safetensors_sha256": "fc0ff86da95d07486230e7f52179694c1c8c11c36b87c5da8c051eee35ba95fa"
+    }
+  ]
+}
