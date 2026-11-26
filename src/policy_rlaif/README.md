@@ -20,7 +20,7 @@ The executable entry point is `policy-rlaif` (`cli.py` and `research_cli.py`). R
 | RRD samples | `experiment.py`: `prepare_construction` | Separate rubric queries, manual bootstrap reference, multiple Student responses |
 | RRD bank | `rrd/construction.py`, `catalog.py`, `weighting.py` | Bounded proposals/decomposition, alignment/redundancy/discrimination filters, frozen weights and provenance |
 | Train references | `models/teacher/__init__.py`, `experiment.py` | Generate once after bank freeze; no Teacher calls during Student training |
-| Student | `models/student/qwen.py` | Pinned HF model/tokenizer, one CUDA device, LoRA or NF4 QLoRA; adapter must match base ID/revision |
+| Student | `models/student/qwen.py` | Pinned HF model/tokenizer, one CUDA device, LoRA (bf16 profiles) or NF4 QLoRA, left-padded batch/EOS helpers; adapter must match base ID/revision |
 | Reward | `rewards/__init__.py` | Scalar decision table or weighted structured reference agreement |
 | Updates/checkpoints | `training/runtime.py`, `dapo.py`, `checkpoints.py` | Real SFT/RL forward/backward/AdamW, bounded reward-aware sampling, verified model/optimizer/RNG saves |
 | Evaluation | `evaluation/runner.py`, `evaluation/__init__.py`, `models/guards/` | Student/Teacher/native Guard inference and ID-aligned Gold metrics with recorded scoring exclusions |

@@ -34,7 +34,7 @@ exclude answer labels. Known IDs, text and semantic-family lineage are isolated;
 unrecorded paraphrase relationships are not proven absent.
 
 The fixed Teacher is Qwen3.8-27B (FP8 weights, bf16 KV); the Student is
-Qwen3.5-4B (NF4 QLoRA). Use the [versioned seven-criterion RRD bank](artifacts/rrd/releases/rrd-v8-description-v1/README.md).
+Qwen3.5-4B (bf16 LoRA; NF4 QLoRA before amendment-2026-11-10-schedule-reduction). Use the [versioned seven-criterion RRD bank](artifacts/rrd/releases/rrd-v8-description-v1/README.md).
 The Teacher generates training references once; Student RL uses those references
 and executable rewards without calling the Teacher during updates.
 

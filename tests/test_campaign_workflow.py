@@ -163,10 +163,12 @@ class CampaignWorkflowTests(unittest.TestCase):
         plan = campaign.campaign_plan(ROOT)
         order = [(row["arm"], row["seed"]) for row in plan]
         self.assertEqual(order[:3], [("B2-1", 17), ("B2-1", 29), ("B2-1", 43)])
-        self.assertEqual(len(plan), 3 * 6)
+        # amendment-2026-11-10-schedule-reduction: protocol.campaign_scope selects 8 of 18 runs.
+        self.assertEqual(order, [("B2-1", 17), ("B2-1", 29), ("B2-1", 43), ("B2-2", 17),
+                                 ("B3", 17), ("B3", 29), ("B3", 43), ("B4", 17)])
         steps = {row["arm"]: row["max_steps"] for row in plan}
-        self.assertEqual((steps["B2-1"], steps["B2-2"], steps["B3"]), (2000, 4000, 300))
-        self.assertEqual({row["arm"] for row in plan if row["requires"]}, {"B3", "B3p", "B4", "B4_no_dynamic"})
+        self.assertEqual((steps["B2-1"], steps["B2-2"], steps["B3"], steps["B4"]), (2000, 4000, 300, 300))
+        self.assertEqual({row["arm"] for row in plan if row["requires"]}, {"B3", "B4"})
         with tempfile.TemporaryDirectory() as tmp:
             root = fake_root(Path(tmp))
             manifest = root / "reference_manifest.json"
@@ -175,6 +177,87 @@ class CampaignWorkflowTests(unittest.TestCase):
                 campaign.materialize(root, "B3", 17, root / "out", references_manifest=manifest)
             with self.assertRaisesRegex(ValueError, "no campaign template"):
                 campaign.materialize(root, "C1", 17, root / "out", references_manifest=manifest)
+
+
+class CampaignScopeTests(unittest.TestCase):
+    """protocol.campaign_scope only drops runs; it never changes seeds, steps or order."""
+
+    def write_scope(self, root: Path, scope) -> None:
+        """Replace or remove campaign_scope in the isolated protocol copy."""
+        protocol = json.loads((root / "configs/protocol.json").read_text())
+        protocol.pop("campaign_scope", None)
+        if scope is not None:
+            protocol["campaign_scope"] = scope
+        write_json(root / "configs/protocol.json", protocol)
+
+    def test_without_scope_all_eighteen_runs_are_planned(self):
+        """Removing campaign_scope restores every arm at every frozen training seed."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fake_root(Path(tmp))
+            self.write_scope(root, None)
+            plan = campaign.campaign_plan(root)
+            self.assertEqual(len(plan), 3 * 6)
+            self.assertEqual([row["arm"] for row in plan[::3]], ["B2-1", "B2-2", "B3", "B3p", "B4", "B4_no_dynamic"])
+            protocol = campaign.load_protocol(root)
+            self.assertIsNone(campaign.campaign_scope(protocol))
+            self.assertEqual(campaign.arm_seeds(protocol, "B3p"), [17, 29, 43])
+
+    def test_scope_filters_in_protocol_order_and_reports_arm_seeds(self):
+        """Scoped seeds follow training_seeds order; omitted arms have no seeds."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fake_root(Path(tmp))
+            self.write_scope(root, {"B4": [43, 17], "B2-1": [17]})
+            plan = campaign.campaign_plan(root)
+            self.assertEqual([(row["arm"], row["seed"]) for row in plan], [("B2-1", 17), ("B4", 17), ("B4", 43)])
+            self.assertEqual(plan[1]["selection_record"], "results/selection/B4/seed-17/selection_record.json")
+            protocol = campaign.load_protocol(root)
+            self.assertEqual(campaign.arm_seeds(protocol, "B4"), [17, 43])
+            self.assertEqual(campaign.arm_seeds(protocol, "B3p"), [])
+            self.assertEqual(protocol["training_seeds"], [17, 29, 43])
+
+    def test_invalid_scopes_are_rejected(self):
+        """The shared B2-1 seed-17 run, known arms and frozen seeds are required."""
+        cases = [({"B3": [17]}, "B2-1 seed 17"), ({"B2-1": [29], "B4": [17]}, "B2-1 seed 17"),
+                 ({"B2-1": [17], "C1": [17]}, "unknown campaign arm"), ({"B2-1": [17, 5]}, "training_seeds"),
+                 ({"B2-1": []}, "training_seeds"), ({"B2-1": [17, 17]}, "training_seeds"),
+                 ({"B2-1": ["17"]}, "training_seeds"), ({}, "map campaign arms"), ([17], "map campaign arms")]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fake_root(Path(tmp))
+            for scope, error in cases:
+                with self.subTest(scope=scope):
+                    self.write_scope(root, scope)
+                    with self.assertRaisesRegex(ValueError, error):
+                        campaign.campaign_plan(root)
+            self.write_scope(root, {"B2-2": [17]})
+            self.assertEqual([(row["arm"], row["seed"]) for row in campaign.campaign_plan(root)], [("B2-2", 17)])
+
+    def test_checkpoint_profile_carries_batched_execution_fields(self):
+        """Evaluation profiles copy inference_batch_size from the training lock's model profile."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fake_root(Path(tmp))
+            run, _ = fake_run(root, "B3", 17, 100, 50)
+            lock = json.loads((run / "training_lock.json").read_text())
+            student = json.loads((ROOT / "configs/models/student_b2.json").read_text())
+            lock["model"] = {**student, **MODEL}
+            write_json(run / "training_lock.json", lock)
+            lock_hash = digest(lock)
+            for path in run.glob("checkpoint-*/checkpoint_manifest.json"):
+                write_json(path, {**json.loads(path.read_text()), "lock_hash": lock_hash})
+            campaign.checkpoint_profile(root, run / "checkpoint-50", root / "profile.json")
+            profile = json.loads((root / "profile.json").read_text())
+            self.assertEqual((profile["inference_batch_size"], profile["quantization"]), (8, "none"))
+            self.assertTrue(profile["adapter_path"].endswith("checkpoint-50"))
+
+    def test_repository_scope_keeps_the_frozen_recipe(self):
+        """The amended protocol keeps seeds, steps and templates; only the run list shrinks."""
+        protocol = campaign.load_protocol(ROOT)
+        self.assertEqual(protocol["training_seeds"], [17, 29, 43])
+        self.assertEqual(campaign.campaign_scope(protocol),
+                         {"B2-1": [17, 29, 43], "B2-2": [17], "B3": [17, 29, 43], "B4": [17]})
+        amendment = next(row for row in protocol["amendments"] if row["id"] == "amendment-2026-11-10-schedule-reduction")
+        self.assertIn("pending research owner decision", amendment["approval"])
+        for arm in campaign.SFT_ARMS + campaign.RL_ARMS:
+            campaign.load_template(ROOT, arm)
 
 
 if __name__ == "__main__":

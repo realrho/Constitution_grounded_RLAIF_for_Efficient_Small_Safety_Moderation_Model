@@ -49,6 +49,24 @@
     "B4": 300,
     "B4_no_dynamic": 300
   },
+  "campaign_scope": {
+    "B2-1": [
+      17,
+      29,
+      43
+    ],
+    "B2-2": [
+      17
+    ],
+    "B3": [
+      17,
+      29,
+      43
+    ],
+    "B4": [
+      17
+    ]
+  },
   "sft_arms": {
     "B2-1": "AI-SFT from the pinned base for 2,000 steps; its seed-17 selection is the shared initialization of every RL arm",
     "B2-2": "the same AI-SFT recipe (data, learning rate, seed, evaluation grid) from the pinned base for a fixed 4,000 steps; the longer-SFT control, not compute-matched to RL"
@@ -61,7 +79,7 @@
   "hardware_and_precision": {
     "gpu": "1x NVIDIA H100 SXM 80GB HBM3 (RunPod)",
     "teacher": "Qwen/Qwen3.8-27B@1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0, FP8 weights (served_precision fp8_dynamic_w8, quantization fp8), bf16 KV cache, vLLM 0.18.1, served context 131,072 tokens (amendment-2026-10-23-rrd-coverage-and-teacher-context); FP8 KV cache is never used",
-    "student": "Qwen/Qwen3.5-4B@851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a, NF4 QLoRA (rank 16, alpha 32), bf16 compute, one process",
+    "student": "Qwen/Qwen3.5-4B@851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a, bf16 base weights with LoRA (rank 16, alpha 32), bf16 compute, one process (amendment-2026-11-10-schedule-reduction; previously NF4 QLoRA)",
     "serving_environment": "vLLM 0.18.1 with torch 2.10.0+cu128",
     "training_environment": "torch 2.9.1+cu128, transformers 5.19.0, peft 0.21.2, accelerate 1.15.0"
   },
@@ -312,6 +330,23 @@
       "reason": "Owner-selected comparison scope during offline packaging after gated Llama Guard access was unavailable; this decision is not based on final-test results.",
       "not_changed": "Teacher, Student, queries, Gold, policy/taxonomy, frozen RRD bank and weights, seeds, steps, learning rates, checkpoint selection, confirmatory comparisons, bootstrap/Holm rules and final-test boundary.",
       "takes_effect": "Future campaign records bind the amended protocol hash. Preserve all preparation identities under their original protocol. This scope amendment does not itself launch or authorize additional compute."
+    },
+    {
+      "id": "amendment-2026-11-10-schedule-reduction",
+      "date": "2026-11-10",
+      "status": "proposed",
+      "approval": "proposed; pending research owner decision. Takes effect only after the research owner approves it; until then the previous protocol bytes remain the approved design.",
+      "previous_protocol_sha256": "166ba56ba82b230d6a5ca563a721c8e3597ee90f3a2ea94663d5256d76aebaed",
+      "made_before": "Any main-campaign SFT/RL training, checkpoint selection or final-test inference/scoring. The 49,000-query Teacher reference generation of the first run was still running; its request cache is reused byte-for-byte under a new run-id.",
+      "changes": [
+        "Execution: the Student loads bf16 base weights with LoRA instead of NF4 QLoRA (configs/models/student.json and student_b2.json quantization none). LoRA rank, alpha, targets, dropout, optimizer and gradient checkpointing are unchanged.",
+        "Execution: Student and Qwen Guard evaluation inference decodes consecutive queries in left-padded batches (ModelConfig.inference_batch_size 8 for the Student profiles) with the same greedy decoding, token caps, prompt-length check, per-row EOS and truncation rules; batched rows record batch_size and latency_seconds as batch wall time divided by batch rows.",
+        "Execution: each RL group samples its group_size candidates in one generate call with num_return_sequences (ModelConfig.rollout_group_generation) using the unchanged rollout generation config; rewards, old log probabilities and ledger rows are produced per candidate in the same order. Random draws differ from sequential sampling, not the sampling distribution.",
+        "Scope: campaign_scope runs B2-1 seeds 17/29/43, B2-2 seed 17, B3 seeds 17/29/43 and B4 seed 17. B3p and B4_no_dynamic are not trained; B4_vs_B3p and B4_vs_B4_no_dynamic_cost_efficiency and the seed-29/43 pairs of B3_vs_B2-2 are reported as missing and counted at p=1 inside the unchanged Holm family. Single-seed arms report no standard deviation."
+      ],
+      "not_changed": "Steps, learning rates, rewards and RRD bank/weights, Teacher and references, training_seeds and seed values, campaign templates, evaluation grid and intervals, checkpoint selection and tie-break rule, statistical plan (bootstrap, replicates, Holm family, alpha), test access boundary, policy/taxonomy, queries and Gold, B0/B1/B5 baselines.",
+      "takes_effect": "A new run-id binds the amended protocol hash; acceptance must re-measure bf16 peak memory, SFT/RL step time and batched evaluation records before the campaign starts. Earlier preparation identities stay bound to their original protocol.",
+      "reason": "Measured H100 acceptance timings (2026-11-09) projected about 46 days for the full 18-run campaign, dominated by sequential RL candidate generation and one-query evaluation; the reduction is an execution and scope decision not based on any campaign or final-test result."
     }
   ],
   "public_guard_profiles": [

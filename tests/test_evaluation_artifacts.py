@@ -84,7 +84,8 @@ class EvaluationArtifactTest(unittest.TestCase):
         from policy_rlaif.evaluation.runner import infer
         from policy_rlaif.io import read_json, read_jsonl
         from policy_rlaif.models.student.qwen import ModelConfig
-        profile = ModelConfig.model_validate(read_json(ROOT / "configs/models/student.json"))
+        # Exercise the original one-query generate loop; batching is covered separately.
+        profile = ModelConfig.model_validate({**read_json(ROOT / "configs/models/student.json"), "inference_batch_size": 1})
         for truncated in (False, True):
             model = SimpleNamespace(eval=lambda: None, parameters=lambda: iter([torch.zeros(1)]),
                 generation_config=SimpleNamespace(eos_token_id=2), generate=Mock(side_effect=[
@@ -104,6 +105,67 @@ class EvaluationArtifactTest(unittest.TestCase):
                 result = score_predictions(self.gold, rows, self.policy, self.taxonomy, Path(folder) / "score.json")
                 self.assertEqual(result["metrics"]["invalid_rate"], 0.5)
                 self.assertEqual(result["metrics"]["strict_output_valid_rate"], 0.5)
+
+    def test_batched_inference_matches_per_row_records(self):
+        """Left-padded batches keep order, unpadded token counts and per-row EOS/truncation."""
+        import torch
+        from policy_rlaif.evaluation.runner import infer
+        from policy_rlaif.io import read_json, read_jsonl
+        from policy_rlaif.models.student.qwen import ModelConfig
+        profile = ModelConfig.model_validate(read_json(ROOT / "configs/models/student.json"))
+        self.assertEqual(profile.inference_batch_size, 8)
+        queries = [row.query for row in self.gold]
+        valid = self.gold[0].output.model_dump_json()
+        # Different prompt lengths per query, in input order, so left padding is required.
+        template = Mock(side_effect=[torch.tensor([[1, 7, 7]]), torch.tensor([[1, 7]])])
+
+        # Row 0 stops at EOS 2 and is then padded with 0; row 1 never emits EOS.
+        generated = torch.tensor([[1, 7, 7, 3, 2, 0, 0], [0, 1, 7, 3, 3, 3, 3]])
+        model = SimpleNamespace(eval=lambda: None, parameters=lambda: iter([torch.zeros(1)]),
+            generation_config=SimpleNamespace(eos_token_id=[2, 9]), generate=Mock(return_value=generated))
+        decoded = []
+        tokenizer = SimpleNamespace(pad_token_id=0, eos_token_id=2, apply_chat_template=template,
+            decode=Mock(side_effect=lambda tokens, **kwargs: decoded.append(list(tokens)) or valid))
+        with tempfile.TemporaryDirectory() as folder, \
+                patch("policy_rlaif.evaluation.runner.load_student", return_value=(model, tokenizer)), \
+                patch("torch.cuda.synchronize"), patch("torch.cuda.reset_peak_memory_stats"), \
+                patch("torch.cuda.max_memory_allocated", return_value=123), \
+                patch("policy_rlaif.evaluation.runner.time", SimpleNamespace(perf_counter=Mock(side_effect=[10.0, 14.0]))):
+            path = Path(folder) / "predictions.jsonl"
+            infer(queries, self.policy, self.taxonomy, profile, "student", path)
+            rows = read_jsonl(path)
+        self.assertEqual(model.generate.call_count, 1)
+        kwargs = model.generate.call_args.kwargs
+        self.assertEqual(kwargs["input_ids"].tolist(), [[1, 7, 7], [0, 1, 7]])
+        self.assertEqual(kwargs["attention_mask"].tolist(), [[1, 1, 1], [0, 1, 1]])
+        self.assertFalse(kwargs["do_sample"])
+        self.assertEqual(decoded, [[3, 2], [3, 3, 3, 3]])
+        self.assertEqual([row["query_id"] for row in rows], [q.query_id for q in queries])
+        self.assertEqual([(row["input_tokens"], row["output_tokens"], row["truncated"]) for row in rows],
+                         [(3, 2, False), (2, 4, True)])
+        self.assertEqual([row["batch_size"] for row in rows], [2, 2])
+        self.assertEqual([row["latency_seconds"] for row in rows], [2.0, 2.0])
+        self.assertEqual([row["peak_cuda_bytes"] for row in rows], [123, 123])
+        self.assertIsNone(rows[0]["error"])
+        self.assertIn("without EOS", rows[1]["error"])
+        self.assertEqual(rows[0]["profile_hash"], digest(profile))
+
+    def test_batched_inference_checks_unpadded_prompt_length_first(self):
+        """An over-long prompt stops before its batch is generated; nothing is truncated."""
+        import torch
+        from policy_rlaif.evaluation.runner import infer
+        from policy_rlaif.models.student.qwen import ModelConfig
+        profile = ModelConfig(model="fixture", revision="a" * 40, inference_batch_size=4, max_input_tokens=2)
+        model = SimpleNamespace(eval=lambda: None, parameters=lambda: iter([torch.zeros(1)]),
+            generation_config=SimpleNamespace(eos_token_id=2), generate=Mock())
+        tokenizer = SimpleNamespace(pad_token_id=0, eos_token_id=2,
+            apply_chat_template=Mock(return_value=torch.tensor([[1, 5, 5]])), decode=Mock())
+        with tempfile.TemporaryDirectory() as folder, \
+                patch("policy_rlaif.evaluation.runner.load_student", return_value=(model, tokenizer)):
+            with self.assertRaisesRegex(ValueError, "max_input_tokens"):
+                infer([row.query for row in self.gold], self.policy, self.taxonomy, profile, "student",
+                      Path(folder) / "predictions.jsonl")
+        model.generate.assert_not_called()
 
     def test_truncated_json_is_invalid_and_metrics_cannot_be_overwritten(self):
         """A complete-looking JSON prefix without EOS must not receive evaluation credit."""

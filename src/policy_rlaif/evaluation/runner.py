@@ -175,17 +175,64 @@ def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str
         from transformers import AutoProcessor
         processor = AutoProcessor.from_pretrained(config.model, revision=config.revision, trust_remote_code=False)
     renderer, retriever = TextContextRenderer(taxonomy), FullPolicyRetriever()
-    for query in queries:
+
+    def prompt_text(query) -> str:
+        """Render the unchanged Student prompt or the native guard input for one query."""
         if kind in {"student", "teacher"}:
             ids, metadata = retriever.retrieve(query, policy)
             context = renderer.render(policy, ids, metadata)
             if kind == "teacher":
                 from ..models.teacher import teacher_prompt
-                text = teacher_prompt(query, context, bank)
+                return teacher_prompt(query, context, bank)
+            return student_prompt(query, context)
+        return query.text
+
+    def record(query, raw: str, truncated: bool, input_tokens: int, output_tokens: int,
+               latency: float, peak: int, batch_size: int | None = None) -> None:
+        """Parse one completion and append its prediction row; invalid outputs are kept."""
+        parsed, error, audit = None, None, {}
+        try:
+            if truncated:
+                raise ValueError("generation reached its cap without EOS")
+            if kind in {"student", "teacher"}:
+                from ..evidence import parse_output as parse_moderation
+                output, audit = parse_moderation(raw, query, policy, taxonomy)
+                parsed = output.model_dump()
+            elif kind == "qwen_guard":
+                from ..models.guards.qwen_guard import parse_output
+                parsed = parse_output(raw)
             else:
-                text = student_prompt(query, context)
-        else:
-            text = query.text
+                from ..models.guards.llama_guard import parse_output
+                parsed = parse_output(raw)
+        except ValueError as failure:
+            error = str(failure)
+        row = {"query_id": query.query_id, "query_hash": digest(query), "policy_hash": policy.content_hash,
+               "model": config.model, "revision": config.revision, "profile_hash": digest(config),
+               "adapter_hash": digest(adapter_hashes) if adapter_hashes else None,
+               "training_lock_hash": training_lock_hash,
+               "rubric_hash": bank.content_hash if bank is not None else None,
+               "rubric_source": bank.rubric_source if bank is not None else None,
+               "kind": kind, "raw": raw, "parsed": parsed, "error": error, "is_mock": False,
+               # Failed/truncated outputs still belong to the same declared inference method.
+               "evidence_recovery": EVIDENCE_RECOVERY_VERSION if kind == "student" else None,
+               "strict_error": audit.get("strict_error"),
+               "evidence_repairs": audit.get("evidence_repairs", []),
+               "truncated": truncated,
+               "input_tokens": input_tokens, "output_tokens": output_tokens,
+               "latency_seconds": latency, "peak_cuda_bytes": peak}
+        if batch_size is not None:
+            # Batched rows share one synchronized generate call: latency is its wall time
+            # divided by the rows in that call, and peak memory is the call's peak.
+            row["batch_size"] = batch_size
+        append_jsonl(out, row)
+
+    # Llama Guard uses its processor template and stays sequential.
+    batch_size = config.inference_batch_size if kind in {"student", "qwen_guard"} and processor is None else 1
+    if batch_size > 1:
+        _infer_batched(queries, prompt_text, record, model, tokenizer, config, device, batch_size)
+        return
+    for query in queries:
+        text = prompt_text(query)
         if processor:
             inputs = processor.apply_chat_template([{"role": "user", "content": [{"type": "text", "text": text}]}],
                 tokenize=True, add_generation_prompt=True, return_tensors="pt", return_dict=True).to(device)
@@ -208,36 +255,49 @@ def infer(queries: list[Query], policy, taxonomy, config: ModelConfig, kind: str
         eos_ids = eos_ids if isinstance(eos_ids, list) else [eos_ids]
         truncated = len(completion) == 0 or int(completion[-1]) not in eos_ids
         raw = tokenizer.decode(completion, skip_special_tokens=True)
-        parsed, error, audit = None, None, {}
-        try:
-            if truncated:
-                raise ValueError("generation reached its cap without EOS")
-            if kind in {"student", "teacher"}:
-                from ..evidence import parse_output as parse_moderation
-                output, audit = parse_moderation(raw, query, policy, taxonomy)
-                parsed = output.model_dump()
-            elif kind == "qwen_guard":
-                from ..models.guards.qwen_guard import parse_output
-                parsed = parse_output(raw)
-            else:
-                from ..models.guards.llama_guard import parse_output
-                parsed = parse_output(raw)
-        except ValueError as failure:
-            error = str(failure)
-        append_jsonl(out, {"query_id": query.query_id, "query_hash": digest(query), "policy_hash": policy.content_hash,
-                     "model": config.model, "revision": config.revision, "profile_hash": digest(config),
-                     "adapter_hash": digest(adapter_hashes) if adapter_hashes else None,
-                     "training_lock_hash": training_lock_hash,
-                     "rubric_hash": bank.content_hash if bank is not None else None,
-                     "rubric_source": bank.rubric_source if bank is not None else None,
-                     "kind": kind, "raw": raw, "parsed": parsed, "error": error, "is_mock": False,
-                     # Failed/truncated outputs still belong to the same declared inference method.
-                     "evidence_recovery": EVIDENCE_RECOVERY_VERSION if kind == "student" else None,
-                     "strict_error": audit.get("strict_error"),
-                     "evidence_repairs": audit.get("evidence_repairs", []),
-                     "truncated": truncated,
-                     "input_tokens": int(inputs["input_ids"].shape[1]), "output_tokens": len(completion),
-                     "latency_seconds": elapsed, "peak_cuda_bytes": torch.cuda.max_memory_allocated(device)})
+        record(query, raw, truncated, int(inputs["input_ids"].shape[1]), len(completion),
+               elapsed, torch.cuda.max_memory_allocated(device))
+
+
+def _infer_batched(queries, prompt_text, record, model, tokenizer, config: ModelConfig, device,
+                   batch_size: int) -> None:
+    """Greedy-decode consecutive query batches with left padding, keeping input order.
+
+    Every prompt is checked against max_input_tokens at its unpadded length before its
+    batch is generated. Each row is cut at its own first EOS, so padding never enters a
+    completion, and recorded token counts are the unpadded per-row lengths.
+    """
+    import torch
+    from ..models.student.qwen import left_pad, trim_at_eos
+    eos_ids = model.generation_config.eos_token_id or tokenizer.eos_token_id
+    eos_ids = eos_ids if isinstance(eos_ids, list) else [eos_ids]
+    for start in range(0, len(queries), batch_size):
+        batch = queries[start:start + batch_size]
+        prompts = []
+        for query in batch:
+            ids = tokenizer.apply_chat_template([{"role": "user", "content": prompt_text(query)}], tokenize=True,
+                add_generation_prompt=True, enable_thinking=False, return_tensors="pt", return_dict=False)
+            row = [int(token) for token in ids[0]]
+            if len(row) > config.max_input_tokens:
+                raise ValueError("evaluation prompt exceeds max_input_tokens; do not silently truncate policy")
+            prompts.append(row)
+        padded, mask = left_pad(prompts, tokenizer.pad_token_id)
+        input_ids = torch.tensor(padded, dtype=torch.long, device=device)
+        attention_mask = torch.tensor(mask, dtype=torch.long, device=device)
+        torch.cuda.synchronize(device)
+        torch.cuda.reset_peak_memory_stats(device)
+        started = time.perf_counter()
+        with torch.no_grad():
+            generated = model.generate(input_ids=input_ids, attention_mask=attention_mask, do_sample=False,
+                                       max_new_tokens=config.max_output_tokens, pad_token_id=tokenizer.pad_token_id)
+        torch.cuda.synchronize(device)
+        elapsed = time.perf_counter() - started
+        peak = torch.cuda.max_memory_allocated(device)
+        width = input_ids.shape[1]
+        for index, (query, prompt) in enumerate(zip(batch, prompts)):
+            completion, truncated = trim_at_eos([int(token) for token in generated[index, width:]], eos_ids)
+            raw = tokenizer.decode(completion, skip_special_tokens=True)
+            record(query, raw, truncated, len(prompt), len(completion), elapsed / len(batch), peak, len(batch))
 
 
 def score_predictions(gold: list[GoldRecord], predictions: list[dict], policy, taxonomy, out: Path, *,
