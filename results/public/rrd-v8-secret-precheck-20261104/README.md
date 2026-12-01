@@ -40,7 +40,7 @@ Next: verify the corrected Secret **Value** fields on the next approved boot.
 `HF_TOKEN` must be an issued Hugging Face token, and `MODEL_API_KEY` a distinct
 random secret of at least 32 characters; neither may contain whitespace, instructions
 or variable names. Do not put secret values in chat, logs, Git or the handoff.
-Then follow the [approved continuation](../../../RUNPOD_PILOT.md#0-required-checks),
+Then follow the [approved continuation](../../../docs/archive/runpod-pilot-v8.md#0-required-checks),
 with the cumulative budget carried forward and the same stop-on-error boundary.
 
 [Publication checks](verification.json) rechecked both archives and the unchanged

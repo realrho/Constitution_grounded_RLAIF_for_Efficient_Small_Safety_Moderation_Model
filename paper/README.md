@@ -1,8 +1,10 @@
 # Manuscript
 
 [English](en/main.tex) and [Korean](ko/main.tex) sources share the bibliography and
-preamble under `shared/`. Both editions present the final campaign, error counts and deferral results in the main text. Appendix A preserves the dated pilot and development record. Report a campaign number only when a
+preamble under `shared/`. Both editions present the final campaign, error counts and deferral results in the main text. The historical pilot and development notes remain available separately in [English](en/development.tex) and [Korean](ko/development.tex). Report a campaign number only when a
 registered result supports it.
+
+The [Korean presentation script](ko/presentation.md) accompanies the revised paper.
 
 The PDFs are build outputs and are not tracked in Git. CI compiles both editions on
 every push and pull request. For `main`, the

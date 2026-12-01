@@ -7,7 +7,7 @@
 
 대규모 언어 모델은 이러한 맥락과 의미를 추론할 수 있지만, 모든 검색 요청을 대규모 모델에 직접 전달하는 방식은 추론 비용과 latency 측면에서 비효율적이다. 반면 공개 Safety Guard 모델은 비교적 저렴하게 사용할 수 있으나 자체 safety taxonomy와 학습 분포를 기반으로 하기 때문에 특정 플랫폼의 세부 정책과 정확히 일치한다고 보기는 어렵다~\citep{qwen_guard_report,meta_guard}.
 
-이러한 배경에서 본 연구는 Strong Teacher가 생성한 AI supervision을 이용해 작은 Student 모델을 특정 모더레이션 정책에 정렬하고, 단순 AI-SFT와 비교하여 강화학습이 제공하는 추가적인 효과와 비용을 측정하고자 한다.
+이러한 배경에서 본 연구는 Strong Teacher의 정책 적용 결과를 이용해 작은 Student 모델을 특정 커뮤니티 가이드라인에 정렬하고, 단순 Supervised Fine-Tuning과 비교하여 강화학습이 제공하는 추가적인 효과와 비용을 측정하고자 한다.
 
 \subsection{문제 제기}
 대형 AI Teacher가 생성한 피드백으로 작은 Student 모더레이션 모델의 성능이 향상되더라도, 그 향상이 Teacher-generated label을 단순히 학습한 결과인지, 아니면 강화학습이 추가적인 개선을 제공한 결과인지는 분리하여 평가할 필요가 있다.
@@ -28,7 +28,7 @@
 \subsection{Constitutional AI}
 Constitutional AI는 generative 모델 내부에 별도의 ``Constitutional AI module''을 삽입하는 구조가 아니라, 자연어로 정의된 원칙 집합인 Constitution을 학습 감독 신호로 사용하는 학습 프레임워크이다. Bai et al.의 원 연구는 지도 학습(supervised learning) 단계와 강화학습 단계를 분리한다. 먼저 모델이 생성한 응답을 constitutional principle에 따라 스스로 critique하고 revise한 뒤, 수정된 응답으로 supervised fine-tuning을 수행한다. 이후 RL 단계에서는 모델이 생성한 응답 쌍을 AI 피드백 모델이 Constitution에 따라 비교한다. 이 AI-generated preference로 preference 모델을 학습하고, 해당 preference 모델이 RL 정책 최적화를 위한 reward 신호를 제공한다~\citep{bai2022}.
 
-따라서 Constitutional AI와 RLAIF는 동일한 개념이 아니다. Constitutional AI는 Constitution을 활용해 AI supervision을 구성하는 더 넓은 방법론이며, 원 논문의 RL 단계에서 사용된 ``AI 피드백으로부터의 강화학습''이 RLAIF에 해당한다. 본 연구에서는 이 개념을 검색 모더레이션에 맞게 변형하여, Constitution을 일반적인 윤리 원칙이 아니라 machine-readable 모더레이션 정책으로 구성하고 Strong Teacher가 policy-grounded reference를 생성하도록 한다.
+따라서 Constitutional AI와 RLAIF는 동일한 개념이 아니다. Constitutional AI는 Constitution을 활용해 AI supervision을 구성하는 더 넓은 방법론이며, 원 논문의 RL 단계에서 사용된 ``AI 피드백으로부터의 강화학습''이 RLAIF에 해당한다. 본 연구에서는 이 개념을 검색 모더레이션에 맞게 변형하여, Constitution을 일반적인 윤리 원칙이 아니라 machine-readable 모더레이션 커뮤니티 가이드라인으로 구성하고 Strong Teacher가 constitution-grounded reference를 생성하도록 한다.
 
 \subsection{RLAIF, AI-generated Supervision 및 LLM-as-a-Judge}
 RLAIF는 인간 preference label 대신 AI 모델이 생성한 preference 또는 reward를 이용해 언어 모델을 강화학습하는 방법이다. Lee et al.은 off-the-shelf LLM이 생성한 preference로 reward 모델을 학습하는 canonical RLAIF와, LLM으로부터 직접 reward를 얻는 direct-RLAIF를 비교하였으며, 여러 task에서 RLAIF가 RLHF에 근접하거나 경쟁력 있는 성능을 보일 수 있음을 보고하였다~\citep{lee2024}.
@@ -69,17 +69,10 @@ Qwen3Guard-Gen & 4B / 8B & 다국어 generative safety classification & Paramete
 
 Qwen3Guard의 taxonomy는 본 연구의 taxonomy와 다르므로 Guard 비교는 decision 수준에서만 수행한다. safe는 allow로, unsafe는 block으로 대응시키고, controversial은 어느 쪽으로도 대응시키지 않은 채 분모에 남긴다. Category 수준의 대응 비교는 수행하지 않는다.
 
-\subsection{Selective Escalation과 Web-Augmented Context Resolution}
-Constitutional Classifiers++는 모든 트래픽을 동일한 고비용 classifier로 처리하지 않고 two-stage cascade를 사용한다. 저비용 first-stage classifier가 exchange를 screening하고, suspicious exchange만 더 강한 second-stage classifier로 escalation한다. 최종 architecture에서는 lightweight linear probe가 전체 트래픽을 먼저 검사한 뒤, flagged exchange를 더 강한 probe-classifier ensemble에 전달한다. 이 구조는 baseline exchange classifier 대비 계산 비용을 크게 줄이면서 높은 jailbreak 방어 성능을 유지하는 것을 목표로 한다~\citep{classifiers2026,anthropic2026}.
-
-본 연구는 이 논문을 그대로 재현하지 않는다. 다만 대부분의 쉬운 입력은 저비용 모델이 처리하고, 의미가 불명확한 입력만 더 강한 resolver가 처리한다는 설계 원리를 참고한다. 특히 학습 데이터 또는 로컬 정책 지식만으로 의미를 추론하기 어려운 unknown slang, 최신 meme, 새롭게 등장한 entity의 경우에는 고정된 Policy RAG보다 Web-Augmented Context Resolver가 더 적합할 수 있다. WebGPT와 같은 연구는 browser 기반 web search와 navigation을 통해 근거 있는 답변을 생성할 수 있음을 보였으며, 최근 slang-aware retrieval 연구 역시 비표준적이고 문화적으로 변하는 표현을 해석할 때 외부 지식의 이점을 시사한다~\citep{webgpt2021,slang2026}.
-
-Web-Augmented Context Resolver는 future deployment extension으로만 정의한다. Core experiment에서는 online web search를 구현하지 않는다.
-
 \section{연구 범위 및 문제 정의}\label{sec:scope}
 본 연구는 검색어 안전 모더레이션을 다음 mapping으로 정의한다.
 \begin{equation}f_\theta(x,C_x)\rightarrow Y,\end{equation}
-여기서 $x$는 사용자 검색어, $C_x$는 검색어와 관련된 정책 조항(retrieved policy clauses), $Y$는 구조화된 모더레이션 결정이다. 다만 본 연구의 구현은 검색어별 retrieval을 수행하지 않으며, 모든 검색어에 Constitution 조항 41개 전체를 $C_x$로 제공한다(제~\ref{sec:policy-corpus}절).
+여기서 $x$는 사용자 검색어, $C_x$는 검색어와 관련된 정책 조항(retrieved constitution clauses), $Y$는 구조화된 모더레이션 결정이다. 다만 본 연구의 구현은 검색어별 retrieval을 수행하지 않으며, 모든 검색어에 Constitution 조항 41개 전체를 $C_x$로 제공한다(제~\ref{sec:policy-corpus}절).
 
 \subsection{구조화된 모더레이션 결정}
 Student 출력을 다음과 같이 정의한다.

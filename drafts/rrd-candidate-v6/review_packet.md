@@ -75,4 +75,4 @@ verification or before the budget cap; retain the volume. No 49,000-reference ru
 training campaign or final-test evaluation is authorized.
 
 [Preserved v5 failure](../../results/public/rrd-v5-a-20261031/README.md),
-[runbook](../../RUNPOD_PILOT.md), [readiness](../../RESEARCH_STATUS.md).
+[runbook](../../docs/archive/runpod-pilot-v8.md), [readiness](../../RESEARCH_STATUS.md).

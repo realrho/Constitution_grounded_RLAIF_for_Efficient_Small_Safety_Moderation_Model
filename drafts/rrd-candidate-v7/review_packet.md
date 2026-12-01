@@ -89,7 +89,7 @@ and local result/hash preservation; retain the volume.
 
 ## 5. Execution and stop boundary
 
-Follow [RUNPOD_PILOT](../../RUNPOD_PILOT.md) and [runbook section 3](../../configs/gpu_runbook.md#3-rrd-pilot-g1).
+Follow [RUNPOD_PILOT](../../docs/archive/runpod-pilot-v8.md) and [runbook section 3](../../configs/gpu_runbook.md#3-rrd-pilot-g1).
 Use new run IDs. A must exit 0 before B. BLOCKED/error is preserved and ends the
 attempt. Keep the existing G1 owner review after any complete bank. No canonical
 promotion, shared-validation scoring, 49,000-reference generation, training

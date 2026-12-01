@@ -64,7 +64,7 @@ that the owner separately reviewed each hash or approved unseen G1 weights.
    failure ends this attempt; do not automatically retry or silently change region,
    GPU, storage or price. The existing configuration approval remains recorded.
 2. Verify the new GPU, environment, free ports and remaining cumulative budget.
-   Use the source bundle and new continuation command in [RUNPOD_PILOT](../../../RUNPOD_PILOT.md).
+   Use the source bundle and new continuation command in [RUNPOD_PILOT](../../../docs/archive/runpod-pilot-v8.md).
 3. Reuse all 138 Teacher records; generate four Student responses for each of the
    137 accepted references (**548 responses if completed**). Preserve all failures.
 4. Run the unchanged RRD proposal/filtering/weighting pipeline. At G1 report the

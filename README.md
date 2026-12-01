@@ -1,4 +1,4 @@
-# Policy-grounded RLAIF for Small-Model Safety Moderation
+# Constitution-grounded RLAIF for Efficient Small-Model Safety Moderation
 
 Can reinforcement learning improve on supervised fine-tuning when both use the same AI Teacher? We evaluated a 4B Student on English search queries under a 41-clause moderation policy. The `fast1` campaign ran on one closed-network H100 and produced 12 evaluation records from eight training runs and four fixed baselines.
 
