@@ -1,8 +1,7 @@
 # Manuscript
 
 [English](en/main.tex) and [Korean](ko/main.tex) sources share the bibliography and
-preamble under `shared/`. Both editions report the same measured development evidence
-and the same results of the final campaign. Report a campaign number only when a
+preamble under `shared/`. Both editions present the final campaign, error counts and deferral results in the main text. Appendix A preserves the dated pilot and development record. Report a campaign number only when a
 registered result supports it.
 
 The PDFs are build outputs and are not tracked in Git. CI compiles both editions on

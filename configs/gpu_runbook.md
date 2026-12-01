@@ -434,6 +434,6 @@ python scripts/compare_arms.py --split test
 python scripts/plot_results.py --out paper/figures/generated   # registry + training metrics -> SVG figures and JSON
 ```
 
-The manuscript campaign table (`paper/en/results.tex`, `paper/ko/results.tex`, cells marked `\TBD`) is filled by hand from `results/summaries/<arm>-test.json` (mean, SD over seeds) and `results/comparisons/final_test_comparisons.json` (paired bootstrap CIs, Holm-adjusted p-values). `policy-rlaif paper-artifacts` validates only pipeline runs that carry a `RunManifest`; campaign records are validated by `scripts/validate_results.py` instead.
+The manuscript campaign tables in `paper/en/results.tex` and `paper/ko/results.tex` report the [registered scores](../results/README.md). Seed means and standard deviations are in `results/summaries/<arm>-test.json`. The [4B Guard](../results/comparisons/final_test_comparisons-qwen_guard_4b.json) and [8B Guard](../results/comparisons/final_test_comparisons-qwen_guard_8b.json) comparison reports contain the paired bootstrap intervals and Holm-adjusted p-values. `policy-rlaif paper-artifacts` validates only pipeline runs that carry a `RunManifest`; campaign records are validated by `scripts/validate_results.py` instead.
 
 `plot_results.py` reads only registered records (`results/index.jsonl`, `run_record.json`) and their `training_metrics.jsonl`. Figures with no registered data are reported as skipped, never filled with placeholders.
