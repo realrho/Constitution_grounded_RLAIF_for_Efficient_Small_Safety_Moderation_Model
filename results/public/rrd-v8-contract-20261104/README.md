@@ -38,7 +38,7 @@ below its conservative allowance. Carry at least $25.30 forward and add retained
 storage elapsed before any later allocation. No new GPU charge was incurred.
 
 Next: obtain the same approved capacity, verify credentials and remaining budget,
-then run the fresh continuation in [RUNPOD_PILOT](../../../RUNPOD_PILOT.md#0-required-checks).
+then run the fresh continuation in [RUNPOD_PILOT](../../../docs/archive/runpod-pilot-v8.md#0-required-checks).
 Stop on the first new error/BLOCKED result, preserve results including the RRD
 request cache outside the run directory, and report the first G1 bank/weights
 for review. No 49,000-reference generation, learning, campaign or final-test

@@ -1,21 +1,19 @@
 \documentclass[11pt,a4paper]{article}
 \input{../shared/preamble}
-\title{효율적인 소형 안전 모더레이션 모델을 위한 Constitution 기반 RLAIF\\\large Policy-grounded RLAIF for Efficient Small-Model Safety Moderation}
+\title{효율적인 소형 안전 모더레이션 모델을 위한 Constitution 기반 RLAIF\\\large Constitution-grounded RLAIF for Efficient Small-Model Safety Moderation}
 \author{김상호 \quad 노재상 \quad 류혜경 \quad 성지원 \quad 조창완\\ \normalsize 연세대학교 인공지능융합대학원}
 \date{2026}
 \begin{document}
+\renewcommand{\abstractname}{논문 초록}
 \maketitle
 \begin{abstract}
-정책을 학습한 소형 모더레이션 모델에 강화학습을 더하면 무엇이 달라지는가? 본 연구는 영어 검색어를 대상으로 동일한 41개 정책 조항과 Qwen3.8-27B Teacher의 고정 참조 답안을 사용해 Qwen3.5-4B Student를 학습했다. 일정 조정에 따라 계획한 학습 실행 18회 중 8회를 수행했다. 최종 테스트 정답 5,000건은 AI 초안에 대해 사람이 명시적으로 판단한 486건과 일괄 승인한 4,514건으로 구성된다. 정답이 허용 또는 차단인 4,801건에서 AI-SFT는 이진 판정 Macro-F1을 0.830에서 세 seed 평균 0.876으로 높였고, Teacher는 0.875였다. 보류를 포함한 5,000건의 3분류 Macro-F1은 학습한 Student 모두에서 0.552--0.567로 학습 전(0.596)보다 낮았다. 일곱 실행은 보류를 한 번도 예측하지 않았다. RL 실행 네 번의 이진 점수는 모두 공통 SFT 출발점보다 낮았다. 사전 지정 비교 12개 중 4개를 수행했으며 Holm 보정 후 SFT가 높은 한 건만 유의했다. Seed 17에서 스칼라 RL을 적용하자 차단 정답 477건 중 잘못 허용한 건수는 86건에서 165건으로 늘고, 허용 정답 4,324건 중 잘못 차단한 건수는 120건에서 45건으로 줄었다. 구조화 보상을 쓴 단일 실행에서는 후보 간 보상 차이가 없는 묶음이 적었으나, 대조군 미실행으로 루브릭과 Dynamic Sampling의 효과는 분리해 검증하지 못했다.
+검색어 모더레이션 모델은 짧은 문구만으로 유해한 요청과 정당한 정보 탐색을 구분하고, 판단에 필요한 맥락이 부족할 때는 결정을 보류하고 추가적인 연구를 해야 한다. 본 연구는 대형 언어 모델의 피드백으로 소형 모델에 이러한 정책 판단을 가르칠 때, 강화학습이 지도 미세 조정(SFT: Supervised Fine Tuning)에 비해 어떤 추가 효과를 제공하는지 살펴본다. 이를 위해 41개 정책 조항에 따라 27B 사이즈의 교사 모델이 생성한 참조 답안을 고정하고, 동일한 답안으로 4B 사이즈의, 상대적으로 작은 학생 모델을 학습했다. SFT에 이어 수행한 강화학습에서는 최종 판정의 일치 여부만 채점하는 보상과 커뮤니티 가이드라인 및 검색어 속 근거까지 평가하는 구조화 보상을 비교했다. 시험 검색어 5,000건 가운데 정답이 허용 또는 차단인 4,801건에서 SFT는 허용/차단 Macro-F1을 0.830에서 세 실행 평균 0.876으로 높였으며, 교사 모델은 같은 지표에서 0.875를 기록했다. 두 보상 방식 모두 강화학습 후 이진 판정 점수가 공통 SFT 출발점을 넘지 못했다. Seed 17에서는 정상 검색어를 잘못 차단하는 경우는 줄었지만 유해 검색어를 잘못 허용하는 경우는 늘었다. 또한 학습한 여덟 모델 중 일곱은 시험 검색어에 대해 한 번도 ‘보류 후 추가 연구’를 선택하지 않았다. 이 결과는 고정된 교사 답안으로 소형 모델의 허용/차단 판단을 개선할 수 있음을 보여주는 동시에, 정책 정렬을 평가하려면 이진 판정 점수와 함께 차단 누락과 보류 능력을 살펴야 함을 시사한다.
 \end{abstract}
 \input{opening}
 \input{policy}
 \input{dataset}
 \input{methods}
 \input{results}
-\clearpage
-\appendix
-\input{development}
 \nocite{bai2022,lee2024,shao2024,yu2025,shen2026,qwen_guard,meta_guard,ppo2017,zheng2023,qwen_guard_report,classifiers2026,anthropic2026,webgpt2021,slang2026,tiktok2025,youtube2026}
 \bibliographystyle{plainnat}
 \bibliography{../shared/references}
