@@ -1,7 +1,7 @@
 # RRD input lineage and decisions
 
 Use the [released bank](../artifacts/rrd/releases/rrd-v8-description-v1/README.md)
-for subsequent references. Do not rerun historical pilots to prepare training.
+for the bank used to generate the final campaign references. Do not rerun historical pilots to prepare training.
 These directories preserve source inputs, known lineage, review packets and
 hash-bound scope decisions; they are not Gold answers or independent quality evidence.
 

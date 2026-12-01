@@ -3,9 +3,9 @@
 Main campaign: [run `fast1`](campaign-fast1-20261125/README.md), 8 of the 18 planned
 training runs under the amended protocol, with 12 registered result records.
 
-Latest software check: [connected H100 setup](connected-setup-20261105.json), with no new GPU execution.
+Pre-campaign software check (November 5): [connected H100 setup](connected-setup-20261105.json), with no new GPU execution.
 
-Current preparation: [revised-bank validation and training/resume](rrd-v8-development-resume-20261104/README.md).
+Pre-campaign preparation (November 4): [revised-bank validation and training/resume](rrd-v8-development-resume-20261104/README.md).
 Use [research status](../../RESEARCH_STATUS.md) for the readiness verdict and the
 [H100 guide](../../docs/h100_experiment_guide_ko.html) for execution. Earlier records
 below describe their original conditions; their proposed next actions are historical.
