@@ -9,6 +9,8 @@
 
 이러한 배경에서 본 연구는 Strong Teacher의 정책 적용 결과를 이용해 작은 Student 모델을 특정 커뮤니티 가이드라인에 정렬하고, 단순 Supervised Fine-Tuning과 비교하여 강화학습이 제공하는 추가적인 효과와 비용을 측정하고자 한다.
 
+초기 다국어 계획과 이번 영어 실험의 대응은 제~\ref{sec:proposal-alignment}절에, 검색어의 표기와 의도를 구분하기 위해 RRD 기반 강화학습을 적용한 이유는 제~\ref{sec:why-rl}절에 제시한다.
+
 \subsection{문제 제기}
 대형 AI Teacher가 생성한 피드백으로 작은 Student 모더레이션 모델의 성능이 향상되더라도, 그 향상이 Teacher-generated label을 단순히 학습한 결과인지, 아니면 강화학습이 추가적인 개선을 제공한 결과인지는 분리하여 평가할 필요가 있다.
 
