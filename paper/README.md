@@ -8,10 +8,11 @@ The [Korean presentation script](ko/presentation.md) accompanies the revised pap
 
 The PDFs are build outputs and are not tracked in Git. CI compiles both editions on
 every push and pull request. For `main`, the
-[English PDF](https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/releases/download/manuscript-latest/manuscript-en.pdf)
-and [Korean PDF](https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/releases/download/manuscript-latest/manuscript-ko.pdf)
-of the `manuscript-latest` release are replaced after each push. For any other branch
-or pull request, download the `manuscripts` artifact of its workflow run.
+[English PDF](https://github.com/realrho/Constitution_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/releases/latest/download/manuscript-en.pdf)
+and [Korean PDF](https://github.com/realrho/Constitution_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/releases/latest/download/manuscript-ko.pdf)
+come from the latest versioned manuscript release. Each release is tied to the
+`main` commit that produced it. For a branch or pull request, download the
+`manuscripts` artifact of its workflow run.
 
 The [research status](../RESEARCH_STATUS.md) indexes current RRD, validation and
 learning/resume measurements. These bounded checks establish neither useful

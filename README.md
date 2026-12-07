@@ -2,7 +2,7 @@
 
 Can reinforcement learning improve on supervised fine-tuning when both use the same AI Teacher? We evaluated a 4B Student on English search queries under a 41-clause moderation policy. The `fast1` campaign ran on one closed-network H100 and produced 12 evaluation records from eight training runs and four fixed baselines.
 
-[English paper (PDF)](https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/releases/download/manuscript-latest/manuscript-en.pdf) · [Korean paper (PDF)](https://github.com/realrho/Policy_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/releases/download/manuscript-latest/manuscript-ko.pdf) · [Manuscript sources](paper/README.md) · [Final results and executed scope](results/public/campaign-fast1-20261125/README.md)
+[English paper (PDF)](https://github.com/realrho/Constitution_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/releases/latest/download/manuscript-en.pdf) · [Korean paper (PDF)](https://github.com/realrho/Constitution_grounded_RLAIF_for_Efficient_Small_Safety_Moderation_Model/releases/latest/download/manuscript-ko.pdf) · [Manuscript sources](paper/README.md) · [Final results and executed scope](results/public/campaign-fast1-20261125/README.md)
 
 ## Findings
 
