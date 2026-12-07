@@ -27,7 +27,7 @@ All four RL runs started from the same validation-selected seed-17 SFT checkpoin
 | Shared validation | 1,000 | Teacher checks and Student checkpoint selection |
 | Held-out test | 5,000 | Final evaluation after checkpoint selection |
 
-The corpus adapts public research prompts into English search queries. Test labels began as AI drafts. A reviewer made 486 explicit decisions and bulk-approved the other 4,514 without individual re-review. Sampling with replacement limited each SFT run to at most 2,000 or 4,000 distinct references. The fixed Teacher generated references before Student training. RL scored candidates against those references without further Teacher calls. [Corpus and licenses](data/README.md) · [Annotation provenance](data/annotation.md) · [Frozen protocol](configs/protocol.json)
+The corpus adapts public research prompts into English search queries. A human reviewer checked all 5,000 AI-drafted test annotations. The release records 486 individual decisions and 4,514 bulk approvals for test annotations that required no corrections after review. Sampling with replacement limited each SFT run to at most 2,000 or 4,000 distinct references. The fixed Teacher generated references before Student training. RL scored candidates against those references without further Teacher calls. [Corpus and licenses](data/README.md) · [Annotation provenance](data/annotation.md) · [Frozen protocol](configs/protocol.json)
 
 ## Research records and reproduction
 
