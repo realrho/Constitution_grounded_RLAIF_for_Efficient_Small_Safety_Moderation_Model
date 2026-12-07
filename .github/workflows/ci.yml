@@ -42,9 +42,12 @@ jobs:
             paper/en/manuscript.pdf
             paper/ko/manuscript.pdf
   publish:
-    # Only this job may write to the repository: it replaces the PDFs of the manuscript-latest release.
+    # Publish each main commit's PDFs as a versioned release.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: paper
+    concurrency:
+      group: publish-manuscripts
+      queue: max
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -57,16 +60,22 @@ jobs:
           name: manuscripts
           path: manuscripts
       - run: |
-          if [ "$(gh api "repos/${GH_REPO}/commits/main" --jq .sha)" != "${GITHUB_SHA}" ]; then
-            echo "main has moved past ${GITHUB_SHA}; the newer run publishes the manuscripts."
+          main_sha="$(gh api "repos/${GH_REPO}/commits/main" --jq .sha)"
+          if [ "${main_sha}" != "${GITHUB_SHA}" ]; then
+            echo "Skipping superseded commit ${GITHUB_SHA}."
             exit 0
           fi
           cp manuscripts/en/manuscript.pdf manuscript-en.pdf
           cp manuscripts/ko/manuscript.pdf manuscript-ko.pdf
-          notes="Built by CI from commit ${GITHUB_SHA} on main. The files are replaced after every push to main; the tag only marks where this release was first created."
-          if gh release view manuscript-latest > /dev/null 2>&1; then
-            gh release upload manuscript-latest manuscript-en.pdf manuscript-ko.pdf --clobber
-            gh release edit manuscript-latest --notes "${notes}"
-          else
-            gh release create manuscript-latest manuscript-en.pdf manuscript-ko.pdf --target "${GITHUB_SHA}" --title "Latest manuscripts" --notes "${notes}"
+          tag="manuscript-${GITHUB_SHA}"
+          if is_draft="$(gh release view "${tag}" --json isDraft --jq .isDraft 2>/dev/null)"; then
+            if [ "${is_draft}" = true ]; then
+              gh release upload "${tag}" manuscript-en.pdf manuscript-ko.pdf --clobber
+              gh release edit "${tag}" --draft=false --latest
+            fi
+            exit 0
           fi
+          gh release create "${tag}" manuscript-en.pdf manuscript-ko.pdf \
+            --target "${GITHUB_SHA}" --latest \
+            --title "Manuscripts (${GITHUB_SHA:0:12})" \
+            --notes "Built by CI from commit ${GITHUB_SHA} on main."
